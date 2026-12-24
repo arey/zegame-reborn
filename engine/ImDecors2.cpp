@@ -409,7 +409,7 @@ void DecorsTileLib::AlloueDDSurface()
 			#endif // DEBUG
 			#endif // CBUILDER
 		}
-        ptr->TileSurface->ColorKey(RGBto16(ptr->RVB),RGBto16(ptr->RVB));
+        ptr->TileSurface->ColorKey(ptr->RVB,ptr->RVB);
         ptr = ptr->Suiv;
      };
 };
@@ -854,7 +854,7 @@ void TLevelTileLib::AlloueDDSurface()
 		  DDReLoadAnyBitmapFromFile(ptr->TileSurface->pDDSurf, bmpName);
 		  #endif	// NEW_FILE_MANAGER
 
-          ptr->TileSurface->ColorKey(RGBto16(ptr->RVB),RGBto16(ptr->RVB));
+          ptr->TileSurface->ColorKey(ptr->RVB,ptr->RVB);
           ptr = ptr->Suiv;
        }
    }
@@ -900,7 +900,7 @@ void TLevelTileLib::ChangeTileVideoMode()
 					#endif // DEBUG
 				}
 				#endif
-				tile->TileSurface->ColorKey(RGBto16(tile->RVB),RGBto16(tile->RVB));
+				tile->TileSurface->ColorKey(tile->RVB,tile->RVB);
 			}
 			
 			tile = tile->Suiv;	// Tile suivant

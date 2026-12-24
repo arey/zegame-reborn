@@ -40,12 +40,13 @@ TSolScroll *SolScroll = NULL;		// Objet permettant le scrolling
 TYBuffer YBuffer;                   // Objet permettant d'afficher les sprites dans le bon ordre
 TRefresh *FlipRefresh = NULL;		// Objet servant à rafraîchir l'écran
 
-int Coul_POSITION 		= 0xF800;	// Rouge
-int Coul_TRAPPRINCIPAL  = 0x001F;	// Bleu
-int Coul_TRAPSECONDAIRE = 0xFFE0;	// Jaune
-int Coul_TRAPOBJET 		= 0x0FC0;	// Vert
-int Coul_SELECT         = 0xFC0D;	// Orange
-int Coul_OBJDESSUS      = 0xF800;
+// Couleurs de debuggage, au format XRGB8888
+int Coul_POSITION 		= 0xFF0000;	// Rouge
+int Coul_TRAPPRINCIPAL  = 0x0000FF;	// Bleu
+int Coul_TRAPSECONDAIRE = 0xFFFF00;	// Jaune
+int Coul_TRAPOBJET 		= 0x08FB00;	// Vert
+int Coul_SELECT         = 0xFF826B;	// Orange
+int Coul_OBJDESSUS      = 0xFF0000;
 
 //== Fonctions annexes =======================================================//
 
@@ -748,7 +749,7 @@ void TViewMap::AfficheViewCamera()
    };
 
    if (AFFICH_MODE == LAYER_DECORS)
-     {  DS->Fill(RGBto16(10,130,10));					// peint en vers le sol
+     {  DS->Fill(RGB24(10,130,10));					// peint en vers le sol
         AfficheMap(DS->pDDSBack, LAYER_DECORS, ScreenX, ScreenY);			// Affiche les décors
      };
 };
