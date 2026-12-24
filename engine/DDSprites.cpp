@@ -223,6 +223,7 @@ void SpriteFrame::CreateFrame(TDirectScreen *Screen,void* STLperso,const char* B
        switch (SCREEN_BITS)
        { case  8 : ColorKey(CoulFond,CoulFond);break;
          case 16 : ColorKey(RGBto16(cfRGB),RGBto16(cfRGB)); break;
+         case 32 : ColorKey(cfRGB,cfRGB);break;
          case 24 : ColorKey(cfRGB,cfRGB);break;
          default : ColorKey(0,0);  // Noir ou 1ère couleur de la palette
        }
@@ -265,12 +266,13 @@ void SpriteFrame::ReserveMemoryAndLoadBmp(LPDIRECTDRAW4 *pDD2)
   {  // Alloue la mémoire nécessaire avant de charger le bitmap
      AllocateMemory(pDD2,VIDEO_MEMORY);
      // Charge le bmp
-     pDDSurf = DDLoadBitmap(*pDD2,BitmapPathName,PixWidth,PixHeight);
+     DDReLoadBitmap(pDDSurf, BitmapPathName);
 
      // Couleur transparente suivant la résolution
        switch (SCREEN_BITS)
        { case  8 : ColorKey(CoulFond,CoulFond);break;
          case 16 : ColorKey(RGBto16(cfRGB),RGBto16(cfRGB)); break;
+         case 32 : ColorKey(cfRGB,cfRGB);break;
          case 24 : ColorKey(cfRGB,cfRGB);break;
          default : ColorKey(0,0);  // Noir ou 1ère couleur de la palette
        }
@@ -311,6 +313,7 @@ void SpriteFrame::ChangeVideoMode(LPDIRECTDRAW4 *pDD4)
 	switch (SCREEN_BITS)
 	{	case  8 : ColorKey(CoulFond,CoulFond);break;
 		case 16 : ColorKey(RGBto16(cfRGB),RGBto16(cfRGB)); break;
+		case 32 : ColorKey(cfRGB,cfRGB);break;
 		case 24 : ColorKey(cfRGB,cfRGB);break;
 		default : ColorKey(0,0);  // Noir ou 1ère couleur de la palette
 	}

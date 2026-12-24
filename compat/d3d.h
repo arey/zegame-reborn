@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // The few Direct3D names used by the interfaces of engine/D3DLib.h.
-// The effects themselves are rewritten in software in S3.
+// The effects themselves are done in software by platform/sdl3/D3DLib.cpp.
 #pragma once
 
 #include "win32_compat.h"

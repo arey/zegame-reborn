@@ -1273,7 +1273,7 @@ void Personnage::DeplacementRealist(void)
 
          #ifdef PERSOLIB_DEBUG
          DS->pDDSBack->Lock2();
-         if (ModelePersoType==HERO1) DS->pDDSBack->PutPixel(peX-ViewMap->ScreenX,peY-ViewMap->ScreenY,0xF01);
+         if (ModelePersoType==HERO1) DS->pDDSBack->PutPixel(peX-ViewMap->ScreenX,peY-ViewMap->ScreenY,0x08E308);
          DS->pDDSBack->UnLock();
          #endif
       }
@@ -1376,10 +1376,10 @@ bool Personnage::DetectColis_Decors(double &newPersoNivX, double &newPersoNivY, 
    #ifdef PERSOLIB_DEBUG
    DS->pDDSBack->Lock2();
    if (ModelePersoType==HERO1)
-   { DS->pDDSBack->PutPixel(pX1-ViewMap->ScreenX,pY1-ViewMap->ScreenY,0xF01);
-     DS->pDDSBack->PutPixel(pX2-ViewMap->ScreenX,pY1-ViewMap->ScreenY,0xF01);
-     DS->pDDSBack->PutPixel(pX1-ViewMap->ScreenX,pY2-ViewMap->ScreenY,0xF01);
-     DS->pDDSBack->PutPixel(pX2-ViewMap->ScreenX,pY2-ViewMap->ScreenY,0xF01);
+   { DS->pDDSBack->PutPixel(pX1-ViewMap->ScreenX,pY1-ViewMap->ScreenY,0x08E308);
+     DS->pDDSBack->PutPixel(pX2-ViewMap->ScreenX,pY1-ViewMap->ScreenY,0x08E308);
+     DS->pDDSBack->PutPixel(pX1-ViewMap->ScreenX,pY2-ViewMap->ScreenY,0x08E308);
+     DS->pDDSBack->PutPixel(pX2-ViewMap->ScreenX,pY2-ViewMap->ScreenY,0x08E308);
    }
    DS->pDDSBack->UnLock();
    #endif
@@ -1538,7 +1538,7 @@ bool Personnage::DetectColis_Decors(double &newPersoNivX, double &newPersoNivY, 
          if ((cU>0) && (cV>0))
          {  ViewMap->TransUVtoXY(cU,cV,&lX,&lY);
             #ifdef PERSOLIB_DEBUG
-            if (ModelePersoType==HERO1) DS->BackISOTrapeze(lX-ViewMap->ScreenX,lY-ViewMap->ScreenY, 0x0F1,0);
+            if (ModelePersoType==HERO1) DS->BackISOTrapeze(lX-ViewMap->ScreenX,lY-ViewMap->ScreenY, 0x001C8C,0);
             #endif
          }
 
