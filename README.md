@@ -6,14 +6,14 @@ Renaissance multiplateforme (macOS, Windows, Linux) de **ZeGame v1.75**, un jeu 
 - Référence visuelle : [vidéo du jeu d'origine](https://www.youtube.com/watch?v=GshG8zWdSPc)
 - Avancement : [docs/ROADMAP.md](docs/ROADMAP.md)
 
-> **État : S3 terminée.** Le moteur compile en C++20, charge toutes les données d'origine et dessine ses images en mémoire, mais le jeu n'est pas encore jouable : la fenêtre arrive avec S4.
+> **État : S4 terminée.** Le jeu s'affiche en temps réel, en 16:9 ou en 4:3, mais il n'est pas encore jouable : le clavier et la manette arrivent avec S5.
 
 ## Organisation du dépôt
 
 | Dossier | Contenu | État |
 |---|---|---|
 | `engine/` | Moteur et logique de jeu d'origine | Compile |
-| `game/` | Exécutable ZeGame et icônes | Exécutable minimal |
+| `game/` | Exécutable ZeGame et icônes | Fenêtre et boucle de jeu |
 | `legacy/` | DirectX, MFC, assembleur, multijoueur et éditeurs d'origine, jamais compilés | Archivé |
 | `docs/` | Feuille de route, décisions, découpage en sessions | À jour |
 | `scripts/` | Récupération des données du jeu | À jour |
@@ -44,6 +44,17 @@ cmake --preset macos
 cmake --build --preset macos
 ctest --preset macos
 ```
+
+## Lancer
+
+Depuis la racine du dépôt, pour que le jeu trouve `assets/` :
+
+```bash
+./build/macos/game/zegame            # plein écran, comme le demande ZeGame.ini
+./build/macos/game/zegame --windowed --demo   # dans une fenêtre, le héros se promène seul
+```
+
+`Alt+Entrée` ou `F11` bascule le plein écran. `zegame --help` liste les autres options (`--4-3`, `--height 540`, `--level big.niv`...). Dans `ZeGame.ini`, section `[Options]`, `Ratio=4:3` et `Height=540` font de même.
 
 ## Licence
 

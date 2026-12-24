@@ -18,7 +18,10 @@
   - `platform/sdl3/SoftwareSurface` porte les pixels XRGB8888 derrière `DDSurface`, et `PixelOps.h` les calculs de couleur. La clé de transparence est comparée à la précision 5:6:5 d'origine, et les ombres gardent la bizarrerie d'origine (dernière ligne visible non dessinée). Les tests écrivent des images de `New.niv` dans `build/<preset>/tests/render/`.
   - Pour S4 : présenter `DS->pDDSBack` (`FlipSurfaces` est encore vide). La taille vient toujours de `SCREEN_WIDTH`/`SCREEN_HEIGHT`, lus dans `ZeGame.ini`. La correction gamma reste à faire.
   - Pour S5 : `TextSurf` est encore vide, et `GameDebug.cpp` passe des couleurs 5:6:5 (`RGBto16`) là où un `COLORREF` est attendu.
-- [ ] **S4** : fenêtre SDL3, 16:9, HiDPI
+- [x] **S4** : fenêtre SDL3, 16:9, HiDPI
+  - `game/main.cpp` (main callbacks SDL3) et `platform/sdl3/Video.cpp` affichent le jeu : hauteur 480 ou 540, largeur tirée de la fenêtre (de 4:3 à 12:5), redimensionnable à chaud par `zg::resizeScreen`. Vérifié sous Linux (écran virtuel), pas encore sur un Mac (Retina, plein écran). `ZeGame.ini` `Resolution` est ignoré.
+  - Pour S5 : la boucle est cadencée par `SDL_HINT_MAIN_CALLBACK_RATE` (33 Hz, sans VSync, `FlipRefresh->RefreshFixed` désactivé). `main.cpp` traite Alt+Entrée et F11 : retirer le doublon avec `SpecialKeys`, qui appelle `ToggleFullScreenMode` et recharge tout. `zegame --demo` fait bouger le héros sans clavier.
+  - Pour S7 : deux débordements mémoire d'origine sont corrigés (recherche de chemin dans `FPath.cpp`, défilement vers le haut dans `MapLib.cpp`). Quelques pixels de sol qui se chevauchent dépendent du découpage en blocs, donc de la taille d'écran.
 - [ ] **S5** : boucle à 33 Hz, contrôles, Dear ImGui
 - [x] **S6** : audio miniaudio (possible en parallèle dès la fin de S2)
   - `platform/sdl3/DSLib.cpp` remplace DirectSound et mpglib ; `compat/audio_output.h` choisit la sortie (`Output::Manual` mixe en mémoire pour les tests). Le son s'entendra quand le jeu démarrera : `InitPack_StartGame` et `MainLoop` l'appellent déjà. Pas encore écouté sur un vrai périphérique.
