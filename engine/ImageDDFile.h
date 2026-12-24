@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "ImageDDFile.h"													  //	                                                                            //
-//	Description : Classes d'images utilisées directement par DirectDraw		  //
+//  UnitÃ© "ImageDDFile.h"													  //	                                                                            //
+//	Description : Classes d'images utilisÃ©es directement par DirectDraw		  //
 //                                                                            //
 //  Copyright (C) 1999 Antoine Rey    antoine.rey@insa-lyon.fr                //
 //                                    elric@i-france.com	                  //
@@ -28,16 +28,16 @@ class TFileVirtual;
 class TImageDirectX : public TImage16b, public DDSurface
 {   //--------------------------------------------------- Attributs de la classe
 	
- 	//---------------------------------------------------- Méthodes de la classe
+ 	//---------------------------------------------------- MÃ©thodes de la classe
   public:
 	//##ModelId=38A4889B0275
-	TImageDirectX();						// Constructeur par défaut
+	TImageDirectX();						// Constructeur par dÃ©faut
 	//##ModelId=38A4889B02A8
 	TImageDirectX(int w, int h);			// 2nd Constructeur
 	//##ModelId=38A4889B02AB
 	TImageDirectX(TFileVirtual *file);		// 3ieme Constructeur
 	//##ModelId=38A4889B0272
-	virtual void InitImage(int w, int h);	// Alloue l'espace nécessaire aux données de l'image
+	virtual void InitImage(int w, int h);	// Alloue l'espace nÃ©cessaire aux donnÃ©es de l'image
 	//##ModelId=38A4889B0271
     virtual ~TImageDirectX();				// Destructeur
 	//##ModelId=38A4889B026F

@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-// MapLib.h  :  Définitions de tous les structures d'une carte				  //
+// MapLib.h  :  DÃ©finitions de tous les structures d'une carte				  //
 ////////////////////////////////////////////////////////////////////////////////
 #ifndef MapLib_H
 #define MapLib_H
@@ -26,26 +26,26 @@
 */
 
 
-/*== Données d'un trapèze codées sur 32 bits =================================//
+/*== DonnÃ©es d'un trapÃ¨ze codÃ©es sur 32 bits =================================//
 typedef struct
 {
-    unsigned int  NumObjet;     		// n° de l'objet auquel appartient cette case
-    BOOL	  Principal;			// indique si cette case est le trapèze principal d'un objet (Rmq : c'est con d'utiliser 8bits pour çà)
-    unsigned char Infos;	  		// ??? infos supplémentaires à déterminer ???
+    unsigned int  NumObjet;     		// nÂ° de l'objet auquel appartient cette case
+    BOOL	  Principal;			// indique si cette case est le trapÃ¨ze principal d'un objet (Rmq : c'est con d'utiliser 8bits pour Ã§Ã )
+    unsigned char Infos;	  		// ??? infos supplÃ©mentaires Ã  dÃ©terminer ???
 } TCase;
 //----------------------------------------------------------------------------*/
 
 class MapZoneList;
 
-//== Données d'un trapèze codées sur 32 bits =================================//
+//== DonnÃ©es d'un trapÃ¨ze codÃ©es sur 32 bits =================================//
 typedef struct sCase
-{   DecorsObjet   *ptrObjet;                    // encore mieux ke le n° => son pointeur
-//    BOOL	  Principal;			// indique si cette case est le trapèze principal d'un objet (Rmq : c'est con d'utiliser 8bits pour çà => faire un flag)
+{   DecorsObjet   *ptrObjet;                    // encore mieux ke le nÂ° => son pointeur
+//    BOOL	  Principal;			// indique si cette case est le trapÃ¨ze principal d'un objet (Rmq : c'est con d'utiliser 8bits pour Ã§Ã  => faire un flag)
 //    BOOL          Accessible;                 // indique si le perso peut marcher dessus
   protected :
     unsigned char Infos;			// Infos principales sur certains bits :
   public :
-    // - bit 0 : BOOL Principal   => indique si cette case est le trapèze principal d'un objet
+    // - bit 0 : BOOL Principal   => indique si cette case est le trapÃ¨ze principal d'un objet
     // - bit 1 : BOOL Accessible  => indique si le perso peut marcher dessus
     bool isPrincipal()   { return Infos &  0x01; }
     void setPrincipal(bool s) { if (s) Infos |= 0x01; else Infos &= 0xFE;}
@@ -53,9 +53,9 @@ typedef struct sCase
     void setAccessible(bool s) { if (s) Infos |= 0x02; else Infos &= 0xFD; }
     void resetInfos() { Infos = 0; }
 
-    eTrapCOLLIDE TrapCollide;                   // Type de collsisions à effectuer
+    eTrapCOLLIDE TrapCollide;                   // Type de collsisions Ã  effectuer
     sCase():Infos(0),ptrObjet(NULL) { };
-    // note : pas trés optimisé -> donc à OPTIMISER une fois le jeu de tests accomplis
+    // note : pas trÃ©s optimisÃ© -> donc Ã  OPTIMISER une fois le jeu de tests accomplis
 } TCase;
 //----------------------------------------------------------------------------//
 
@@ -64,12 +64,12 @@ class TMap
 {
   public:
      TCase **Carte;				// Tableau dynamique des cases
-     int   MapWidth, MapHeight;		        // Dimension de la carte en nombre de trapèzes
+     int   MapWidth, MapHeight;		        // Dimension de la carte en nombre de trapÃ¨zes
   public:
      TMap();				        // Constructeur
      ~TMap();					// Destructeur
      void AlloueCarte(int Width, int Height);	// Initialise le tableau de cases
-     void DessaloueCarte();			// Libère la mémoire
+     void DessaloueCarte();			// LibÃ¨re la mÃ©moire
 };
 //----------------------------------------------------------------------------//
 //extern TMap *Map;
@@ -78,44 +78,44 @@ class TMap
 class TViewMap
 {
    private:
-     int NbTrapPerScreenWidth, 		// Nombre de trapèzes par longeur et
-         NbTrapPerScreenHeight;         // largeur d'écran
+     int NbTrapPerScreenWidth, 		// Nombre de trapÃ¨zes par longeur et
+         NbTrapPerScreenHeight;         // largeur d'Ã©cran
    public:
      int MapPixWidth, MapPixHeight;  	// Nombres de pixels par hauteur de carte
-     int ScreenX, ScreenY;		// Coordonnées du bord de l'écran sur la carte en Pixels
-     int ScreenU, ScreenV;		// Coordonnées du bord de l'écran sur la carte en Trapèzes
-     int dx, dy;			// offset de déplacement à partir du trapèze du coin d'écran
+     int ScreenX, ScreenY;		// CoordonnÃ©es du bord de l'Ã©cran sur la carte en Pixels
+     int ScreenU, ScreenV;		// CoordonnÃ©es du bord de l'Ã©cran sur la carte en TrapÃ¨zes
+     int dx, dy;			// offset de dÃ©placement Ã  partir du trapÃ¨ze du coin d'Ã©cran
 
      TViewMap();		        // Constructeur;
-     void CalcInfos(int MapTrapWidth, int MapTrapHeight);   // Calcule des différents trucs
-     void PosCoinUV();					    // Transforme les coordonnées (X,Y) en (U,V)
-     void TransUVtoXY(int U, int V, int *X, int *Y); 	    // changement de repère ISO->Cart.
-     void TransXYtoUV(int X, int Y, int *U, int*V);  	    // changement de repère Cart.->ISO
-     void AfficheMap();					    // Affiche la carte à l'écran
+     void CalcInfos(int MapTrapWidth, int MapTrapHeight);   // Calcule des diffÃ©rents trucs
+     void PosCoinUV();					    // Transforme les coordonnÃ©es (X,Y) en (U,V)
+     void TransUVtoXY(int U, int V, int *X, int *Y); 	    // changement de repÃ¨re ISO->Cart.
+     void TransXYtoUV(int X, int Y, int *U, int*V);  	    // changement de repÃ¨re Cart.->ISO
+     void AfficheMap();					    // Affiche la carte Ã  l'Ã©cran
      void AfficheFastMap();				    // Affiche toute la carte plus rapidement
-     void AfficheSelectDecors();	// Affiche le décors sur le pointeur de la souris
-     void AfficheObjDecors(DecorsObjet *DecObj, int U, int V);  // Affiche le décors
+     void AfficheSelectDecors();	// Affiche le dÃ©cors sur le pointeur de la souris
+     void AfficheObjDecors(DecorsObjet *DecObj, int U, int V);  // Affiche le dÃ©cors
 
      // Infos de la souris
-     int SourisX, SourisY;			// Coords (X,Y) de la souris sur la FICHE   (change à chaque évènement)
+     int SourisX, SourisY;			// Coords (X,Y) de la souris sur la FICHE   (change Ã  chaque Ã©vÃ¨nement)
      int MouseX, MouseY;            // Coords (X,Y) de la souris sur la GRILLE
      int MouseU, MouseV;			// Coords (U,V) de la souris sur la grille
      int Pointeur;					// indique le type de pointage auquel on a affaire
-     BOOL ObjDecorsSelectionne;	    // indique si le pointeur sélectionne qqchose
-     BOOL ObjDecorsSelect;			// indique si l'objet-décors visible est sélectionné
-     BOOL ObjDecorsPlacerDessus;	// indique si l'objet à placer ne se trouve pas déjà par dessus un trapèze d'un objet
-     BOOL ObjPeindre;				// indique si le bouton est abaissé pour peindre
+     BOOL ObjDecorsSelectionne;	    // indique si le pointeur sÃ©lectionne qqchose
+     BOOL ObjDecorsSelect;			// indique si l'objet-dÃ©cors visible est sÃ©lectionnÃ©
+     BOOL ObjDecorsPlacerDessus;	// indique si l'objet Ã  placer ne se trouve pas dÃ©jÃ  par dessus un trapÃ¨ze d'un objet
+     BOOL ObjPeindre;				// indique si le bouton est abaissÃ© pour peindre
      BOOL ObjGomme;					// permet de gommer les tiles du sols
-     BOOL ObjTracerZone;           	// indique si le bouton gauche est abaissé pour tracer une zone
-     BOOL ObjZoneSelect;			// Vrai si une zone est sélectionnée
-     void MouseInfos();				// Calcule ses différentes coordonnées
+     BOOL ObjTracerZone;           	// indique si le bouton gauche est abaissÃ© pour tracer une zone
+     BOOL ObjZoneSelect;			// Vrai si une zone est sÃ©lectionnÃ©e
+     void MouseInfos();				// Calcule ses diffÃ©rentes coordonnÃ©es
 
      // Infos sur l'affichage de la carte
-     BOOL VIEWTRAPPRINC;				// Affiche oui ou non le trapèze principal à l'écran
+     BOOL VIEWTRAPPRINC;				// Affiche oui ou non le trapÃ¨ze principal Ã  l'Ã©cran
 
      //--- New depuis le 13/05/1999 ---
      int ScreenViewX, ScreenViewY;
-     void Upgrade();                // Met à jour la carte : en particulier avec les objets animés du décors rafraichis
+     void Upgrade();                // Met Ã  jour la carte : en particulier avec les objets animÃ©s du dÃ©cors rafraichis
      int OldScreenX, OldScreenY;		           // anciennes valeures de (ScreenX,ScreenY)
      int OldScreenU, OldScreenV;		           //    "        "            "   U  "    V          
 };
@@ -124,20 +124,20 @@ extern TViewMap *ViewMap;
 
 //** NOUVEAU *****************************************************************//
 
-//== Classe d'un étage de la Map =============================================//
+//== Classe d'un Ã©tage de la Map =============================================//
 class TEtage
 {
    public:
      //*** Nouveau ***
-     BOOL Reference;				// indique si c'est l'étage de référence
-     int  Altitude;				// Altitude de l'étage ( Reference = 0)
-     // Dimension de l'étage en nombre de trapèzes => à consever car les autres étages pourront être + petits ke le principal
+     BOOL Reference;				// indique si c'est l'Ã©tage de rÃ©fÃ©rence
+     int  Altitude;				// Altitude de l'Ã©tage ( Reference = 0)
+     // Dimension de l'Ã©tage en nombre de trapÃ¨zes => Ã  consever car les autres Ã©tages pourront Ãªtre + petits ke le principal
      int EtageWidth, EtageHeight;
-     int EtageU, EtageV;			// Coordonnées des étages secondaires / principal (0,0)
+     int EtageU, EtageV;			// CoordonnÃ©es des Ã©tages secondaires / principal (0,0)
 
-     // Layers composants un étage
+     // Layers composants un Ã©tage
      TMap *LayerSols;				// Layer du sol/fond
-     TMap *LayerDecors;				// Layer des décors
+     TMap *LayerDecors;				// Layer des dÃ©cors
 
      // fonctions
      TEtage();					// Constructeur
@@ -149,18 +149,18 @@ class TMapNiveau
 {
    public:
      //*** Ancien ***
-     int   MapNum;              // N° de la carte
+     int   MapNum;              // NÂ° de la carte
      char  Name [15];		// Nom de la carte
-     char  DTLibName [15];	// Nom de la librairie des décors
+     char  DTLibName [15];	// Nom de la librairie des dÃ©cors
 
-     TEtage  *PrincEtage;   	// EtagePrincipal pour toutes les références
-     int   NbEtage;		// Nb d'étage, 1 minimum == PrincEtage
-     int   NivWidth, NivHeight; // Dimensions de l'étage principal
+     TEtage  *PrincEtage;   	// EtagePrincipal pour toutes les rÃ©fÃ©rences
+     int   NbEtage;		// Nb d'Ã©tage, 1 minimum == PrincEtage
+     int   NivWidth, NivHeight; // Dimensions de l'Ã©tage principal
 
      TMapNiveau();              // Constructeur
      ~TMapNiveau();             // Destructeur
-     void SetInfos(int num,char nom[15]);		 // Fournie des données à la carte
-     void PrepareLevel(int PrincWidth, int PrincHeight); // Prépare la carte au chargement
+     void SetInfos(int num,char nom[15]);		 // Fournie des donnÃ©es Ã  la carte
+     void PrepareLevel(int PrincWidth, int PrincHeight); // PrÃ©pare la carte au chargement
 
 	 // [NEW] depuis le 17/01/2000
 	 MapZoneList	*pMapZoneList;		// Liste des zones pouvant se trouver sur la carte
@@ -169,7 +169,7 @@ class TMapNiveau
 extern TMapNiveau *MapNiveau;
 
 
-//=== New depuis le 25/03/1999 : utilisé dans algo de Path-Finding ===========//
+//=== New depuis le 25/03/1999 : utilisÃ© dans algo de Path-Finding ===========//
 
 
 #endif

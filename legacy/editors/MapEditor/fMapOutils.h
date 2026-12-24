@@ -10,7 +10,7 @@
 //---------------------------------------------------------------------------
 class TMapOutils : public TForm
 {
-__published:	// Composants gérés par l'EDI
+__published:	// Composants gÃ©rÃ©s par l'EDI
 	TGroupBox *GroupBoxDonnes;
 	TGroupBox *GroupBoxBoutons;
 	TEdit *MapName;
@@ -59,8 +59,8 @@ __published:	// Composants gérés par l'EDI
 	void __fastcall BitBtnTrapPrincClick(TObject *Sender);
 	void __fastcall PeindreBitBtnClick(TObject *Sender);
 	void __fastcall GommeBitBtnClick(TObject *Sender);
-private:	// Déclarations de l'utilisateur
-public:		// Déclarations de l'utilisateur
+private:	// DÃ©clarations de l'utilisateur
+public:		// DÃ©clarations de l'utilisateur
 	__fastcall TMapOutils(TComponent* Owner);
 };
 //---------------------------------------------------------------------------

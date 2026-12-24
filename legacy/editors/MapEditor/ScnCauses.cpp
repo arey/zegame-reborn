@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "ScnCauses.h"  : implémentation de la classe TCause				  //
+//  UnitÃ© "ScnCauses.h"  : implÃ©mentation de la classe TCause				  //
 //                                                                            //
 //	Description :                                                             //
 //                                                                            //
@@ -26,11 +26,11 @@
 // Classe TCause                                                              //
 ////////////////////////////////////////////////////////////////////////////////
 
-int TCause::iLastID = 0;		// N°ID à attribuer à la prochaine cause
+int TCause::iLastID = 0;		// NÂ°ID Ã  attribuer Ã  la prochaine cause
 
-//=== Constructeur par défaut ================================================//
+//=== Constructeur par dÃ©faut ================================================//
 TCause::TCause()
-{	iCauseID = iLastID++;				// Attribution d'un n°ID libre
+{	iCauseID = iLastID++;				// Attribution d'un nÂ°ID libre
 	iCauseType = CAUSE_TYPE_NONE;
 }
 //----------------------------------------------------------------------------//
@@ -60,7 +60,7 @@ TCause_StrikeBy::~TCause_StrikeBy()
 {	}
 //----------------------------------------------------------------------------//
 
-//=== Joue une animation superposée "classique" au décors ====================//
+//=== Joue une animation superposÃ©e "classique" au dÃ©cors ====================//
 bool TCause_StrikeBy::isCauseRealized(TScriptManager* SptMgr)
 {	
 	return false;
@@ -85,7 +85,7 @@ TCause_StrikeWith::~TCause_StrikeWith()
 {	}
 //----------------------------------------------------------------------------//
 
-//=== Joue une animation superposée "classique" au décors ====================//
+//=== Joue une animation superposÃ©e "classique" au dÃ©cors ====================//
 bool TCause_StrikeWith::isCauseRealized(TScriptManager* SptMgr)
 {	
 	return false;
@@ -110,7 +110,7 @@ TCause_Random::~TCause_Random()
 {	}
 //----------------------------------------------------------------------------//
 
-//=== Joue une animation superposée "classique" au décors ====================//
+//=== Joue une animation superposÃ©e "classique" au dÃ©cors ====================//
 bool TCause_Random::isCauseRealized(TScriptManager* SptMgr)
 {	return ( (rand() % iNumber) == iNumber-1 );
 }
@@ -133,7 +133,7 @@ TCause_MemoryIn::~TCause_MemoryIn()
 {	}
 //----------------------------------------------------------------------------//
 
-//=== Joue une animation superposée "classique" au décors ====================//
+//=== Joue une animation superposÃ©e "classique" au dÃ©cors ====================//
 bool TCause_MemoryIn::isCauseRealized(TScriptManager* SptMgr)
 {	return SptMgr->GetSrcGO()->isInMemory(iMemoryID);
 }
@@ -157,7 +157,7 @@ TCause_MemoryNo::~TCause_MemoryNo()
 {	}
 //----------------------------------------------------------------------------//
 
-//=== Joue une animation superposée "classique" au décors ====================//
+//=== Joue une animation superposÃ©e "classique" au dÃ©cors ====================//
 bool TCause_MemoryNo::isCauseRealized(TScriptManager* SptMgr)
 {	return !SptMgr->GetSrcGO()->isInMemory(iMemoryID);
 }
@@ -180,7 +180,7 @@ TCause_Timer::~TCause_Timer()
 {	}
 //----------------------------------------------------------------------------//
 
-//=== Renvoie vrai lorsque l'on est arrivé au bout du tps ====================//
+//=== Renvoie vrai lorsque l'on est arrivÃ© au bout du tps ====================//
 bool TCause_Timer::isCauseRealized(TScriptManager* SptMgr)
 {	// Quitte si l'on a omis le gestionaire de scripts
 	if (SptMgr==NULL) return false;
@@ -188,12 +188,12 @@ bool TCause_Timer::isCauseRealized(TScriptManager* SptMgr)
 	DWORD dwTimer;
 	DWORD dwCurrentTime = GameHistory->GetTime();
 
-	// Regarde si le script est déjà en cours d'évaluation
+	// Regarde si le script est dÃ©jÃ  en cours d'Ã©valuation
 	if (!SptMgr->IsTimer(iCauseID))
-	{	// Si ce n'est pas le cas, on crée cette paire
+	{	// Si ce n'est pas le cas, on crÃ©e cette paire
 		SptMgr->SetTimer(iCauseID, dwCurrentTime + iNbMs);
 	} else
-	{	// Sinon, on récupère la valeur et on regarde si l'heure actuelle lui est supérieure
+	{	// Sinon, on rÃ©cupÃ¨re la valeur et on regarde si l'heure actuelle lui est supÃ©rieure
 		dwTimer = SptMgr->GetTimer(iCauseID);
 		if (dwTimer <= dwCurrentTime)
 		{	SptMgr->SetTimer(iCauseID, dwCurrentTime + iNbMs);

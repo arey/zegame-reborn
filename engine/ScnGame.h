@@ -1,8 +1,8 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "ScnGame.h" interface de la classe TGameScenario					  //
+//  UnitÃ© "ScnGame.h" interface de la classe TGameScenario					  //
 //                                                                            //
-//	Description : Regroupe tout un ensemble de fonctions liées au déroulement //
-//                des scénarii du jeu					                      //
+//	Description : Regroupe tout un ensemble de fonctions liÃ©es au dÃ©roulement //
+//                des scÃ©narii du jeu					                      //
 //                                                                            //
 //  Copyright (C) 2000 Antoine Rey    antoine.rey@insa-lyon.fr                //
 //                                    elric@i-france.com	                  //
@@ -18,7 +18,7 @@
 #ifdef MICROSOFT
 #pragma warning(disable : 4100 4663 4018)  
 #endif
-#include <map>			// librairie STL de gestion de dictionnaires à clé unique
+#include <map>			// librairie STL de gestion de dictionnaires Ã  clÃ© unique
 #include <vector>		//		"	  "	 de gestion de tableaux dynamiques
 
 //------------------------------------------------------------------------ class
@@ -27,33 +27,33 @@ class GameObject;
 
 
 // TGAMESCENARIO ///////////////////////////////////////////////////////////////
-// Classe regroupant un tas de fonctions liées au scénario : 
-// - permet d'associer dynamiquement un script scénaritique à un personnage
+// Classe regroupant un tas de fonctions liÃ©es au scÃ©nario : 
+// - permet d'associer dynamiquement un script scÃ©naritique Ã  un personnage
 // - ...
 class TGameScenario
 {   //--------------------------------------------------- Attributs de la classe
-	std::map<int, int> mPersoScript;	// Association n°Personnage / n°Script
-	std::vector<int> vLevelMemory;		// Contient la mémoire "interne" d'un niveau
-	std::vector<int> vGameMemory;		// Contient la mémoire "interne" du monde
+	std::map<int, int> mPersoScript;	// Association nÂ°Personnage / nÂ°Script
+	std::vector<int> vLevelMemory;		// Contient la mÃ©moire "interne" d'un niveau
+	std::vector<int> vGameMemory;		// Contient la mÃ©moire "interne" du monde
   
-	//---------------------------------------------------- Méthodes de la classe
+	//---------------------------------------------------- MÃ©thodes de la classe
   private:
-	//--- Fonctions liées à mPersoScript ---
-	void AddPersoWithScript(int perso, int script);	// Ajoute un couple à mPersoScript
+	//--- Fonctions liÃ©es Ã  mPersoScript ---
+	void AddPersoWithScript(int perso, int script);	// Ajoute un couple Ã  mPersoScript
 	void ErasePersoWithScript(int perso);			// Supprime la paire du dictionnaire
 	bool ExistPersoWithScript(int perso);			// Indique si le personnage existe ds mPersoScript
 	
   public:
-	TGameScenario();					// Constructeur par défaut
+	TGameScenario();					// Constructeur par dÃ©faut
 	~TGameScenario();					// Destructeur
 
-	//--- Fonctions liées à mPersoScript ---
-	int GetNumScriptOfPerso(int perso);				// Renvoi le n° de script associé au personnage (ou -1 si y'en a pas)
+	//--- Fonctions liÃ©es Ã  mPersoScript ---
+	int GetNumScriptOfPerso(int perso);				// Renvoi le nÂ° de script associÃ© au personnage (ou -1 si y'en a pas)
 	
-	//--- Fonctions intervenant sur la Mémoire du Level ---
-  	bool isInLevelMemory(int memo);		// Indique si 'memo' fait parti de la mémoire interne du niveau
-    void AddLevelMemory(int memo);		// Rajoute un élément de mémoire
-    void DelLevelMemory(int memo);		// Perte de mémoire	
+	//--- Fonctions intervenant sur la MÃ©moire du Level ---
+  	bool isInLevelMemory(int memo);		// Indique si 'memo' fait parti de la mÃ©moire interne du niveau
+    void AddLevelMemory(int memo);		// Rajoute un Ã©lÃ©ment de mÃ©moire
+    void DelLevelMemory(int memo);		// Perte de mÃ©moire	
 };
 ////////////////////////////// FIN de TGAMESCENARIO ////////////////////////////
 

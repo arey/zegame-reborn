@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "MPServer.cpp" : Serveur Multi-player sous DirectPlay				  //
+//  UnitÃ© "MPServer.cpp" : Serveur Multi-player sous DirectPlay				  //
 //                                                                            //
 //	Description :															  //
 //                                                                            //

@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "PixelFormat.h"													  //	                                                                            //
+//  UnitÃ© "PixelFormat.h"													  //	                                                                            //
 //	Description : Recense des informations sur les differents formats d'un	  //
 //                pixel : 8,1624 ou 32 bits									  //
 //                                                                            //

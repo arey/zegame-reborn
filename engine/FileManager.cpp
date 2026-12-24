@@ -1,7 +1,7 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "FileManager.cpp"													  //	                                                                            //
-//	Description : Gère des fichiers virtuels présent dans un gros fichiers ou //
-//                dans en mémoire.											  //
+//  UnitÃ© "FileManager.cpp"													  //	                                                                            //
+//	Description : GÃ¨re des fichiers virtuels prÃ©sent dans un gros fichiers ou //
+//                dans en mÃ©moire.											  //
 //                                                                            //
 //  Copyright (C) 1999 Antoine Rey    antoine.rey@insa-lyon.fr                //
 //                                    elric@i-france.com	                  //
@@ -24,7 +24,7 @@ TFileManager *FileManager = NULL;	// Manager des fichiers du jeu
 // Classe TFILEMANAGER                                                        //
 ////////////////////////////////////////////////////////////////////////////////
 
-//=== Constructeur par défaut ================================================//
+//=== Constructeur par dÃ©faut ================================================//
 TFileManager::TFileManager()
 {	iLookPreference = FILEMANAGER_SEARCH_NONE;
 }
@@ -37,20 +37,20 @@ TFileManager::~TFileManager()
 	{	delete vPakFiles[i];
 	}
 	vPakFiles.clear();	
-	// On vide le bibliothèque des fichiers virtuels
+	// On vide le bibliothÃ¨que des fichiers virtuels
 	mVirtualFiles.clear();
 }
 //----------------------------------------------------------------------------//
 
 //=== Ajout d'un .pak au manager =============================================//
 bool TFileManager::AddPakFile(char* name)
-{	// Ouvre un .pak et l'ajoute à la liste
+{	// Ouvre un .pak et l'ajoute Ã  la liste
 	TPakFile *pakFile = new TPakFile(); 
 	vPakFiles.push_back(pakFile);
 	bool crdu = pakFile->OpenPakFile(name);
 	if (!crdu) return false;
 
-	// Ajoute les infos contenues dans ce .pak à la liste
+	// Ajoute les infos contenues dans ce .pak Ã  la liste
 	AnsiString sName; 
 	sVirtualFile virtualFile;
 	int indice = vPakFiles.size() - 1;
@@ -78,7 +78,7 @@ bool TFileManager::AddPakFile(char* name)
 }
 //----------------------------------------------------------------------------//
 
-//=== Initialise le gestionnaire de fichiers à partir d'un .ini ==============//
+//=== Initialise le gestionnaire de fichiers Ã  partir d'un .ini ==============//
 int TFileManager::InitManager(char *iniName)
 {	int nbPakFile = 0;
 	char pakName[512];
@@ -86,11 +86,11 @@ int TFileManager::InitManager(char *iniName)
 	char zgpNumber[16];
 	int end;
 
-	// Récupère les fichiers .zgp à charger dans le FileManager
+	// RÃ©cupÃ¨re les fichiers .zgp Ã  charger dans le FileManager
 	int loop=0;
 	TINILib	ini(iniName);
 	do
-	{	// Récupère le nom du .zgp suivant
+	{	// RÃ©cupÃ¨re le nom du .zgp suivant
 		strcpy(sectionName, "ZgpFile");
 		itoa(nbPakFile+1, zgpNumber, 10);
 		strcat(sectionName, zgpNumber);		
@@ -102,7 +102,7 @@ int TFileManager::InitManager(char *iniName)
 		}
 	} while (end>0);
 	
-	// Recherche par où commencer à choisir lorsqu'on cherche un fichier
+	// Recherche par oÃ¹ commencer Ã  choisir lorsqu'on cherche un fichier
 	ini.GetStringProfile("PakFile", "Search", sectionName);
 	if (strcmp(sectionName, "PAK") == 0)
 	{	iLookPreference = FILEMANAGER_SEARCH_PAK;
@@ -130,13 +130,13 @@ int TFileManager::GetLookPreference()
 //----------------------------------------------------------------------------//
 
 //=== Recherche si le fichier 'name' se trouve dans un des .pak ==============//
-// Renvoi 0 si il n'y est pas, 1 si il est sur disk et 2 si il est en mémoire
+// Renvoi 0 si il n'y est pas, 1 si il est sur disk et 2 si il est en mÃ©moire
 int TFileManager::IsInPakFiles(char* name)
 {	std::map<AnsiString, sVirtualFile>::iterator iter;
 	AnsiString minName = name;
 	minName.MakeLower();
 	iter = mVirtualFiles.find(minName);
-	if (iter == mVirtualFiles.end()) return 0;	// Pas trouvé
+	if (iter == mVirtualFiles.end()) return 0;	// Pas trouvÃ©
 	return (*iter).second.iFileType;
 }
 //----------------------------------------------------------------------------//

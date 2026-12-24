@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "PhysicObjectManager.cpp" : implemenation de la classe du meme nom  //
+//  UnitÃ© "PhysicObjectManager.cpp" : implemenation de la classe du meme nom  //
 //                                                                            //
 //	Description :  Cette classe est un singleton qui manage les differents    //
 //				   effets pre-programmes ds ZeGame pour un joystick a retour  //
@@ -13,9 +13,9 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 #include "ZeNain.h"					//--- Special for Visual C++ 6 MFC ---
-#include "consts.h"					// Constantes globales à tout le projet
-#include "PersoLib.h"				// Personnages et modèles de persos du jeu
-#include "ImDecors2.h"				// Modelisation des differents décors du jeu
+#include "consts.h"					// Constantes globales Ã  tout le projet
+#include "PersoLib.h"				// Personnages et modÃ¨les de persos du jeu
+#include "ImDecors2.h"				// Modelisation des differents dÃ©cors du jeu
 #include "AnimAll.h"				// Librairie de lecture/compilation des animations et de leurs transitions
 #pragma hdrstop
 #include "ForceFeedbackEffect.h"				// Classe parente a tout effet pour joy a retour de force

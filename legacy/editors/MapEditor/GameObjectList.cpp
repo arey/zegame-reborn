@@ -1,8 +1,8 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "GameObject.cpp" : implémentation de la classe GameObjectList       //
+//  UnitÃ© "GameObject.cpp" : implÃ©mentation de la classe GameObjectList       //
 //                                                                            //
 //	Description :  Liste de tous les objets du jeu (GameObject), que ce soit  //
-//				   les personnages, les décors ou des objets.				  //	
+//				   les personnages, les dÃ©cors ou des objets.				  //	
 //                                                                            //
 //  Copyright (C) 1999 Antoine Rey    arey@insa-lyon.fr                       //
 //                                    antrey@club-internet.fr                 //
@@ -27,7 +27,7 @@ GameObjectList	*GOList = NULL;	// Instance unique de la classe dans tout le jeu
 // Classe GAMEOBJECTLIST                                                      //
 ////////////////////////////////////////////////////////////////////////////////
 
-//=== Constructeur par défaut ================================================//
+//=== Constructeur par dÃ©faut ================================================//
 GameObjectList::GameObjectList()
 {	
 	iUnknowPersosNextID = START_ID_ANY_PERSOS;
@@ -40,7 +40,7 @@ GameObjectList::~GameObjectList()
 {	
 	// Supprime tous les GameObject de la liste et vide le dico
 	for (iter = mGameObjects.begin(); iter != mGameObjects.end(); iter++)
-    {	// [ACF] les GameObject sont déjà supprimés lorsque l'on vide les listes de Décors et de Persos
+    {	// [ACF] les GameObject sont dÃ©jÃ  supprimÃ©s lorsque l'on vide les listes de DÃ©cors et de Persos
 		// delete (*iter).second;
     }
 	mGameObjects.clear();
@@ -48,13 +48,13 @@ GameObjectList::~GameObjectList()
 //----------------------------------------------------------------------------//
 
 
-//=== Ajout à la liste d'un objet ============================================//
-// Rmq : on ne vérifie pas si l'objet existe déjà dans la liste
+//=== Ajout Ã  la liste d'un objet ============================================//
+// Rmq : on ne vÃ©rifie pas si l'objet existe dÃ©jÃ  dans la liste
 void GameObjectList::AddGameObject(GameObject* gameObject)
 {	int actualID = gameObject->GetID();
 
-	// Vérifie si l'ID du GameObject a été donné et en attribue un si l'on 
-	// a affaire à un objet/décors/perso n'en n'ayant pas de fixé
+	// VÃ©rifie si l'ID du GameObject a Ã©tÃ© donnÃ© et en attribue un si l'on 
+	// a affaire Ã  un objet/dÃ©cors/perso n'en n'ayant pas de fixÃ©
 	if ((actualID == 0) && (gameObject->GetObjectStyle() == GAMEOBJECT_ANY))
 	{	switch (gameObject->GetObjectType())
 		{	case GAMEOBJECT_PERSO  : actualID = iUnknowPersosNextID++; break;
@@ -64,10 +64,10 @@ void GameObjectList::AddGameObject(GameObject* gameObject)
 		gameObject->SetAnyID(actualID);
 	}
 
-	#ifdef DEBUG	// On vérifie si l'objet n'existe déjà pas
+	#ifdef DEBUG	// On vÃ©rifie si l'objet n'existe dÃ©jÃ  pas
 	if (IsGameObject(actualID)) _asm int 3;
 	#endif
-	// Insère le GameObject dans le dico
+	// InsÃ¨re le GameObject dans le dico
 	mGameObjects.insert(std::make_pair(actualID, gameObject));
 }
 //----------------------------------------------------------------------------//
@@ -75,24 +75,24 @@ void GameObjectList::AddGameObject(GameObject* gameObject)
 //=== Indique si l'objet existe dans la liste ================================//
 bool GameObjectList::IsGameObject(int id)
 {	iter = mGameObjects.find(id);
-    return (iter != mGameObjects.end());	// vrai si la clé a été trouvée
+    return (iter != mGameObjects.end());	// vrai si la clÃ© a Ã©tÃ© trouvÃ©e
 }
 //----------------------------------------------------------------------------//
 
-//=== Renvoie un ptr sur le GameObject ayant ce n° d'ID ======================//
+//=== Renvoie un ptr sur le GameObject ayant ce nÂ° d'ID ======================//
 GameObject* GameObjectList::GetGameObject(int id)
 {	
-	#ifdef DEBUG	// On vérifie si l'objet existe bien
+	#ifdef DEBUG	// On vÃ©rifie si l'objet existe bien
 	if (!IsGameObject(id)) _asm int 3;
 	#endif
 	return mGameObjects[id];
 }
 //----------------------------------------------------------------------------//
 
-//=== Supprime le GameObject n°id ============================================//
+//=== Supprime le GameObject nÂ°id ============================================//
 bool GameObjectList::DelGameObject(int id)
 {	
-	// Récupère un itérateur sur ce GameObject
+	// RÃ©cupÃ¨re un itÃ©rateur sur ce GameObject
 	iter = mGameObjects.find(id);
 	if (iter == mGameObjects.end()) return false;
 	
@@ -104,21 +104,21 @@ bool GameObjectList::DelGameObject(int id)
 }
 //----------------------------------------------------------------------------//
 
-//=== Gestion des scripts scénaritiques de chaque GameObject =================//
+//=== Gestion des scripts scÃ©naritiques de chaque GameObject =================//
 void GameObjectList::ScenarioManager()
 {
 	// Pour chaque GameObject du jeu
 	for (iter = mGameObjects.begin(); iter != mGameObjects.end(); iter++)
 	{	if ((*iter).second != NULL)
 		{
-			// - Traite les nouveaux évènements venant d'arriver
+			// - Traite les nouveaux Ã©vÃ¨nements venant d'arriver
 			(*iter).second->EventManager();
-			// - Traite ensuite les scripts en cours d'exécution
+			// - Traite ensuite les scripts en cours d'exÃ©cution
 			(*iter).second->ScriptsManager();
 		}
 	}
 
-	// Efface réellement les objets
+	// Efface rÃ©ellement les objets
 	for (unsigned int i=0 ; i < vGO2Delete.size() ; i++)
 	{	DelGameObject(vGO2Delete[i]);	
 	}
@@ -127,7 +127,7 @@ void GameObjectList::ScenarioManager()
 }
 //----------------------------------------------------------------------------//
 
-//=== Rajoute un GameObject à la liste de ceux devant être bientôt effacés ===//
+//=== Rajoute un GameObject Ã  la liste de ceux devant Ãªtre bientÃ´t effacÃ©s ===//
 void GameObjectList::PrepareToDelete(int id)
 {	vGO2Delete.push_back(id);
 	mGameObjects[id] = NULL;	// [A CONFIRMER]

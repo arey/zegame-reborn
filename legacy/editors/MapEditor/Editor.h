@@ -13,7 +13,7 @@
 //---------------------------------------------------------------------------
 class TEditeur : public TForm
 {
-__published:	// Composants gérés par l'EDI
+__published:	// Composants gÃ©rÃ©s par l'EDI
 	
 	TMainMenu *EditorMenu;
 	TMenuItem *Fichiers1;
@@ -53,8 +53,8 @@ __published:	// Composants gérés par l'EDI
         void __fastcall MenuPathFindingClick(TObject *Sender);
         void __fastcall FormCreate(TObject *Sender);
 	void __fastcall FormClose(TObject *Sender, TCloseAction &Action);
-private:	// Déclarations de l'utilisateur
-public:		// Déclarations de l'utilisateur
+private:	// DÃ©clarations de l'utilisateur
+public:		// DÃ©clarations de l'utilisateur
 	__fastcall TEditeur(TComponent* Owner);
 
     bool levelLoaded;        // Vrai lorsqu'un niveau est charge
@@ -64,8 +64,8 @@ extern TEditeur *Editeur;
 extern AnsiString CheminEditor;
 
 extern int ConfigType;								// type de config visuelles
-extern TColor ConfigBoxColor;							// couleur des boîtes de textes
-extern TColor ConfigBoxColor2;							// couleur des boîtes de textes
+extern TColor ConfigBoxColor;							// couleur des boÃ®tes de textes
+extern TColor ConfigBoxColor2;							// couleur des boÃ®tes de textes
 
 
 //---------------------------------------------------------------------------

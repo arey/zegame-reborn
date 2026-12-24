@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité  "DSWave.h" : Permet de lire un .wav								  //				
+//  UnitÃ©  "DSWave.h" : Permet de lire un .wav								  //				
 //						Cette clase derive de la classe abstraite TDSoundFile //  
 //                                                                            //  
 //  Copyright (C) 1998 Antoine Rey    antoine.rey@insa-lyon.fr                //
@@ -32,21 +32,21 @@ class TDSWave : public TDSSoundFile
 {// ----------------------------------------------------------------- Attributs
 	MMCKINFO                    mckInfoData;			// Chunk info 
 	MMCKINFO					mckInfoParent;			// Parent chunk info
-	int							iDataWavSize;			// Taille des données du .wav à lire
+	int							iDataWavSize;			// Taille des donnÃ©es du .wav Ã  lire
 
  // ----------------------------------------------------------------- Methodes
   public:
-	TDSWave();							// Constructeur par défaut
+	TDSWave();							// Constructeur par dÃ©faut
 	virtual ~TDSWave();					// Destructeur
 
 	// Lit une partie du fichier sonore dans le buffer audio
-	bool readSoundFile(DWORD dwBytes1,		// Nb d'octets à lire
+	bool readSoundFile(DWORD dwBytes1,		// Nb d'octets Ã  lire
 					   BYTE *lpvPtr1,		// Destination data audio memory  
 					   UINT *cbBytesRead);	// Actual bytes read
 
 	bool closeSoundFile();				// Ferme le fichier sonore
 
-	bool Open(char* soundPathName,  char* name = NULL);	// Ouvre un fichier wav et se prépare à le lire
+	bool Open(char* soundPathName,  char* name = NULL);	// Ouvre un fichier wav et se prÃ©pare Ã  le lire
 };
 ////////////////////////////// Fin de TDSWAVE /////////////////////////////////
 

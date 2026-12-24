@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "ScenarioObject.h" : interface de la classe ScenarioObject          //
+//  UnitÃ© "ScenarioObject.h" : interface de la classe ScenarioObject          //
 //                                                                            //
 //	Description :  Heritant du comportement d'un GameObject, cet object va	  //
 //				   plus particulierement intervenir dans la gestion de scripts//
@@ -25,10 +25,10 @@
 ////////////////////////////////////////////////////////////////////////////////
 // Classe SCENARIOOBJECT													  //
 class ScenarioObject : public GameObject
-{ // --------------------------------------------------------- Attributs priivés
+{ // --------------------------------------------------------- Attributs priivÃ©s
   protected:
 	
-	// -------------------------------------------------------- Méthodes publiques
+	// -------------------------------------------------------- MÃ©thodes publiques
   public:
 	//--- Constructeurs & Destructeurs ---
 	ScenarioObject(int id = START_ID_ANY_SCENARIO);	// Constructeur par defaut

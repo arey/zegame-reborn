@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "PhysicProjectileObject.cpp": implementation de  PhysicProjectileObject //
+//  UnitÃ© "PhysicProjectileObject.cpp": implementation de  PhysicProjectileObject //
 //                                                                            //
 //	Description :  Modelisation physique d'un projectile quelconque			  //
 //				   fleche, lance, pierre, balle, missile ...				  //

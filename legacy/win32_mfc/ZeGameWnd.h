@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "ZeGameWndH.h": Classe gérant la fenêtre principale du jeu dérivant //
+//  UnitÃ© "ZeGameWndH.h": Classe gÃ©rant la fenÃªtre principale du jeu dÃ©rivant //
 //						  de la classe MFC CWnd								  //																			  
 //																			  //		
 //  Copyright (C) 1998 Antoine Rey    antoine.rey@insa-lyon.fr                //
@@ -20,7 +20,7 @@ class ZeGameWnd : public CWnd
 {
 	//--------------------------------------------------- Attributs de la classe
 public:
-	bool bWindowActive;	// Indique si c'est cette fenêtre qui détient le focus
+	bool bWindowActive;	// Indique si c'est cette fenÃªtre qui dÃ©tient le focus
 	
 	//--------------------------------------------------------------- Operations
 public:
@@ -30,9 +30,9 @@ public:
 	virtual LRESULT WindowProc(UINT message, WPARAM wParam, LPARAM lParam);
 	//}}AFX_VIRTUAL
 
-	//---------------------------------------------------- Méthodes de la classe
+	//---------------------------------------------------- MÃ©thodes de la classe
 public:
-	ZeGameWnd();				// Constructeur par défaut
+	ZeGameWnd();				// Constructeur par dÃ©faut
 	virtual ~ZeGameWnd();		// Destructeur
 
 	//------------------------------------------ Generated message map functions
@@ -44,7 +44,7 @@ protected:
 };
 
 
-// Unique instance de la fenêtre principale du jeu
+// Unique instance de la fenÃªtre principale du jeu
 extern ZeGameWnd *ZeGameWindow;	
 
 /////////////////////////////////////////////////////////////////////////////

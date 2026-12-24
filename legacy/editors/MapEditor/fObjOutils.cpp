@@ -7,8 +7,8 @@
 #include "Animall.h"
 #pragma hdrstop
 #include "editor.h"
-#include "ScnScript.h"		// Librairie de gestion des scénaris
-#include "fIDOutils.h"		// Fenêtre de sélection d'ID
+#include "ScnScript.h"		// Librairie de gestion des scÃ©naris
+#include "fIDOutils.h"		// FenÃªtre de sÃ©lection d'ID
 #include "fObjOutils.h"		// Son Header
 
 //---------------------------------------------------------------------------
@@ -20,13 +20,13 @@ __fastcall TObjOutils::TObjOutils(TComponent* Owner)
 {
     Top = 211; Left = 664;
     Width = 350; Height = 480;
-    WindowState = wsNormal; 		// par défaut
-    DOLib = new DecorsObjetLib;     // Crée la Lib
-    DOSelect = new DecorsObjet;		// Crée l'objet sélectionné
+    WindowState = wsNormal; 		// par dÃ©faut
+    DOLib = new DecorsObjetLib;     // CrÃ©e la Lib
+    DOSelect = new DecorsObjet;		// CrÃ©e l'objet sÃ©lectionnÃ©
 }
 //---------------------------------------------------------------------------
 
-//== Sélectionne un trapèze ds l'image passé en param. =======================//
+//== SÃ©lectionne un trapÃ¨ze ds l'image passÃ© en param. =======================//
 void SelectTrapeze(TImage *Imag, int x, int y, int Coul)
 {
 	POINT p; p.x = x; p.y = y;
@@ -47,17 +47,17 @@ void SelectTrapeze(TImage *Imag, int x, int y, int Coul)
     p.x+=ISO_WIDTH_HALF;  p.y-=ISO_HEIGHT_HALF;
     Imag->Canvas->LineTo(p.x-ISO_WIDTH_HALF, p.y-ISO_HEIGHT_HALF);
 
-    // retour à la normale
+    // retour Ã  la normale
     Imag->Canvas->Pen->Mode = pmCopy;
     Imag->Canvas->Pen->Width = 1;
 };
 //----------------------------------------------------------------------------//
 
-//== Upgrade l'affichage de la fiche lorsqu'un nouvel objet est sélectionné ==//
+//== Upgrade l'affichage de la fiche lorsqu'un nouvel objet est sÃ©lectionnÃ© ==//
 void __fastcall TObjOutils::UpgradeFicheObj()
 {
     // Remplit les renseignements
-    AnsiString Title =" Objet de Décors :  ";
+    AnsiString Title =" Objet de DÃ©cors :  ";
     Title+=DOSelect->DecTileObj->Nom;
     Caption = Title;		// titre de la fiche
     Numero->Caption = DOSelect->DecTileObj->DecorsNum;
@@ -65,27 +65,27 @@ void __fastcall TObjOutils::UpgradeFicheObj()
     DecorsWidth->Text = DOSelect->DecTileObj->Width;
     NbTrapeze->Caption = DOSelect->DecTileObj->NbTrapeze;
 
-    // Charge l'image dans sa représentation TImage
+    // Charge l'image dans sa reprÃ©sentation TImage
     AnsiString BitmapName = cPathTiles;
     BitmapName+=DOSelect->DecTileObj->TilePath;
     BitmapName+= DOSelect->DecTileObj->Nom;
     BitmapName+=".bmp";
 	DecObjImage->Picture->LoadFromFile(CheminEditor + BitmapName);
-    // Sélectionne les trapèzes
+    // SÃ©lectionne les trapÃ¨zes
     int pX, pY, dX, dY;
     pX = DOSelect->DecTileObj->TrapPrincX;
     pY = DOSelect->DecTileObj->TrapPrincY;
-    for (int i=DOSelect->DecTileObj->NbTrapeze -1 ; i>=0 ; i--)  // ordre décroissant
+    for (int i=DOSelect->DecTileObj->NbTrapeze -1 ; i>=0 ; i--)  // ordre dÃ©croissant
       {
         if (i==0) SelectTrapeze(DecObjImage, pX, pY, 1);		// Trap. principal
-        else		// Trapèzes secondaires.
+        else		// TrapÃ¨zes secondaires.
           { ViewMap->TransUVtoXY( DOSelect->DecTileObj->TrapezTab[i].TrapU,
            				 DOSelect->DecTileObj->TrapezTab[i].TrapV, &dX, &dY );
             SelectTrapeze(DecObjImage, pX + dX, pY + dY , 2);
           };
       };
 
-    // Affiche l'image redimensionnée à l'écran
+    // Affiche l'image redimensionnÃ©e Ã  l'Ã©cran
     DecObjShow->Picture = DecObjImage->Picture;
 
     // Remplit la ComboBox des Etats Courants
@@ -98,9 +98,9 @@ void __fastcall TObjOutils::UpgradeFicheObj()
        CBEtatCourant->Enabled = true;
     }
 
-    // Affiche les infos du GameObject dont il dérive
+    // Affiche les infos du GameObject dont il dÃ©rive
 	if (DOSelect->GetObjectStyle() == GAMEOBJECT_FIXED)
-    {   // Objet important ayant un n°ID fixé
+    {   // Objet important ayant un nÂ°ID fixÃ©
     	CBGameObjectKnown->Checked = true;
     	int numIDRecup = DOSelect->GetID();
     	GameObjectID->Caption = numIDRecup;
@@ -126,13 +126,13 @@ void __fastcall TObjOutils::UpgradeFicheObj()
 void __fastcall TObjOutils::FormMouseMove(TObject *Sender, TShiftState Shift,
 	int X, int Y)
 {
-	// Regarde si le pointer sort de la fenêtre de représentation du jeu
+	// Regarde si le pointer sort de la fenÃªtre de reprÃ©sentation du jeu
    if  ( (MapView->ScrollHor!=0) || (MapView->ScrollVert!=0))
      {  MapView->ScrollHor = MapView->ScrollVert = 0; };
 }
 //---------------------------------------------------------------------------
 
-//== Ajuste les paramètres de la fiche : couleurs, polices ... ===============//
+//== Ajuste les paramÃ¨tres de la fiche : couleurs, polices ... ===============//
 void __fastcall TObjOutils::FormShow(TObject *Sender)
 {
     Numero->Color    	= ConfigBoxColor;
@@ -143,14 +143,14 @@ void __fastcall TObjOutils::FormShow(TObject *Sender)
 //----------------------------------------------------------------------------//
 
 
-//=== Met à jour les paramètres de l'objt sélectionné ========================//
+//=== Met Ã  jour les paramÃ¨tres de l'objt sÃ©lectionnÃ© ========================//
 void __fastcall TObjOutils::Update()
 {  if (DOSelect!=NULL)
    {  // Etat de l'anim courante
       LabelEtat->Caption = IDAnimation->CleID(DOSelect->peEtat);
-      // N° de l'animation
+      // NÂ° de l'animation
       LabelNumFrame->Caption = DOSelect->peNumSprite;
-      // Met à Jour le CBEtatCourant si nécessaire
+      // Met Ã  Jour le CBEtatCourant si nÃ©cessaire
       if (DOSelect->peChangeAnim)
       { CBEtatCourant->ItemIndex = CBEtatCourant->Items->IndexOf(IDAnimation->CleID(DOSelect->peEtat));
       }                                               
@@ -167,7 +167,7 @@ void __fastcall TObjOutils::CBEtatCourantChange(TObject *Sender)
   DOSelect->peOldEtat = DOSelect->peEtat;
   DOSelect->peEtat = IDAnimation->NumID(CBEtatCourant->Text);
   DOSelect->peFutEtat = DOSelect->peEtat;
-  DOSelect->peNumAnim = DOSelect->getNumAnim();    // Récupère le n° de l'anim
+  DOSelect->peNumAnim = DOSelect->getNumAnim();    // RÃ©cupÃ¨re le nÂ° de l'anim
   DOSelect->peNbSprite = DOSelect->Element->AnimSpriteLib[DOSelect->peNumAnim]->NbSprites;
   DOSelect->peNumSprite = 0;
   if (DOSelect->Element->AnimSpriteLib[DOSelect->peNumAnim]->Type == 0)
@@ -189,7 +189,7 @@ void __fastcall TObjOutils::CBEtatCourantChange(TObject *Sender)
 }
 //----------------------------------------------------------------------------//
 
-//=== Affichage de la boîte de saisie d'un n°ID de GameObject ================//
+//=== Affichage de la boÃ®te de saisie d'un nÂ°ID de GameObject ================//
 void __fastcall TObjOutils::BitBtnChooseGameObjectIDClick(TObject *Sender)
 {	int numIDRecup;
 
@@ -220,7 +220,7 @@ void __fastcall TObjOutils::CBGameObjectKnownClick(TObject *Sender)
 //----------------------------------------------------------------------------//
 
 
-//=== Affichage de la boîte de saisie d'un n°ID de Script ====================//
+//=== Affichage de la boÃ®te de saisie d'un nÂ°ID de Script ====================//
 void __fastcall TObjOutils::BitBtnChooseScriptIDClick(TObject *Sender)
 {	int numIDRecup;
 

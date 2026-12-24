@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité  "SoundLib.h" : Manage all the sound effects of ZeGame by using	  //
+//  UnitÃ©  "SoundLib.h" : Manage all the sound effects of ZeGame by using	  //
 //						  DirectSound.										  //				
 //                                                                            //  
 //  Copyright (C) 2000 Antoine Rey    antoine.rey@insa-lyon.fr                //
@@ -61,7 +61,7 @@ class SoundManager
 
 	// --- Methodes publiques --------------------------------------------------
 	public:
-	  SoundManager(bool sound=true);			// Constructeur par défaut
+	  SoundManager(bool sound=true);			// Constructeur par dÃ©faut
 	  virtual ~SoundManager();					// Destructeur
 	  
 	  void SoundEffectManage();					// S'occupe de jouer les bruitages en cours
@@ -87,11 +87,11 @@ class SoundManager
 };
 ////////////////////////////////////////////////////////////////////////////////
 
-//--- Instance de la classe utilisée par le jeu ---
+//--- Instance de la classe utilisÃ©e par le jeu ---
 extern SoundManager *GameSoundManager;
 
 //------------------------------------------------------------ Fonctions annexes
 void InitPack_SoundManager();				// Initialise l'instance du jeu
-void DisablePack_SoundManager();			// Désalloue tout
+void DisablePack_SoundManager();			// DÃ©salloue tout
 
 #endif	// SoundLibH

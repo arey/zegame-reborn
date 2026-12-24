@@ -28,7 +28,7 @@
 class CZeGameApp : public CWinApp
 {
 public:
-	CZeGameApp();				// Construceur par défaut
+	CZeGameApp();				// Construceur par dÃ©faut
 	virtual ~CZeGameApp();		// Destructeur
 
 // Overrides

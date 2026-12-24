@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "ScnActions_PersosMoveH.h"										  //
+//  UnitÃ© "ScnActions_PersosMoveH.h"										  //
 //                                                                            //
 //	Description : Cette classe derive de la classe TAction et permet de		  //
 //				  deplacer un personnage de l'endroit ou il se trouve		  //
@@ -28,36 +28,36 @@ enum
 };
 
 //---------------------------------------------------------------------- Classes
-class GameObject;		// Classe mère de toues les objets du jeu
+class GameObject;		// Classe mÃ¨re de toues les objets du jeu
 class TScriptManager;	// Structure de suivit des scripts
-class TRunningScript;	// Structure complétée par l'ExecuteAction de la ScriptLine 
+class TRunningScript;	// Structure complÃ©tÃ©e par l'ExecuteAction de la ScriptLine 
 
 
 // TACTION_PERSOS_MOVE /////////////////////////////////////////////////////////
 // Fait avancer un personnage en											  //	
 //  - soit au point (fPosX,fPosY) de la map,								  //
-//	- soit d'un déplacement de (fDepX,fDepY) à partir de sa position courante //
+//	- soit d'un dÃ©placement de (fDepX,fDepY) Ã  partir de sa position courante //
 
 class TAction_PersosMove : public TAction
-{	int iPersoID;			// N° du perso à déplacer (0 indique que c'est celui qui a exécuté le script et -1 que c'est celui du RunningScript)
-	int	iMoveType;			// Type de déplacement
+{	int iPersoID;			// NÂ° du perso Ã  dÃ©placer (0 indique que c'est celui qui a exÃ©cutÃ© le script et -1 que c'est celui du RunningScript)
+	int	iMoveType;			// Type de dÃ©placement
 	union
-	{	double	fPosX;		// Coordonnée X où le Perso doit se déplacer
+	{	double	fPosX;		// CoordonnÃ©e X oÃ¹ le Perso doit se dÃ©placer
 		int		iPosU;		//		"	  U			"				"
-		double	fDepX;		// Offset de déplacement en X
+		double	fDepX;		// Offset de dÃ©placement en X
 	};
 	union
-	{	double	fPosY;		// Coordonnée Y où le Perso doit se déplacer
+	{	double	fPosY;		// CoordonnÃ©e Y oÃ¹ le Perso doit se dÃ©placer
 		int		iPosV;		//		"	  V			"				"
-		double	fDepY;		// Offset de déplacement en Y
+		double	fDepY;		// Offset de dÃ©placement en Y
 	};
-	int	iRadius;			// Rayon servant à faire du random
+	int	iRadius;			// Rayon servant Ã  faire du random
 
   public:
   	TAction_PersosMove(int moveType, double posX, double posY, int persoID = 0, int radius=0);  // 1er Constructeur
 	TAction_PersosMove(int moveType, int posU, int posC, int persoID = 0, int radius=0);		// 2nd Constructeur
     ~TAction_PersosMove();											// Destructeur
-    // Change l'état d'animation du décors 
+    // Change l'Ã©tat d'animation du dÃ©cors 
 	void PlayAction(TRunningScript &RunningAction, GameObject *pGO = NULL);
 };
 ///////////////////// Fin de TACTION_PERSOS_MOVE ///////////////////////////////

@@ -12,7 +12,7 @@
 //---------------------------------------------------------------------------
 class TObjOutils : public TForm
 {
-__published:	// Composants gérés par l'EDI
+__published:	// Composants gÃ©rÃ©s par l'EDI
 	TImage *DecObjImage;
 	TImage *DecObjShow;
 	TEdit *DecorsHeight;
@@ -50,10 +50,10 @@ __published:	// Composants gérés par l'EDI
 	void __fastcall BitBtnChooseGameObjectIDClick(TObject *Sender);
 	void __fastcall CBGameObjectKnownClick(TObject *Sender);
 	void __fastcall BitBtnChooseScriptIDClick(TObject *Sender);
-private:	// Déclarations de l'utilisateur
-public:		// Déclarations de l'utilisateur
-	void __fastcall UpgradeFicheObj();	     // permet de rénover la fiche avec un nouvel objet
-        void __fastcall Update();                    // MaJ des paramètres de l'objet sélectionné
+private:	// DÃ©clarations de l'utilisateur
+public:		// DÃ©clarations de l'utilisateur
+	void __fastcall UpgradeFicheObj();	     // permet de rÃ©nover la fiche avec un nouvel objet
+        void __fastcall Update();                    // MaJ des paramÃ¨tres de l'objet sÃ©lectionnÃ©
 	__fastcall TObjOutils(TComponent* Owner);
 };
 //---------------------------------------------------------------------------

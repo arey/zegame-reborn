@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "ScnActions_Sound.cpp" implentation du .h du meme nom				  //
+//  UnitÃ© "ScnActions_Sound.cpp" implentation du .h du meme nom				  //
 //                                                                            //
 //	Description : Les classes de ce fichier derivent toutes de la classe	  //
 //				  TAction et sont liees a la gestion du son et de la musique. //
@@ -15,7 +15,7 @@
 //---------------------------------------------------------------------- Include
 #include "ZeNain.h"         
 #ifndef MICROSOFT
-// Unité principale du projet
+// UnitÃ© principale du projet
 #ifdef MAPEDITOR
 #include "uMapView.h"
 #else
@@ -25,13 +25,13 @@
 #include "GameObject.h"			// Gestion des objets du jeu
 #include "GameObjectList.h"		// Liste des GameObject du jeu
 #pragma hdrstop
-#include "ScnConsts.h"			// Constantes liées à la gestion du scénario
+#include "ScnConsts.h"			// Constantes liÃ©es Ã  la gestion du scÃ©nario
 #include "ScnActions.h"			// Rassemble un certains nombre d'actions elementaires
 #include "ScnScript.h"			// Librairie des Scripts du jeu
 #include "SoundEffect.h"		// Manager des bruitages du jeu
 #include "SoundLib.h"			// Gere les banques de bruitages sonores
-#include "PersoLib.h"           // Définitions, Actions & Etats des personnages
-#include "ImDecors2.h"			// Modelisation des décors
+#include "PersoLib.h"           // DÃ©finitions, Actions & Etats des personnages
+#include "ImDecors2.h"			// Modelisation des dÃ©cors
 #include "RandomType.h"			// Types aleatoires
 #include "ScnActions_Sound.h"	// Header du fichier
 

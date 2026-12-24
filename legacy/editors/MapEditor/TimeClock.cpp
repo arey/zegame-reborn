@@ -1,9 +1,9 @@
 ////////////////////////////////////////////////////////////////////////////////
 // TimeClock.cpp est une librairie regroupant plusieurs classes se chargeant  //
-//				 de gérer le temps, le climat, les conditions météo, les      //
+//				 de gÃ©rer le temps, le climat, les conditions mÃ©tÃ©o, les      //
 //				 saisons, le passage jour/nuit ...							  //
 //                                                                            //
-//	- TClock   : permet d'évaluer le temps écoulé ds le jeu et de synchronier //
+//	- TClock   : permet d'Ã©valuer le temps Ã©coulÃ© ds le jeu et de synchronier //
 //			     l'horloge windows avec celle du jeu.						  //
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -21,12 +21,12 @@
 // Classe TCLOCK	                                                          //
 ////////////////////////////////////////////////////////////////////////////////
 
-//=== Constructeur par défaut ================================================//
+//=== Constructeur par dÃ©faut ================================================//
 TClock::TClock()
-{	dwCurrentGameTime = 0;		// Temps écoulé depuis le début du jeu à 0
+{	dwCurrentGameTime = 0;		// Temps Ã©coulÃ© depuis le dÃ©but du jeu Ã  0
 	dwCurrentWinTime = GetTickCount();
 
-    // Synchronisation des horloges : heure du jeu à zéro <=> heure système
+    // Synchronisation des horloges : heure du jeu Ã  zÃ©ro <=> heure systÃ¨me
 	dwStartClockWin32 = GetTickCount();
     dwStartClockGame  = 0;
 }
@@ -38,7 +38,7 @@ TClock::~TClock()
 }
 //----------------------------------------------------------------------------//
 
-//=== Synchronise l'horloge du jeu avec l'horloge système ====================//
+//=== Synchronise l'horloge du jeu avec l'horloge systÃ¨me ====================//
 void TClock::SynchronizeClock(DWORD currentClockGame)
 {	dwCurrentGameTime = currentClockGame;
 	dwStartClockWin32 = GetTickCount();
@@ -47,9 +47,9 @@ void TClock::SynchronizeClock(DWORD currentClockGame)
 }
 //----------------------------------------------------------------------------//
 
-//=== MaJ de l'horloge du jeu depuis le temps écoulé =========================//
+//=== MaJ de l'horloge du jeu depuis le temps Ã©coulÃ© =========================//
 void TClock::UpdateClock()
-{   // Récupère l'intervalle de temps depuis le dernier update
+{   // RÃ©cupÃ¨re l'intervalle de temps depuis le dernier update
 	DWORD time = GetTickCount();
 	dwDT = time - dwCurrentWinTime;
 
@@ -65,7 +65,7 @@ DWORD TClock::GetTime()
 }
 //----------------------------------------------------------------------------//
 
-//=== Renvoie l'intervalle de temps écoulé entre 2 updates ===================//
+//=== Renvoie l'intervalle de temps Ã©coulÃ© entre 2 updates ===================//
 DWORD TClock::GetDT()
 {	return dwDT;
 }
@@ -76,10 +76,10 @@ DWORD TClock::GetDT()
 // Classe TGAMEHISTORY                                                        //
 ////////////////////////////////////////////////////////////////////////////////
 
-//--- Instance de la classe utilisée par le jeu ---
+//--- Instance de la classe utilisÃ©e par le jeu ---
 TGameHistory *GameHistory = NULL;
 
-//=== Constructeur par défaut ================================================//
+//=== Constructeur par dÃ©faut ================================================//
 TGameHistory::TGameHistory()
 {
 }
@@ -104,13 +104,13 @@ DWORD TGameHistory::GetTime()
 }
 //----------------------------------------------------------------------------//
 
-//=== Renvoie l'intervalle de temps écoulé entre 2 updates ===================//
+//=== Renvoie l'intervalle de temps Ã©coulÃ© entre 2 updates ===================//
 DWORD TGameHistory::GetDT()
 {	return Clock.GetDT();
 }
 //----------------------------------------------------------------------------//
 
-//=== Synchronise l'horloge du jeu avec l'horloge système ====================//
+//=== Synchronise l'horloge du jeu avec l'horloge systÃ¨me ====================//
 void TGameHistory::SynchronizeClockAfterPause()
 {	Clock.SynchronizeClock(Clock.GetTime());
 }
@@ -127,21 +127,21 @@ void InitPack_GameHistory(bool load)
 	GameHistory = new TGameHistory;
 
     if (!load) return;
-    // On charge les paramètres climatiques, saisonniers, ... à partir de la
+    // On charge les paramÃ¨tres climatiques, saisonniers, ... Ã  partir de la
     // sauvegarde du joueur
     // ...
     // ...
 }
 //----------------------------------------------------------------------------//
 
-//=== Libération de GameHistory ==============================================//
+//=== LibÃ©ration de GameHistory ==============================================//
 void DisablePack_GameHistory()
 {	if (GameHistory != NULL) delete GameHistory;
 	GameHistory = NULL;
 }
 //----------------------------------------------------------------------------//
 
-//=== MaJ de GameHistory à chaque frame ======================================//
+//=== MaJ de GameHistory Ã  chaque frame ======================================//
 void UpdatePack_GameHistory()
 {	if (GameHistory == NULL) return;
 	GameHistory->Update();

@@ -1,20 +1,20 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité	: ZeGameMain.cpp												  //
-//	Rôle	: Fonctions principales du jeu : initialisations, fermetures ...  //	 
+//  UnitÃ©	: ZeGameMain.cpp												  //
+//	RÃ´le	: Fonctions principales du jeu : initialisations, fermetures ...  //	 
 ////////////////////////////////////////////////////////////////////////////////
 
 
 // --------------------------------------------------------------------- include
-#include "ZeNain.h"				// Fichier commun à tout le projet
+#include "ZeNain.h"				// Fichier commun Ã  tout le projet
 #include "consts.h"				// Constantes globales au projet
 #include "DDLib.h"              // Fonctions DirectDraw
 #include "D3DLib.h"             // Fonctions Direct3D
-#include "DDLibAsm.h"           // Fonctions DirectDraw écrites en assembleur
+#include "DDLibAsm.h"           // Fonctions DirectDraw Ã©crites en assembleur
 #include "DILib.h"              // Librairie maison DirectInput
 #include "DSLib.h"				// Librairie maison DirectSound	
-#include "GestFile.h"           // Vérifie et Charge les fichiers nécessaires
+#include "GestFile.h"           // VÃ©rifie et Charge les fichiers nÃ©cessaires
 #include "Animall.h"            // Relit les *.ina
-#include "PersoLib.h"           // Définitions, Actions & Etats des personnages
+#include "PersoLib.h"           // DÃ©finitions, Actions & Etats des personnages
 #include "GameDebug.h"			// Debugger maison
 #include "SpritesLib.h"			// Gestion des sprites "classiques"
 #include "IDMap.h"     	        // Gestion des identificateurs du jeu
@@ -22,28 +22,28 @@
 #include "MapLib.h"				// Structure d'une carte
 #include "FPath.h"              // Algo de recherche de chemin (Path Finding)
 #include "TimeClock.h"			// Gestion de l'horloge du jeu
-#include "ScnScript.h"			// Gestion des scripts scénarisés
+#include "ScnScript.h"			// Gestion des scripts scÃ©narisÃ©s
 #include "GameObjectList.h"		// Liste de tous les GameObject du jeu
-#include "ScnEvents.h"			// Gestionnaire d'évènements
+#include "ScnEvents.h"			// Gestionnaire d'Ã©vÃ¨nements
 #include "MemLib.h"				// Lib. regroupant divers canaux de communication entre modules
-#include "FileManager.h"		// Lib. de gestion du fichier général
-#include "ImageFile.h"			// Différents formats d'images
-#include "FileVirtual.h"		// Fichiers virtuels (dans un .pak, en mémoire ou tout simplement sur le disk)
+#include "FileManager.h"		// Lib. de gestion du fichier gÃ©nÃ©ral
+#include "ImageFile.h"			// DiffÃ©rents formats d'images
+#include "FileVirtual.h"		// Fichiers virtuels (dans un .pak, en mÃ©moire ou tout simplement sur le disk)
 #include "ImageUtil.h"			// Routines maison pour charger les bitmaps dans des surfaces DirectDraw
 #include "INILib.h"				// Lib. de gestion des fichiers .ini 
 #include "ZoneManager.h"		// Gestionnaire des Zones au sol
-#include "ScnGame.h"			// Fonctionnalités liées au scénario
+#include "ScnGame.h"			// FonctionnalitÃ©s liÃ©es au scÃ©nario
 #include "SoundLib.h"			// Manager des bruitages du jeu
 #include "SoundEffect.h"		// Designe le bruitage approprie suivant la situation
 #include "ScenarioManager.h"	// Gere les GameObjects lies au Scenario proprement dit du jeu
-#include "fBeginDlg.h"			// Boîte de dialogue du démarrage	
+#include "fBeginDlg.h"			// BoÃ®te de dialogue du dÃ©marrage	
 #include "PhysicObjectManager.h"// Manage les differents objets du jeu et leurs proprietes physiques
 #include "ForceFeedbackEffectManager.h"	// Rassemble tous les effets pour joystick a retour de force
 #include "MPSession.h"			// Couche multi-joueur (serveur+joueur) de ZeGame
 #include "MPMonitor.h"			// Affichage des informations liees au jeu multi-joueurs
 #pragma hdrstop
-#include <direct.h>				// Manipulations de répertoires
-#include "ZeGameWnd.h"			// Classe de la fenêtre du jeu
+#include <direct.h>				// Manipulations de rÃ©pertoires
+#include "ZeGameWnd.h"			// Classe de la fenÃªtre du jeu
 #include "ZeGame.h"				// Header du fichier principal du projet
 #include "ZeGameMain.h"			// Header du fichier
 
@@ -54,25 +54,25 @@ static char THIS_FILE[]=__FILE__;
 #define new DEBUG_NEW
 #endif
 
-#define MAX_CHAR		   256				// Nb max de car. ds une chaîne
+#define MAX_CHAR		   256				// Nb max de car. ds une chaÃ®ne
 #define TIMER_FRAMERATE		51				// ID du timer calculant le nb d'images/sec.
 
 // -------------------------------------------------------------------- variables
-LPVOID pMemApplication = NULL;				// Adresse mémoire réservée
-const int MemAppliReserved = 64000000;      // Réserve 64Mo de mémoire
+LPVOID pMemApplication = NULL;				// Adresse mÃ©moire rÃ©servÃ©e
+const int MemAppliReserved = 64000000;      // RÃ©serve 64Mo de mÃ©moire
 BOOL	AJOUT_PNJ  = TRUE;					// Ajoute 2 Ogres autonomes au level
-BOOL	DEMO_TOURNANTE = FALSE;				// Le Héro devient un PNJ et se ballade sur la carte
-ePeriodeMode PERIODE_MODE = PERIODE_JOUR;	// Gestion du passage du jour à la nuit
+BOOL	DEMO_TOURNANTE = FALSE;				// Le HÃ©ro devient un PNJ et se ballade sur la carte
+ePeriodeMode PERIODE_MODE = PERIODE_JOUR;	// Gestion du passage du jour Ã  la nuit
 BOOL FFlippingEnabled;
 BOOL Animating;
 
-char	FrameRate[20];						// Chaîne indiquant le frame-razte actuel
-int		FrameCount = 0;		  				// A chaque fois qu'une image apparaît, ce compteur incrémente
+char	FrameRate[20];						// ChaÃ®ne indiquant le frame-razte actuel
+int		FrameCount = 0;		  				// A chaque fois qu'une image apparaÃ®t, ce compteur incrÃ©mente
 int		FrameDelay = 2000;					// temps (en ms) entre 2 prises de Frame Rate
 
 
 
-// --------------------------------------------- fonctions implémentées plus loin
+// --------------------------------------------- fonctions implÃ©mentÃ©es plus loin
 void CALLBACK FrameRateTimerProc(HWND hwnd, UINT uMsg, UINT idEvent, DWORD dwTime);
 
 
@@ -82,10 +82,10 @@ void CALLBACK FrameRateTimerProc(HWND hwnd, UINT uMsg, UINT idEvent, DWORD dwTim
 
 //=== fonction Main() du jeu ==================================================//
 void MainZeGame()
-{	// Initialisations au démarrage du jeu : chargement de librairies, directdraw ...
+{	// Initialisations au dÃ©marrage du jeu : chargement de librairies, directdraw ...
 	InitPack_StartGame();
 
-	// Chargement du niveau sélectionné
+	// Chargement du niveau sÃ©lectionnÃ©
 	InitPack_StartLevel();
 
 	// Let's Go
@@ -95,7 +95,7 @@ void MainZeGame()
 
 //=== Quitte proprement le jeu ================================================//
 void CloseZeGame()
-{	// On arrête de faire tourner le jeu
+{	// On arrÃªte de faire tourner le jeu
 	bGameActive = false;
 	
 	// Ferme le niveau en cours
@@ -106,12 +106,12 @@ void CloseZeGame()
 }
 //-----------------------------------------------------------------------------//
 
-//=== Initialisations au démarrage du jeu =====================================//
+//=== Initialisations au dÃ©marrage du jeu =====================================//
 void InitPack_StartGame()
 {	
 	// Mode Pause
 	Animating = FALSE;
-	// Récupère le Handle de la fenêtre principale de l'appli
+	// RÃ©cupÃ¨re le Handle de la fenÃªtre principale de l'appli
 	#ifdef CBUILDER
 	hWndApplication = WindowGame->Handle;
 	#elif VISUALC
@@ -121,14 +121,14 @@ void InitPack_StartGame()
 	// Ouverture du fichier global au jeu
 	InitGame_FileManager();
 	
-	// Récupère le chemin où se trouve l'exécutable du jeu
+	// RÃ©cupÃ¨re le chemin oÃ¹ se trouve l'exÃ©cutable du jeu
 	char pathExec[MAX_CHAR];
 	_getcwd(pathExec, MAX_CHAR);
 	strcat(pathExec, "\\");
 	CheminApplication = pathExec;
 
-	// Tiens compte des paramètres souhaités par le joueur et obtenus
-	// à partir de la boîte de dialogue du démarrage
+	// Tiens compte des paramÃ¨tres souhaitÃ©s par le joueur et obtenus
+	// Ã  partir de la boÃ®te de dialogue du dÃ©marrage
     SCREEN_WIDTH   = CFG_SCREEN_WIDTH;
     SCREEN_HEIGHT  = CFG_SCREEN_HEIGHT;
     SCREEN_BITS    = CFG_SCREEN_BITS;
@@ -136,7 +136,7 @@ void InitPack_StartGame()
     PERIODE_MODE   = CFG_PERIODE_MODE;
     DEMO_TOURNANTE = CFG_DEMO_TOURNANTE;
 
-	// Initialisation du générateur de nombres aléatoires
+	// Initialisation du gÃ©nÃ©rateur de nombres alÃ©atoires
 	srand( (unsigned) time(NULL) );
 
 	// Mise en route le Debugger maison
@@ -145,7 +145,7 @@ void InitPack_StartGame()
 	// Init COM so we can use CoCreateInstance
     CoInitializeEx( NULL, COINIT_MULTITHREADED );
 	
-	//--- Chargement des bibliothèques d'ID ---
+	//--- Chargement des bibliothÃ¨ques d'ID ---
 	#ifdef NEW_FILE_MANAGER
 	AnsiString tempGamePath = CheminApplication; CheminApplication = "";
 	#endif
@@ -166,14 +166,14 @@ void InitPack_StartGame()
     // 1.e] Charge les ID d'animation
     IDAnimation = new std::IDMap;
     IDAnimation->LireFileID(CheminApplication+cIDAnimationFilename);
-    // 1.f] Charge les ID des objets animés
+    // 1.f] Charge les ID des objets animÃ©s
     IDObjets = new std::IDMap;
     IDObjets->LireFileID(CheminApplication+cIDObjetsFilename);
-    // 1.g] Identificateurs des différents TILES
+    // 1.g] Identificateurs des diffÃ©rents TILES
     if (IDTiles!=NULL) { delete (IDTiles); IDTiles=NULL; };
     IDTiles = new std::IDMap;
     IDTiles->LireFileID(CheminApplication+cIDTilesFilename);
-	// 1.h] Identificateurs des Mémoires des GameObjects
+	// 1.h] Identificateurs des MÃ©moires des GameObjects
 	if (IDMemory!=NULL) { delete (IDMemory); IDMemory=NULL; };
     IDMemory = new std::IDMap;
     IDMemory->LireFileID(CheminApplication+cIDMemoryFilename);
@@ -204,7 +204,7 @@ void InitPack_StartGame()
 	DS->LoadBitmap("loading.bmp");
 	DS->FlipSurfaces();
 	
-	//--- Installe les effets spéciaux ---
+	//--- Installe les effets spÃ©ciaux ---
     D3D_SE = new TD3DSpecialEffect(); // sur le P166 : 0x90000020 et dur le PII : 0x60000060
     D3D_SE->CreateFilter(0x60000060, 0x0, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, D3DS->pD3DDevice);
     D3D_SE->SetState(TD3DSpecialEffect::HOUR_DAY);
@@ -220,15 +220,15 @@ void InitPack_StartGame()
 	InitGame_MPSession();			// Intialise le module massivement multi-joueur
 	InitGame_MPMonitor();			// Initialise le Moniteur multi-joueurs
 
-	//--- Création d'une horloge calculant toutes les FrameDelay ms le nb d'images/sec ---
+	//--- CrÃ©ation d'une horloge calculant toutes les FrameDelay ms le nb d'images/sec ---
 	SetTimer(hWndApplication, NULL, FrameDelay, FrameRateTimerProc);
 }
 //-----------------------------------------------------------------------------//
 
-//=== Initialisations au démarrage d'un niveau du jeu =========================//
+//=== Initialisations au dÃ©marrage d'un niveau du jeu =========================//
 void InitPack_StartLevel()
 {	
-	//--- Initialise les fonctionnalités liées au Scénario du jeu ---
+	//--- Initialise les fonctionnalitÃ©s liÃ©es au ScÃ©nario du jeu ---
 	InitGame_GameScenario();
 	
 	//--- Init de la liste de tous les GameObject du Jeu ---
@@ -237,14 +237,14 @@ void InitPack_StartLevel()
 	//--- Liste officielle de la gestion des frames du niveau ---
 	SFL = new SpriteFrameList(); 
 	
-	//--- Création puis chargement de la banque de sprites ne faisant ni partie des objets, ni des persos ---
+	//--- CrÃ©ation puis chargement de la banque de sprites ne faisant ni partie des objets, ni des persos ---
 	STGL = new SpriteTileGameLib();	
     STGL->LoadFileSpriteIna("AllSprites");
 
-	//--- Charge les frames contenant les sprites des persos : ogre + héro ---
+	//--- Charge les frames contenant les sprites des persos : ogre + hÃ©ro ---
 	LoadFrames();	
 
-	//--- Ajoute ds le niveau le Héro (autonome si c'est la démo tournante) ---
+	//--- Ajoute ds le niveau le HÃ©ro (autonome si c'est la dÃ©mo tournante) ---
     if (DEMO_TOURNANTE)
     { Hero = new PersoPNJ(HERO1);
     } else
@@ -258,7 +258,7 @@ void InitPack_StartLevel()
 	if (AJOUT_PNJ)
     { Personnage *pnj = new PersoPNJ(OGRE1);
       pnj->SetPosition(6,7);
-	  pnj->SetScriptID(14);		// Assigne le script "OgreKiSeBallade" à cet ogre
+	  pnj->SetScriptID(14);		// Assigne le script "OgreKiSeBallade" Ã  cet ogre
       LGP.AddPerso(pnj);
 	  GOList->AddGameObject(pnj);
 	  pnj = new PersoPNJ(OGRE1);
@@ -274,12 +274,12 @@ void InitPack_StartLevel()
 	{	Hero->SetCoords(32,36);
 	}
 
-	//--- Charge les données de la carte du niveau ---
+	//--- Charge les donnÃ©es de la carte du niveau ---
     LoadMapNiveau(MapNiveau, CheminApplication + cPathLevels + LevelName);
     ViewMap->OldScreenX = ViewMap->ScreenX = Hero->peX - ViewMap->ScreenViewX/2;
     ViewMap->OldScreenY = ViewMap->ScreenY = Hero->peY - ViewMap->ScreenViewY/2;
 
-	//--- Initialise l'algo de Recherche de chemin pour ce niveau là ---
+	//--- Initialise l'algo de Recherche de chemin pour ce niveau lÃ  ---
     TMap *pMap = MapNiveau->PrincEtage->LayerDecors;
     // Rmq : Pour le Layer du Sol, on aurait pu prendre pMap = Etage->LayerSols;
     MapInitRechercheChemin(*pMap);
@@ -296,20 +296,20 @@ void InitPack_StartLevel()
 	//--- Initialise la gestion du Scenario du jeu ---
 	InitGame_ScenarioManager();
 	
-	//--- Démarre la gestion du Timer/Flipping ---
+	//--- DÃ©marre la gestion du Timer/Flipping ---
     FlipRefresh = new TRefresh();
     if (REFRESH_MODE == REFRESH_FIXED) FlipRefresh->RefreshFixed = TRUE;
     FlipRefresh->NewFps(REFRESH_FPS);	// ch'tits calculs
 
-	//--- Démarre l'horloge ---
+	//--- DÃ©marre l'horloge ---
     InitPack_GameHistory();	
 }
 //-----------------------------------------------------------------------------//
 
-//=== Désallocations avant de quitter l'application ===========================//
+//=== DÃ©sallocations avant de quitter l'application ===========================//
 void ClosePack_EndGame()
 {	
-	//--- Libération de l'horloge calculant le nb d'images/sec ---
+	//--- LibÃ©ration de l'horloge calculant le nb d'images/sec ---
 	KillTimer(hWndApplication, TIMER_FRAMERATE);
 
 	
@@ -323,24 +323,24 @@ void ClosePack_EndGame()
 	DisablePack_SoundEffectManager();
 	DisablePack_SoundManager();	
 	
-	//--- Supprime le gestionnaire d'Effets Spéciaux ---
+	//--- Supprime le gestionnaire d'Effets SpÃ©ciaux ---
 	delete D3D_SE; D3D_SE = NULL;	
 	
-	//--- Désallocation des librairies DirectX ---
+	//--- DÃ©sallocation des librairies DirectX ---
 	// a] DirectSound
 	CloseGame_DirectSound();
 	// b] Gestion du clavier/joypad/souris par DirectInput
 	delete DI; DI = NULL;
-	// c] Objet directX principal gérant DirectDraw/Direct3D
+	// c] Objet directX principal gÃ©rant DirectDraw/Direct3D
 	delete D3DS; D3DS = NULL;	
 
 	CloseGame_GameScriptList();			// Fermeture des scripts du jeu
 	CloseGame_PhysicObjectManager();	// Referme proprement le manager du Scenarios
 	
-	//--- Désallocation des bibliothèques d'ID ---
-	// a] Identificateurs des différents TILES
+	//--- DÃ©sallocation des bibliothÃ¨ques d'ID ---
+	// a] Identificateurs des diffÃ©rents TILES
     delete IDTiles;	IDTiles = NULL;
-	// b] ID des objets animés
+	// b] ID des objets animÃ©s
     delete IDObjets; IDObjets = NULL;
 	// c] ID des animations
 	delete IDAnimation; IDAnimation = NULL;
@@ -352,14 +352,14 @@ void ClosePack_EndGame()
 	delete IDBmpFrame; IDBmpFrame = NULL;
 	// g]  ID des membres du corps humain
 	delete IDMembres; IDMembres = NULL;
-	// h] ID des Mémoires des GameObjects
+	// h] ID des MÃ©moires des GameObjects
 	delete IDMemory;  IDMemory=NULL;
 	// i] ID des zones au sol
 	delete IDMapZones;	IDMapZones = NULL;
 	// j] ID des bruitages du jeu
 	delete IDSoundEffect;	IDSoundEffect = NULL;
     
-	// Libération du Debugger maison
+	// LibÃ©ration du Debugger maison
 	delete ZeGameDebug; ZeGameDebug = NULL;
 
 	// Fermeture du fichier global au jeu
@@ -367,10 +367,10 @@ void ClosePack_EndGame()
 }
 //-----------------------------------------------------------------------------//
 
-//=== Désallocations lors de la fin d'un niveau ===============================//
+//=== DÃ©sallocations lors de la fin d'un niveau ===============================//
 void ClosePack_EndLevel()
 {	
-	//--- Met fin à l'horloge ---
+	//--- Met fin Ã  l'horloge ---
     DisablePack_GameHistory();
 	
 	//--- Supprime le Timer/Flipping ---
@@ -391,13 +391,13 @@ void ClosePack_EndLevel()
 	//--- Supprime le gestionnaire de pathfinding ---
 	MapCloseRechercheChemin();
 	
-	//--- Décharge le niveau ---
+	//--- DÃ©charge le niveau ---
 	UnLoadMapNiveau(MapNiveau);
 
 	//--- Supprime tous les PNJ du niveau ---
 	LGP.Vide();
 
-	//--- Décharge les modèles de persos ---
+	//--- DÃ©charge les modÃ¨les de persos ---
 	GestFile_UnloadFrames();
 
 	//--- On vide la liste des sprites ne faisant en particulier ni partie des objets, ni des persos ---
@@ -409,7 +409,7 @@ void ClosePack_EndLevel()
 	//--- On vide la liste de tous les GameObject du Jeu ---
 	CloseGame_GameObjectList();
 
-	//--- Désaloue toutes fonctionnalités liées au Scénario du jeu ---
+	//--- DÃ©saloue toutes fonctionnalitÃ©s liÃ©es au ScÃ©nario du jeu ---
 	CloseGame_GameScenario();
 }
 //-----------------------------------------------------------------------------//
@@ -420,7 +420,7 @@ void MainLoop()
 	//--- Lecture et analyse du clavier ---
 	DI->AnalyseKeys();
     SpecialKeys();
-	if (!bGameActive) return;	// Si le joueur a quitté
+	if (!bGameActive) return;	// Si le joueur a quittÃ©
 
 	// MaJ des SoundBuffer de la carte audio
 	DSMuzikLib->MuzikManage();				// Musiques
@@ -428,7 +428,7 @@ void MainLoop()
 
 	if (bGamePause) return;		// Pause : pas la peine d'aller plus loin !
 
-    // MaJ de l'heure du jeu, des conditions climatiques, saisonnières ...
+    // MaJ de l'heure du jeu, des conditions climatiques, saisonniÃ¨res ...
     UpdatePack_GameHistory();
 
 	// MaJ du gestionnaire des zones au sol
@@ -437,10 +437,10 @@ void MainLoop()
 	// MaJ du Scenario du Jeu
 	g_ScenarioManager.update();
 
-	// Gestionnaire des scripts scénaritiques de chaque GameObject
+	// Gestionnaire des scripts scÃ©naritiques de chaque GameObject
 	GOList->ScenarioManager();
 
-    //--- MaJ du Héros ---
+    //--- MaJ du HÃ©ros ---
 	if (bPerso) 
 	{	Hero->Update(); 
 	} else 
@@ -450,15 +450,15 @@ void MainLoop()
     //--- MaJ de tous les personnages nons joueurs ---
 	LGP.Update();
 
-	//--- MaJ des objets animés ---
+	//--- MaJ des objets animÃ©s ---
     DOLib->Update();
 
-    //--- Calcul de ce qui se trouve ds le champs de vision de la caméra ---
+    //--- Calcul de ce qui se trouve ds le champs de vision de la camÃ©ra ---
 	ViewMap->Upgrade();
 	ViewMap->AfficheViewCamera();
 	if (NIGHT_FILTER) NightFilter();	// Filtre de nuit
 
-    //--- Effets spéciaux ---
+    //--- Effets spÃ©ciaux ---
     if (PERIODE_MODE == PERIODE_JOUR_NUIT)
     { D3D_SE->UpdateSE();
       D3DS->InitRenderScene3D();
@@ -471,16 +471,16 @@ void MainLoop()
     {	DS->pDDSBack->TextSurf(20,10,0xFF00,FrameRate);
     }
     
-	FrameCount++;	// une frame de plus affichée
+	FrameCount++;	// une frame de plus affichÃ©e
 
     //--- Aide graphique ---
-	if (FONCTION_HELP) AfficheHelp();                     // Affichage de l'aide si activée
-    if (FONCTION_DEBUG_HERO)  DEBUGPANEL_PERSO(Hero);     // Affichage du panneau de debuggage si activé
+	if (FONCTION_HELP) AfficheHelp();                     // Affichage de l'aide si activÃ©e
+    if (FONCTION_DEBUG_HERO)  DEBUGPANEL_PERSO(Hero);     // Affichage du panneau de debuggage si activÃ©
 
 	// Affiche des infos textutelles liees au jeu multi-joueur
 	g_pMPMonitor->Update();
 
-    //--- Si le nb de fps est limité, on attend ---
+    //--- Si le nb de fps est limitÃ©, on attend ---
     if (FlipRefresh->RefreshFixed == TRUE)
       while (!FlipRefresh->FlipFrame()) {  };
 
@@ -506,7 +506,7 @@ void MainLoop()
 }
 //-----------------------------------------------------------------------------//
 
-//=== Etude des touches spéciales =============================================//
+//=== Etude des touches spÃ©ciales =============================================//
 void SpecialKeys()
 {
     if (Key_ESCAPE) 
@@ -527,7 +527,7 @@ void SpecialKeys()
 	}
 
 	if ((Key_LALT) && (Key_ENTER==1))
-	{	// Permutation de mode écran : FullScreen <-> Windowed-mode
+	{	// Permutation de mode Ã©cran : FullScreen <-> Windowed-mode
 		#ifdef VISUALC
 		PostMessage(hWndApplication, WM_TOGGLEFULLSCREEN, 0, 0);
 		return;
@@ -540,13 +540,13 @@ void SpecialKeys()
 		if (!bPerso) { Hero->peX = Ogre->peX; Hero->peY = Ogre->peY; }
         else if (Ogre!=NULL)  { Ogre->peX = Hero->peX; Ogre->peY = Hero->peY; };
     	bPerso=!bPerso;
-        ViewMap->NewCamera = true;   // Repositionne la caméra sur le personnage
+        ViewMap->NewCamera = true;   // Repositionne la camÃ©ra sur le personnage
 		#endif // DEBUG
        };
     if (Key_F2==1) FRAME_RATE = !FRAME_RATE;             // Affichage des frames rate
     if (Key_F1==1)  FONCTION_HELP = !FONCTION_HELP;	  // Affichage de l'aide
     if (Key_F3==1)										 // chgt de mode de rafraichissement
-      if (REFRESH_MODE == REFRESH_FIXED)   // fixé
+      if (REFRESH_MODE == REFRESH_FIXED)   // fixÃ©
          { REFRESH_MODE = REFRESH_MAX;
            FlipRefresh->RefreshFixed = FALSE;
          }
@@ -554,7 +554,7 @@ void SpecialKeys()
 		{  REFRESH_MODE = REFRESH_FIXED;
            FlipRefresh->RefreshFixed = TRUE;
          }
-    if (Key_F4==1)										// Affichage des layers modifié
+    if (Key_F4==1)										// Affichage des layers modifiÃ©
        switch (AFFICH_MODE)
         {
           case (LAYER_ALL)    : AFFICH_MODE = LAYER_SOL;    break;
@@ -562,8 +562,8 @@ void SpecialKeys()
           case (LAYER_DECORS) : AFFICH_MODE = LAYER_ALL;    break;
         };
     
-	#ifdef DEBUG	// Bloqué dans la release
-	if (Key_F5==1)										// Affichage différent du sol
+	#ifdef DEBUG	// BloquÃ© dans la release
+	if (Key_F5==1)										// Affichage diffÃ©rent du sol
        switch (BLIT_MODE)
         {
           case (RECALCULE)	     : BLIT_MODE = DOUBLE_BUFFERING_SM; break;
@@ -573,7 +573,7 @@ void SpecialKeys()
     ViewMap->BlitMode = BLIT_MODE;
 	#endif
 
-	#ifdef DEBUG	// Bloqué dans la release
+	#ifdef DEBUG	// BloquÃ© dans la release
 	if (Key_F6==1)
        switch (COLLIDE_MODE)
        {  case (COLLIDE_PIXEL) : COLLIDE_MODE = COLLIDE_ZONE;  break;
@@ -601,7 +601,7 @@ void SpecialKeys()
     if (Key_F12 == EVENTKEY_APPUYE) FONCTION_DEBUG_HERO = !FONCTION_DEBUG_HERO;       // Panneau de debuggage
 
     bool GamaChange = false;
-    if (Key_BACKSPACE) { DS->RedCoeff = DS->GreenCoeff = DS->BlueCoeff = 1.0; GamaChange = true; } // Réinitialise le tout
+    if (Key_BACKSPACE) { DS->RedCoeff = DS->GreenCoeff = DS->BlueCoeff = 1.0; GamaChange = true; } // RÃ©initialise le tout
     if (Key_INSERT) { DS->RedCoeff -= 0.01; GamaChange = true; };
     if (Key_DELETE) { DS->RedCoeff += 0.01; GamaChange = true; };
     if (Key_PAGEUP)   { DS->GreenCoeff -= 0.01; GamaChange = true; };
@@ -623,36 +623,36 @@ void SpecialKeys()
 
     // Change d'arme
     if (Key_1)
-    {   if (bPerso) { // Désalloue la mémoire utilisée par l'ancienne arme
+    {   if (bPerso) { // DÃ©salloue la mÃ©moire utilisÃ©e par l'ancienne arme
                       Hero->ModelePerso->DesallocateObjetBmp(Hero->ArmeEnMain);
                       // Charge les bmp concernant la nouvelle arme
                       Hero->ModelePerso->AllocateObjetBmp(NOWEAPON);
                       Hero->ArmeEnMain = NOWEAPON; }
-        else        { // Désalloue la mémoire utilisée par l'ancienne arme
+        else        { // DÃ©salloue la mÃ©moire utilisÃ©e par l'ancienne arme
                       Ogre->ModelePerso->DesallocateObjetBmp(Ogre->ArmeEnMain);
                       // Charge les bmp concernant la nouvelle arme
                       Ogre->ModelePerso->AllocateObjetBmp(NOWEAPON);
                       Ogre->ArmeEnMain = NOWEAPON; }
     } else
     if (Key_2)
-    {   if (bPerso) { // Désalloue la mémoire utilisée par l'ancienne arme
+    {   if (bPerso) { // DÃ©salloue la mÃ©moire utilisÃ©e par l'ancienne arme
                       Hero->ModelePerso->DesallocateObjetBmp(Hero->ArmeEnMain);
                       // Charge les bmp concernant la nouvelle arme
                       Hero->ModelePerso->AllocateObjetBmp(EPEE1);
                       Hero->ArmeEnMain = EPEE1; }
-        else        { // Désalloue la mémoire utilisée par l'ancienne arme
+        else        { // DÃ©salloue la mÃ©moire utilisÃ©e par l'ancienne arme
                       Ogre->ModelePerso->DesallocateObjetBmp(Ogre->ArmeEnMain);
                       // Charge les bmp concernant la nouvelle arme
                       Ogre->ModelePerso->AllocateObjetBmp(EPEE1);
                       Ogre->ArmeEnMain = EPEE1; }
     } else
 	if (Key_3)
-    {   if (bPerso) { // Désalloue la mémoire utilisée par l'ancienne arme
+    {   if (bPerso) { // DÃ©salloue la mÃ©moire utilisÃ©e par l'ancienne arme
                       Hero->ModelePerso->DesallocateObjetBmp(Hero->ArmeEnMain);
                       // Charge les bmp concernant la nouvelle arme
                       Hero->ModelePerso->AllocateObjetBmp(PETOIRE1);
                       Hero->ArmeEnMain = PETOIRE1; }
-        else        { // Désalloue la mémoire utilisée par l'ancienne arme
+        else        { // DÃ©salloue la mÃ©moire utilisÃ©e par l'ancienne arme
                       Ogre->ModelePerso->DesallocateObjetBmp(Ogre->ArmeEnMain);
                       // Charge les bmp concernant la nouvelle arme
                       Ogre->ModelePerso->AllocateObjetBmp(PETOIRE1);
@@ -672,30 +672,30 @@ void AfficheHelp()
 	gcvt( GameHistory->GetTime(), sig, RefreshText);
 	DS->pDDSBack->TextSurf(15, 25, RGB24(200,200,5),RefreshText);
 	#endif
-    DS->pDDSBack->TextSurf(15, 40, RGB24(200,200,5),"F1       active/désactive l'Aide");
+    DS->pDDSBack->TextSurf(15, 40, RGB24(200,200,5),"F1       active/dÃ©sactive l'Aide");
     DS->pDDSBack->TextSurf(15, 60, RGB24(200,200,5),"F2       montre le Frame Rate");
-    DS->pDDSBack->TextSurf(15, 80, RGB24(200,200,5),"F3       change le mode rafraichissement : fixé ou rafale");
+    DS->pDDSBack->TextSurf(15, 80, RGB24(200,200,5),"F3       change le mode rafraichissement : fixÃ© ou rafale");
     DS->pDDSBack->TextSurf(15,100, RGB24(200,200,5),"F4       affichage les layers");
-    DS->pDDSBack->TextSurf(15,120, RGB24(200,200,5),"F5       affichage du sol complet/partiel (bloqué)");
+    DS->pDDSBack->TextSurf(15,120, RGB24(200,200,5),"F5       affichage du sol complet/partiel (bloquÃ©)");
     DS->pDDSBack->TextSurf(15,140, RGB24(200,200,5),"+/-      change le fps");
-    DS->pDDSBack->TextSurf(15,165, RGB24(200,200,5),"ESCAPE   pour sortir de la démo");
+    DS->pDDSBack->TextSurf(15,165, RGB24(200,200,5),"ESCAPE   pour sortir de la dÃ©mo");
     DS->pDDSBack->TextSurf(15,355, RGB24(200,200,5),"Inser, Suppr, Fin ...   changer le Gamma du moniteur");
-    DS->pDDSBack->TextSurf(15,375, RGB24(200,200,5),"F6       change le mode de collisions (bloqué)");
-    DS->pDDSBack->TextSurf(15,395, RGB24(200,200,5),"F7       active/désactive le joypad");
-    DS->pDDSBack->TextSurf(15,415, RGB24(200,200,5),"F8       active/désactive le passage du jour à la nuit");
+    DS->pDDSBack->TextSurf(15,375, RGB24(200,200,5),"F6       change le mode de collisions (bloquÃ©)");
+    DS->pDDSBack->TextSurf(15,395, RGB24(200,200,5),"F7       active/dÃ©sactive le joypad");
+    DS->pDDSBack->TextSurf(15,415, RGB24(200,200,5),"F8       active/dÃ©sactive le passage du jour Ã  la nuit");
 
-    DS->pDDSBack->TextSurf(15,185, RGB24(5,5,200),"<- ->                         de déplacer");
+    DS->pDDSBack->TextSurf(15,185, RGB24(5,5,200),"<- ->                         de dÃ©placer");
     DS->pDDSBack->TextSurf(15,205, RGB24(5,5,200),"Space / Bouton B    utiliser/fouiller un objet");
     DS->pDDSBack->TextSurf(15,225, RGB24(5,5,200),"LCtrl / Bouton A       frapper");
     DS->pDDSBack->TextSurf(15,245, RGB24(5,5,200),"K (kill)                      crever");
     DS->pDDSBack->TextSurf(15,265, RGB24(5,5,200),"LShift / Bouton C     courir");
 	DS->pDDSBack->TextSurf(15,285, RGB24(5,5,200),"W                            sauter");
     DS->pDDSBack->TextSurf(15,305, RGB24(5,5,200),"LAlt / Bouton D        changer d'arme");
-	DS->pDDSBack->TextSurf(15,325, RGB24(5,5,200),"1,2 ou 3                   sélectionner arme");    
+	DS->pDDSBack->TextSurf(15,325, RGB24(5,5,200),"1,2 ou 3                   sÃ©lectionner arme");    
 } 
 //----------------------------------------------------------------------------//
 
-//=== Appelée ttes les FrameDelay ms afin de calculer le frame rate ==========//
+//=== AppelÃ©e ttes les FrameDelay ms afin de calculer le frame rate ==========//
 void CALLBACK FrameRateTimerProc(HWND hwnd, UINT uMsg, UINT idEvent, DWORD dwTime)
 {
 	 // Calcule le nombre de frames par seconde
@@ -706,34 +706,34 @@ void CALLBACK FrameRateTimerProc(HWND hwnd, UINT uMsg, UINT idEvent, DWORD dwTim
 }
 //----------------------------------------------------------------------------//
 
-//=== Changementt de mode vidéo ==============================================//
+//=== Changementt de mode vidÃ©o ==============================================//
 void ToggleFullScreenMode()
 {	
 	bGamePause = true;
 	GamePaused();
 	
-	// Réinitialise le mode-vidéo
+	// RÃ©initialise le mode-vidÃ©o
 	DS->ToggleFullScreenMode();
 
 	// Restaure toutes les surfaces DirectDraw du jeu 
-	// -> crée les surfaces et recharge les bitmaps si il le faut !
+	// -> crÃ©e les surfaces et recharge les bitmaps si il le faut !
 	//  a) de tous les banques de sprites SpriteFrame du jeu
 	SFL->ChangeSpriteFrameVideoMode(&DS->pDD);
-	//	b) de tous les tiles des décors du jeu
+	//	b) de tous les tiles des dÃ©cors du jeu
 	DULib->ChangeTileVideoMode();
-	//	c) des surfaces de pré-calcul des décors au sol
+	//	c) des surfaces de prÃ©-calcul des dÃ©cors au sol
 	SolScroll->ChangeSolScrollVideoMode(DS->Screen_Width, DS->Screen_Height);	
 	ViewMap->ChangeSolScrollVideoMode(DS->Screen_Width, DS->Screen_Height);	
-	//  d) des anims superposées des personnages et des décors
+	//  d) des anims superposÃ©es des personnages et des dÃ©cors
 	ChangeListeCharactersVideoMode();
 	ChangeAnimTileDecorsVideoMode();
 
 	// Changement de device3D de certaines instances
-	//  - à tous les Sprite3DTile déjà alloués
+	//  - Ã  tous les Sprite3DTile dÃ©jÃ  allouÃ©s
 	if (STGL != NULL)
 	{	STGL->ChangeD3DDevice(D3DS->pD3DDevice);
 	}
-	//  - aux effets spéciaux
+	//  - aux effets spÃ©ciaux
 	if (D3D_SE != NULL)
 	{	D3D_SE->SetDevice3D(D3DS->pD3DDevice);
 	}
@@ -748,33 +748,33 @@ void GamePaused()
 {	if (DSMuzikLib != NULL)	DSMuzikLib->SetPause(bGamePause);
 	if (GameSoundManager!=NULL) GameSoundManager->setPause(bGamePause);
 	
-	// Synchronise l'horloge du jeu avec l'horloge système après une pause
+	// Synchronise l'horloge du jeu avec l'horloge systÃ¨me aprÃ¨s une pause
 	if ((!bGamePause) && (GameHistory != NULL))
 	{	GameHistory->SynchronizeClockAfterPause();
 	}
 }
 //----------------------------------------------------------------------------//
 
-//=== récupère les paramètres de config ds zegame.ini ========================//
+//=== rÃ©cupÃ¨re les paramÃ¨tres de config ds zegame.ini ========================//
 void InitPak_Ini()
 {	char options[512];
 	
-	// Récupère les fichiers wav d'ambiance musicale
+	// RÃ©cupÃ¨re les fichiers wav d'ambiance musicale
 	TINILib	ini((char*) cIniZeGame);
 	
 	// 1) Ecran en FullScreen oui ou non ?
 	ini.GetStringProfile("Options", "Windowed", options);
 	SCREEN_FULLSCREEN = (strcmp(options,"Yes") != 0);
 
-	// 2) Optimisé Direct3D
+	// 2) OptimisÃ© Direct3D
 	ini.GetStringProfile("Options", "Software3D", options);
 	SCREEN_DIRECT3D = (strcmp(options,"Yes") != 0);
 
-	// 3) Démo jouable ?
+	// 3) DÃ©mo jouable ?
 	ini.GetStringProfile("Options", "Release", options);
 	CFG_GAME_RELEASE = (strcmp(options,"Yes") == 0);
 
-	// 4) résolution du jeu (résolution du jeu par défaut 640x480x16)
+	// 4) rÃ©solution du jeu (rÃ©solution du jeu par dÃ©faut 640x480x16)
 	ini.GetStringProfile("Options", "Resolution", options);
 	if (strcmp(options, "640x480x16") == 0 )		// 640x480x16
 	{	CFG_SCREEN_WIDTH  =  640; CFG_SCREEN_HEIGHT =  480; CFG_SCREEN_BITS = 16; 
@@ -799,7 +799,7 @@ void InitPak_Ini()
 	ini.GetStringProfile("Options", "Setup", options);
 	fBeginDlg::setShow(strcmp(options, "Yes") == 0);
 	
-	// 6) Niveau par défaut a charger au demarrage
+	// 6) Niveau par dÃ©faut a charger au demarrage
 	options[0] = '\0';
 	ini.GetStringProfile("Game", "DefaultLevel", options);
 	LevelName = options;

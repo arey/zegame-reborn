@@ -1,7 +1,7 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité  "D3DLib.h"  : Librarie regroupant diverses fonctions pour Direct3D //
-//                       Immediate Mode rendering créées intialement pour     //
-//                       gérer des effets de transparences et de lumières.    //
+//  UnitÃ©  "D3DLib.h"  : Librarie regroupant diverses fonctions pour Direct3D //
+//                       Immediate Mode rendering crÃ©Ã©es intialement pour     //
+//                       gÃ©rer des effets de transparences et de lumiÃ¨res.    //
 //                                                                            //
 //  Copyright (C) 1998 Antoine Rey    antoine.rey@insa-lyon.fr                //
 //                                    elric@i-france.com                      //
@@ -16,7 +16,7 @@
 #define D3DLibH
 
 #define INITGUID
-#define D3D_OVERLOADS       // Permet de surcharger certains opérateurs et constructeurs Direct3D
+#define D3D_OVERLOADS       // Permet de surcharger certains opÃ©rateurs et constructeurs Direct3D
 
 #include "fPrincipale.h"           // Librairie des fonctions DirectDraw
 #include "D3D.h"                   // Librairie SDK de Direct3D
@@ -26,82 +26,82 @@
 class TD3DScreen : public TDirectScreen
 { public:
     LPDIRECT3D3          pD3D;             // Objet principal IDirect3D
-    LPDIRECT3DDEVICE3    pD3DDevice;       // Device utilisé pour le rendu sur le back buffer
-    LPDIRECT3DVIEWPORT3  pD3DViewport;     // ViewPort déterminant comment la scène 3D va être projetée sur l'écran
-    LPDIRECT3DMATERIAL3	 pD3DMaterial;	   // Propriétés de rendu des textures
+    LPDIRECT3DDEVICE3    pD3DDevice;       // Device utilisÃ© pour le rendu sur le back buffer
+    LPDIRECT3DVIEWPORT3  pD3DViewport;     // ViewPort dÃ©terminant comment la scÃ¨ne 3D va Ãªtre projetÃ©e sur l'Ã©cran
+    LPDIRECT3DMATERIAL3	 pD3DMaterial;	   // PropriÃ©tÃ©s de rendu des textures
     D3DDEVICEDESC devDescHEL, devDescHAL;  // Descriptions des fonctions 3D disponibles ne hardware et software
-    LPD3DRECT            pD3DViewportRect; // Rectangle délimtant le viewport
+    LPD3DRECT            pD3DViewportRect; // Rectangle dÃ©limtant le viewport
 
-    bool supportAlphaBlend;                // Indique si l'alpha-blending est supporté
-    bool supportAlphaTest;                 // Indique si l'alpha-testing est supporté
+    bool supportAlphaBlend;                // Indique si l'alpha-blending est supportÃ©
+    bool supportAlphaTest;                 // Indique si l'alpha-testing est supportÃ©
     bool Hardware3D;                       // Utilise-t-on le hardware de la carte 3D
 
 
    public:
-    TD3DScreen(HWND i_Hand);               // Constructeur réupérant le Handle de la fenêtre
-    void InitD3D();                        // Initialise les objets relatifs à Direct3D
-    void CleanD3D();                       // Désalloue tous les objets dynamiques de cette classe
-    void SearchDevice(DWORD flags);        // Vérifie si il y'a au moins un device présent
+    TD3DScreen(HWND i_Hand);               // Constructeur rÃ©upÃ©rant le Handle de la fenÃªtre
+    void InitD3D();                        // Initialise les objets relatifs Ã  Direct3D
+    void CleanD3D();                       // DÃ©salloue tous les objets dynamiques de cette classe
+    void SearchDevice(DWORD flags);        // VÃ©rifie si il y'a au moins un device prÃ©sent
     LPDIRECT3DDEVICE3 Get3DDevice();       // Renvoie un pointeur sur le device3D de cet objet Direct3D
-    void InitRenderScene3D();              // Fonction à appeler avant de rendre une scène 3D
-    void CloseRenderScene3D();             // A appeler aprés avoir rendu la scène
-    void Set3DRenderState(bool alpha_blending, bool alpha_testing, bool specular);  // Paramétrage du rendu 3D
+    void InitRenderScene3D();              // Fonction Ã  appeler avant de rendre une scÃ¨ne 3D
+    void CloseRenderScene3D();             // A appeler aprÃ©s avoir rendu la scÃ¨ne
+    void Set3DRenderState(bool alpha_blending, bool alpha_testing, bool specular);  // ParamÃ©trage du rendu 3D
     void TraceErrorD3D(HRESULT hErr,int Gravite);      // Traite les erreurs Direct3D
 };
 ////////////////////////////////////////////////////////////////////////////////
 
-// Objet principal gérant une fenêtre Direct3D à l'écran
+// Objet principal gÃ©rant une fenÃªtre Direct3D Ã  l'Ã©cran
 extern TD3DScreen *D3DS;
 
-//=== Appelé lors de l'intialisation, cette fonction vérifie que le device possède un minimum des capacités souhaitées ===
+//=== AppelÃ© lors de l'intialisation, cette fonction vÃ©rifie que le device possÃ¨de un minimum des capacitÃ©s souhaitÃ©es ===
 HRESULT ConfirmDevice_AphaBlending( DDCAPS* pddDriverCaps, D3DDEVICEDESC* pd3dDeviceDesc );
 
 //----------------------------------------------------------------------------//
-// Flags utilisés pour la méthode SearchDevice() de la classe TD3DScreen      //
+// Flags utilisÃ©s pour la mÃ©thode SearchDevice() de la classe TD3DScreen      //
 //----------------------------------------------------------------------------//
 #define D3DLIB_ALPHABLENDING  0x00000001   // Utilisation de Direct3D pour de l'alphablending
 
 // SPRITE3DTILE ////////////////////////////////////////////////////////////////
 // Regroupe, en plus des informations classiques d'un sprite 2D, divers       //
-// paramètres de rendu pour obtenir des effets spéciaux tel l'alpha-blending  //
-// ou des effets de lumières en gouraud-shading.                              //
+// paramÃ¨tres de rendu pour obtenir des effets spÃ©ciaux tel l'alpha-blending  //
+// ou des effets de lumiÃ¨res en gouraud-shading.                              //
 class Sprite3DTile : public SpriteTile
-{    // Coordonnées du sprite dans la texture calculées d'aprés : CoordX + Width & CoordY + Height
+{    // CoordonnÃ©es du sprite dans la texture calculÃ©es d'aprÃ©s : CoordX + Width & CoordY + Height
      float TexU1, TexV1, TexU2, TexV2;
-     // Coordonnées du sprite sur la DDSurface 2D
+     // CoordonnÃ©es du sprite sur la DDSurface 2D
      int ScrX1, ScrY1, ScrX2, ScrY2;
 
-     D3DCOLOR cColor, cSpecular;         // Lumières pour tous les points du sprite
-     D3DTLVERTEX vSpriteVertices[4];     // Les 4 vertices délimitant le sprite pour le rendu de Direct3D
-     LPDIRECT3DDEVICE3 pDevice;          // Pointe vers le device utilisé lors du rendu du sprite 3D
-     LPDIRECT3DTEXTURE2 pTexture;        // Pointe vers la surface utilisée comme texture
+     D3DCOLOR cColor, cSpecular;         // LumiÃ¨res pour tous les points du sprite
+     D3DTLVERTEX vSpriteVertices[4];     // Les 4 vertices dÃ©limitant le sprite pour le rendu de Direct3D
+     LPDIRECT3DDEVICE3 pDevice;          // Pointe vers le device utilisÃ© lors du rendu du sprite 3D
+     LPDIRECT3DTEXTURE2 pTexture;        // Pointe vers la surface utilisÃ©e comme texture
 
-     void RefreshVertices();             // Recalcule le tableau des vertices d'aprés la position du sprite sur l'écran
-     void RefreshPosition();             // Recalcule une partie du tableau des vertices que peut affecter le déplacement d'un sprite
+     void RefreshVertices();             // Recalcule le tableau des vertices d'aprÃ©s la position du sprite sur l'Ã©cran
+     void RefreshPosition();             // Recalcule une partie du tableau des vertices que peut affecter le dÃ©placement d'un sprite
   public:
-     Sprite3DTile();                     // Constructeur par défaut
-     // Rajoute au sprite des informations utiles à son rendu 3D
+     Sprite3DTile();                     // Constructeur par dÃ©faut
+     // Rajoute au sprite des informations utiles Ã  son rendu 3D
      void Create3DSprite(LPDIRECT3DDEVICE3 pDev, D3DCOLOR i_col, D3DCOLOR i_spec, float tu1, float tv1, float tu2, float tv2, DDSurface &pFrame);
-     // Fonctions permettant de positionner le sprite sur l'écran
+     // Fonctions permettant de positionner le sprite sur l'Ã©cran
      void SetScreenCoord(int x, int y);                     // garde ses dimensions
-     void SetScreenCoord(int x1, int y1, int x2, int y2);   // redimensionné pour l'occasion
+     void SetScreenCoord(int x1, int y1, int x2, int y2);   // redimensionnÃ© pour l'occasion
      void SetScreenCoord(int x, int y, float zoom);         // zoom
      // Fonctions permettant de positionner le sprite sur sa texture
      void SetTextureCoord(float u1, float v1, float u2, float v2);
-     // Fonctions permettant de redéfinir les paramètres de couleurs de chacun des points de la texture indépendamment
+     // Fonctions permettant de redÃ©finir les paramÃ¨tres de couleurs de chacun des points de la texture indÃ©pendamment
      void SetVertexColor(int numVertex, D3DCOLOR col, D3DCOLOR spec);
-     // Fonctions affichant le sprite à l'écran
+     // Fonctions affichant le sprite Ã  l'Ã©cran
      void SpriteRender();
      void SpriteRender(int x, int y);
 };
 ////////////////////////////////////////////////////////////////////////////////
 
 // TColRGBA ////////////////////////////////////////////////////////////////////
-// Stock dans des nombres réels les 4 composantes d'une couleur pouvant       //
-// prendre des valeurs de 0 à 1.                                              //
+// Stock dans des nombres rÃ©els les 4 composantes d'une couleur pouvant       //
+// prendre des valeurs de 0 Ã  1.                                              //
 class TColRGBA
 { public:
-    TColRGBA() {}                    // Constructeur par défaut
+    TColRGBA() {}                    // Constructeur par dÃ©faut
     TColRGBA(float i_r, float i_g, float i_b, float i_a = 0)
       { red = i_r; green = i_g; blue = i_b; alpha = i_a; }
     TColRGBA(DWORD dwCol)
@@ -138,40 +138,40 @@ class TColRGBA
 
 
 // TD3DSPECIALEFFECT ///////////////////////////////////////////////////////////
-// Regroupe tout un tas d'effets "spéciaux" utilisant les compétences de      //
+// Regroupe tout un tas d'effets "spÃ©ciaux" utilisant les compÃ©tences de      //
 // Direct3D : effets de nuit, de brouillard, lens flare, ...                  //
 class TD3DSpecialEffect
 { public:
     const enum eHOUR { HOUR_NONE, HOUR_DAY, HOUR_NIGHT, HOUR_FOG };
   private:
     //--- Attributs des filtres : nuit, jour et brouillard ---
-    D3DTLVERTEX vScreenFilter[4];     // Filtre recouvrant une partie de l'écran
+    D3DTLVERTEX vScreenFilter[4];     // Filtre recouvrant une partie de l'Ã©cran
     TColRGBA colNight;                // Couleur du filtre transluent pour simuler la nuit
     TColRGBA colFog;                  //    "          "         "             "   le brouillard
     TColRGBA colDay;                  //    "          "          "            "   le jour
     TColRGBA actualColor;             // Couleur actuelle du filtre
     TColRGBA nextColor;               // Couleur vers laquelle on se dirige
     TColRGBA deltaColor;              // Intervalle de couleur
-    int filX, filY;                   // Position du filtre sur l'écran
+    int filX, filY;                   // Position du filtre sur l'Ã©cran
     int filWidth, filHeight;          // Dimensions du filtre
-    eHOUR seFutHour;                  // Indique la période de la journée vers laquelle on migre
-    eHOUR sePresHour;                 // Indique la période de la journée dans laquelle on se trouve
-    bool transition;                  // Indique si l'on est en train de changer de périodes journalières
+    eHOUR seFutHour;                  // Indique la pÃ©riode de la journÃ©e vers laquelle on migre
+    eHOUR sePresHour;                 // Indique la pÃ©riode de la journÃ©e dans laquelle on se trouve
+    bool transition;                  // Indique si l'on est en train de changer de pÃ©riodes journaliÃ¨res
     LPDIRECT3DDEVICE3 pDevice3D;      // Device 3D vers lequel va s'appliquer le filtre
 
     void RefreshColorFilter();        // Change les couleurs du filtre
   public:
-    TD3DSpecialEffect();              // Constructeur par défaut
+    TD3DSpecialEffect();              // Constructeur par dÃ©faut
     //--- Fonctions des filtres ---
-    void CreateFilter(DWORD night, DWORD fog, int x, int y, int w, int h, LPDIRECT3DDEVICE3 pDev);  // Créé le filtre avec ces paramètres
-    void SetState(eHOUR state);       // Change la période de la journé brusquement
-    void ChangeState(eHOUR state);    // Change de période en fading
+    void CreateFilter(DWORD night, DWORD fog, int x, int y, int w, int h, LPDIRECT3DDEVICE3 pDev);  // CrÃ©Ã© le filtre avec ces paramÃ¨tres
+    void SetState(eHOUR state);       // Change la pÃ©riode de la journÃ© brusquement
+    void ChangeState(eHOUR state);    // Change de pÃ©riode en fading
     void UpdateSE();                  // Update le filtre
-    void RenderFilter(bool backup = false);  // Applique le filtre sur l'écran
+    void RenderFilter(bool backup = false);  // Applique le filtre sur l'Ã©cran
 };
 ////////////////////////////////////////////////////////////////////////////////
 
-// Objet principal gérant les effets spéciaux du jeu
+// Objet principal gÃ©rant les effets spÃ©ciaux du jeu
 extern TD3DSpecialEffect *D3D_SE;
 
 

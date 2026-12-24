@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "ScnActions.cpp" implémentation de la classe TAction 				  //
+//  UnitÃ© "ScnActions.cpp" implÃ©mentation de la classe TAction 				  //
 //                                                                            //
 //	Description :                                                             //
 //                                                                            //
@@ -14,14 +14,14 @@
 //---------------------------------------------------------------------- Include
 #include "ZeNain.h"         
 #ifndef MICROSOFT
-// Unité principale du projet
+// UnitÃ© principale du projet
 #ifdef MAPEDITOR
 #include "uMapView.h"
 #else
 #include "DirectLib.h"
 #endif  // MAPEDITOR
 #endif
-#include "ImDecors2.h"		// Gestion des décors
+#include "ImDecors2.h"		// Gestion des dÃ©cors
 #include "PersoLib.h"		// Gestion des personnages
 #include "GameObject.h"		// Gestion des objets du jeu
 #include "GameObjectList.h"	// Liste des GameObject du jeu
@@ -29,11 +29,11 @@
 #include "MemLib.h"			// Lib. d'outils de communications
 #include "ScnScript.h"		// Librairie des Scripts du jeu
 #include "TimeClock.h"		// Lib. de gestion temporelle du jeu
-#include "WorldSimulation.h"// Paramètrages des lois physiques du monde
+#include "WorldSimulation.h"// ParamÃ¨trages des lois physiques du monde
 #include "Animall.h"		// Lib. d'animations
-#include "ScnGame.h"		// Fonctionnalités liées au scénario
+#include "ScnGame.h"		// FonctionnalitÃ©s liÃ©es au scÃ©nario
 #pragma hdrstop
-#include "ScnConsts.h"		// Constantes liées à la gestion du scénario
+#include "ScnConsts.h"		// Constantes liÃ©es Ã  la gestion du scÃ©nario
 #include "ScnActions.h"		// Rassemble un certains nombre d'actions elementaires
 #include "ScnActions_PersosMove.h"		// Header du fichier
 
@@ -73,7 +73,7 @@ TAction_PersosMove::~TAction_PersosMove()
 {	}
 //----------------------------------------------------------------------------//
 
-//=== Changement de l'état actuel du décors ==================================//
+//=== Changement de l'Ã©tat actuel du dÃ©cors ==================================//
 void TAction_PersosMove::PlayAction(TRunningScript &RunningAction, GameObject *pGO)
 {	TAction::PlayAction(RunningAction);
 
@@ -81,23 +81,23 @@ void TAction_PersosMove::PlayAction(TRunningScript &RunningAction, GameObject *p
 	double destU=0, destV=0;
 	double fNewPosX, fNewPosY;
 	
-	// Détermine si c'est le perso qui a déclenché l'action ou un autre 
-	// qui doit se déplacer
+	// DÃ©termine si c'est le perso qui a dÃ©clenchÃ© l'action ou un autre 
+	// qui doit se dÃ©placer
 	if (iPersoID == 0)
 	{	// Si c'est le perso du script
 		perso = (PersoPNJ*) pGO;
 	} else
-	// Sinon, ca peut être le dernier perso manipulé (créé, déplacer) du script
+	// Sinon, ca peut Ãªtre le dernier perso manipulÃ© (crÃ©Ã©, dÃ©placer) du script
 	if (iPersoID == -1)
 	{	perso = (PersoPNJ*) GOList->GetGameObject(RunningAction.iLastGoID);
 	} else
 	{	perso = (PersoPNJ*) GOList->GetGameObject(iPersoID);
 	}
 	
-	// Récupère les coordonnées (U,V) où il doit se rendre
+	// RÃ©cupÃ¨re les coordonnÃ©es (U,V) oÃ¹ il doit se rendre
 	switch (iMoveType)
 	{	case (ACTION_PERSOSMOVE_DESTINATION_XY) :
-			// Détermine le cas d'un random
+			// DÃ©termine le cas d'un random
 			fNewPosX = fPosX;
 			fNewPosY = fPosY;
 			if (iRadius != 0)
@@ -117,7 +117,7 @@ void TAction_PersosMove::PlayAction(TRunningScript &RunningAction, GameObject *p
 			break;
 	}
 		
-	// Déplace le PNJ
+	// DÃ©place le PNJ
 	perso->MoveTo((int) destU,(int) destV);
 }
 //----------------------------------------------------------------------------//

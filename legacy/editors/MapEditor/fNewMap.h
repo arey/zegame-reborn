@@ -9,7 +9,7 @@
 //---------------------------------------------------------------------------
 class TNewCarte : public TForm
 {
-__published:	// Composants gérés par l'EDI
+__published:	// Composants gÃ©rÃ©s par l'EDI
 	TEdit *MapName;
 	TEdit *MapNumber;
 	TLabel *Label1;
@@ -23,8 +23,8 @@ __published:	// Composants gérés par l'EDI
 	void __fastcall NewMapBtnClick(TObject *Sender);
 	
 	void __fastcall FormShow(TObject *Sender);
-private:	// Déclarations de l'utilisateur
-public:		// Déclarations de l'utilisateur
+private:	// DÃ©clarations de l'utilisateur
+public:		// DÃ©clarations de l'utilisateur
 	__fastcall TNewCarte(TComponent* Owner);
 
     bool bMapCreated;	// Indicate if a map has been created

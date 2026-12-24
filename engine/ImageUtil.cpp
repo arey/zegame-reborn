@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "ImageUtil.cpp"													  //	                                                                            //
+//  UnitÃ© "ImageUtil.cpp"													  //	                                                                            //
 //	Description : Librairie regroupant diverses fonctions de manipulations	  //
 //				  d'images													  //	
 //                                                                            //
@@ -13,9 +13,9 @@
 // --------------------------------------------------------------------- Include
 #pragma warning(disable : 4100)
 
-#include "ColorFormat.h"	// Fonctions de convertion entre les différents formats de couleurs
-#include "ImageFile.h"		// Différents formats d'images
-#include "FileVirtual.h"	// Fichiers virtuels (dans un .pak, en mémoire ou tout simplement sur le disk)
+#include "ColorFormat.h"	// Fonctions de convertion entre les diffÃ©rents formats de couleurs
+#include "ImageFile.h"		// DiffÃ©rents formats d'images
+#include "FileVirtual.h"	// Fichiers virtuels (dans un .pak, en mÃ©moire ou tout simplement sur le disk)
 #include "ImageUtil.h"		// Header du fichier
 
 
@@ -28,12 +28,12 @@ IDirectDrawSurface4*  DDLoadAnyBitmapFromFile(IDirectDraw4 * pdd, TFileVirtual* 
     IDirectDrawSurface4    *pdds  = NULL;
 	TStdImage			   *image = NULL;
 
-	// On essaye de charger un fichier en mémoire
+	// On essaye de charger un fichier en mÃ©moire
 	TImageLoader load;
 	image = load.LoadAnyImage(file);
 	if (image == NULL) return NULL;	
 		
-	// On crée une surface pour cette image
+	// On crÃ©e une surface pour cette image
 	ZeroMemory(&ddsd, sizeof(ddsd));
     ddsd.dwSize = sizeof(ddsd);
     ddsd.dwFlags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH;
@@ -42,7 +42,7 @@ IDirectDrawSurface4*  DDLoadAnyBitmapFromFile(IDirectDraw4 * pdd, TFileVirtual* 
     ddsd.dwHeight = image->GetHeight();
 	if (pdd->CreateSurface(&ddsd, &pdds, NULL) != DD_OK) return NULL;
 	
-	// On copie l'image chargée dans la surface DirectDraw	
+	// On copie l'image chargÃ©e dans la surface DirectDraw	
 	switch (DS->Screen_Bits)
 	{	case 16:
 			switch (image->GetBitPerPix())
@@ -61,8 +61,8 @@ IDirectDrawSurface4*  DDLoadAnyBitmapFromFile(IDirectDraw4 * pdd, TFileVirtual* 
 			return NULL;
 	}
 
-	// On détruit l'image crée et l'on rend la main
-	// delete image; [BUG] ca planté à ce niveau donc je les détruis + haut
+	// On dÃ©truit l'image crÃ©e et l'on rend la main
+	// delete image; [BUG] ca plantÃ© Ã  ce niveau donc je les dÃ©truis + haut
 	return pdds;
 }
 
@@ -76,16 +76,16 @@ IDirectDrawSurface4* DDLoadAnyBitmapFromFile(IDirectDraw4 * pdd, char* name, int
 //----------------------------------------------------------------------------//
 
 
-//=== Recharge une image dans une surface DirectDraw déjà existante ==========//
+//=== Recharge une image dans une surface DirectDraw dÃ©jÃ  existante ==========//
 HRESULT DDReLoadAnyBitmapFromFile(IDirectDrawSurface4 *pdds, TFileVirtual* file)
 {   TStdImage			   *image = NULL;
 	
-	// On essaye de recharger le fichier en mémoire
+	// On essaye de recharger le fichier en mÃ©moire
 	TImageLoader load;
 	image = load.LoadAnyImage(file);
 	if (image == NULL) return -1;	
 
-	// On copie l'image chargée dans la surface DirectDraw	
+	// On copie l'image chargÃ©e dans la surface DirectDraw	
 	switch (DS->Screen_Bits)
 	{	case 16:
 			switch (image->GetBitPerPix())
@@ -97,7 +97,7 @@ HRESULT DDReLoadAnyBitmapFromFile(IDirectDrawSurface4 *pdds, TFileVirtual* file)
 			delete image;
 			return -1;
 	}
-	// On détruit l'image crée et l'on rend la main
+	// On dÃ©truit l'image crÃ©e et l'on rend la main
 	delete image;
     return 0;
 }
@@ -114,7 +114,7 @@ HRESULT DDReLoadAnyBitmapFromFile(IDirectDrawSurface4 *pdds, char* name)
 //============================================================================//
 void CopyImage2Surface16b(TImage8b* image, IDirectDrawSurface4 *surface)
 {	HRESULT hr;
-	// Vérouille les 2 surfaces
+	// VÃ©rouille les 2 surfaces
 	DDSURFACEDESC2 ddsd;
 	ZeroMemory(&ddsd, sizeof(ddsd));
     ddsd.dwSize = sizeof(ddsd);
@@ -142,7 +142,7 @@ void CopyImage2Surface16b(TImage8b* image, IDirectDrawSurface4 *surface)
 //============================================================================//
 void CopyImage2Surface16b(TImage24b* image, IDirectDrawSurface4 *surface)
 {	HRESULT hr;
-	// Vérouille les 2 surfaces
+	// VÃ©rouille les 2 surfaces
 	DDSURFACEDESC2 ddsd;
 	ZeroMemory(&ddsd, sizeof(ddsd));
     ddsd.dwSize = sizeof(ddsd);

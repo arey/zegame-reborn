@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-// Détermine le chemin d'accés à utiliser par l'appelant					  //
+// DÃ©termine le chemin d'accÃ©s Ã  utiliser par l'appelant					  //
 ////////////////////////////////////////////////////////////////////////////////
 
 //---------------------------------------------------------------------------
@@ -20,15 +20,15 @@ __fastcall TFormPath::TFormPath(TComponent* Owner)
 //---------------------------------------------------------------------------
 void __fastcall TFormPath::BitBtnNewRepClick(TObject *Sender)
 {
-    // Création d'un nouveau répertoire
+    // CrÃ©ation d'un nouveau rÃ©pertoire
 	int stat;
     AnsiString chem;
     chem = DirectoryListBox->Directory + '\\' + EditNewRep->Text;
     stat = mkdir(chem.c_str());
     if (stat)
-       MessageBoxA(NULL,"Impossible de créer le répertoire spécifié","Warning !",1);
+       MessageBoxA(NULL,"Impossible de crÃ©er le rÃ©pertoire spÃ©cifiÃ©","Warning !",1);
     else
-    {  // Ca s'est bien passé
+    {  // Ca s'est bien passÃ©
        DirectoryListBox->Directory = chem;
     }
 }

@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "ZoneManager.cpp" : implémentation de la classe ZoneManager		  //
+//  UnitÃ© "ZoneManager.cpp" : implÃ©mentation de la classe ZoneManager		  //
 //                                                                            //
 //	Description : Gestion des zones et de leurs interractions avec les objets //
 //				  du niveau.												  // 
@@ -13,11 +13,11 @@
 
 #include "ZeNain.h"         //--- Special for Visual C++ 6 MFC ---
 #pragma hdrstop
-#include "PersoLib.h"		// Personnages et modèles de persos du jeu
+#include "PersoLib.h"		// Personnages et modÃ¨les de persos du jeu
 #include "PNJLib.h"			// Gestion des PNJ
-#include "MapZone.h"		// Gestion des différents types de zones
+#include "MapZone.h"		// Gestion des diffÃ©rents types de zones
 #include "GameObjectList.h"	// Liste de tous les GameObject du jeu
-#include "ScnEvents.h"		// Gestionnaire d'évènements
+#include "ScnEvents.h"		// Gestionnaire d'Ã©vÃ¨nements
 #include "TimeClock.h"		// Gestion de l'horloge du jeu
 #include "ZoneManager.h"	// Header de la classe
 
@@ -52,7 +52,7 @@ ZoneManager::~ZoneManager()
 }
 //----------------------------------------------------------------------------//
 
-//=== Vérifie si les persos ne se trouvent pas sur une zone ==================//
+//=== VÃ©rifie si les persos ne se trouvent pas sur une zone ==================//
 void ZoneManager::TestPersosOnZones()
 {	Personnage* perso = NULL;
 	MapZone* zone = NULL;
@@ -61,7 +61,7 @@ void ZoneManager::TestPersosOnZones()
 	double x, y;
 	mapMapZones& zones = pLevelZoneList->GetMapZonesMap();
 
-	// Pour chaque personnage, on vérifie si il n'est pas dans une zone de la map
+	// Pour chaque personnage, on vÃ©rifie si il n'est pas dans une zone de la map
 	for (int i=0 ; i < LGP.ListePersos.size() ; i++)
 	{	perso = LGP.ListePersos[i];
 		x = perso->PersoNivX;
@@ -69,13 +69,13 @@ void ZoneManager::TestPersosOnZones()
 		// On scrute toutes les zones	
 		for (iterMapZones iter = zones.begin() ; iter!=zones.end() ; iter++)
 		{	zone = (*iter).second;
-			// Si le perso se trouve dans la zone, on alerte les objets associés à cette zone
+			// Si le perso se trouve dans la zone, on alerte les objets associÃ©s Ã  cette zone
 			if (zone->isPointInZone(x, y))
 			{	for (int j=0 ; j < zone->GetNbJointObject() ; j++)
 				{	go = GOList->GetGameObject(zone->GetObjectID(j));
 					event = TEventsManager::EncodeEvent(
-							EVENTS_STATUS_DIRECT,		// Cet évènement est adressé à chaque GameObject associé à cette zone
-							EVENTS_TYPE_INTERNE,		//  "	  "		 peut être délcenché par le Héro comme par tout autre personnage
+							EVENTS_STATUS_DIRECT,		// Cet Ã©vÃ¨nement est adressÃ© Ã  chaque GameObject associÃ© Ã  cette zone
+							EVENTS_TYPE_INTERNE,		//  "	  "		 peut Ãªtre dÃ©lcenchÃ© par le HÃ©ro comme par tout autre personnage
 							SCN_TRIGGER_PERSO_DSZONE	// Personnage qui se trouve dans telle zone
 							);
 					event->SetInfoEvent(NULL, go);
@@ -91,7 +91,7 @@ void ZoneManager::TestPersosOnZones()
 void ZoneManager::Update()
 {	unsigned int curentTime = GameHistory->GetTime();
 
-	// Vérifie si il est l'heure de vérifier si les persos sont dans telle zone
+	// VÃ©rifie si il est l'heure de vÃ©rifier si les persos sont dans telle zone
 	if ((curentTime - uLastPersosUpdate) > uTimeIntPersosUpdate)
 	{	uLastPersosUpdate = curentTime;
 		TestPersosOnZones();		
@@ -112,7 +112,7 @@ void InitPack_ZoneManager(MapZoneList *zones)
 }
 //----------------------------------------------------------------------------//
 
-//=== Désalloue tout =========================================================//
+//=== DÃ©salloue tout =========================================================//
 void DisablePack_ZoneManager()
 {	delete GameZoneManager;
 	GameZoneManager = NULL;

@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "PhysicObjectManager.h" : interface de la classe PhysicObjectManager//
+//  UnitÃ© "PhysicObjectManager.h" : interface de la classe PhysicObjectManager//
 //                                                                            //
 //	Description :  Cette classe est un singleton qui manage les differents    //
 //				   modeles PhysicObject  et permet d'en creer a la volee	  //
@@ -36,14 +36,14 @@ class PhysicObject;		// Classe modelisant la physique d'un objet
 ////////////////////////////////////////////////////////////////////////////////
 // Classe PHYSICOBJECTMANAGER
 class PhysicObjectManager : public Singleton <PhysicObjectManager>
-{ // ---------------------------------------------------------- Attributs privés
+{ // ---------------------------------------------------------- Attributs privÃ©s
   protected:
 	int m_iPhysicObjectNextID;								// Identificateur a attribuer au prochain PhysicObject qui sera cree
 	std::map<int, PhysicObject*> mTemplatePhysicObjects;	// Librairie de modeles d'objets physiques
 	std::map<std::string, PhysicObject*> mTemplatePhysicObjectsByName;	
 	typedef std::map<int, PhysicObject*>::iterator iterTemplatePhysicObjects;
 
-  // ------------------------------------------------------ Méthodes publiques
+  // ------------------------------------------------------ MÃ©thodes publiques
   public:
 	
 	//--- Constructeurs & Destructeurs ---
@@ -54,7 +54,7 @@ class PhysicObjectManager : public Singleton <PhysicObjectManager>
 	PhysicObject* CreateObject(char* name);	// Cree une instance de cette classe a partir de son nom
 	PhysicObject* CreateObject(int classID);//	 "		   "				"		 "	   "  "	 identifiant
 
-  // -------------------------------------------------------- Méthodes privees
+  // -------------------------------------------------------- MÃ©thodes privees
   protected:
 	int getIDFormClassName(char* name);		// Renvoi l'ID correspondant au nom d'une classe
 	void addTemplate(PhysicObject* pPO);	// Rajoute un modele de PhysicObject

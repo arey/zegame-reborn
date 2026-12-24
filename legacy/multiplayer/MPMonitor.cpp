@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "MPMonitor.cpp" : S'occupe de l'affichage des informations liees	  //
+//  UnitÃ© "MPMonitor.cpp" : S'occupe de l'affichage des informations liees	  //
 //							a la partie multi-joueur de ZeGame				  //
 //                                                                            //
 //	Description :															  //
@@ -12,7 +12,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 #include "ZeNain.h"					//--- Special for Visual C++ 6 MFC ---
-#include "consts.h"					// Constantes globales à tout le projet
+#include "consts.h"					// Constantes globales Ã  tout le projet
 #include "DDLib.h"					// Librairie maison de routines DirectDraw
 #include "TimeClock.h"				// Lib. de gestion temporelle du jeu
 #pragma hdrstop
@@ -155,7 +155,7 @@ void MPMonitor::Update()
 		}
 	}
 
-	// Nom des joueurs ayant quittés la partie
+	// Nom des joueurs ayant quittÃ©s la partie
 	if ((m_iClientConnection == MONITOR_DONE) && (m_iPlayerExit == MONITOR_NONE)
 		&& (m_iClientAlreadyConnected == MONITOR_DONE))
 	{	std::vector<char*> &list = m_pSession->getMPClient()->getExitPlayerInfo();

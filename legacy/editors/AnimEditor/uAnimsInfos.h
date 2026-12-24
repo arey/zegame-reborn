@@ -10,7 +10,7 @@
 //---------------------------------------------------------------------------
 class TAnimsInfos : public TForm
 {
-__published:	// Composants gérés par l'EDI
+__published:	// Composants gÃ©rÃ©s par l'EDI
         TComboBox *CBAnimAssoc;
         TLabel *Label1;
         TLabel *Label2;
@@ -36,12 +36,12 @@ __published:	// Composants gérés par l'EDI
         
         void __fastcall ButtonOkClick(TObject *Sender);
         void __fastcall ButtonNewClick(TObject *Sender);
-private:	// Déclarations de l'utilisateur
-public:		// Déclarations de l'utilisateur
-        bool infosLoaded;      // Indique si les infos son chargées oui ou non
-        int numTileDecors;     // n° du TileDecors à afficher
-        int numAnimTileDecors; // n° de l'anim ki possède ce TileDecors 
-        void RegenScreen();    // Régénère les infos de la fiche
+private:	// DÃ©clarations de l'utilisateur
+public:		// DÃ©clarations de l'utilisateur
+        bool infosLoaded;      // Indique si les infos son chargÃ©es oui ou non
+        int numTileDecors;     // nÂ° du TileDecors Ã  afficher
+        int numAnimTileDecors; // nÂ° de l'anim ki possÃ¨de ce TileDecors 
+        void RegenScreen();    // RÃ©gÃ©nÃ¨re les infos de la fiche
 
 
         __fastcall TAnimsInfos(TComponent* Owner);

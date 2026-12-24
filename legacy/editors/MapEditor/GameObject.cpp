@@ -1,8 +1,8 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "GameObject.cpp" : implémentation de la classe GameObject           //
+//  UnitÃ© "GameObject.cpp" : implÃ©mentation de la classe GameObject           //
 //                                                                            //
-//	Description :  Classe mère de tous les objets du jeu, que ce soit les     //
-//				   personnages, les décors ou des objets.					  //
+//	Description :  Classe mÃ¨re de tous les objets du jeu, que ce soit les     //
+//				   personnages, les dÃ©cors ou des objets.					  //
 //                                                                            //
 //  Copyright (C) 1999 Antoine Rey    arey@insa-lyon.fr                       //
 //                                    antrey@club-internet.fr                 //
@@ -14,7 +14,7 @@
 #include "ZeNain.h"         //--- Special for Visual C++ 6 MFC ---
 #pragma hdrstop
 #include "ScnScript.h"		// Librairie des Scripts du jeu
-#include "ScnEvents.h"		// Gestionnaire des évènements
+#include "ScnEvents.h"		// Gestionnaire des Ã©vÃ¨nements
 #include "GameObject.h"		// Header de la classe
 
 
@@ -24,16 +24,16 @@
 
 //=== Constructeur ===========================================================//
 GameObject::GameObject(int potentialID)
-{	// D'après le n°ID potentiel passé en paramètre, on détermine : 
-	// le type d'objet, l'ID réel et la manière dont il a été attribué
+{	// D'aprÃ¨s le nÂ°ID potentiel passÃ© en paramÃ¨tre, on dÃ©termine : 
+	// le type d'objet, l'ID rÃ©el et la maniÃ¨re dont il a Ã©tÃ© attribuÃ©
 	
-	// Cas du personnage qui n'a pas d'ID déjà défini 
+	// Cas du personnage qui n'a pas d'ID dÃ©jÃ  dÃ©fini 
 	if (potentialID == START_ID_ANY_PERSOS)
 	{	iObjectType  = GAMEOBJECT_PERSO;
 		iObjectStyle = GAMEOBJECT_ANY;
 		iObjectID	 = 0;		
 	} 
-	// Cas du décors qui n'a pas d'ID déjà défini
+	// Cas du dÃ©cors qui n'a pas d'ID dÃ©jÃ  dÃ©fini
 	else
 	if (potentialID == START_ID_ANY_DECORS)
 	{	iObjectType  = GAMEOBJECT_DECORS;
@@ -41,14 +41,14 @@ GameObject::GameObject(int potentialID)
 		iObjectID	 = 0;		
 	} 
 	else
-	// Cas du personnage qui a déjà un ID
+	// Cas du personnage qui a dÃ©jÃ  un ID
 	if ((potentialID >= START_ID_KNOW_PERSOS) && (potentialID <= LAST_ID_KNOW_PERSOS))
 	{	iObjectType  = GAMEOBJECT_PERSO;
 		iObjectID    = potentialID;
 		iObjectStyle = GAMEOBJECT_FIXED;
 	} 
 	else
-	// Cas du décors qui a déjà un ID
+	// Cas du dÃ©cors qui a dÃ©jÃ  un ID
 	if ((potentialID >= START_ID_KNOW_DECORS) && (potentialID <= LAST_ID_KNOW_DECORS))
 	{	iObjectType	 = GAMEOBJECT_DECORS;
 		iObjectID	 = potentialID;
@@ -61,27 +61,27 @@ GameObject::GameObject(int potentialID)
 		iObjectStyle = GAMEOBJECT_UNDEFINED;
 	}
 
-	iScriptID = 0;						// Aucun script associé
+	iScriptID = 0;						// Aucun script associÃ©
 	pScript = NULL;
 	ScriptManager = new TScriptManager;	// Gestionnaire de scripts
 	ScriptManager->SetSrcGO(this);
-	EventsList = new TEventsList();		// Gestionnaire d'évènements perçus	
+	EventsList = new TEventsList();		// Gestionnaire d'Ã©vÃ¨nements perÃ§us	
 }
 //----------------------------------------------------------------------------//
 
 //=== Destructeur ============================================================//
 GameObject::~GameObject()
-{	// Vide les listes d'états et de mémoire
+{	// Vide les listes d'Ã©tats et de mÃ©moire
 	vStates.clear();
 	vMemory.clear();
-	// Supprime les gestionnaire de scripts et des évènements perçus
+	// Supprime les gestionnaire de scripts et des Ã©vÃ¨nements perÃ§us
 	delete EventsList; EventsList = NULL;
 	delete ScriptManager; ScriptManager = NULL;
 }	
 //----------------------------------------------------------------------------//
 
 
-//=== Indique si 'memo' fait parti de la mémoire interne =====================//
+//=== Indique si 'memo' fait parti de la mÃ©moire interne =====================//
 bool GameObject::isInMemory(int memo)
 {	for (unsigned int i=0; i < vMemory.size() ; i++)
 	{ if (vMemory[i] == memo) return true;
@@ -90,15 +90,15 @@ bool GameObject::isInMemory(int memo)
 }
 //----------------------------------------------------------------------------//
 
-//=== Rajoute un élément de mémoire ==========================================//
+//=== Rajoute un Ã©lÃ©ment de mÃ©moire ==========================================//
 void GameObject::AddMemory(int memo)
 {	vMemory.push_back(memo);
 }
 //----------------------------------------------------------------------------//
 
-//=== Perte de mémoire =======================================================//
+//=== Perte de mÃ©moire =======================================================//
 void GameObject:: DelMemory(int memo)
-{	std::vector<int>::iterator iter;  // itérateur sur le tab. dynamique d'entier
+{	std::vector<int>::iterator iter;  // itÃ©rateur sur le tab. dynamique d'entier
 	for (iter = vMemory.begin() ; iter != vMemory.end() ; iter++)
     {   if (*iter == memo)
     	{	vMemory.erase(iter);
@@ -108,7 +108,7 @@ void GameObject:: DelMemory(int memo)
 }
 //----------------------------------------------------------------------------//
 
-//=== Indique si l'Objet est dans cet état ===================================//
+//=== Indique si l'Objet est dans cet Ã©tat ===================================//
 bool GameObject::isInState(int state)
 {   for (unsigned int i=0; i < vStates.size() ; i++)
 	{ if (vStates[state] == state) return true;
@@ -117,15 +117,15 @@ bool GameObject::isInState(int state)
 }
 //----------------------------------------------------------------------------//
 
-//=== Rajoute un état à l'Objet ==============================================//
+//=== Rajoute un Ã©tat Ã  l'Objet ==============================================//
 void GameObject::AddState(int state)
 {	vMemory.push_back(state);
 }
 //----------------------------------------------------------------------------//
 
-//=== Supression d'un état ===================================================//
+//=== Supression d'un Ã©tat ===================================================//
 void GameObject:: DelState(int state)
-{	std::vector<int>::iterator iter;  // itérateur sur le tab. dynamique d'entier
+{	std::vector<int>::iterator iter;  // itÃ©rateur sur le tab. dynamique d'entier
 	for (iter = vStates.begin() ; iter != vStates.end() ; iter++)
     {   if (*iter == state)
     	{	vStates.erase(iter);
@@ -135,7 +135,7 @@ void GameObject:: DelState(int state)
 }
 //----------------------------------------------------------------------------//
 
-//=== Attribution d'un n°ID fixé par l'éditeur ===============================//
+//=== Attribution d'un nÂ°ID fixÃ© par l'Ã©diteur ===============================//
 void GameObject::SetFixedID(int iID)
 {
 	if ((iID >= START_ID_KNOW_PERSOS) && (iID <= LAST_ID_KNOW_PERSOS))
@@ -152,7 +152,7 @@ void GameObject::SetFixedID(int iID)
 //----------------------------------------------------------------------------//
 
 
-//=== Attribution d'un n°ID attribué au cours du jeu =========================//
+//=== Attribution d'un nÂ°ID attribuÃ© au cours du jeu =========================//
 void GameObject::SetAnyID(int iID)
 {	iObjectID = iID;
 }
@@ -174,21 +174,21 @@ void GameObject::SaveGOInfosToFile(FILE *f)
 	fwrite(&iObjectType, sizeof(iObjectType), 1, f);
     fwrite(&iObjectStyle, sizeof(iObjectStyle), 1, f);
 
-    // 2) Sauvegarde des différents états que peut prendre un GameObject
+    // 2) Sauvegarde des diffÃ©rents Ã©tats que peut prendre un GameObject
     size = vStates.size();
     fwrite(&size, sizeof(int), 1, f);
     for (i=0 ; i < size ; i++)
     {	fwrite(&vStates[i], sizeof(vStates[i]), 1, f);
     }
 
-    // 3) Sauvegarde de la mémoire "interne" de l'objet/perso/décors 
+    // 3) Sauvegarde de la mÃ©moire "interne" de l'objet/perso/dÃ©cors 
     size = vMemory.size();
     fwrite(&size, sizeof(int), 1, f);
     for (i=0 ; i < size ; i++)
     {	fwrite(&vMemory[i], sizeof(vMemory[i]), 1, f);
     }
 
-    // 4) Sauve le n° du Script
+    // 4) Sauve le nÂ° du Script
     fwrite(&iScriptID, sizeof(iScriptID), 1, f);
 }
 //----------------------------------------------------------------------------//
@@ -202,19 +202,19 @@ void GameObject::LoadGOInfosFromFile(FILE *f, float &version)
 	fread(&iObjectType, sizeof(iObjectType), 1, f);
     fread(&iObjectStyle, sizeof(iObjectStyle), 1, f);
 
-    // 2) Chargement des différents états que peut prendre un GameObject
+    // 2) Chargement des diffÃ©rents Ã©tats que peut prendre un GameObject
     fread(&size, sizeof(int), 1, f);
     for (i=0 ; i < size ; i++)
     {	fread(&vStates[i], sizeof(vStates[i]), 1, f);
     }
 
-    // 3) Chargement de la mémoire "interne" de l'objet/perso/décors 
+    // 3) Chargement de la mÃ©moire "interne" de l'objet/perso/dÃ©cors 
     fread(&size, sizeof(int), 1, f);
     for (i=0 ; i < size ; i++)
     {	fread(&vMemory[i], sizeof(vMemory[i]), 1, f);
     }
 
-    // 4) Charge le n° du Script et récupère le pointeur associé à ce script
+    // 4) Charge le nÂ° du Script et rÃ©cupÃ¨re le pointeur associÃ© Ã  ce script
     if (version >= 2.2-0.0001)
     {	fread(&iScriptID, sizeof(iScriptID), 1, f);
 		pScript = GameScripts->GetScript(iScriptID);
@@ -223,15 +223,15 @@ void GameObject::LoadGOInfosFromFile(FILE *f, float &version)
 //----------------------------------------------------------------------------//
 
 
-//=== Déclenche les actions d'un script si ses conditions sont remplies ======//
+//=== DÃ©clenche les actions d'un script si ses conditions sont remplies ======//
 void GameObject::EventManager()
-{	// Vérifie si l'on a bien un script
+{	// VÃ©rifie si l'on a bien un script
 	if ((iScriptID != 0) && (pScript != NULL))
-	{	// 1) Vérifie les conditions et exécute les scripts 
-		//    devant être vérifiés à chaque fois
+	{	// 1) VÃ©rifie les conditions et exÃ©cute les scripts 
+		//    devant Ãªtre vÃ©rifiÃ©s Ã  chaque fois
 		pScript->LaunchScript(SCN_TRIGGER_EVERY_TIME, this, NULL);
 
-		// 2) Puis exécute les scripts réagissant à certaines causes d'évènement
+		// 2) Puis exÃ©cute les scripts rÃ©agissant Ã  certaines causes d'Ã©vÃ¨nement
 		for (int ind = SCN_TRIGGER_SCRIPT_FIRST ; ind <= SCN_TRIGGER_SCRIPT_LAST ; ind++)
 		{	// Si il y'a du nouveau
 			if (EventsList->isNewEvent(ind))
@@ -243,7 +243,7 @@ void GameObject::EventManager()
 }
 //----------------------------------------------------------------------------//
 
-//=== Crée directement un évènement et l'ajoute à la liste ===================//
+//=== CrÃ©e directement un Ã©vÃ¨nement et l'ajoute Ã  la liste ===================//
 void GameObject::CreateEvent(int status, int type, int typeInf, GameObject* pDest)
 {	TEvent*	event = TEventsManager::EncodeEvent(status, type, typeInf);
 	event->SetInfoEvent(this, pDest);
@@ -251,20 +251,20 @@ void GameObject::CreateEvent(int status, int type, int typeInf, GameObject* pDes
 }
 //----------------------------------------------------------------------------//
 
-//=== Ajout d'un évènement à la liste ========================================//
+//=== Ajout d'un Ã©vÃ¨nement Ã  la liste ========================================//
 void GameObject::AddEvent(TEvent* event)
 {	EventsList->AddEvent(event);
 }
 //----------------------------------------------------------------------------//
 
 	
-//=== Ajoute un Script à la liste des scripts en cours d'exécution ===========//
+//=== Ajoute un Script Ã  la liste des scripts en cours d'exÃ©cution ===========//
 void GameObject::AddRunningActionsScript(int iNumTrigger, int iNumScriptLine, TEvent* pEvent, int iNbActions)
 {	ScriptManager->AddRunningActionsScript(iNumTrigger, iNumScriptLine, iNbActions);
 }
 //----------------------------------------------------------------------------//
 
-//=== Exécute les action des scripts en cours ================================//
+//=== ExÃ©cute les action des scripts en cours ================================//
 void GameObject::ScriptsManager()
 {	ScriptLine *scriptLine = NULL;
 	TRunningScript *running = NULL;
@@ -272,25 +272,25 @@ void GameObject::ScriptsManager()
 	std::list<TRunningScript*>::iterator iter;
 
 	if (pScript == NULL) return;
-	// Pour tous les scripts du GameObject en cours d'exécution
+	// Pour tous les scripts du GameObject en cours d'exÃ©cution
 	for (iter = ScriptManager->vRunningScripts.begin(); iter != ScriptManager->vRunningScripts.end() ; )
-	{	// On récupère tout d'abord la ligne de script que l'on doit exécuter
+	{	// On rÃ©cupÃ¨re tout d'abord la ligne de script que l'on doit exÃ©cuter
 		running = (*iter);
 		scriptLine = pScript->GetScriptLine(running->iNumTrigger, running->iNumScriptLine);
 		nbTotalActions = scriptLine->GetNbActions();
 
-		// Execute toutes les actions de la ScriptLine jusqu'à ce qu'on tombe sur une synchro
+		// Execute toutes les actions de la ScriptLine jusqu'Ã  ce qu'on tombe sur une synchro
 		do 
 		{	scriptLine->ExecuteAction(running->iPosition, *running, this);	
-			// Si l'on est ps en attente, on passe à l'action suivante
+			// Si l'on est ps en attente, on passe Ã  l'action suivante
 			if (!running->bWaiting)
 			{	running->iPosition++;	
 			}
 		} while ((!running->bWaiting) && (running->iPosition < nbTotalActions));
 
-		// Si l'on a fini d'exécuter toutes les actions du script
+		// Si l'on a fini d'exÃ©cuter toutes les actions du script
 		if (running->iPosition == nbTotalActions)
-		{	// On peut le supprimer de la liste et l'on récupère la cellule suivante
+		{	// On peut le supprimer de la liste et l'on rÃ©cupÃ¨re la cellule suivante
  			delete running; running = NULL;
 			iter = ScriptManager->vRunningScripts.erase(iter);
 		} else
@@ -310,12 +310,12 @@ void GameObject::ScriptsManager()
 ////////////////////////////////////////////////////////////////////////////////
 
 //=== Fonctions de convertions GameObject <-> Personnage/DecorsObjet ===
-int GObj2Dec(int goID)		// Convertion d'un n° GameObject en DecorsObjet
+int GObj2Dec(int goID)		// Convertion d'un nÂ° GameObject en DecorsObjet
 {	return goID - START_ID_DECORS;
 }
 int Dec2GObj(int decID)		//		"		 "	  DecorsObject en GameObjet	
 {	
-	#ifdef DEBUG	// Vérifie si c'est bien un n° de DecorsObjet
+	#ifdef DEBUG	// VÃ©rifie si c'est bien un nÂ° de DecorsObjet
 	if ((decID < START_ID_DECORS) || (decID >= START_ID_DECORS + MAX_ID_DECORS )) return -1;
 	#endif goID
 	return decID + START_ID_DECORS;
@@ -325,7 +325,7 @@ int GObj2Per(int goID)		//		"		 "	  GameObject en Personnage
 }
 int Per2GObj(int perID)		//		"		 "	  Personnage en GameObjet
 {	
-	#ifdef DEBUG	// Vérifie si c'est bien un n° de DecorsObjet
+	#ifdef DEBUG	// VÃ©rifie si c'est bien un nÂ° de DecorsObjet
 	if ((perID < START_ID_PERSOS) || (perID >= START_ID_PERSOS + MAX_ID_PERSOS )) return -1;
 	#endif goID
 	return perID + START_ID_PERSOS;

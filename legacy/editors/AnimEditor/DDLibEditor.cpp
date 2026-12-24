@@ -11,12 +11,12 @@
 #include "consts.h"
 
 
-// Déclarations des données utilisées par l'éditeur
-// DirectScreen View Editor : fenêtre représentant la vue du jeu
+// DÃ©clarations des donnÃ©es utilisÃ©es par l'Ã©diteur
+// DirectScreen View Editor : fenÃªtre reprÃ©sentant la vue du jeu
 TDirectScreen_Editor  *DS_VE = NULL;
-// DirectScreen Map Editor : fenêtre représentant la vue de dessus
+// DirectScreen Map Editor : fenÃªtre reprÃ©sentant la vue de dessus
 TDirectScreen_Editor  *DS_ME = NULL;
-// DirectScreen View Editor : fenêtre représentant la vue d'une animation
+// DirectScreen View Editor : fenÃªtre reprÃ©sentant la vue d'une animation
 TDirectScreen_Editor  *DS_VA = NULL;
 
 
@@ -46,17 +46,17 @@ TDirectScreen_Editor::~TDirectScreen_Editor(void)
 }
 //----------------------------------------------------------------------------//
 
-// A utiliser lorsque l'on ouvre une nouvelle fenêtre, -----------------------//
-//		par exemple aprés un changement de résolution
+// A utiliser lorsque l'on ouvre une nouvelle fenÃªtre, -----------------------//
+//		par exemple aprÃ©s un changement de rÃ©solution
 void  TDirectScreen_Editor::InitDDraw(int ScrWidth, int ScrHeight)
 {
-    HRESULT hr=0;   // gère les erreurs
+    HRESULT hr=0;   // gÃ¨re les erreurs
 
     Screen_Width = ScrWidth;
     Screen_Height = ScrHeight;
     Screen_Bits = EditorBits;
 
-    // Crée l'objet COM DirectDraw
+    // CrÃ©e l'objet COM DirectDraw
     /*LPDIRECTDRAW lpDD;
     hr = DirectDrawCreate(NULL,&lpDD,NULL);
     if FAILED(hr) TraceErrorDD(hr,99);
@@ -72,18 +72,18 @@ void  TDirectScreen_Editor::InitDDraw(int ScrWidth, int ScrHeight)
     hr = IDirectDraw4_Initialize(pDD, NULL);
     if(FAILED(hr)) asm int 3;
 
-    // Défini un niveau de coopérationon exclusif afin de pouvoir changer le mode d'affichage
+    // DÃ©fini un niveau de coopÃ©rationon exclusif afin de pouvoir changer le mode d'affichage
     hr = pDD->SetCooperativeLevel(DDHandle,DDSCL_NORMAL);
-    if (FAILED(hr)) TraceErrorDD(hr,99);  // s'arrête si windows ne veut coopérer
-    // Change la résolution en SCREEN_WIDTH x SCREEN_HEIGHT x SCREEN_BITS  full-screen mode
+    if (FAILED(hr)) TraceErrorDD(hr,99);  // s'arrÃªte si windows ne veut coopÃ©rer
+    // Change la rÃ©solution en SCREEN_WIDTH x SCREEN_HEIGHT x SCREEN_BITS  full-screen mode
  //   hr = pDD->SetDisplayMode(EditorWidth, EditorHeight, EditorBits,0,0);
  //   if (FAILED(hr)) TraceErrorDD(hr,99);  // ne peut pas non plus continuer
 
 
     LPDIRECTDRAWSURFACE4 lpSurf;
-    // Crée la Surface Primaire
+    // CrÃ©e la Surface Primaire
     pDDSPrimary = new DDSurface(Screen_Width,Screen_Height);
-    memset(&pDDSPrimary->DDSurfDesc,0,sizeof(pDDSPrimary->DDSurfDesc));  // met tout à zéro
+    memset(&pDDSPrimary->DDSurfDesc,0,sizeof(pDDSPrimary->DDSurfDesc));  // met tout Ã  zÃ©ro
     pDDSPrimary->DDSurfDesc.dwSize = sizeof(pDDSPrimary->DDSurfDesc);    // taille de sa propre strucutre
     pDDSPrimary->DDSurfDesc.dwFlags = DDSD_CAPS;
     pDDSPrimary->DDSurfDesc.ddsCaps.dwCaps = DDSCAPS_PRIMARYSURFACE;
@@ -94,7 +94,7 @@ void  TDirectScreen_Editor::InitDDraw(int ScrWidth, int ScrHeight)
 
     // Lui attache une surface secondaire
     pDDSBack    = new DDSurface(Screen_Width,Screen_Height);
-    memset(&pDDSBack->DDSurfDesc,0,sizeof(pDDSBack->DDSurfDesc));  // met tout à zéro
+    memset(&pDDSBack->DDSurfDesc,0,sizeof(pDDSBack->DDSurfDesc));  // met tout Ã  zÃ©ro
     pDDSBack->DDSurfDesc.dwSize   = sizeof(pDDSBack->DDSurfDesc);    // taille de sa propre strucutre
     pDDSBack->DDSurfDesc.dwFlags  = DDSD_CAPS | DDSD_WIDTH | DDSD_HEIGHT;
     pDDSBack->DDSurfDesc.dwWidth  = ScrWidth;
@@ -106,9 +106,9 @@ void  TDirectScreen_Editor::InitDDraw(int ScrWidth, int ScrHeight)
     if FAILED(hr) TraceErrorDD(hr,99);
     lpSurf->Release();
 
-    // en Windowed-mode, on ne peut pas attacher la surface arrière au 1er plan
+    // en Windowed-mode, on ne peut pas attacher la surface arriÃ¨re au 1er plan
 
-    // Défini le Clipper de la fenêtre
+    // DÃ©fini le Clipper de la fenÃªtre
     hr = pDD->CreateClipper(0,&pDDClipper,NULL);
     if (FAILED(hr)) TraceErrorDD(hr,99);
     hr = pDDClipper->SetHWnd(0,DDHandle);
@@ -140,7 +140,7 @@ HRESULT TDirectScreen_Editor::FlipSurfaces()
 };
 //----------------------------------------------------------------------------//
 
-// Affiche un pixel sur la surface arrière ===================================//
+// Affiche un pixel sur la surface arriÃ¨re ===================================//
 void TDirectScreen_Editor::PutBackPixel(int X, int Y, unsigned int Color)
 {
     WORD *Bitmap = (WORD*) pDDSBack->DDSurfDesc.lpSurface;
@@ -152,7 +152,7 @@ void TDirectScreen_Editor::PutBackPixel(int X, int Y, unsigned int Color)
 
 };
 
-// Efface l'écran d'une couleur spécifique -----------------------------------//
+// Efface l'Ã©cran d'une couleur spÃ©cifique -----------------------------------//
 void TDirectScreen_Editor::Fill(DWORD ColFill)
 {
     DDBLTFX ddBltFx;
@@ -164,14 +164,14 @@ void TDirectScreen_Editor::Fill(DWORD ColFill)
 //----------------------------------------------------------------------------//
 
 
-void Swap(int *a, int*b)  // échange 2 integers  (utilisé par l'algo de lignes)
+void Swap(int *a, int*b)  // Ã©change 2 integers  (utilisÃ© par l'algo de lignes)
 {
     int Temp = *a;
     *a = *b;
     *b = Temp;
 };
 
-//== Trace une ligne sur l'écran par interpolation ===========================//
+//== Trace une ligne sur l'Ã©cran par interpolation ===========================//
 void TDirectScreen_Editor::BackLine(int X1, int Y1, int X2, int Y2, int Col)
 {
     double xStep, yStep, X, Y;
@@ -207,15 +207,15 @@ void TDirectScreen_Editor::BackLine(int X1, int Y1, int X2, int Y2, int Col)
 };
 //----------------------------------------------------------------------------//
 
-//== Trace une ligne sur l'écran par interpolation ===========================//
-// -> Utilise 'PutCarre' à la place de 'PutBackPixel'
+//== Trace une ligne sur l'Ã©cran par interpolation ===========================//
+// -> Utilise 'PutCarre' Ã  la place de 'PutBackPixel'
 void TDirectScreen_Editor::BackLine2(int x1, int y1, int x2, int y2, int Col)
 {   int d, dx, dy, aincr, bincr, xincr, yincr, x, y;
     if ( abs(x2-x1) < abs(y2-y1) )    //  {Parcours : par axe X ou Y ? }
     {                               //             { par l'axe des Y }
-	if ( y1 > y2 )                //          { y1 sup‚rieur … y2? }
+	if ( y1 > y2 )                //          { y1 supâ€šrieur â€¦ y2? }
 	  {
-	    Swap( &x1, &x2 );      //                { Oui, ‚change X1 et X2, }
+	    Swap( &x1, &x2 );      //                { Oui, â€šchange X1 et X2, }
 	    Swap( &y1, &y2 );      //                              { Y1 et Y2 }
 	  }
 
@@ -248,7 +248,7 @@ void TDirectScreen_Editor::BackLine2(int x1, int y1, int x2, int y2, int Col)
     {
 	if ( x1 > x2 )                  //     { x1 plus grand que x2? }
 	  {
-	    Swap( &x1, &x2 );        //               { Oui, ‚change X1 et X2 }
+	    Swap( &x1, &x2 );        //               { Oui, â€šchange X1 et X2 }
 	    Swap( &y1, &y2 );        //                            { Y1 et Y2 }
 	  }
 
@@ -282,7 +282,7 @@ void TDirectScreen_Editor::BackLine2(int x1, int y1, int x2, int y2, int Col)
 //----------------------------------------------------------------------------//
 
 
-//== Trace un trapèze d'aprés les données ISO ================================//
+//== Trace un trapÃ¨ze d'aprÃ©s les donnÃ©es ISO ================================//
 void TDirectScreen_Editor::BackISOTrapeze(int X, int Y, int Col, int Type)
 {        int X2 = X-ISO_WIDTH_HALF;
          int Y2 = Y+ISO_HEIGHT_HALF;
@@ -306,7 +306,7 @@ void TDirectScreen_Editor::BackISOTrapeze(int X, int Y, int Col, int Type)
 };
 //----------------------------------------------------------------------------//
 
-//== Trace un trapèze d'aprés les données ISO en tenant compte du Zoom =======//
+//== Trace un trapÃ¨ze d'aprÃ©s les donnÃ©es ISO en tenant compte du Zoom =======//
 void TDirectScreen_Editor::BackZoomISOTrapeze(int X, int Y, int Col, int Type, int Z)
 {        int X2 = X-ISO_WIDTH_HALF*Z;
          int Y2 = Y+ISO_HEIGHT_HALF*Z;
@@ -330,8 +330,8 @@ void TDirectScreen_Editor::BackZoomISOTrapeze(int X, int Y, int Col, int Type, i
 }
 //----------------------------------------------------------------------------//
 
-//=== Affiche un carré tout plein ============================================//
-// X et Y sont les coordonnées du point supérieur gauche
+//=== Affiche un carrÃ© tout plein ============================================//
+// X et Y sont les coordonnÃ©es du point supÃ©rieur gauche
 // => DECONNE : une ligne sur deux ?
 void TDirectScreen_Editor::PutPoint(int X, int Y, int zoom, unsigned int Color)
 {
@@ -345,8 +345,8 @@ void TDirectScreen_Editor::PutPoint(int X, int Y, int zoom, unsigned int Color)
 };
 //----------------------------------------------------------------------------//
 
-//=== Affiche un carré tout plein ============================================//
-// X et Y sont les coordonnées du point supérieur gauche
+//=== Affiche un carrÃ© tout plein ============================================//
+// X et Y sont les coordonnÃ©es du point supÃ©rieur gauche
 void TDirectScreen_Editor::PutCarre(int X, int Y, int longueur, unsigned int Color)
 {
     DDBLTFX ddBltFx;
@@ -361,81 +361,81 @@ void TDirectScreen_Editor::PutCarre(int X, int Y, int longueur, unsigned int Col
 
 //=== Affiche une croix ======================================================//
 void TDirectScreen_Editor::PutCroix(int X, int Y, int longueur, unsigned int Color)
-{   DS_VA->PutCarre(X-longueur,Y,longueur,Color); // à gauche
-    DS_VA->PutCarre(X+longueur,Y,longueur,Color); // à droite
+{   DS_VA->PutCarre(X-longueur,Y,longueur,Color); // Ã  gauche
+    DS_VA->PutCarre(X+longueur,Y,longueur,Color); // Ã  droite
     DS_VA->PutCarre(X,Y-longueur,longueur,Color); // en haut
     DS_VA->PutCarre(X,Y+longueur,longueur,Color); // en bas
-    DS_VA->PutCarre(X,Y,longueur,Color); // Affiche un carré vert au milieu
+    DS_VA->PutCarre(X,Y,longueur,Color); // Affiche un carrÃ© vert au milieu
 }
 //----------------------------------------------------------------------------//
 
-//=== Affiche un Rectangle d'une certaine épaisseur ==========================//
+//=== Affiche un Rectangle d'une certaine Ã©paisseur ==========================//
 void TDirectScreen_Editor::PutRectangle(int x1, int y1, int x2, int y2, int epaisseur, unsigned int Color)
-{   // Préparation
+{   // PrÃ©paration
     DDBLTFX ddBltFx;
     ddBltFx.dwSize = sizeof(DDBLTFX);
     ddBltFx.dwFillColor = Color;
     RECT rectDest;
 
-    // ordonne les coordonnées avant pour que le 1er point soit en haut à gauche
+    // ordonne les coordonnÃ©es avant pour que le 1er point soit en haut Ã  gauche
     if (x1 > x2) { int t=x1; x1=x2; x2=t; }
     if (y1 > y2) { int t=y1; y1=y2; y2=t; }
 
-    // Ligne verticale à partir du point (x1,y1)
+    // Ligne verticale Ã  partir du point (x1,y1)
     rectDest.left = x1; rectDest.top = y1;
     rectDest.right = x1+epaisseur; rectDest.bottom = y2;
     pDDSBack->pDDSurf->Blt(&rectDest,NULL,NULL,DDBLT_WAIT | DDBLT_COLORFILL,&ddBltFx);
-    // Ligne verticale à partir du point (x2,y1)
+    // Ligne verticale Ã  partir du point (x2,y1)
     rectDest.left = x2; rectDest.top = y1;
     rectDest.right = x2+epaisseur; rectDest.bottom = y2;
     pDDSBack->pDDSurf->Blt(&rectDest,NULL,NULL,DDBLT_WAIT | DDBLT_COLORFILL,&ddBltFx);
-    // Ligne horizontale à partir du point (x1,y1)
+    // Ligne horizontale Ã  partir du point (x1,y1)
     rectDest.left = x1; rectDest.top = y1;
     rectDest.right = x2; rectDest.bottom = y1+epaisseur;
     pDDSBack->pDDSurf->Blt(&rectDest,NULL,NULL,DDBLT_WAIT | DDBLT_COLORFILL,&ddBltFx);
-    // Ligne horizontale à partir du point (x1,y2)
+    // Ligne horizontale Ã  partir du point (x1,y2)
     rectDest.left = x1; rectDest.top = y2;
     rectDest.right = x2+epaisseur; rectDest.bottom = y2+epaisseur;
     pDDSBack->pDDSurf->Blt(&rectDest,NULL,NULL,DDBLT_WAIT | DDBLT_COLORFILL,&ddBltFx);
 };
 //----------------------------------------------------------------------------//
 
-//=== Affiche un Rectangle d'une certaine épaisseur avec clipping ============//
+//=== Affiche un Rectangle d'une certaine Ã©paisseur avec clipping ============//
 void TDirectScreen_Editor::PutRectangleClip(int x1, int y1, int x2, int y2, int epaisseur, unsigned int Color)
-{   // Préparation
+{   // PrÃ©paration
     DDBLTFX ddBltFx;
     ddBltFx.dwSize = sizeof(DDBLTFX);
     ddBltFx.dwFillColor = Color;
     RECT rectDest;
 
-    // ordonne les coordonnées avant pour que le 1er point soit en haut à gauche
+    // ordonne les coordonnÃ©es avant pour que le 1er point soit en haut Ã  gauche
     if (x1 > x2) { int t=x1; x1=x2; x2=t; }
     if (y1 > y2) { int t=y1; y1=y2; y2=t; }
 
-    // Points temporaires utilisés par le clipping
+    // Points temporaires utilisÃ©s par le clipping
     int px1, px2, py1, py2;
-    // Ligne verticale à partir du point (x1,y1)
+    // Ligne verticale Ã  partir du point (x1,y1)
     if (y1<0) py1 = 0; else py1 = y1;
     if (y2>=Screen_Height) py2 = Screen_Height-1; else py2 = y2;
     px1 = x1;
     rectDest.left = px1; rectDest.top = py1;
     rectDest.right = px1+epaisseur; rectDest.bottom = py2;
     pDDSBack->pDDSurf->Blt(&rectDest,NULL,NULL,DDBLT_WAIT | DDBLT_COLORFILL,&ddBltFx);
-    // Ligne verticale à partir du point (x2,y1)
+    // Ligne verticale Ã  partir du point (x2,y1)
     if (y1<0) py1 = 0; else py1 = y1;
     if (y2>=Screen_Height) py2 = Screen_Height-1; else py2 = y2;
     px2 = x2;
     rectDest.left = px2; rectDest.top = py1;
     rectDest.right = px2+epaisseur; rectDest.bottom = py2;
     pDDSBack->pDDSurf->Blt(&rectDest,NULL,NULL,DDBLT_WAIT | DDBLT_COLORFILL,&ddBltFx);
-    // Ligne horizontale à partir du point (x1,y1)
+    // Ligne horizontale Ã  partir du point (x1,y1)
     if (x1<0) px1 = 0; else px1 = x1;
     if (x2>=Screen_Width) px2 = Screen_Width-1; else px2 = x2;
     py1 = y1;
     rectDest.left = px1; rectDest.top = py1;
     rectDest.right = px2; rectDest.bottom = py1+epaisseur;
     pDDSBack->pDDSurf->Blt(&rectDest,NULL,NULL,DDBLT_WAIT | DDBLT_COLORFILL,&ddBltFx);
-    // Ligne horizontale à partir du point (x1,y2)
+    // Ligne horizontale Ã  partir du point (x1,y2)
     if (x1<0) px1 = 0; else px1 = x1;
     if (x2+epaisseur>=Screen_Width) px2 = Screen_Width-1-epaisseur; else px2 = x2;
     py2 = y2;
@@ -446,16 +446,16 @@ void TDirectScreen_Editor::PutRectangleClip(int x1, int y1, int x2, int y2, int 
 //----------------------------------------------------------------------------//
 
 
-//=== Affiche un rectangle orienté avec clipping =============================//
+//=== Affiche un rectangle orientÃ© avec clipping =============================//
 // Suivant 8 directions : 0 <=> Ouest, 1 <=> N-O, ..., 7 <=> Sud-Ouest
 void TDirectScreen_Editor::PutRectangleOrienteClip(int x1, int y1, int x2, int y2, int epaisseur, unsigned int Color, int orientation)
-{   // Préparation
+{   // PrÃ©paration
     DDBLTFX ddBltFx;
     ddBltFx.dwSize = sizeof(DDBLTFX);
     ddBltFx.dwFillColor = Color;
     RECT rectDest;
 
-    // Détermine le type de rectangle à tracer
+    // DÃ©termine le type de rectangle Ã  tracer
     enum eGenreRect { RECT_DROIT, RECT_DIAG_NE, RECT_DIAG_SE, RECT_NONE };
     eGenreRect genreRect = RECT_NONE;
     switch (orientation)
@@ -469,7 +469,7 @@ void TDirectScreen_Editor::PutRectangleOrienteClip(int x1, int y1, int x2, int y
       case 5 : genreRect = RECT_DIAG_NE; break;
     }
 
-    // ordonne les coordonnées avant pour que le 1er point soit en haut à gauche
+    // ordonne les coordonnÃ©es avant pour que le 1er point soit en haut Ã  gauche
     switch (genreRect)
     { case (RECT_DROIT) :
       case (RECT_DIAG_NE) :
@@ -481,24 +481,24 @@ void TDirectScreen_Editor::PutRectangleOrienteClip(int x1, int y1, int x2, int y
 
     // Cas du rectangle en diagonale
     if ((genreRect==RECT_DIAG_NE) || (genreRect==RECT_DIAG_SE))
-    {  // Décalage pouvant prendre une moyenne de 0.5
+    {  // DÃ©calage pouvant prendre une moyenne de 0.5
        float decalage = abs( (abs(y2-y1) - abs(x2-x1)) / 2);
 
        // Calcule des coords des 2 autres points
        int x3, y3, x4, y4;
-       if (x1 < x2) // genreRect==RECT_DIAG_NE) Pt(1) en haut à gauche et Pt(2) en bas à droite
+       if (x1 < x2) // genreRect==RECT_DIAG_NE) Pt(1) en haut Ã  gauche et Pt(2) en bas Ã  droite
        { x3 = x2 + int(decalage);
          y3 = y2 - int(decalage);
          x4 = x1 - int(decalage);
          y4 = y1 + int(decalage);
-       } else // (genreRect==RECT_DIAG_SE) Pt(1) en haut à droite et Pt(2) en bas à gauche
+       } else // (genreRect==RECT_DIAG_SE) Pt(1) en haut Ã  droite et Pt(2) en bas Ã  gauche
        { x3 = x1 + int(decalage);
          y3 = y1 + int(decalage);
          x4 = x2 - int(decalage);
          y4 = y2 - int(decalage);
        }
 
-       // Trace 4 droites de la bonne épaisseur
+       // Trace 4 droites de la bonne Ã©paisseur
        for (int i=0; i < epaisseur ; i++)
        { BackLine2(x1-i, y1+i, x3-i, y3+i, Color);
          BackLine2(x3+i, y3+i, x2+i, y2+i, Color);

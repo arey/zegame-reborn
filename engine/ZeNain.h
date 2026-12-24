@@ -30,7 +30,7 @@
 
 //-------------------------------------------------------------------------- define
 #define ZENAIN_MAX_CHAR			512					
-#define WM_TOGGLEFULLSCREEN		WM_USER+5		// Message personnalisé servant à basculer entre le Fullscreen et le Windowed mode
+#define WM_TOGGLEFULLSCREEN		WM_USER+5		// Message personnalisÃ© servant Ã  basculer entre le Fullscreen et le Windowed mode
 
 
 #endif	// ZeNainH

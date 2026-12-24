@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  UnitÈ  "INILib.cpp"  : Librarie permettant de charger un .ini cryptÈ ou   //
-//			 non et de travailler dessus directement en mÈmoire				  //
+//  Unit√©  "INILib.cpp"  : Librarie permettant de charger un .ini crypt√© ou   //
+//			 non et de travailler dessus directement en m√©moire				  //
 //                                                                            //
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -13,14 +13,14 @@
 #ifdef VISUALC
 #include "StdAfx.h"         //--- Special for Visual C++ 6 MFC ---
 #endif
-#include <fstream.h>		// Flux de donnÈes de la STL
+#include <fstream.h>		// Flux de donn√©es de la STL
 #ifdef NEW_FILE_MANAGER
-#include "FileVirtual.h"	// Fichiers virtuels (dans un .pak, en mÈmoire ou tout simplement sur le disk)
+#include "FileVirtual.h"	// Fichiers virtuels (dans un .pak, en m√©moire ou tout simplement sur le disk)
 #endif // NEW_FILE_MANAGER
 #include "INILib.h"         // son Header
 
 
-//------------------------------------------------------------------ dÈfinitions
+//------------------------------------------------------------------ d√©finitions
 #define TRACEDBG	TRACE
 #define MAX_SECTION_NAME	128
 #define MAX_PROFILE_NAME	128
@@ -39,10 +39,10 @@ TINILib::TINILib(char* filename, bool useFileManager)
 {	pMem = NULL;
 	iSize = 0;
 
-	// Charge le .ini en mÈmoire
+	// Charge le .ini en m√©moire
 	LoadFile(filename, useFileManager);
 
-	// DÈcrypte le fichier si il est cryptÈ
+	// D√©crypte le fichier si il est crypt√©
 }
 //----------------------------------------------------------------------------//
 
@@ -55,7 +55,7 @@ TINILib::~TINILib()
 }
 //----------------------------------------------------------------------------//
 
-//=== Charge un .ini en mÈmoire ==============================================//
+//=== Charge un .ini en m√©moire ==============================================//
 bool TINILib::LoadFile(char* filename, bool useFileManager)
 {	// Ouvre en lecture le fichier
 	
@@ -63,7 +63,7 @@ bool TINILib::LoadFile(char* filename, bool useFileManager)
 	{	ifstream	fichier(filename, ifstream::in);
 		if (fichier.fail()) return false;
 		
-		// RÈcupËre la taille du fichier et alloue la mÈmoire nÈcessaire ‡ son chargement
+		// R√©cup√®re la taille du fichier et alloue la m√©moire n√©cessaire √† son chargement
 		fichier.seekg(0 ,ifstream::end);
 		iSize = fichier.tellg();
 		
@@ -79,7 +79,7 @@ bool TINILib::LoadFile(char* filename, bool useFileManager)
         #ifdef NEW_FILE_MANAGER
 		TFileVirtual *fichier = fopenFV(filename);
 		if (fichier == NULL) return false;
-		// RÈcupËre la taille du fichier et alloue la mÈmoire nÈcessaire ‡ son chargement
+		// R√©cup√®re la taille du fichier et alloue la m√©moire n√©cessaire √† son chargement
 		iSize = fichier->size();
 		pMem = new char[iSize];
 		fichier->read(pMem, iSize);
@@ -93,18 +93,18 @@ bool TINILib::LoadFile(char* filename, bool useFileManager)
 //----------------------------------------------------------------------------//
 
 
-//=== Renvoie un pointeur sur le n∞ de la prochaine ligne rencontrÈe =========//
-// -> recherche ‡ partir d'offset et renvoie le nb de caractËre la composant
+//=== Renvoie un pointeur sur le n¬∞ de la prochaine ligne rencontr√©e =========//
+// -> recherche √† partir d'offset et renvoie le nb de caract√®re la composant
 int	 TINILib::GetNextLine(int &index,int offset)
 {		
-	if (offset >= iSize) return -1;		// Sort si l'offset > ‡ la taille
+	if (offset >= iSize) return -1;		// Sort si l'offset > √† la taille
 
-	// Si ce n'est pas le 1er caractËre d'une ligne
+	// Si ce n'est pas le 1er caract√®re d'une ligne
 	if ((offset != 0) && (pMem[offset-1] != '\n'))
 	{	// on recherche de la prochaine ligne
 		while ((pMem[offset]!='\n') && (offset < iSize)) offset++;
 	
-		// Saute le caractËre de fin de ligne
+		// Saute le caract√®re de fin de ligne
 		offset++;
 		if (offset >= iSize) return -1;
 	}
@@ -134,41 +134,41 @@ int TINILib::GetNextLine(int offset)
 }
 //----------------------------------------------------------------------------//
 
-//=== Renvoie l'offset de la ligne suivant le nom de la section recherchÈe ===//
+//=== Renvoie l'offset de la ligne suivant le nom de la section recherch√©e ===//
 int  TINILib::SearchSection(char* sectionname)
 {	
-	int offset = 0;		// On part du dÈbut du fichier
+	int offset = 0;		// On part du d√©but du fichier
 	int newoffset =0;	// 
 	int nboctets = 0;
 	char section[MAX_SECTION_NAME];
 
 	while ((offset < iSize) && (nboctets!=-1))
 	{	nboctets = GetNextLine(newoffset, offset);
-		offset = newoffset;				// dÈbut d'une ligne
+		offset = newoffset;				// d√©but d'une ligne
 		
-		if (pMem[offset] == '[')		// dÈbut de section
+		if (pMem[offset] == '[')		// d√©but de section
 		{	int i=1;
 			while (pMem[offset + i]!=']') 
 			{	section[i-1] = pMem[offset + i];	i++;
 			}
 			section[i-1] = '\0';
 
-			// VÈrifie si c'est la section que l'on recherchait
+			// V√©rifie si c'est la section que l'on recherchait
 			if (strcmp(sectionname, section)==0)	
 			{	GetNextLine(newoffset, offset+1);
 				return newoffset;
 			}
 		}
-		offset++;	// Saute le 1er caractËre de dÈbut de ligne	
+		offset++;	// Saute le 1er caract√®re de d√©but de ligne	
 	}
 
 	return -1;
 }
 //----------------------------------------------------------------------------//
 
-//=== Indique si la ligne situÈe ‡ l'offset 'offset' correspond au profile recherchÈ 
-// ->  -1  : dÈbut d'une nouvelle section ou fin du fichier
-//	    1  : profilename trouvÈ
+//=== Indique si la ligne situ√©e √† l'offset 'offset' correspond au profile recherch√© 
+// ->  -1  : d√©but d'une nouvelle section ou fin du fichier
+//	    1  : profilename trouv√©
 //      0  : pas cette ligne
 int TINILib::SearchProfile(char *profilename, int offset)
 {	
@@ -176,10 +176,10 @@ int TINILib::SearchProfile(char *profilename, int offset)
 	int i = 0;
 	char profile[MAX_PROFILE_NAME];
 
-	// Parcours la ligne ‡ partir d'offset et recherche le profilename voulu
+	// Parcours la ligne √† partir d'offset et recherche le profilename voulu
 	do
 	{	car = pMem[offset];
-		// Saute les espaces et les tabs de dÈbut et de fin de ligne
+		// Saute les espaces et les tabs de d√©but et de fin de ligne
 		if ((car == ' ') || (car == '\t')) offset++;
 		else 
 		// Saute les commentaires
@@ -188,14 +188,14 @@ int TINILib::SearchProfile(char *profilename, int offset)
 		// Nouvelle section
 		if (car == '[') return -1;	
 		else
-		// Si c'est un Ègal, on vÈrifie si c'est le profilname que l'on recherche, sinon on cherche la fin de la ligne
+		// Si c'est un √©gal, on v√©rifie si c'est le profilname que l'on recherche, sinon on cherche la fin de la ligne
 		if (car == '=')
 		{	if (i==0) return false;
 			profile[i] = '\0';
 			return (int) (strcmp(profile, profilename) == 0);
 		}
 		else
-		// RÈcupËre les caractËres du profilename pottentiel
+		// R√©cup√®re les caract√®res du profilename pottentiel
 		{	profile[i++]=car;
 			offset++;
 		}
@@ -207,7 +207,7 @@ int TINILib::SearchProfile(char *profilename, int offset)
 }
 //----------------------------------------------------------------------------//
 
-//=== Renvoie la chaÓne de caractËre suivant le '=' ==========================//
+//=== Renvoie la cha√Æne de caract√®re suivant le '=' ==========================//
 int	TINILib::GetStringValue(int offset, char* resultname)
 {	int nbOctets = 0;
 	char car;
@@ -215,13 +215,13 @@ int	TINILib::GetStringValue(int offset, char* resultname)
 	// Parcours la ligne jusqu'au signe '='
 	while (pMem[offset++]!='=');
 
-	// Se positionne au dÈbut de la chaÓne de caratËres suivant le '='
+	// Se positionne au d√©but de la cha√Æne de carat√®res suivant le '='
 	do 
 	{	car = pMem[offset++];
 	} while ((car==' ') || (car=='\t'));
 	offset--;
 
-	// Copie de la chaÓne trouvÈe jusqu'au caract. de fin de ligne
+	// Copie de la cha√Æne trouv√©e jusqu'au caract. de fin de ligne
 	do
 	{	car = pMem[offset++];
 		resultname[nbOctets++] = car;
@@ -229,7 +229,7 @@ int	TINILib::GetStringValue(int offset, char* resultname)
 	while (car != '\n');
 	resultname[nbOctets-1] = '\0';
 
-	// Rajouter au cas o˘ l'on est ouvert le fichier .ini en mode binaire
+	// Rajouter au cas o√π l'on est ouvert le fichier .ini en mode binaire
 	if (resultname[nbOctets-2] == 13) resultname[nbOctets-2] = '\0';
 
 	// Suppression des espaces en fin de ligne
@@ -240,19 +240,19 @@ int	TINILib::GetStringValue(int offset, char* resultname)
 //----------------------------------------------------------------------------//
 
 
-//=== Renvoie une chaÓne suivant le "profilename = " =========================//
-// ->  -1 : si pas trouvÈ
+//=== Renvoie une cha√Æne suivant le "profilename = " =========================//
+// ->  -1 : si pas trouv√©
 //      n : nb de car. contenus dans resultname
 int TINILib::GetStringProfile(char* sectionname, char* profilename, char* resultname)
-{	int nbcar = 0;	// Nb de caractËres prÈsents ds la string renvoyÈe
+{	int nbcar = 0;	// Nb de caract√®res pr√©sents ds la string renvoy√©e
 	int offset;
 	
 	
-	// Recheche tout d'abord la ligne suivant la section recherchÈe
+	// Recheche tout d'abord la ligne suivant la section recherch√©e
 	offset = SearchSection(sectionname);
 	if (offset==-1) return -1;		// Section introuvable
 
-	// Puis recherche pour chaque ligne suivante le profilename recherchÈ
+	// Puis recherche pour chaque ligne suivante le profilename recherch√©
 	int res = 0;
 	while ((offset < iSize) && (res == 0) && (offset != -1))
 	{	res = SearchProfile(profilename, offset);
@@ -262,7 +262,7 @@ int TINILib::GetStringProfile(char* sectionname, char* profilename, char* result
 		{	return GetStringValue(offset, resultname);
 		}
 		
-		// Sinon on passe ‡ la ligne suivante
+		// Sinon on passe √† la ligne suivante
 		offset = GetNextLine(offset);
 	}
 	
@@ -270,14 +270,14 @@ int TINILib::GetStringProfile(char* sectionname, char* profilename, char* result
 }
 //----------------------------------------------------------------------------//
 
-//=== Supprime espaces et tabulations de fin de chaÓne =======================//
+//=== Supprime espaces et tabulations de fin de cha√Æne =======================//
 void TINILib::TrimRight(char* str)
-{	// Recherche le caractËre de fin de chaÓne
+{	// Recherche le caract√®re de fin de cha√Æne
 	int end = 0;
 	while (str[end]!='\0') end++;
 	end--;
 
-	// Puis remonte la chaÓne en supprimant espaces et tabulations
+	// Puis remonte la cha√Æne en supprimant espaces et tabulations
 	while ((end>=0) && ((str[end]==' ') || (str[end]=='\t'))) end--;
 	str[++end] = '\0';
 }
@@ -286,12 +286,12 @@ void TINILib::TrimRight(char* str)
 
 //=== Renvoie l'entier suivant le "profilename = " ===========================//
 int TINILib::GetIntProfile(char* sectionname, char* profilename, int idefault)
-{	// RÈcupËre la chaÓne de caractËre suivant le sous-nom de section
+{	// R√©cup√®re la cha√Æne de caract√®re suivant le sous-nom de section
 	char str[128];
 	int hr = GetStringProfile(sectionname, profilename, str);
 	if (hr==-1) return idefault;
 
-	// Convertion de la chaÓne en entier
+	// Convertion de la cha√Æne en entier
 	int res = atoi(str);
 	return res;
 }
@@ -299,29 +299,29 @@ int TINILib::GetIntProfile(char* sectionname, char* profilename, int idefault)
 
 //=== Renvoie le nb flottant suivant le "profilename = " =====================//
 double TINILib::GetFloatProfile(char* sectionname, char* profilename, double fdefault)
-{	// RÈcupËre la chaÓne de caractËre suivant le sous-nom de section
+{	// R√©cup√®re la cha√Æne de caract√®re suivant le sous-nom de section
 	char str[128];
 	int hr = GetStringProfile(sectionname, profilename, str);
 	if (hr==-1) return fdefault;
 
-	// Convertion de la chaÓne en entier
+	// Convertion de la cha√Æne en entier
 	double res = atof(str);
 	return res;
 }
 //----------------------------------------------------------------------------//
 
-//= Renvoie le script suivant le "profilename = " dÈlimitÈ par des accolades =//
-// ->  -1 : si pas trouvÈ
+//= Renvoie le script suivant le "profilename = " d√©limit√© par des accolades =//
+// ->  -1 : si pas trouv√©
 //      n : nb de car. contenus dans resultscript
 int TINILib::GetScriptProfile(char* sectionname, char* profilename, char* resultscript)
-{	int nbcar = 0;	// Nb de caractËres prÈsents ds la string renvoyÈe
+{	int nbcar = 0;	// Nb de caract√®res pr√©sents ds la string renvoy√©e
 	int offset;
 	
-	// Recheche tout d'abord la ligne suivant la section recherchÈe
+	// Recheche tout d'abord la ligne suivant la section recherch√©e
 	offset = SearchSection(sectionname);
 	if (offset==-1) return -1;		// Section introuvable
 
-	// Puis recherche pour chaque ligne suivante le profilename recherchÈ
+	// Puis recherche pour chaque ligne suivante le profilename recherch√©
 	int res = 0;
 	while ((offset < iSize) && (res == 0) && (offset != -1))
 	{	res = SearchProfile(profilename, offset);
@@ -334,7 +334,7 @@ int TINILib::GetScriptProfile(char* sectionname, char* profilename, char* result
 			// Parcours la ligne jusqu'au signe '='
 			while (pMem[offset++]!='=');
 
-			// Se positionne sur l'accolade ouverte de dÈbut de script '{'
+			// Se positionne sur l'accolade ouverte de d√©but de script '{'
 			do 
 			{	car = pMem[offset++];
 			} while (car!='{');
@@ -342,12 +342,12 @@ int TINILib::GetScriptProfile(char* sectionname, char* profilename, char* result
 			// Supprime les espaces et les tabs
 			while ((pMem[offset]==' ') || (pMem[offset]=='\t')) offset++;
 			
-			// Copie de la chaÓne trouvÈe jusqu'‡ l'accolade fermÈe '}'
-			// supprime les caractËres de fin et les retour ‡ la ligne 0x0D et 0x0A
+			// Copie de la cha√Æne trouv√©e jusqu'√† l'accolade ferm√©e '}'
+			// supprime les caract√®res de fin et les retour √† la ligne 0x0D et 0x0A
 			do
 			{	car = pMem[offset++];
 				
-				// Si l'on est arrivÈ au bout du fichier, on quitte
+				// Si l'on est arriv√© au bout du fichier, on quitte
 				if ((car == '\0') || (offset>=iSize)) return -1;	
 
 				if ((car!=0x0A) && (car!=0x0D))
@@ -363,7 +363,7 @@ int TINILib::GetScriptProfile(char* sectionname, char* profilename, char* result
 			return nbOctets;
 		}
 		
-		// Sinon on passe ‡ la ligne suivante
+		// Sinon on passe √† la ligne suivante
 		offset = GetNextLine(offset);
 	}
 	

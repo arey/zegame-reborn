@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "ScenarioManager.h" : implementation de la classe ScenarioManager   //
+//  UnitÃ© "ScenarioManager.h" : implementation de la classe ScenarioManager   //
 //                                                                            //
 //	Description :  Cette classe est un singleton qui manage les differents    //
 //				   ScenarioObject pourvus de scripts scenaritiques leur		  //
@@ -16,7 +16,7 @@
 
 #include "ZeNain.h"				//--- Special for Visual C++ 6 MFC ---
 #include "GameObjectList.h"		// Liste de tous les GameObject du jeu
-#include "ScnEvents.h"			// Gestionnaire d'évènements
+#include "ScnEvents.h"			// Gestionnaire d'Ã©vÃ¨nements
 #pragma hdrstop
 #include "ScenarioObject.h"		// GameObjets lies au scenario
 #include "ScenarioManager.h"	// Header de la classe
@@ -78,7 +78,7 @@ void ScenarioManager::update()
 }
 //----------------------------------------------------------------------------//
 
-//=== Crée directement un évènement et l'ajoute à la liste ===================//
+//=== CrÃ©e directement un Ã©vÃ¨nement et l'ajoute Ã  la liste ===================//
 void ScenarioManager::CreateEvent(int status, int type, int typeInf, GameObject* pDest)
 {	TEvent*	event = TEventsManager::EncodeEvent(status, type, typeInf);
 	event->SetInfoEvent(NULL, pDest);

@@ -24,18 +24,18 @@ typedef unsigned int uint;
 
 
 
-// Données géométriques d'un trapèze
+// DonnÃ©es gÃ©omÃ©triques d'un trapÃ¨ze
 const int ISO_HEIGHT 		= 21-1,
 	  ISO_WIDTH  		= 39-1,
     	  ISO_HEIGHT_HALF = 10,
     	  ISO_WIDTH_HALF  = 19,
           ISO_DENOMINATEUR = 2 * ISO_HEIGHT_HALF * ISO_WIDTH_HALF;
 
-// Données sur les tailles des différentes fenêtres de l'éditeur
-extern int ScreenViewX,    // fenêtre représentant la vue du jeu
+// DonnÃ©es sur les tailles des diffÃ©rentes fenÃªtres de l'Ã©diteur
+extern int ScreenViewX,    // fenÃªtre reprÃ©sentant la vue du jeu
            ScreenViewY;
 
-const int EditorWidth  = 1024,	    // résolution ds laquelle doit être lancé l'éditeur
+const int EditorWidth  = 1024,	    // rÃ©solution ds laquelle doit Ãªtre lancÃ© l'Ã©diteur
 	  EditorHeight =  768,
           EditorBits   =   16;
 
@@ -56,19 +56,19 @@ const int Pointeur_NOTHING      = 0,
           Pointeur_SELECTOBJECT = 8;
 
 
-// Type de tracé du trapèze
+// Type de tracÃ© du trapÃ¨ze
 const int TrapTYPE_SIMPLE  = 0,
 	  TrapTYPE_DOUBLE  = 1;
 
-// Type énuméré des Points cardinaux :
-//  - Direction sur l'écran  : vue 3D ISO
+// Type Ã©numÃ©rÃ© des Points cardinaux :
+//  - Direction sur l'Ã©cran  : vue 3D ISO
 typedef enum {View_O=0, View_SO, View_S, View_SE, View_E, View_NE, View_N, View_NO } eScreenDirection;
 //  - Direction sur la carte : vue de haut
 typedef enum {Map_SO=0, Map_S, Map_SE, Map_E, Map_NE, Map_N, Map_NO, Map_O } eMapDirection;
 // => Il y'a une correspondance entre ces points : lorsque le personnage se deplace
 //    vers le Nord dans la vue ISO, il se deplace vers le Nord-Ouest sur la carte.
 
-// Type de Librairie sélectionnée
+// Type de Librairie sÃ©lectionnÃ©e
 const int Lib_NULL 	 = 0,
 	  Lib_DECORS = 1,
 	  Lib_SOLS   = 2,
@@ -78,7 +78,7 @@ const int Lib_NULL 	 = 0,
 
 
 
-// Paramètres de configuration des couleurs, polices ... du look, quoi !
+// ParamÃ¨tres de configuration des couleurs, polices ... du look, quoi !
 const int ConfigTonio  = 1,
 	  ConfigNormal = 2;
 
@@ -91,35 +91,35 @@ const TColor ColorBoxTonio   = clInactiveCaption,
 extern CString CheminApplication;
 #endif
 
-// Données utilisées ds "ImDecors2.h" => Lib universelle & co
+// DonnÃ©es utilisÃ©es ds "ImDecors2.h" => Lib universelle & co
 const int cNbTypeUnivers = 2,			// Nb d'univers : grottes, plaines, villes ...
-          cNbTypeTiles = 7;			// Nb de Sols & Décors ds l'univers
+          cNbTypeTiles = 7;			// Nb de Sols & DÃ©cors ds l'univers
 
 extern const char cUniversName [5][20];
 
 extern const char cTypeTileName [7][20];
 
-const int cIndexSols   = 0,       // Index & Nombre de Décors, Sols ...
+const int cIndexSols   = 0,       // Index & Nombre de DÃ©cors, Sols ...
 	  cNbTilesSols = 3;
 const int cIndexDecors   = 3,
 	  cNbTilesDecors = 3;
 
-// Données utilisées ds DecorsObjet de "ImDecors2.h"
+// DonnÃ©es utilisÃ©es ds DecorsObjet de "ImDecors2.h"
 const int Etage_PRINCIPAL = 1;
 const int Layer_SOLS	  = 1,
 	  Layer_DECORS	  = 2;
 
-// Répertoire où se trouvent :
+// RÃ©pertoire oÃ¹ se trouvent :
 extern const AnsiString cPathTiles;
 extern const AnsiString cPathLevels;
 extern const AnsiString cPathPersos;
-extern const AnsiString cPathObjets;	// - les fichiers d'amis des objets et des décors du jeu
+extern const AnsiString cPathObjets;	// - les fichiers d'amis des objets et des dÃ©cors du jeu
 extern const char cPathSounds[];		// - les sons & les musiques au format .wav
 extern const char cPathMuzik[];			// - les musiques au format .wav
 extern const char cPathWorld[];			// - scripts scenaritiques et parametres du jeu
 extern const char cPathSettings[];		// - parametres des objets du jeu
 
-// Repertoire des suites d'images *.bmp à convertir en banque
+// Repertoire des suites d'images *.bmp Ã  convertir en banque
 extern const AnsiString cPathTemp;
 
 
@@ -127,45 +127,45 @@ extern const AnsiString cPathTemp;
 extern const AnsiString cPersosPatronFilename;	  // fichier contenant les id des patrons des persos
 extern const AnsiString cIDAnimationFilename;     // fichier contenant les id des types d'animations
 extern const AnsiString cIDPersosTypeFilename;    // fichier contenant les id des types de personnages
-extern const AnsiString cIDPersosMembresFilename; // fichier contenant les id correspondants aux mebres d'un être humain
-extern const AnsiString cIDTypeObjSpriteFilename; // fichier contenant les id correspondants aux types de sprites des objets que l'on peut mettre : dans la main, aux pieds, à la ceinture ... d'un perso
+extern const AnsiString cIDPersosMembresFilename; // fichier contenant les id correspondants aux mebres d'un Ãªtre humain
+extern const AnsiString cIDTypeObjSpriteFilename; // fichier contenant les id correspondants aux types de sprites des objets que l'on peut mettre : dans la main, aux pieds, Ã  la ceinture ... d'un perso
 extern const AnsiString cIDBmpFrameFilename;      // fichier contenant les id de toutes les frames du jeu relatives aux persos et au format bmp  
-extern const AnsiString cIDObjetsFilename;        // fichier contenant les id de tous objets/décors/sols du jeu ayant des animations
+extern const AnsiString cIDObjetsFilename;        // fichier contenant les id de tous objets/dÃ©cors/sols du jeu ayant des animations
 extern const AnsiString cIDTilesFilename;         // fichier contenant les id de tous les tiles
-extern const AnsiString cIDMemoryFilename;        // fichier contenant les id de toutes les mémoires du jeu
-extern const AnsiString cIDGameDecorsFilename;	  // Nom du fichier contenant les n°ID de tous les décors importants du jeu
-extern const AnsiString cIDGamePersosFilename;	  // Nom du fichier contenant les n°ID de tous les personnages importants du jeu
-extern const AnsiString cIDGameScriptsFilename;	  // Nom du fichier contenant les n°ID de tous les scripts importants du jeu, ainsi que le nom des fichiers scripts .zgs
-extern const AnsiString cIDMapZonesFilename;	  // Nom du fichier contenant les n°ID de toutes les zones au sol du jeu
-extern const AnsiString cIDSoundEffectFilename;	  // Nom du fichier contenant les n°ID des differents bruitages
+extern const AnsiString cIDMemoryFilename;        // fichier contenant les id de toutes les mÃ©moires du jeu
+extern const AnsiString cIDGameDecorsFilename;	  // Nom du fichier contenant les nÂ°ID de tous les dÃ©cors importants du jeu
+extern const AnsiString cIDGamePersosFilename;	  // Nom du fichier contenant les nÂ°ID de tous les personnages importants du jeu
+extern const AnsiString cIDGameScriptsFilename;	  // Nom du fichier contenant les nÂ°ID de tous les scripts importants du jeu, ainsi que le nom des fichiers scripts .zgs
+extern const AnsiString cIDMapZonesFilename;	  // Nom du fichier contenant les nÂ°ID de toutes les zones au sol du jeu
+extern const AnsiString cIDSoundEffectFilename;	  // Nom du fichier contenant les nÂ°ID des differents bruitages
 
 // Nom et chemin des fichiers contenant les squelettes de script *.ina
-extern const AnsiString cPersosAnimationSqueletteFilename; // fichier contenant le modèle du perso
+extern const AnsiString cPersosAnimationSqueletteFilename; // fichier contenant le modÃ¨le du perso
 
-// Normes des modèles d'identificateurs
-extern const AnsiString cPersosPatronID;   		// modèle d'identificateur des personnages
+// Normes des modÃ¨les d'identificateurs
+extern const AnsiString cPersosPatronID;   		// modÃ¨le d'identificateur des personnages
 
-// Chemin des fichiers relatifs à un modèle
-extern const AnsiString cPersoPatronPath;       // chemin par défaut où tous les fichiers relatifs aux modèle vont être sauvegardés
+// Chemin des fichiers relatifs Ã  un modÃ¨le
+extern const AnsiString cPersoPatronPath;       // chemin par dÃ©faut oÃ¹ tous les fichiers relatifs aux modÃ¨le vont Ãªtre sauvegardÃ©s
 
 // Chemin + Nom des fichiers .ini du jeu
 extern const char cIniZeGame[];					// Fichier .ini principal 
 extern const char cIniSoundFiles[];				// Liste des bruitages du jeu
 
-// Nombre de membres que possède le corps humain
+// Nombre de membres que possÃ¨de le corps humain
 const int cNbMembresDuCorpsHumains = 10;
 // Nombre de types de sprites superposables
 const int cNbTypeObjSprite = 1;
 
 
 enum eRefreshMode { REFRESH_FIXED, REFRESH_MAX };
-enum ePeriodeMode { PERIODE_JOUR, PERIODE_JOUR_NUIT };  // Gestion du passage du jour à la nuit
+enum ePeriodeMode { PERIODE_JOUR, PERIODE_JOUR_NUIT };  // Gestion du passage du jour Ã  la nuit
 
-//== Utilisé pour le traçage des layers ==
+//== UtilisÃ© pour le traÃ§age des layers ==
 enum eAffichMode { LAYER_SOL, LAYER_DECORS, LAYER_ALL };
 enum eBlitMode   { RECALCULE , DOUBLE_BUFFERING_SM , CALCUL_TAB };
 
-//--- Gestion des entrées : clavier & Joypad ---
+//--- Gestion des entrÃ©es : clavier & Joypad ---
 enum eControlMode { CONTROL_CLAVIER, CONTROL_CLAVIER_JOY, CONTROL_JOY };
 extern eControlMode CONTROL_MODE;
 
@@ -176,45 +176,45 @@ extern eAffichMode  AFFICH_MODE;
 extern eRefreshMode REFRESH_MODE;
 extern int REFRESH_FPS;
 
-extern HWND	hWndApplication;		// handle de la fenêtre principale de l'appli
-extern bool bGameActive;			// Indique si le jeu est chargé et est prêt à tourner
+extern HWND	hWndApplication;		// handle de la fenÃªtre principale de l'appli
+extern bool bGameActive;			// Indique si le jeu est chargÃ© et est prÃªt Ã  tourner
 extern bool bGamePause;				// Indique si le jeu est actuellement en pause
 
 extern bool SHADOW_PERSO;           // Affiche l'ombre transparente des personnages
 extern bool NIGHT_FILTER;           // Filtre de nuit
 
 
-extern BOOL FRAME_RATE;				// Affiche le frame rate à l'écran
-extern BOOL FONCTION_HELP;		    // Affiche oui/non l'aide à l'écran
-extern BOOL FONCTION_DEBUG_HERO;	// Affiche oui/non le panneau de debuggage pour le héro
+extern BOOL FRAME_RATE;				// Affiche le frame rate Ã  l'Ã©cran
+extern BOOL FONCTION_HELP;		    // Affiche oui/non l'aide Ã  l'Ã©cran
+extern BOOL FONCTION_DEBUG_HERO;	// Affiche oui/non le panneau de debuggage pour le hÃ©ro
 
 // Version de le sauvegarde des *.LiL (fichier descriptif d'un niveau)
 extern const float VersLiL;
 
 
-//--- n°ID --- 
+//--- nÂ°ID --- 
 extern std::IDMap *IDPatronPersos;   // Map des identificateurs de gestion de patrons de persos
 extern std::IDMap *IDAnimation;	     // Map des identificateurs des mouvements d'animation
-extern std::IDMap *IDPersosType;     // Map des ID des Types de personnages différents
-extern std::IDMap *IDMembres;        // map des ID recensants les différents membres du corps humain
+extern std::IDMap *IDPersosType;     // Map des ID des Types de personnages diffÃ©rents
+extern std::IDMap *IDMembres;        // map des ID recensants les diffÃ©rents membres du corps humain
 extern std::IDMap *IDBmpFrame;       // Map des ID de toutes les frames bmp du jeu
 extern std::IDMap *IDTypeObjSprite;  // Map des ID des types d'objets (ex: epee1) servant dans la superposition d'anims
-extern std::IDMap *IDObjets;         // Map des ID des objets/décors/... animés
+extern std::IDMap *IDObjets;         // Map des ID des objets/dÃ©cors/... animÃ©s
 extern std::IDMap *IDTiles;          // Map des ID des tiles du jeu
-extern std::IDMap *IDMemory;		 // Map des ID des mémoires
+extern std::IDMap *IDMemory;		 // Map des ID des mÃ©moires
 extern std::IDMap *IDMapZones;       // Map des ID des zones au sol
 extern std::IDMap *IDSoundEffect;    // Map des ID des bruitages du jeu
 // Map des ID proveant de ScnScript.cpp
-//extern std::IDMap *IDGameDecors;	 // Map des ID des différents décors importants du jeu
-//extern std::IDMap *IDGamePersos;	 // Map des ID des différents personnages importants du jeu
+//extern std::IDMap *IDGameDecors;	 // Map des ID des diffÃ©rents dÃ©cors importants du jeu
+//extern std::IDMap *IDGamePersos;	 // Map des ID des diffÃ©rents personnages importants du jeu
 
-// ------------------------------------------------- Paramètres de configs du jeu
-// Initialisés à partir de la boîte de dialogue de démarrage
-extern int CFG_SCREEN_WIDTH, CFG_SCREEN_HEIGHT, CFG_SCREEN_BITS; // Résolution Hauteur x Largeur x Bits/Pixel
+// ------------------------------------------------- ParamÃ¨tres de configs du jeu
+// InitialisÃ©s Ã  partir de la boÃ®te de dialogue de dÃ©marrage
+extern int CFG_SCREEN_WIDTH, CFG_SCREEN_HEIGHT, CFG_SCREEN_BITS; // RÃ©solution Hauteur x Largeur x Bits/Pixel
 extern AnsiString LevelName;			  // Nom du niveau *.niv choisi
-extern ePeriodeMode CFG_PERIODE_MODE;     // Activation du assage du jour à la nuit
+extern ePeriodeMode CFG_PERIODE_MODE;     // Activation du assage du jour Ã  la nuit
 extern bool CFG_AJOUT_PNJ;                // Ajout de 2 PNJ
-extern bool CFG_DEMO_TOURNANTE;           // Le Héro avance tout seul
+extern bool CFG_DEMO_TOURNANTE;           // Le HÃ©ro avance tout seul
 extern bool CFG_GAME_RELEASE;			  // Supprime certains bug persistants
 extern bool g_bPlayOnline;				  // Vrai lorsque le joueur souhaite se connecter a une session multi-jouers via Internet
 extern AnsiString g_sPlayerName;		  // Pseudo du joueur (utilise lors d'une partie online)

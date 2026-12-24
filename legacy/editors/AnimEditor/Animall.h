@@ -3,7 +3,7 @@
 
 #include "DDLib.h"
 
-// Définitions des états
+// DÃ©finitions des Ã©tats
 #define MARCHE1		0
 #define	ARRET1		1
 #define	PRENDCOUP1	2
@@ -43,7 +43,7 @@
 
 
 
-// Définitions des 8 Orientations
+// DÃ©finitions des 8 Orientations
 #define or_O   0;
 #define or_SO  1;
 #define or_S   2;
@@ -54,7 +54,7 @@
 #define or_NO  7;
 
 
-// Défini les caractéristiques d'une animation
+// DÃ©fini les caractÃ©ristiques d'une animation
 //  * les anims on toutes un nb d'image fixe pour les 8 directions
 //  *  pour le type 1, les positions se suivent toujours (contrairement au type 2)
 class AnimSprite
@@ -64,29 +64,29 @@ class AnimSprite
 
 	public :
     	char Nom [12];	   	//  nom de l'animation
-        int  Numero;	   	//  n° remplacant le nom
+        int  Numero;	   	//  nÂ° remplacant le nom
         int  Type;			//  type de l'animation  1 ou 2
         int  NbSprites;	   	//  nombre d'images de l'animation pour 1 orientaion donc x8
 		float fAnimSpeed; 	//  Vitesse de l'anim (1 = vitesse normale)  [New 10/02/00]
 
         // Type 1, le plus classique
-        int FirstSprite;   	// n° image de départ;
+        int FirstSprite;   	// nÂ° image de dÃ©part;
 
-        // Type 2, pour anims éparpillées "arrêt", "tourner à l'arrêt"
-        int* SprRepertoire[8];  // tableau de pointers int ressençant les  NbSprites n° des anims
+        // Type 2, pour anims Ã©parpillÃ©es "arrÃªt", "tourner Ã  l'arrÃªt"
+        int* SprRepertoire[8];  // tableau de pointers int ressenÃ§ant les  NbSprites nÂ° des anims
 };
 
-// Défini les caractéristiques d'uns transition entre 2 anims
-// ImageA = ImageB = -1 <=> n  -> transition à tout moment possible
+// DÃ©fini les caractÃ©ristiques d'uns transition entre 2 anims
+// ImageA = ImageB = -1 <=> n  -> transition Ã  tout moment possible
 class AnimTransition
 {
 	public:
 	AnimTransition(void);   	// Constructeur
     public:
-    	int  NumActCour;		// n° action présente
-        int  NumActFut;			// n° future action
-        int  ImageA,ImageB;		// n°image départ -> n°image arrivée  (-1 correspond au cas n)
-        int  NumActInterm;		// n° action intermédiaire (souvent = NumActFut);
+    	int  NumActCour;		// nÂ° action prÃ©sente
+        int  NumActFut;			// nÂ° future action
+        int  ImageA,ImageB;		// nÂ°image dÃ©part -> nÂ°image arrivÃ©e  (-1 correspond au cas n)
+        int  NumActInterm;		// nÂ° action intermÃ©diaire (souvent = NumActFut);
 };
 
 class Character;
@@ -101,8 +101,8 @@ class TAnimTileDecors;
 void LoadFileInaDecors(const char* InaNameTresShort,AnimSprite*** pASL, AnimTransition*** pATL,int &pNbAnim,int &pNbTrans,SpriteTilePersoLib **STLObjets, TAnimTileDecors *elem);
 
 //--- Fonctions annexes ---
-void EtatToString(int etat, char* texte);     // Convertit le n° de l'Etat en chaîne de caractère
-int ValEtat(const char* phrase);              // Convertie la chaîne de caractère de l'état en n°   
+void EtatToString(int etat, char* texte);     // Convertit le nÂ° de l'Etat en chaÃ®ne de caractÃ¨re
+int ValEtat(const char* phrase);              // Convertie la chaÃ®ne de caractÃ¨re de l'Ã©tat en nÂ°   
 
 
 #endif

@@ -26,10 +26,10 @@ const int PrefixSize[8] = { 1, 2, 1, 2, 1, 2, 1, 2 };
 // Fichier *.spi
 FILE *spiFile;
 
-// Indice du 1er bmp de la série de sprite
+// Indice du 1er bmp de la sÃ©rie de sprite
 int indiceSpriteIni;
 
-//  MonTile repésente l'image de l'anim sur lequel je travaille actuellement
+//  MonTile repÃ©sente l'image de l'anim sur lequel je travaille actuellement
 Graphics::TBitmap *MonTile;
 
 //---------------------------------------------------------------------------
@@ -40,30 +40,30 @@ __fastcall TMenuNewBank::TMenuNewBank(TComponent* Owner)
 //---------------------------------------------------------------------------
 void __fastcall TMenuNewBank::BitBtn1Click(TObject *Sender)
 {
-    // Recrée une image toute propre
+    // RecrÃ©e une image toute propre
   //  if (FormImageGrille->Grille->Picture!=NULL)
   //  { delete FormImageGrille->Grille->Picture; }
     FormImageGrille->Grille->Picture = new TPicture;
 
-    // Vérifie si tt est remplie pour pas faire de bétise
+    // VÃ©rifie si tt est remplie pour pas faire de bÃ©tise
     if ((ETName->Text=="") || (ETNbFrame->Text=="") || (ETColFond->Text=="")
       || (ETColOmb->Text=="")) MessageBox(0,"Veuillez remplir les p''tites cacases","Error",0);
     else
     {
-    //*** 0) Regarde si l'on souhaite optimizer l'espace disk & mémoire ***
-    //       ou si l'on a affaire à une texture 256x256
+    //*** 0) Regarde si l'on souhaite optimizer l'espace disk & mÃ©moire ***
+    //       ou si l'on a affaire Ã  une texture 256x256
     int SpaceOptimization = CheckBoxSpaceOptimization->Checked;
     bool Texture256x256 = CBTexture3D->Checked;
 
-    //*** 0') Regarde comment doit-on lire la série de bmp ***
+    //*** 0') Regarde comment doit-on lire la sÃ©rie de bmp ***
     if      (RadioButton1->Checked) BmpLectureType = CARS_8;
     else if (RadioButton2->Checked) BmpLectureType = ZEROS_2;
     else if (RadioButton3->Checked) BmpLectureType = ZEROS_3;
 
-    //*** 0") Prélève l'indice de début pour fMenuBankGrav.cpp ***
+    //*** 0") PrÃ©lÃ¨ve l'indice de dÃ©but pour fMenuBankGrav.cpp ***
     indiceSpriteIni = ETFirst->Text.ToInt();
 
-    //*** 1) Ecrit l'en-tête du fichier SPI ***
+    //*** 1) Ecrit l'en-tÃªte du fichier SPI ***
 
     // Choppe la description
     strcpy(FrameInfo.Description,ETName->Text.c_str());
@@ -72,13 +72,13 @@ void __fastcall TMenuNewBank::BitBtn1Click(TObject *Sender)
     if (Point1->Checked) BanqueType = POINT1;
     else			   	 BanqueType = POINT8;
 
-    // puis calcule le nombre de sprites d'aprés le type
+    // puis calcule le nombre de sprites d'aprÃ©s le type
     switch (BanqueType)
     {   case POINT1 : FrameInfo.NbSprites = ETNbFrame->Text.ToInt();  break;
     	case POINT8 : FrameInfo.NbSprites = ETNbFrame->Text.ToInt() * 8;  break;
     }
 
-    // le n° de couleur de fond et CoulOmbr et leurs composantes
+    // le nÂ° de couleur de fond et CoulOmbr et leurs composantes
     FrameInfo.CoulFond=ETColFond->Text.ToInt();
     FrameInfo.CoulOmbr=ETColOmb->Text.ToInt();
 
@@ -93,11 +93,11 @@ void __fastcall TMenuNewBank::BitBtn1Click(TObject *Sender)
     b = ETco_B->Text.ToInt();
     FrameInfo.coRGB = RGB24(r,g,b);
 
-    // Sauvegarde l'en-tête du fichier SPI
+    // Sauvegarde l'en-tÃªte du fichier SPI
     AnsiString SpiFileName = CheminApplication + cPathTemp + FrameInfo.Description;
     SpiFileName += ".spi";
     if ((spiFile = fopen(SpiFileName.c_str(),"wb"))==NULL)
-                MessageBox(0,SpiFileName.c_str(),"Error de création de fichier",1);
+                MessageBox(0,SpiFileName.c_str(),"Error de crÃ©ation de fichier",1);
     fwrite(&FrameInfo,sizeof(FrameInfo),1,spiFile);
 
     //*** 2) Calcule la position de chaque tileanim ***
@@ -110,7 +110,7 @@ void __fastcall TMenuNewBank::BitBtn1Click(TObject *Sender)
     int NbSpritePerTile = ETNbFrame->Text.ToInt();
 
 
-    // Alloue la place nécessaire
+    // Alloue la place nÃ©cessaire
     MonTile=new Graphics::TBitmap;
     switch (BanqueType)
     { case POINT1 :
@@ -133,11 +133,11 @@ void __fastcall TMenuNewBank::BitBtn1Click(TObject *Sender)
          tilename += ".bmp";
          MonTile->LoadFromFile(tilename);
 
-         // Choppe la résolution
+         // Choppe la rÃ©solution
          int swidth  = SpriteInfo.Width  = MonTile->Width;
          int sheight = SpriteInfo.Height = MonTile->Height;
 
-         // Les place bêtement les uns à la suite des autres
+         // Les place bÃªtement les uns Ã  la suite des autres
          int NbSpritePerLargeur;
          if (Texture256x256)
          { NbSpritePerLargeur = 512 / swidth;
@@ -155,7 +155,7 @@ void __fastcall TMenuNewBank::BitBtn1Click(TObject *Sender)
            	  NbSpritePerHauteur = 1;
            }
 
-         // Optimise la place disque & mémoire
+         // Optimise la place disque & mÃ©moire
          if (NbSpritePerHauteur!=1)
           {
 			 float fval = NbSpritePerTile;
@@ -180,7 +180,7 @@ void __fastcall TMenuNewBank::BitBtn1Click(TObject *Sender)
          }
 
 
-         // Copie le 1er tileanim déjà chargé
+         // Copie le 1er tileanim dÃ©jÃ  chargÃ©
          //    a) dans l'image de la grille
          int cX = 0, cY = 0;
          SpriteInfo.Num = iterZero;
@@ -192,7 +192,7 @@ void __fastcall TMenuNewBank::BitBtn1Click(TObject *Sender)
      	 fwrite(&SpriteInfo,sizeof(SpriteInfo),1,spiFile);
          // rmq : il manque les GravX & GravY;
 
-         // Copie les tileanims les uns à la suite des autres
+         // Copie les tileanims les uns Ã  la suite des autres
          // et sauvegarde leurs infos ds le SPI
          int i = 1;
          cX += swidth;
@@ -238,19 +238,19 @@ void __fastcall TMenuNewBank::BitBtn1Click(TObject *Sender)
       case POINT8 :
       { if (SpaceOptimization)
          {
-          // Ligne du bitmap où il faut commencer à dessiner les prochains sprites de l'anim
+          // Ligne du bitmap oÃ¹ il faut commencer Ã  dessiner les prochains sprites de l'anim
           int GrilleLargeurMax = 0;		// largeur maximale de la grille
           int GrilleHauteurMax = 0;
           FormImageGrille->Grille->Width = 0;
           FormImageGrille->Grille->Height = 0;
 
-          int cursX = 0, cursY = 0;       // Position du coin supérieur-droit sur le bmp du prochain sprite
+          int cursX = 0, cursY = 0;       // Position du coin supÃ©rieur-droit sur le bmp du prochain sprite
           int ligneHauteur = 0;           // Hauteur de la ligne courante
           int iterZero = 0;
 
-          // Prévoit la largeur maximale
+          // PrÃ©voit la largeur maximale
           FormImageGrille->Grille->Width  = SurfaceMaxWidth;
-          // Prévoit au pif ...
+          // PrÃ©voit au pif ...
           FormImageGrille->Grille->Height =  4 * 200 *8 * 2;
 /*         TRect a;
           a.Left = a.Top = 0;
@@ -287,11 +287,11 @@ void __fastcall TMenuNewBank::BitBtn1Click(TObject *Sender)
                tilename += ".bmp";
                MonTile->LoadFromFile(tilename);
 
-               // Choppe la résolution
+               // Choppe la rÃ©solution
                int swidth  = SpriteInfo.Width  = MonTile->Width;
                int sheight = SpriteInfo.Height = MonTile->Height;
 
-               // Regarde où faut-il placer ce sprite
+               // Regarde oÃ¹ faut-il placer ce sprite
                if (cursX + swidth > SurfaceMaxWidth) // on change de ligne
                   { cursX = 0; cursY += ligneHauteur;
                     GrilleHauteurMax += ligneHauteur;
@@ -317,14 +317,14 @@ void __fastcall TMenuNewBank::BitBtn1Click(TObject *Sender)
             };
           }
           GrilleHauteurMax +=ligneHauteur;
-          // redimensionne le bitmap à la bonne hauteur (ki avait été sur-évalué)
+          // redimensionne le bitmap Ã  la bonne hauteur (ki avait Ã©tÃ© sur-Ã©valuÃ©)
           FormImageGrille->Grille->Picture->Bitmap->Height = GrilleHauteurMax;
           FormImageGrille->Grille->Picture->Bitmap->Width  = GrilleLargeurMax;
          }
         else
          {
 
-		  // Ligne du bitmap où il faut commencer à dessiner les prochains sprites de l'anim
+		  // Ligne du bitmap oÃ¹ il faut commencer Ã  dessiner les prochains sprites de l'anim
           int NumLigne = 0;
           int GrilleLargeurMax = 0;		// largeur maximale de la grille
           FormImageGrille->Grille->Width = 0;
@@ -356,11 +356,11 @@ void __fastcall TMenuNewBank::BitBtn1Click(TObject *Sender)
            tilename += ".bmp";
            MonTile->LoadFromFile(tilename);
 
-           // Choppe la résolution
+           // Choppe la rÃ©solution
            int swidth  = SpriteInfo.Width  = MonTile->Width;
            int sheight = SpriteInfo.Height = MonTile->Height;
 
-           // Les place bêtement les uns à la suite des autres
+           // Les place bÃªtement les uns Ã  la suite des autres
            int NbSpritePerLargeur = SurfaceMaxWidth / swidth;
            if (NbSpritePerLargeur == 0)	// Impossible
                 {   MessageBox(0,"ERROR !","Image trop grande",0); return; }
@@ -374,13 +374,13 @@ void __fastcall TMenuNewBank::BitBtn1Click(TObject *Sender)
            // taille de la grille
            if (NbSpritePerLargeur * swidth > GrilleLargeurMax)
                    GrilleLargeurMax = NbSpritePerLargeur * swidth;
-           // Prévoit la largeur maximale
+           // PrÃ©voit la largeur maximale
            FormImageGrille->Grille->Width  = SurfaceMaxWidth;
-           // Prévoit 2 fois p^lus de ce qu'il faudrait
+           // PrÃ©voit 2 fois p^lus de ce qu'il faudrait
            FormImageGrille->Grille->Height =  NbSpritePerHauteur * sheight *8 * 2;
 
 
-           // Copie le 1er tileanim déjà chargé
+           // Copie le 1er tileanim dÃ©jÃ  chargÃ©
            //    a) dans l'image de la grille
            int cX = 0;
            int cY = NumLigne;
@@ -393,7 +393,7 @@ void __fastcall TMenuNewBank::BitBtn1Click(TObject *Sender)
                fwrite(&SpriteInfo,sizeof(SpriteInfo),1,spiFile);
            // rmq : il manque les GravX & GravY;
 
-           // Copie les tileanims les uns à la suite des autres
+           // Copie les tileanims les uns Ã  la suite des autres
            // et sauvegarde leurs infos ds le SPI
           int i = 1;
           cX += swidth;
@@ -444,7 +444,7 @@ void __fastcall TMenuNewBank::BitBtn1Click(TObject *Sender)
              }
           NumLigne += sheight*NbSpritePerHauteur;
           }
-          // redimensionne le bitmap à la bonne hauteur (ki avait été sur-évalué)
+          // redimensionne le bitmap Ã  la bonne hauteur (ki avait Ã©tÃ© sur-Ã©valuÃ©)
           FormImageGrille->Grille->Picture->Bitmap->Height = NumLigne;
           FormImageGrille->Grille->Picture->Bitmap->Width  = GrilleLargeurMax;
         }
@@ -459,7 +459,7 @@ void __fastcall TMenuNewBank::BitBtn1Click(TObject *Sender)
     FormImageGrille->Grille->Picture->Bitmap->SaveToFile(bmpname);
 
 
-    // Remplit quelques boîtes de dialogue ds "FormGrilleGrav"
+    // Remplit quelques boÃ®tes de dialogue ds "FormGrilleGrav"
         switch (BanqueType)
     {   case POINT1 : { FormGrilleGrav->FSurNbAnim->Caption = "1";
     					FormGrilleGrav->FSurNbSprite->Caption = FrameInfo.NbSprites / 1; } break;

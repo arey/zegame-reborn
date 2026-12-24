@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité  "SoundEffect.h" : Manage all the sound effects during the game	  //
+//  UnitÃ©  "SoundEffect.h" : Manage all the sound effects during the game	  //
 //							 according to the actions done by the characters, //
 //							 the objects, the weather, ...					  //
 //                                                                            //
@@ -51,11 +51,11 @@ class SoundEffectManager
 };
 ////////////////////////////////////////////////////////////////////////////////
 
-//--- Instance de la classe utilisée par le jeu ---
+//--- Instance de la classe utilisÃ©e par le jeu ---
 extern SoundEffectManager *GameSoundEffectManager;
 
 //------------------------------------------------------------ Fonctions annexes
 void InitPack_SoundEffectManager();			// Initialise l'instance du jeu
-void DisablePack_SoundEffectManager();		// Désalloue tout
+void DisablePack_SoundEffectManager();		// DÃ©salloue tout
 
 #endif	// SoundEffectH

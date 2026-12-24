@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité  "DSMp3.h" : Permet de lire des .mp3								  //				
+//  UnitÃ©  "DSMp3.h" : Permet de lire des .mp3								  //				
 //					   Cette clase derive de la classe abstraite TDSoundFile  //  
 //                                                                            // 
 //	Pour decoder du mpeg layer 3, j'utilise la tres fameuse mpg123 mpglib	  //
@@ -54,17 +54,17 @@ class TDSMp3 : public TDSSoundFile
 
  // ----------------------------------------------------------------- Methodes
   public:
-	TDSMp3();							// Constructeur par défaut
+	TDSMp3();							// Constructeur par dÃ©faut
 	virtual ~TDSMp3();					// Destructeur
 
 	// Lit une partie du fichier sonore dans le buffer audio
-	bool readSoundFile(DWORD dwBytes1,		// Nb d'octets à lire
+	bool readSoundFile(DWORD dwBytes1,		// Nb d'octets Ã  lire
 					   BYTE *lpvPtr1,		// Destination data audio memory  
 					   UINT *cbBytesRead);	// Actual bytes read
 
 	bool closeSoundFile();				// Ferme le fichier sonore
 
-	bool Open(char* soundPathName,  char* name = NULL);	// Ouvre un fichier mp3 et se prépare à le lire
+	bool Open(char* soundPathName,  char* name = NULL);	// Ouvre un fichier mp3 et se prÃ©pare Ã  le lire
   private:
 	  int decopeMP3Trame();
 };

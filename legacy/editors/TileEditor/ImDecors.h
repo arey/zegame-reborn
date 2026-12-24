@@ -1,8 +1,8 @@
 ////////////////////////////////////////////////////////////////////////////////
-// Données de l'image du décors 											  //
+// DonnÃ©es de l'image du dÃ©cors 											  //
 ////////////////////////////////////////////////////////////////////////////////
 
-#define MaxChar 15			// nb max de caractères ds 1 chaîne
+#define MaxChar 15			// nb max de caractÃ¨res ds 1 chaÃ®ne
 
 
 enum TrapTERRAIN { INCONNU=0, SABLE, TERRE, HERBE, GRAVIERS, BOIS, MARBRE, RACINE,
@@ -16,69 +16,69 @@ const int TrapCOLLIDENb = 2;
 extern const char TrapCOLLIDEText [TrapCOLLIDENb][20];
 
 
-// Structure d'un Trapèze del version 0.98
+// Structure d'un TrapÃ¨ze del version 0.98
 struct Trapeze
 {
-    int TrapU, TrapV;			// Coords du trapèze par rapport au trapèze principal
+    int TrapU, TrapV;			// Coords du trapÃ¨ze par rapport au trapÃ¨ze principal
 
-    //*** Nouveau à partir de la version 0.9 ***
-    int Hauteur;			// Hauteur de l'objet présent sur la case / au sol
-    TrapTERRAIN	Terrain;		// Type de terrain présent sur le trapèze
+    //*** Nouveau Ã  partir de la version 0.9 ***
+    int Hauteur;			// Hauteur de l'objet prÃ©sent sur la case / au sol
+    TrapTERRAIN	Terrain;		// Type de terrain prÃ©sent sur le trapÃ¨ze
     BOOL Accessible;                    // indique si on peut y marcher oui ou non
-    //*** Nouveau à partir de la version 0.95 ***
-    eTrapCOLLIDE TrapCollide;           // Type de collisions à effectuer sur ce trapèze
-    //*** Nouveau à partir de la version 0.97 ***
-    bool DrawTrapezekey;                // indique si ce trapèze est un élément clef de l'affichage
-    int  lamX1, lamY1, lamX2, lamY2;    // lamelle à afficher pour ce trapèze
+    //*** Nouveau Ã  partir de la version 0.95 ***
+    eTrapCOLLIDE TrapCollide;           // Type de collisions Ã  effectuer sur ce trapÃ¨ze
+    //*** Nouveau Ã  partir de la version 0.97 ***
+    bool DrawTrapezekey;                // indique si ce trapÃ¨ze est un Ã©lÃ©ment clef de l'affichage
+    int  lamX1, lamY1, lamX2, lamY2;    // lamelle Ã  afficher pour ce trapÃ¨ze
     //*** Nouveau depuis la version 0.98 ***
     int reserved[8];
 };
 
 // **** Version 0.98 de la strucuture TRAPEZE (09/07/99) ***
-// Chps de bits indiquant de quelle manière on doit afficher le tile du décors
-#define TILEDECORS_DRAW_OPAQUE		0			// Sans rien de spécifique
+// Chps de bits indiquant de quelle maniÃ¨re on doit afficher le tile du dÃ©cors
+#define TILEDECORS_DRAW_OPAQUE		0			// Sans rien de spÃ©cifique
 #define TILEDECORS_DRAW_SHADOW		1			// Tiens compte de l'ombrage
 
-// Vieille structure d'un Trapèze de la version 0.90
+// Vieille structure d'un TrapÃ¨ze de la version 0.90
 struct OldTrapeze
 {
-    int TrapU, TrapV;			// Coords du trapèze par rapport au trapèze principal
+    int TrapU, TrapV;			// Coords du trapÃ¨ze par rapport au trapÃ¨ze principal
 
-    //*** Nouveau à partir de la version 0.9 ***
-    int Hauteur;			// Hauteur de l'objet présent sur la case / au sol
-    TrapTERRAIN	Terrain;		// Type de terrain présent sur le trapèze
+    //*** Nouveau Ã  partir de la version 0.9 ***
+    int Hauteur;			// Hauteur de l'objet prÃ©sent sur la case / au sol
+    TrapTERRAIN	Terrain;		// Type de terrain prÃ©sent sur le trapÃ¨ze
     BOOL Accessible;                    // indique si on peut y marcher oui ou non
-    //*** Nouveau à partir de la version 0.95 ***
-    eTrapCOLLIDE TrapCollide;           // Type de collisions à effectuer sur ce trapèze
-    //*** Nouveau à partir de la version 0.97 ***
-    bool DrawTrapezekey;                // indique si ce trapèze est un élément clef de l'affichage
-    int  lamX1, lamY1, lamX2, lamY2;    // lamelle à afficher pour ce trapèze
+    //*** Nouveau Ã  partir de la version 0.95 ***
+    eTrapCOLLIDE TrapCollide;           // Type de collisions Ã  effectuer sur ce trapÃ¨ze
+    //*** Nouveau Ã  partir de la version 0.97 ***
+    bool DrawTrapezekey;                // indique si ce trapÃ¨ze est un Ã©lÃ©ment clef de l'affichage
+    int  lamX1, lamY1, lamX2, lamY2;    // lamelle Ã  afficher pour ce trapÃ¨ze
 };
 
 //  TILE DU DECORS
 struct TileDecors
 {
-    int  DecorsNum;		        // n° de référence servant à tout objet s'y référencant
+    int  DecorsNum;		        // nÂ° de rÃ©fÃ©rence servant Ã  tout objet s'y rÃ©fÃ©rencant
     char Nom [MaxChar];		        // Nom du fichier
     int  Width, Height;			// Taille du tile
     unsigned int RVB;                   // Composante de la couleur transparente
-    unsigned char NumRVB;		// n° de couleur transparente ds la palette
-    int  NbTrapeze;			// Nombre de trapèzes s'y rattachant
-    int  TrapPrincX, TrapPrincY;	// Coordonnées du coin supérieur du trapèze principal par rapport au coin supérieur-gauche du tile
-    // TrapezTab[0] fait référence au trapèze principal
-    Trapeze *TrapezTab;			// Tableau dynamique pointant sur un trapèze
-    int DecorsCornerX, DecorsCornerY;	// ne sert que pour l'éditeur : sait où replacer le tile
+    unsigned char NumRVB;		// nÂ° de couleur transparente ds la palette
+    int  NbTrapeze;			// Nombre de trapÃ¨zes s'y rattachant
+    int  TrapPrincX, TrapPrincY;	// CoordonnÃ©es du coin supÃ©rieur du trapÃ¨ze principal par rapport au coin supÃ©rieur-gauche du tile
+    // TrapezTab[0] fait rÃ©fÃ©rence au trapÃ¨ze principal
+    Trapeze *TrapezTab;			// Tableau dynamique pointant sur un trapÃ¨ze
+    int DecorsCornerX, DecorsCornerY;	// ne sert que pour l'Ã©diteur : sait oÃ¹ replacer le tile
 
     //--- New depuis le 20/03/99 - version 0.97 ---
     bool TotalDraw;                     // Indique si l'objet doit s'afficher en une seule fois ou par tranches verticales
 
     //--- New depuis le 08/06/99 - version 0.98 ---
     bool CircleCollision;               // Indique si l'on doit utiliser une collision circulaire
-    int  CircleCenterX, CircleCenterY;  // Coords du centre du cercle relatives à (TrapPrincX,TrapPrincY)
+    int  CircleCenterX, CircleCenterY;  // Coords du centre du cercle relatives Ã  (TrapPrincX,TrapPrincY)
     int  CircleRadius;                  // Rayon du cercle
     int  DrawMethode;					// Indique si l'on doit afficher ce tile avec de l'ombre, de la transparence ...
 
-    int reserved[19];                   // Octets réservés pour plus tard
+    int reserved[19];                   // Octets rÃ©servÃ©s pour plus tard
 };
 
 

@@ -1,9 +1,9 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "MapZone.h" : gestion des diverses zones pouvant être tracées sur	  //
+//  UnitÃ© "MapZone.h" : gestion des diverses zones pouvant Ãªtre tracÃ©es sur	  //
 //					    la carte d'un niveau								  //
 //                                                                            //
-//	Description :  Classe mère de tous les objets du jeu, que ce soit les     //
-//				   personnages, les décors ou des objets.					  //
+//	Description :  Classe mÃ¨re de tous les objets du jeu, que ce soit les     //
+//				   personnages, les dÃ©cors ou des objets.					  //
 //                                                                            //
 //  Copyright (C) 2000 Antoine Rey    antoine.rey@insa-lyon.fr                //
 //                                    elric@i-france.com	                  //
@@ -16,7 +16,7 @@
 #define MapZoneH
 
 //---------------------------------------------------------------------- Include
-#include <map>			// Librairie STL de gestion de dictionnaires à clé unique
+#include <map>			// Librairie STL de gestion de dictionnaires Ã  clÃ© unique
 #include <fstream.h>    // Gestionnaire de fichiers du C++
 
 //----------------------------------------------------------------- Define & enum
@@ -32,29 +32,29 @@ class TFileVirtual;
 
 ////////////////////////////////////////////////////////////////////////////////
 // Classe MAPZONE
-// classe abstraite dont dériveront les différents types de zone que l'on 
+// classe abstraite dont dÃ©riveront les diffÃ©rents types de zone que l'on 
 // pourra avoir dans le jeu
 class MapZone
-{ // ---------------------------------------------------------- Attributs privés
+{ // ---------------------------------------------------------- Attributs privÃ©s
   protected:
 	int iType;						// Type de zone
 	int iMapZoneID;					// Identificateur de la zone
 	char szMapName[MAX_CHAR_ZONE];	// Nom de la zone
 	
-	int iNbJointObject;				// Nb d'objets associés à cette zone
-	int* pNumJointObject;			// Numéros de ces objets
+	int iNbJointObject;				// Nb d'objets associÃ©s Ã  cette zone
+	int* pNumJointObject;			// NumÃ©ros de ces objets
 	
-  // -------------------------------------------------------- Méthodes publiques
+  // -------------------------------------------------------- MÃ©thodes publiques
   public:
-	MapZone();								// Constructeur par défaut
+	MapZone();								// Constructeur par dÃ©faut
 	virtual ~MapZone();						// Destructeur
-	bool SaveHeader(ofstream& file);		// Sauve les paramètres d'en-tête
+	bool SaveHeader(ofstream& file);		// Sauve les paramÃ¨tres d'en-tÃªte
 	bool SaveHeader(FILE& file);			//	 "	  "		"			"
-	bool LoadHeader(ifstream& file);		// Charge les paramètres d'en-tête
+	bool LoadHeader(ifstream& file);		// Charge les paramÃ¨tres d'en-tÃªte
 	bool LoadHeader(TFileVirtual& file);	//	 "	   "	 "			 "
 	bool LoadHeader(FILE& file);			//	 "	   "	 "			 "
-    bool SetName(char* name);				// Attribue un nom à la Zone
-    // Fonctions relatives au tableau des Objets Associés à la zone
+    bool SetName(char* name);				// Attribue un nom Ã  la Zone
+    // Fonctions relatives au tableau des Objets AssociÃ©s Ã  la zone
     bool AddObject2Zone(int objID);			// Ajoute un objet au tableau
     bool DelObject2Zone(int objID);			// Supprime cet objet du tableau
 
@@ -62,7 +62,7 @@ class MapZone
 	virtual bool isPointInZone(double x, double y) = 0; 	// Vrai si le point est dans la zone
 	virtual	bool SaveIntoFile(ofstream& file) = 0;			// Sauvegarde ces informations dans un fichier
 	virtual bool SaveIntoFile(FILE& file) = 0;				//	 "		  "			"	   "	  "		"
-	virtual bool LoadFromFile(ifstream& file) = 0;			// Charge ses informations à partir d'un fichier
+	virtual bool LoadFromFile(ifstream& file) = 0;			// Charge ses informations Ã  partir d'un fichier
 	virtual bool LoadFromFile(TFileVirtual& file) = 0;		//	 "		  "			"	   "	  "		"
 	virtual bool LoadFromFile(FILE& file) = 0;				//	 "		  "			"	   "	  "		"
     virtual double GetOrigineX() = 0;
@@ -74,8 +74,8 @@ class MapZone
 
 	//--- Fonctions inline ---
 	inline GetType() { return iType; }			// Renvoi le type de zone
-	inline SetID(int id) { iMapZoneID = id; }	// Attribue un n°ID à la zone
-	inline GetID() { return iMapZoneID; }		// Récupère le n°ID de la zone
+	inline SetID(int id) { iMapZoneID = id; }	// Attribue un nÂ°ID Ã  la zone
+	inline GetID() { return iMapZoneID; }		// RÃ©cupÃ¨re le nÂ°ID de la zone
 	inline int GetNbJointObject() { return iNbJointObject; }
 	inline int GetObjectID(int ind) { return pNumJointObject[ind]; }
     inline char* GetName() { return szMapName; }
@@ -86,26 +86,26 @@ class MapZone
 
 ////////////////////////////////////////////////////////////////////////////////
 // Classe MAPZONERECT
-// Zone rectangulaire dans le repère du jeu  (losnage à l'écran)
+// Zone rectangulaire dans le repÃ¨re du jeu  (losnage Ã  l'Ã©cran)
 class MapZoneRect : public MapZone
-{ // ---------------------------------------------------------- Attributs privés
+{ // ---------------------------------------------------------- Attributs privÃ©s
   protected:
-	double	dDepX, dDepY;			// Pt en haut à gauche du rectangle (dans les coordonnées du monde)
+	double	dDepX, dDepY;			// Pt en haut Ã  gauche du rectangle (dans les coordonnÃ©es du monde)
 	double	dWidth, dHeight;		// Dimensions du rectangle
 
-  // -------------------------------------------------------- Méthodes publiques
+  // -------------------------------------------------------- MÃ©thodes publiques
   public:
-	MapZoneRect();							// Constructeur par défaut
+	MapZoneRect();							// Constructeur par dÃ©faut
 	virtual ~MapZoneRect();					// Destructeur
 
-	void SetZone(double x, double y, double w, double h);	// Attribue les coordonées de la zone rectangulaire
-	void GetOrigine(double &x, double &y);					// Renvoi les coordonnées du pt (DepX, DepY)    
+	void SetZone(double x, double y, double w, double h);	// Attribue les coordonÃ©es de la zone rectangulaire
+	void GetOrigine(double &x, double &y);					// Renvoi les coordonnÃ©es du pt (DepX, DepY)    
 
 	//--- Fonctions virtuelles ---
 	bool isPointInZone(double x, double y);	// Vrai si le point est dans la zone
 	bool SaveIntoFile(ofstream& file);		// Sauvegarde ces informations dans un fichier
 	bool SaveIntoFile(FILE& file);			//	 "		  "			"	   "	  "		"
-	bool LoadFromFile(ifstream& file);		// Charge ses informations à partir d'un fichier
+	bool LoadFromFile(ifstream& file);		// Charge ses informations Ã  partir d'un fichier
 	bool LoadFromFile(TFileVirtual& file);	//	 "		  "			"	   "	  "		"
 	bool LoadFromFile(FILE& file);			//	 "		  "			"	   "	  "		"
 
@@ -124,27 +124,27 @@ class MapZoneRect : public MapZone
 ////////////////////////////////////////////////////////////////////////////////
 // Classe MAPZONECIRCLE
 class MapZoneCircle : public MapZone
-{ // ---------------------------------------------------------- Attributs privés
+{ // ---------------------------------------------------------- Attributs privÃ©s
   protected:
-	double	dCenterX, dCenterY;		// Coordonnées du centre du cercle
+	double	dCenterX, dCenterY;		// CoordonnÃ©es du centre du cercle
 	double	dRadius;				// Rayon de ce cercle
-	double  dSqrRadius;				// Rayon au carré
+	double  dSqrRadius;				// Rayon au carrÃ©
 	
-  // -------------------------------------------------------- Méthodes publiques
+  // -------------------------------------------------------- MÃ©thodes publiques
   public:
-	MapZoneCircle();						// Constructeur par défaut
+	MapZoneCircle();						// Constructeur par dÃ©faut
 	virtual ~MapZoneCircle();				// Destructeur
 
-	void SetZone(double x, double y, double r);		// Attribue les coordonées de cette zone circulaire
+	void SetZone(double x, double y, double r);		// Attribue les coordonÃ©es de cette zone circulaire
     void SetCenter(double &x, double &y);			// Attribue le centre du cercle
     void SetRadius(double &r);						// ainsi que son rayon
-    void GetCenter(double &x, double &y);			// Renvoi les coordonnées du centre du cercle
+    void GetCenter(double &x, double &y);			// Renvoi les coordonnÃ©es du centre du cercle
 
 	//--- Fonctions virtuelles ---
 	bool isPointInZone(double x, double y);	// Vrai si le point est dans la zone
 	bool SaveIntoFile(ofstream& file);		// Sauvegarde ces informations dans un fichier
 	bool SaveIntoFile(FILE& file);			//	 "		  "			"	   "	  "		"
-	bool LoadFromFile(ifstream& file);		// Charge ses informations à partir d'un fichier
+	bool LoadFromFile(ifstream& file);		// Charge ses informations Ã  partir d'un fichier
 	bool LoadFromFile(TFileVirtual& file);	//	 "		  "			"	   "	  "		"
 	bool LoadFromFile(FILE& file);			//	 "		  "			"	   "	  "		"
 
@@ -166,25 +166,25 @@ typedef std::map<int, MapZone*>::iterator iterMapZones;
 // Classe MAPZONELIST
 // Liste de toutes les zones d'un niveau
 class MapZoneList
-{ // ---------------------------------------------------------- Attributs privés
+{ // ---------------------------------------------------------- Attributs privÃ©s
   protected:
 	std::map<int, MapZone*>	mMapZones;		// Dictionnaire contenant toutes les zones du niveau
-	std::map<int, MapZone*>::iterator iter;	// Itérateur parourant le dico
+	std::map<int, MapZone*>::iterator iter;	// ItÃ©rateur parourant le dico
 	
-  // -------------------------------------------------------- Méthodes publiques
+  // -------------------------------------------------------- MÃ©thodes publiques
   public:
-	MapZoneList();						// Constructeur par défaut
+	MapZoneList();						// Constructeur par dÃ©faut
 	~MapZoneList();						// Destructeur
 
-	void AddZone(MapZone* zone);		// Rajoute une zone à la liste
+	void AddZone(MapZone* zone);		// Rajoute une zone Ã  la liste
     void DelZone(int zoneID);			// Supprime cette zone de la liste
-    MapZone* GetFirstZone();			// Renvoi la 1ère zone contenue ds la liste
-    MapZone* GetNextZone(int curID); 	// Renvoi la zone suivant celle ayant ce n°ID
-    MapZone* GetPrevZone(int curID);	// Renvoi la zone précédent celle ayant ce n°ID
-    MapZone* GetFirstZoneOn(double &x, double &y);				// Renvoi la 1ère zone étant sur le point (x,y)
-    MapZone* GetNextZoneOn(double &x, double &y, int curID);	// Renvoi la zone suivante à celle n°curID se trouvant en (x,y)
+    MapZone* GetFirstZone();			// Renvoi la 1Ã¨re zone contenue ds la liste
+    MapZone* GetNextZone(int curID); 	// Renvoi la zone suivant celle ayant ce nÂ°ID
+    MapZone* GetPrevZone(int curID);	// Renvoi la zone prÃ©cÃ©dent celle ayant ce nÂ°ID
+    MapZone* GetFirstZoneOn(double &x, double &y);				// Renvoi la 1Ã¨re zone Ã©tant sur le point (x,y)
+    MapZone* GetNextZoneOn(double &x, double &y, int curID);	// Renvoi la zone suivante Ã  celle nÂ°curID se trouvant en (x,y)
 
-	//--- Fonctions de lecture/écriture dans divers types de fichiers ---
+	//--- Fonctions de lecture/Ã©criture dans divers types de fichiers ---
 	bool SaveZonesToFile(ofstream& file);		// Sauve la liste des zones dans un fichier
 	bool SaveZonesToFile(FILE& file);			//	 "		  "			"	  "	  "		"
 	bool LoadZonesFromFile(ifstream& file);		// Charge toutes les zones contenues dans un fichier
@@ -192,8 +192,8 @@ class MapZoneList
 	bool LoadZonesFromFile(FILE& file);			//	 "		  "			"	  "	  "		"
 
 	//--- Fonctions inline ---
-	inline MapZone*	GetZone(int id) { return mMapZones[id]; }	// Renvoi un pointeur ves la zone ayant ce n°
-	inline bool IsZone(int id) { return mMapZones.find(id) != mMapZones.end(); }	// Vrai si la zone appartient à la liste
+	inline MapZone*	GetZone(int id) { return mMapZones[id]; }	// Renvoi un pointeur ves la zone ayant ce nÂ°
+	inline bool IsZone(int id) { return mMapZones.find(id) != mMapZones.end(); }	// Vrai si la zone appartient Ã  la liste
 	inline mapMapZones& GetMapZonesMap() { return mMapZones; }
 	inline int GetNbZones() { return mMapZones.size(); }
 };

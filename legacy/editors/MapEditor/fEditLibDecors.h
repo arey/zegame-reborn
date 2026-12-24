@@ -13,7 +13,7 @@
 //---------------------------------------------------------------------------
 class TEditLibDecors : public TForm
 {
-__published:	// Composants gérés par l'EDI
+__published:	// Composants gÃ©rÃ©s par l'EDI
 	TListBox *TileList;
 	TLabel *Label7;
 	TEdit *TileLibName;
@@ -51,8 +51,8 @@ __published:	// Composants gérés par l'EDI
 	void __fastcall TileListClick(TObject *Sender);
 	void __fastcall TileSuprClick(TObject *Sender);
 	void __fastcall Quitter1Click(TObject *Sender);
-private:	// Déclarations de l'utilisateur
-public:		// Déclarations de l'utilisateur
+private:	// DÃ©clarations de l'utilisateur
+public:		// DÃ©clarations de l'utilisateur
 	__fastcall TEditLibDecors(TComponent* Owner);
 };
 //---------------------------------------------------------------------------

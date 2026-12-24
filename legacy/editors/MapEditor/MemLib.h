@@ -1,8 +1,8 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "MemLib.h" :  Interface des classes TMemMutexLib,                   //
+//  UnitÃ© "MemLib.h" :  Interface des classes TMemMutexLib,                   //
 //                                                                            //
-//	Description :  Gère divers processus de communications tel que les boîtes //
-//				   aux lettres, les sémpahores ou la mémoire partagée	      //
+//	Description :  GÃ¨re divers processus de communications tel que les boÃ®tes //
+//				   aux lettres, les sÃ©mpahores ou la mÃ©moire partagÃ©e	      //
 //                                                                            //
 //  Copyright (C) 1999 Antoine Rey    antoine.rey@insa-lyon.fr                //
 //																			  //
@@ -20,40 +20,40 @@
 #endif
 
 //---------------------------------------------------------------------- Include
-#include <map>          // Librairie STL de gestion de dictionnaires à clé unique
+#include <map>          // Librairie STL de gestion de dictionnaires Ã  clÃ© unique
 
 
 // ------------------------------------------------------------ Classes externes
 
 // ---------------------------------------------------------------------- Define
 
-// -------------------------------------------------- Classes définies plus loin
+// -------------------------------------------------- Classes dÃ©finies plus loin
 
 
 
 // TMEMMUTEXLIB ////////////////////////////////////////////////////////////////
-// Sémaphore de synchronisation												  //	 
+// SÃ©maphore de synchronisation												  //	 
 class TMemMutexLib
 { //--------------------------------------------------- Attributs de la classe	
   private:	
-	std::map<int, int>	mMutex;		// Bibliothèques de sémaphores <N°ID, Nb Jetons>
+	std::map<int, int>	mMutex;		// BibliothÃ¨ques de sÃ©maphores <NÂ°ID, Nb Jetons>
 	int iNextID;
 
-  //---------------------------------------------------- Méthodes de la classe
+  //---------------------------------------------------- MÃ©thodes de la classe
   public:
 	//##ModelId=38A488AA007E
-	TMemMutexLib();					// Constructeur par défaut
+	TMemMutexLib();					// Constructeur par dÃ©faut
 	//##ModelId=38A488AA007D
 	~TMemMutexLib();				// Destructeur
 
 	//##ModelId=38A488AA007B
-	int NewMutex(int val=1);		// Crée un nouveau Mutex
+	int NewMutex(int val=1);		// CrÃ©e un nouveau Mutex
 	//##ModelId=38A488AA0079
 	void DelMutex(int ind);			// Supprime un Mutex
-	// Récupère le nb de jetons contenu dans le Mutex
+	// RÃ©cupÃ¨re le nb de jetons contenu dans le Mutex
 	//##ModelId=38A488AA004E
 	inline int GetValMutex(int ind)	{ return mMutex[ind]; }	
-	// Libère un Mutex
+	// LibÃ¨re un Mutex
 	//##ModelId=38A488AA004C
 	inline void FreeMutex(int ind) { mMutex[ind]=0; }
 };
@@ -61,10 +61,10 @@ class TMemMutexLib
 
 
 //----------------------------------------------------------- Variables externes
-extern TMemMutexLib* MemMutexLib;	// Librairie gérant les Mutex
+extern TMemMutexLib* MemMutexLib;	// Librairie gÃ©rant les Mutex
 
 //------------------------------------------------------------ Fonctions annexes
-void InitGame_MemLib();				// Initialise les uniques instances de management de mémoire
+void InitGame_MemLib();				// Initialise les uniques instances de management de mÃ©moire
 void CloseGame_MemLib();			// Referme proprement ces outils de communications
 
 

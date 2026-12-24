@@ -12,7 +12,7 @@
 //---------------------------------------------------------------------------
 class TFormGrilleGrav : public TForm
 {
-__published:	// Composants gérés par l'EDI
+__published:	// Composants gÃ©rÃ©s par l'EDI
 	TBitBtn *BitBtn1;
 	TLabel *Label5;
 	TEdit *FCentY;
@@ -54,8 +54,8 @@ __published:	// Composants gérés par l'EDI
         void __fastcall BitBtn2Click(TObject *Sender);
         
         void __fastcall BitBtn3Click(TObject *Sender);
-private:	// Déclarations de l'utilisateur
-public:		// Déclarations de l'utilisateur
+private:	// DÃ©clarations de l'utilisateur
+public:		// DÃ©clarations de l'utilisateur
 	__fastcall TFormGrilleGrav(TComponent* Owner);
 };
 //---------------------------------------------------------------------------

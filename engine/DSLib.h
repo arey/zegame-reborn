@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité  "DSLib.h"  : Librarie regroupant diverses fonctions de gestion	  //
+//  UnitÃ©  "DSLib.h"  : Librarie regroupant diverses fonctions de gestion	  //
 //								sonore et musicale sous DirectSound.		  //				
 //                                                                            //  
 //  Copyright (C) 1998 Antoine Rey    antoine.rey@insa-lyon.fr                //
@@ -25,7 +25,7 @@
 #include <vector>			// librairie STL de gestion de tableaux dynamiques
 
 // ---------------------------------------------------------------------- Define
-#define NUMEVENTS	2		// Nb d'avertissent par buffer : 2 évènements par lecture du buffer -> un au début & un au milieu
+#define NUMEVENTS	2		// Nb d'avertissent par buffer : 2 Ã©vÃ¨nements par lecture du buffer -> un au dÃ©but & un au milieu
 
 
 // ----------------------------------------------------------------------- Class
@@ -36,7 +36,7 @@ class TFileVirtual;
 // Classe initialisation l'environnement sonore								  //
 class TDirectSound  
 {
-  // ------------------------------------------------------------------ Méthodes
+  // ------------------------------------------------------------------ MÃ©thodes
   public:
 	// Constructeurs & Destructeurs
 	TDirectSound();
@@ -65,40 +65,40 @@ class TDSSoundFile
   protected:
 	WAVEFORMATEX                *pWaveFormat;			// Infos sur le format du fichier
 	LPDIRECTSOUNDBUFFER			pSoundBuffer;			// Secondary SoundBuffer du fichier .wav lu
-	DSBPOSITIONNOTIFY           EventPos[NUMEVENTS];	// Position des évènements ds le buffer audio
-	HANDLE                      hEvent[NUMEVENTS];		// Handle vers les différents évènements
-	LPDIRECTSOUNDNOTIFY         pSoundNotify;			// Mécanisme de gestion des évènements
-	DSBUFFERDESC				desc;					// Description du Secondary Sound Buffer alloué
+	DSBPOSITIONNOTIFY           EventPos[NUMEVENTS];	// Position des Ã©vÃ¨nements ds le buffer audio
+	HANDLE                      hEvent[NUMEVENTS];		// Handle vers les diffÃ©rents Ã©vÃ¨nements
+	LPDIRECTSOUNDNOTIFY         pSoundNotify;			// MÃ©canisme de gestion des Ã©vÃ¨nements
+	DSBUFFERDESC				desc;					// Description du Secondary Sound Buffer allouÃ©
 	
 	char						soundName[96];			// Nom du fichier .wav ou .mp3
 	char						soundPathName[96];		// Chemin du fichier .wav ou .mp3
-	bool						bPlaying;				// Vrai si notre fichier est entrain d'être joué ou non
+	bool						bPlaying;				// Vrai si notre fichier est entrain d'Ãªtre jouÃ© ou non
 	DWORD						dwStopNextTime;			// Lorsque cette variable est a 0xFFFF, on pourra arreter de jouer ce son la prochaine fois que l'on passe ds DSWinMain
 	bool						bPaused;				// Vrai quand le SoundBuffer est en pause
 
-	int							iEndSoundSynchro;		// indique si l'on doit prévenir par mutex quand le son est fini
+	int							iEndSoundSynchro;		// indique si l'on doit prÃ©venir par mutex quand le son est fini
 
   // ----------------------------------------------------------------- Attributs	
   public:
-	TDSSoundFile();								// Constructeur par défaut
+	TDSSoundFile();								// Constructeur par dÃ©faut
 	virtual ~TDSSoundFile();					// Destructeur
 	
 	// Lit une partie du fichier sonore dans le buffer audio
-	virtual bool readSoundFile(DWORD dwBytes1,			// Nb d'octets à lire
+	virtual bool readSoundFile(DWORD dwBytes1,			// Nb d'octets Ã  lire
 							   BYTE *lpvPtr1,			// Destination data audio memory  
 							   UINT *cbBytesRead) = 0;	// Actual bytes read
 
 	virtual bool closeSoundFile() = 0;			// Ferme le fichier sonore 			
 	
 
-	virtual bool Open(char* soundPathName,  char* name = NULL);	// Ouvre un fichier sonore et se prépare à le lire
+	virtual bool Open(char* soundPathName,  char* name = NULL);	// Ouvre un fichier sonore et se prÃ©pare Ã  le lire
 	virtual void SetPause(bool pause = true);	// Fait une p'tite pause	
 	virtual void Play();						// Joue le .wav
 	
-	void DSWinMain();							// Méthode à inclure dans WinMain afin de gérer les messages
+	void DSWinMain();							// MÃ©thode Ã  inclure dans WinMain afin de gÃ©rer les messages
 	bool isPlaying();							// Vrai si l'on est en-train de jouer le .wav
-	void Beginning();							// Revient au début de la musique
-	bool StreamToBuffer(DWORD dwPos);			// Fonction remplissant le buffer audio à partir de la position dwPos
+	void Beginning();							// Revient au dÃ©but de la musique
+	bool StreamToBuffer(DWORD dwPos);			// Fonction remplissant le buffer audio Ã  partir de la position dwPos
 	bool setVolume(int volume);					// Regle le volume du son : volume est exprime en decibels (0=son original et -10000=silence (sachant que -100=50% volume de depart))
 	bool increaseVolume(int dtVol);				// Augmente ou diminue le volume courant de dtVol/100 de dB
 	int	getVolume();							// Renvoie le volume sonore courant du directsound buffer (65535 si ca a plante)			
@@ -121,14 +121,14 @@ class TDSSoundFile
 //	Librairie des musiques & des bruitages du jeu                           // 
 class TDSMuzikLib
 {	std::vector<TDSSoundFile*> vSoundMuzik;	// Liste des musiques du jeu
-	int	iCurrentMuzik;						// Index de la musique jouée actuellement
+	int	iCurrentMuzik;						// Index de la musique jouÃ©e actuellement
 	bool bMusikGame;						// Faut-il jouer la musique
 
   public:
-	TDSMuzikLib(bool musik=true);			// Constructeur par défaut
+	TDSMuzikLib(bool musik=true);			// Constructeur par dÃ©faut
 	virtual ~TDSMuzikLib();					// Destructeur
 
-	void MuzikManage();						// S'occupe de mettre à jour le SoundBuffer
+	void MuzikManage();						// S'occupe de mettre Ã  jour le SoundBuffer
 	void SetPause(bool pause = true);		// Stoppe toutes les musiques
 	static TDSSoundFile* AllocateSoundFile(char* filename); // Renvoi une instance d'un fichier sonore suivant son extension
 };

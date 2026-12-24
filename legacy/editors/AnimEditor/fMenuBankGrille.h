@@ -11,13 +11,13 @@
 //---------------------------------------------------------------------------
 class TFormImageGrille : public TForm
 {
-__published:	// Composants gérés par l'EDI
+__published:	// Composants gÃ©rÃ©s par l'EDI
 	TImage *Grille;
 	TBitBtn *BitBtn1;
 	
 	void __fastcall BitBtn1Click(TObject *Sender);
-private:	// Déclarations de l'utilisateur
-public:		// Déclarations de l'utilisateur
+private:	// DÃ©clarations de l'utilisateur
+public:		// DÃ©clarations de l'utilisateur
 	__fastcall TFormImageGrille(TComponent* Owner);
 };
 //---------------------------------------------------------------------------

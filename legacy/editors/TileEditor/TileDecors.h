@@ -14,7 +14,7 @@
 //---------------------------------------------------------------------------
 class TForm1 : public TForm
 {
-__published:	// Composants gérés par l'EDI
+__published:	// Composants gÃ©rÃ©s par l'EDI
 	TImage *ImageGrille;
 	TEdit *gCoordX;
 	TEdit *gCoordY;
@@ -168,9 +168,9 @@ __published:	// Composants gérés par l'EDI
         void __fastcall BtnPrendreCercleClick(TObject *Sender);
         void __fastcall CBZoneCirculaireClick(TObject *Sender);
 	void __fastcall CBShadowClick(TObject *Sender);
-private:	// Déclarations de l'utilisateur
+private:	// DÃ©clarations de l'utilisateur
 
-public:		// Déclarations de l'utilisateur
+public:		// DÃ©clarations de l'utilisateur
     void __fastcall AfficheGrille(TObject *Sender);
     void __fastcall AfficheDecors(TObject *Sender,int MouseX,int MouseY);
     void __fastcall SelectTrapeze(TObject *Sender, int effet);

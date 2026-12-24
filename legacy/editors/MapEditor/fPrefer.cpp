@@ -22,14 +22,14 @@ __fastcall TPrefer::TPrefer(TComponent* Owner)
 //---------------------------------------------------------------------------
 
 
-//== Position du Track-Bar changé ============================================//
+//== Position du Track-Bar changÃ© ============================================//
 void __fastcall TPrefer::TrackBarScrollRateChange(TObject *Sender)
 {
     ScrollViewRate = TrackBarScrollRate->Position;
 }
 //---------------------------------------------------------------------------
 
-//== Changement des paramètres d'affichage ===================================//
+//== Changement des paramÃ¨tres d'affichage ===================================//
 void __fastcall TPrefer::RadioButtonTonioClick(TObject *Sender)
 {
 	if (RadioButtonTonio->Checked)
@@ -60,7 +60,7 @@ void __fastcall TPrefer::FormClose(TObject *Sender, TCloseAction &Action)
 //== Changement de rafrachaissement ==========================================//
 void __fastcall TPrefer::TrackBarRefreshChange(TObject *Sender)
 {
-    MapView->RefreshFreq = TrackBarRefresh->Position;	// fréquence de rafraîchissement de la fenêtre
+    MapView->RefreshFreq = TrackBarRefresh->Position;	// frÃ©quence de rafraÃ®chissement de la fenÃªtre
     MapView->TimerFlip->Interval = 1000 / MapView->RefreshFreq;
 }
 //---------------------------------------------------------------------------

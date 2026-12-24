@@ -1,8 +1,8 @@
 ////////////////////////////////////////////////////////////////////////////////
-// MapLib.cpp  :  DÈfinitions de tous les ÈlÈments d'une carte				  //
+// MapLib.cpp  :  D√©finitions de tous les √©l√©ments d'une carte				  //
 ////////////////////////////////////////////////////////////////////////////////
 
-//- DonnÈes ‡ inclure ------------------------------------------------------
+//- Donn√©es √† inclure ------------------------------------------------------
 #include <vcl\vcl.h>
 #include <Math.h>
 #pragma hdrstop
@@ -22,7 +22,7 @@
 
 //== Variables ===============================================================//
 //TMap *Map = NULL;					// Carte d'un niveau
-TViewMap *ViewMap = NULL;			// Gestion de la fiche de reprÈsentation de la carte
+TViewMap *ViewMap = NULL;			// Gestion de la fiche de repr√©sentation de la carte
 TMapNiveau *MapNiveau = NULL;		// Carte d'un niveau
 
 const int Coul_POSITION       = 0xF800;	// Rouge
@@ -31,7 +31,7 @@ const int Coul_TRAPSECONDAIRE = 0xFFE0;	// Jaune
 const int Coul_TRAPOBJET      = 0x0FC0;	// Vert
 const int Coul_SELECT         = 0xFC0D;	// Orange
 const int Coul_OBJDESSUS      = 0xF800; // Rouge
-const int Coul_SELECTPOINT    = 0xF00D; // Rouge p‚le
+const int Coul_SELECTPOINT    = 0xF00D; // Rouge p√¢le
 const int Coul_WHITE          = 0xFFFD; // Blanc
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -52,7 +52,7 @@ TMap::TMap()
 //== Destructeur =============================================================//
 TMap::~TMap()
 {
-	if (Carte!=NULL) DessaloueCarte();		// libËre la mÈmoire des cases
+	if (Carte!=NULL) DessaloueCarte();		// lib√®re la m√©moire des cases
 };
 //----------------------------------------------------------------------------//
 
@@ -62,14 +62,14 @@ void TMap::AlloueCarte(int Width, int Height)
 	MapWidth  = Width;
     MapHeight = Height;
 
-    // Alloue la mÈmoire nÈcessaire
+    // Alloue la m√©moire n√©cessaire
     Carte = new TCase* [MapWidth];  									 // lignes
     for (int i=0 ; i < MapWidth; i++) Carte[i] = new TCase [MapHeight];  // colonnes
 
-    // Initialise les donnÈes des cases
+    // Initialise les donn√©es des cases
     for (int x=0; x < MapWidth; x++)
     	for (int y=0; y < MapHeight; y++)
-           {  // Rmq : pas obligÈ car dÈj‡ ds le constructeur de Case 
+           {  // Rmq : pas oblig√© car d√©j√† ds le constructeur de Case 
               Carte[x][y].resetInfos();
               Carte[x][y].setPrincipal(FALSE);    // Carte[x][y].Principal = FALSE
               Carte[x][y].setAccessible(TRUE);   // Carte[x][y].Accessible = TRUE
@@ -79,7 +79,7 @@ void TMap::AlloueCarte(int Width, int Height)
 };
 //----------------------------------------------------------------------------//
 
-//== LibËre la mÈmoire du tableau dynamique ==================================//
+//== Lib√®re la m√©moire du tableau dynamique ==================================//
 void TMap::DessaloueCarte()
 {
    for (int i=0; i < MapWidth; i++) delete[] Carte[i];	    // lignes
@@ -94,7 +94,7 @@ void TMap::DessaloueCarte()
 
 //== Constructeur ============================================================//
 TViewMap::TViewMap()
-{  // met tout ‡ zÈro
+{  // met tout √† z√©ro
    MapPixWidth = MapPixHeight = 0;
    NbTrapPerScreenWidth = NbTrapPerScreenHeight = 0;
    ScreenX = ScreenY = 0;
@@ -108,40 +108,40 @@ TViewMap::TViewMap()
 };
 //----------------------------------------------------------------------------//
 
-//== Calcule certaines donnÈes de la classe ‡ partir des infos de la map =====//
+//== Calcule certaines donn√©es de la classe √† partir des infos de la map =====//
 void TViewMap::CalcInfos(int MapTrapWidth, int MapTrapHeight)
 {
    // Nombre de pixels du rectangle contenant la carte
 	MapPixWidth  = ISO_WIDTH_HALF  * ( MapTrapWidth + MapTrapHeight)   + 1;
     MapPixHeight = ISO_HEIGHT_HALF * ( MapTrapWidth + MapTrapHeight)   + 1;
-   // Nombre de trapËze minimal par vue d'Ècran
+   // Nombre de trap√®ze minimal par vue d'√©cran
    NbTrapPerScreenWidth  = ceil ( (float) ScreenViewX / (float) ISO_WIDTH  );
    NbTrapPerScreenHeight = ceil ( (float) ScreenViewY / (float) ISO_HEIGHT );
 };
 //----------------------------------------------------------------------------//
 
-//== Transforme les coordonnÈes (X,Y) en (U,V) et calcule (dx, dy) ===========//
+//== Transforme les coordonn√©es (X,Y) en (U,V) et calcule (dx, dy) ===========//
 void TViewMap::PosCoinUV()
 {
     // Calcul de (ScreenU, ScreenV)
     TransXYtoUV(ScreenX, ScreenY, &ScreenU, &ScreenV);
     // Calcul de (dx,dy)
-    int tX, tY;  // CoordonnÈes de l'angle supÈrieur du trapËze du coin supÈrieur-gauche de l'Ècran
+    int tX, tY;  // Coordonn√©es de l'angle sup√©rieur du trap√®ze du coin sup√©rieur-gauche de l'√©cran
     TransUVtoXY(ScreenU, ScreenV, &tX, &tY);
     dx = ScreenX - tX;
     dy = ScreenY - tY;
 };
 //----------------------------------------------------------------------------//
 
-//== Changement de repËre : ISO -> CartÈsien =================================//
+//== Changement de rep√®re : ISO -> Cart√©sien =================================//
 void TViewMap::TransUVtoXY(int U, int V, int *X, int *Y)
-{   // CoordonnÈes de l'angle supÈrieur du trapËze
+{   // Coordonn√©es de l'angle sup√©rieur du trap√®ze
 	*X = ( U - V ) * ISO_WIDTH_HALF;
     *Y = ( U + V ) * ISO_HEIGHT_HALF;
 };
 //----------------------------------------------------------------------------//
 
-//== Changement de repËre : CartÈsien -> ISO ================================//
+//== Changement de rep√®re : Cart√©sien -> ISO ================================//
 void TViewMap::TransXYtoUV(int X, int Y, int *U, int*V)
 {
 	float rx = X* ISO_HEIGHT_HALF;
@@ -151,7 +151,7 @@ void TViewMap::TransXYtoUV(int X, int Y, int *U, int*V)
 };
 //----------------------------------------------------------------------------//
 
-//== Affichage optimisÈe de la grille ‡ l'Ècran ==============================//
+//== Affichage optimis√©e de la grille √† l'√©cran ==============================//
 void TViewMap::AfficheFastMap()
 {
   // Affichage des 2 layers
@@ -159,7 +159,7 @@ void TViewMap::AfficheFastMap()
     TEtage *Etage = MapNiveau->PrincEtage;
 
     TMap *pMap;
-    int DrawEtape, DrawEtapeEnd;  // DÈbut et fin de parcours des Layers
+    int DrawEtape, DrawEtapeEnd;  // D√©but et fin de parcours des Layers
     BOOL BlackTrapeze = TRUE;	  // indique si c'est la 1er layer ds lequel on passe
 	if (LibOutils->FondShow) DrawEtape = 0;
     else  DrawEtape = 1;
@@ -181,7 +181,7 @@ void TViewMap::AfficheFastMap()
         case 1:
          {  // Que se soit le Sol ou le Decors
            if (pMap==NULL) return;
-           PosCoinUV();			// Coords du coin de l'Ècran d'aprÈs la carte
+           PosCoinUV();			// Coords du coin de l'√©cran d'apr√©s la carte
        //    int MoinsU=0, MoinsV=0;
            int DebU = ScreenU-5;
            int DebV = ScreenV-5;
@@ -197,10 +197,10 @@ void TViewMap::AfficheFastMap()
                    if ((incU>=0) && (incU < Etage->EtageWidth) && (decV>=0) && (decV < Etage->EtageHeight))
                       {
 
-                        // Si il n'y a rien sur la carte : dessine les trapËze lors du 1er passage ds un layer
+                        // Si il n'y a rien sur la carte : dessine les trap√®ze lors du 1er passage ds un layer
                         if (pMap->Carte[incU][decV].ptrObjet==NULL)
                           { if (BlackTrapeze)
-                             DrawViewTrap(incU,decV,0,TrapTYPE_SIMPLE); // trapËze vide
+                             DrawViewTrap(incU,decV,0,TrapTYPE_SIMPLE); // trap√®ze vide
                           }
                         else  // Si il y a quelque-chose
                          { /*DecorsObjet *dec = pMap->Carte[incU][decV].ptrObjet;
@@ -210,16 +210,16 @@ void TViewMap::AfficheFastMap()
 
                           if (pMap->Carte[incU][decV].isPrincipal())  // si c'est un triangle principal
                            {
-                             if (VIEWTRAPPRINC) DrawViewTrap(incU,decV,Coul_TRAPOBJET,TrapTYPE_SIMPLE); // trapËze principal
+                             if (VIEWTRAPPRINC) DrawViewTrap(incU,decV,Coul_TRAPOBJET,TrapTYPE_SIMPLE); // trap√®ze principal
 
                              AfficheObjDecors(pMap->Carte[incU][decV].ptrObjet ,incU, decV);
 
-                             // Si l'objet a ÈtÈ sÈlectionnÈ
+                             // Si l'objet a √©t√© s√©lectionn√©
                              if ( (ObjDecorsSelect == TRUE) &&
                                   (pMap->Carte[incU][decV].ptrObjet->NumObjet == DOSelect->NumObjet))
                                 {
-                                 // Affiche tous les trapËzes lui appartenant
-                                 for (int i = DOSelect->DecTileObj->NbTrapeze -1 ; i>=0 ; i--)  // ordre dÈcroissant
+                                 // Affiche tous les trap√®zes lui appartenant
+                                 for (int i = DOSelect->DecTileObj->NbTrapeze -1 ; i>=0 ; i--)  // ordre d√©croissant
                                  {  if (!DOSelect->DecorsAnime)
                                     {  DrawViewTrap(DOSelect->PosU + DOSelect->DecTileObj->TrapezTab[i].TrapU, DOSelect->PosV + DOSelect->DecTileObj->TrapezTab[i].TrapV, Coul_TRAPSECONDAIRE, TrapTYPE_DOUBLE);
                                     } else
@@ -243,12 +243,12 @@ void TViewMap::AfficheFastMap()
 
    //*** Affichages annexes ***
    // 1) Relatifs au PATHFINDING
-   // Affichage des points de dÈpart et d'arrivÈe du pathfinder
-   if (PathFinding->pfDep)  // Point de dÈpart
+   // Affichage des points de d√©part et d'arriv√©e du pathfinder
+   if (PathFinding->pfDep)  // Point de d√©part
    {  DrawViewTrap(PathFinding->depU, PathFinding->depV , Coul_SELECTPOINT, TrapTYPE_DOUBLE);
       DrawViewText(PathFinding->depU, PathFinding->depV, Coul_SELECTPOINT,"Start");
    }
-   if (PathFinding->pfArr)  // Point de dÈpart
+   if (PathFinding->pfArr)  // Point de d√©part
    {  DrawViewTrap(PathFinding->arrU, PathFinding->arrV , Coul_SELECTPOINT, TrapTYPE_DOUBLE);
       DrawViewText(PathFinding->arrU, PathFinding->arrV, Coul_SELECTPOINT,"End");
    }
@@ -279,14 +279,14 @@ void TViewMap::AfficheFastMap()
                         }
                        	break;
        	            case (MAPZONE_TYPE_RECT) :
-                        // RÈcupËre les coordonnÈes du rectangle sur la map
+                        // R√©cup√®re les coordonn√©es du rectangle sur la map
                         rect = (MapZoneRect*) zone;
                         rect->GetOrigine(X, Y);
                         X2 = rect->GetWidth() + X;
                         Y2 = rect->GetHeight() + Y;
                         if (rect->GetWidth() != 0)
                         {
-                        	// Calcul du losange ‡ afficher ‡ l'Ècran
+                        	// Calcul du losange √† afficher √† l'√©cran
                         	ConvNivXYtoPeXY( X,  Y, scrXY[0][0], scrXY[0][1]);
                         	ConvNivXYtoPeXY(X2,  Y, scrXY[1][0], scrXY[1][1]);
                         	ConvNivXYtoPeXY(X2, Y2, scrXY[2][0], scrXY[2][1]);
@@ -298,7 +298,7 @@ void TViewMap::AfficheFastMap()
                 zone = MapNiveau->pMapZoneList->GetNextZone(zone->GetID());
             }
         }
-		// Si une zone au sol est sÈlectionnÈe ou que l'on est en train de
+		// Si une zone au sol est s√©lectionn√©e ou que l'on est en train de
         // tracer une zone
         if ((ObjZoneSelect) || (ObjTracerZone))
         {   switch (FormDesignOutils->pMapZone->GetType())
@@ -310,13 +310,13 @@ void TViewMap::AfficheFastMap()
                     }
                    	break;
 	            case (MAPZONE_TYPE_RECT) :
-                    // RÈcupËre les coordonnÈes du rectangle sur la map
+                    // R√©cup√®re les coordonn√©es du rectangle sur la map
 				 	rect = (MapZoneRect*) FormDesignOutils->pMapZone;
                    	rect->GetOrigine(X, Y);
                     X2 = rect->GetWidth() + X;
                     Y2 = rect->GetHeight() + Y;
                     if (rect->GetWidth() != 0)
-                    {   // Calcul du loasange ‡ afficher ‡ l'Ècran
+                    {   // Calcul du loasange √† afficher √† l'√©cran
                         ConvNivXYtoPeXY( X,  Y, scrXY[0][0], scrXY[0][1]);
                         ConvNivXYtoPeXY(X2,  Y, scrXY[1][0], scrXY[1][1]);
                         ConvNivXYtoPeXY(X2, Y2, scrXY[2][0], scrXY[2][1]);
@@ -330,10 +330,10 @@ void TViewMap::AfficheFastMap()
 }
 //----------------------------------------------------------------------------//
 
-//== Calcule les paramËtres de la souris d'aprÈs (SourisX,SourisY) ===========//
+//== Calcule les param√®tres de la souris d'apr√©s (SourisX,SourisY) ===========//
 void TViewMap::MouseInfos()
 {
-  // Calcul des coordonnÈes de la Mouse
+  // Calcul des coordonn√©es de la Mouse
     MouseX = ScreenX + SourisX;
     MouseY = ScreenY + SourisY;
     MapOutils->SourisX->Text = MouseX;
@@ -361,15 +361,15 @@ void TViewMap::MouseInfos()
       switch (Pointeur)
       {
          case Pointeur_NOTHING :  // Pointeur se balladant sans but
-           if (pMap->Carte[MouseU][MouseV].ptrObjet==NULL)  DrawViewTrap(MouseU, MouseV, Coul_POSITION, TrapTYPE_DOUBLE); // trapËze vide
+           if (pMap->Carte[MouseU][MouseV].ptrObjet==NULL)  DrawViewTrap(MouseU, MouseV, Coul_POSITION, TrapTYPE_DOUBLE); // trap√®ze vide
            break;
-         case Pointeur_PEINDRESOLS  : // Sols ‡ peindre
-         case Pointeur_PLACERDECORS : // DÈcors ‡ placer
+         case Pointeur_PEINDRESOLS  : // Sols √† peindre
+         case Pointeur_PLACERDECORS : // D√©cors √† placer
            {
-           	  ObjDecorsPlacerDessus = FALSE;  // par dÈfaut : le pointeur n'est par dessus aucun objet
-              // Recherche si l'objet ‡ placer n'est pas au-dessus un autre objet dÈj‡ placÈ
+           	  ObjDecorsPlacerDessus = FALSE;  // par d√©faut : le pointeur n'est par dessus aucun objet
+              // Recherche si l'objet √† placer n'est pas au-dessus un autre objet d√©j√† plac√©
               DecorsObjet *DecObj = DOSelect;
-              for (int i=DecObj->DecTileObj->NbTrapeze -1 ; i>=0 ; i--)  // ordre dÈcroissant
+              for (int i=DecObj->DecTileObj->NbTrapeze -1 ; i>=0 ; i--)  // ordre d√©croissant
                  { int tu = MouseU + DecObj->DecTileObj->TrapezTab[i].TrapU;
                    int tv = MouseV + DecObj->DecTileObj->TrapezTab[i].TrapV;
                    if ((tv>=0) && (tu>=0) && (tu<Etage->EtageWidth) && (tv<Etage->EtageHeight))
@@ -378,18 +378,18 @@ void TViewMap::MouseInfos()
            	  AfficheSelectDecors();
            };break;
          case Pointeur_GOMMESOLS :
-         case Pointeur_SELECTDECORS : // SÈlectionner un dÈcors
-         case Pointeur_SELECTOBJECT:  // SÈlection d'un objet ‡ associÈ ‡ une zone
+         case Pointeur_SELECTDECORS : // S√©lectionner un d√©cors
+         case Pointeur_SELECTOBJECT:  // S√©lection d'un objet √† associ√© √† une zone
            {
             ObjDecorsSelectionne = FALSE;
-            if (pMap->Carte[MouseU][MouseV].ptrObjet==NULL) DrawViewTrap(MouseU, MouseV, Coul_SELECT, TrapTYPE_DOUBLE); // trapËze vide
-            else // ÈlÈment de dÈcors
+            if (pMap->Carte[MouseU][MouseV].ptrObjet==NULL) DrawViewTrap(MouseU, MouseV, Coul_SELECT, TrapTYPE_DOUBLE); // trap√®ze vide
+            else // √©l√©ment de d√©cors
              {
                ObjDecorsSelectionne = TRUE;
-               // Recherche de quel ÈlÈment c'est
+               // Recherche de quel √©l√©ment c'est
                DecorsObjet *DecObj = pMap->Carte[MouseU][MouseV].ptrObjet;
-               // Affiche tous les trapËzes lui appartenant
-               for (int i=DecObj->DecTileObj->NbTrapeze -1 ; i>=0 ; i--)  // ordre dÈcroissant
+               // Affiche tous les trap√®zes lui appartenant
+               for (int i=DecObj->DecTileObj->NbTrapeze -1 ; i>=0 ; i--)  // ordre d√©croissant
                {  if (!DecObj->DecorsAnime)
                   {  DrawViewTrap(DecObj->PosU + DecObj->DecTileObj->TrapezTab[i].TrapU, DecObj->PosV + DecObj->DecTileObj->TrapezTab[i].TrapV, Coul_TRAPSECONDAIRE, TrapTYPE_DOUBLE);
                   } else
@@ -398,15 +398,15 @@ void TViewMap::MouseInfos()
                }
              };
            }; break;
-        case Pointeur_SELECTPOINT : // SÈlectionner une case de la carte
+        case Pointeur_SELECTPOINT : // S√©lectionner une case de la carte
            if ((pMap->Carte[MouseU][MouseV].ptrObjet==NULL) || (pMap->Carte[MouseU][MouseV].isAccessible()))
-           {  // trapËze vide ou trapËze accessible
+           {  // trap√®ze vide ou trap√®ze accessible
               DrawViewTrap(MouseU, MouseV, Coul_SELECTPOINT, TrapTYPE_DOUBLE);
-              DrawViewText(MouseU, MouseV, Coul_SELECTPOINT,"DÈpart");
+              DrawViewText(MouseU, MouseV, Coul_SELECTPOINT,"D√©part");
            } else
-           {  // trapËze inaccessible
+           {  // trap√®ze inaccessible
               DrawViewTrap(MouseU, MouseV, Coul_WHITE, TrapTYPE_DOUBLE);
-              DrawViewText(MouseU, MouseV, Coul_SELECTPOINT,"ArrivÈe");
+              DrawViewText(MouseU, MouseV, Coul_SELECTPOINT,"Arriv√©e");
            }
            break;
 		// En-train de dessiner une zone au sol
@@ -415,7 +415,7 @@ void TViewMap::MouseInfos()
             {	  MapZoneCircle* circle = NULL;
                   MapZoneRect* rect = NULL;
                   double nivX, nivY, centX, centY, radius;
-                  if (FormDesignOutils->pMapZone != NULL)	// prÈvention
+                  if (FormDesignOutils->pMapZone != NULL)	// pr√©vention
                   switch (FormDesignOutils->pMapZone->GetType())
                   {  case (MAPZONE_TYPE_CIRCLE):
                         circle = (MapZoneCircle*) FormDesignOutils->pMapZone;
@@ -425,7 +425,7 @@ void TViewMap::MouseInfos()
                         radius = sqrt((centX - nivX)*(centX - nivX) + (centY - nivY)*(centY - nivY));
                         circle->SetRadius(radius);
                         FormDesignOutils->UpdateView();
-                         // VÈrifie si l'on ne peut pas enable le btn "CrÈer" zone
+                         // V√©rifie si l'on ne peut pas enable le btn "Cr√©er" zone
                         if (FormDesignOutils->CBTracerZone->Checked && FormDesignOutils->CBChoisirNumero->Checked)
                         {	  FormDesignOutils->BtnCreerZone->Enabled = true;
                         }
@@ -436,7 +436,7 @@ void TViewMap::MouseInfos()
 		                ConvPeXYtoNivXY(ViewMap->MouseX, ViewMap->MouseY, nivX, nivY);
           			    rect->SetZone(centX, centY, nivX-centX, nivY-centY);
 						FormDesignOutils->UpdateView();
-                         // VÈrifie si l'on ne peut pas enable le btn "CrÈer" zone
+                         // V√©rifie si l'on ne peut pas enable le btn "Cr√©er" zone
                         if (FormDesignOutils->CBTracerZone->Checked && FormDesignOutils->CBChoisirNumero->Checked)
                         {	  FormDesignOutils->BtnCreerZone->Enabled = true;
 	                    }
@@ -451,18 +451,18 @@ void TViewMap::MouseInfos()
 };
 //----------------------------------------------------------------------------//
 
-//== Affiche un ÈlÈment du dÈcors sur la back-surface ========================//
+//== Affiche un √©l√©ment du d√©cors sur la back-surface ========================//
 void TViewMap::AfficheSelectDecors()
 {
-    // Position du TrapËze principal de l'objet sÈlectionnÈ sur la case o˘ se tient la souris
+    // Position du Trap√®ze principal de l'objet s√©lectionn√© sur la case o√π se tient la souris
     AfficheObjDecors(DOSelect, MouseU, MouseV);
 
-    // Puis affiche les trapËzes
-    for (int i=DOSelect->DecTileObj->NbTrapeze -1 ; i>=0 ; i--)  // ordre dÈcroissant
+    // Puis affiche les trap√®zes
+    for (int i=DOSelect->DecTileObj->NbTrapeze -1 ; i>=0 ; i--)  // ordre d√©croissant
      {
        if (i==0) DrawViewTrap(MouseU, MouseV, Coul_TRAPPRINCIPAL, TrapTYPE_DOUBLE); // Trap. principal
-       else		// TrapËzes secondaires.
-         if (ObjDecorsPlacerDessus) // si Objet par dessus un autre => prÈvient par un cadrillage rouge
+       else		// Trap√®zes secondaires.
+         if (ObjDecorsPlacerDessus) // si Objet par dessus un autre => pr√©vient par un cadrillage rouge
          DrawViewTrap(MouseU + DOSelect->DecTileObj->TrapezTab[i].TrapU, MouseV + DOSelect->DecTileObj->TrapezTab[i].TrapV, Coul_OBJDESSUS, TrapTYPE_DOUBLE);
          else // normal
          DrawViewTrap(MouseU + DOSelect->DecTileObj->TrapezTab[i].TrapU, MouseV + DOSelect->DecTileObj->TrapezTab[i].TrapV, Coul_TRAPSECONDAIRE, TrapTYPE_DOUBLE);
@@ -471,30 +471,30 @@ void TViewMap::AfficheSelectDecors()
 };
 //----------------------------------------------------------------------------//
 
-//== Affiche l'ÈlÈment du dÈcors spÈcifiÈ sur la grille en (U,V) =============//
+//== Affiche l'√©l√©ment du d√©cors sp√©cifi√© sur la grille en (U,V) =============//
 void TViewMap::AfficheObjDecors(DecorsObjet *DecObj, int U, int V)
 {
-    // Position du TrapËze principal de l'objet sÈlectionnÈ sur la case o˘ se tient la souris
+    // Position du Trap√®ze principal de l'objet s√©lectionn√© sur la case o√π se tient la souris
     int X, Y;
     TransUVtoXY(U, V, &X, &Y);
     X -= ScreenX;
     Y -= ScreenY;
 
-    // 1) Dans le cas d'un objet FIXE ou d'un objet ANIME reprÈsentÈ par un TileDecors
+    // 1) Dans le cas d'un objet FIXE ou d'un objet ANIME repr√©sent√© par un TileDecors
     //    => On affiche un TileDecors
     if ((!DecObj->DecorsAnime) || (DecObj->peShowTile))
     {  TileDecors* tile;
        if (!DecObj->DecorsAnime)  // Decors fixe
        {  tile = DecObj->DecTileObj;
-       } else                     // Decors AnimÈ
+       } else                     // Decors Anim√©
        {  tile = DecObj->SecondTile;
        }
 
-       // Tiens compte du centre de gravitÈ <=> sommet nord du trapËze principal
+       // Tiens compte du centre de gravit√© <=> sommet nord du trap√®ze principal
        X -= tile->TrapPrincX;
        Y -= tile->TrapPrincY;
 
-       // Puis place le dÈcors exactement l‡ o˘ il le faut
+       // Puis place le d√©cors exactement l√† o√π il le faut
        DDSurface *SurfDD = tile->TileSurface;
        SurfDD->DestRect.top = Y;
        SurfDD->DestRect.left = X;
@@ -502,7 +502,7 @@ void TViewMap::AfficheObjDecors(DecorsObjet *DecObj, int U, int V)
        SurfDD->DestRect.right = X + SurfDD->PixWidth;
 
 
-      // GËre le clipping
+      // G√®re le clipping
       if (SurfDD->DestRect.top < 0) { SurfDD->SrcRect.top -= SurfDD->DestRect.top; SurfDD->DestRect.top = 0; };
       if (SurfDD->DestRect.bottom >= ScreenViewY) { SurfDD->SrcRect.bottom = ScreenViewY - SurfDD->DestRect.top; SurfDD->DestRect.bottom = ScreenViewY; };
       if (SurfDD->DestRect.left < 0) { SurfDD->SrcRect.left -= SurfDD->DestRect.left; SurfDD->DestRect.left = 0; };
@@ -529,8 +529,8 @@ void TViewMap::AfficheObjDecors(DecorsObjet *DecObj, int U, int V)
     { // Remonte jusqu'au bon sprite de la SpriteListe
       SpriteTile *Sprite = DecObj->Element->STLObjets->SprIndex[DecObj->peSprNumLib];
 
-      // Tiens compte du centre de gravitÈ <=> sommet nord du trapËze principal
-      int anm = DecObj->peNumAnim; // Trouve le n∞ de l'action courante
+      // Tiens compte du centre de gravit√© <=> sommet nord du trap√®ze principal
+      int anm = DecObj->peNumAnim; // Trouve le n¬∞ de l'action courante
       TileDecors* tileAssoc = DULib->getTileDecors(DecObj->peTileDecorsAssoc);
       //  X -= tileAssoc->TrapPrincX; et  Y -= tileAssoc->TrapPrincY;
       X -= DecObj->Element->AnimInfos[anm].dX;
@@ -544,15 +544,15 @@ void TViewMap::AfficheObjDecors(DecorsObjet *DecObj, int U, int V)
       int Height = Sprite->Height;
       int Width  = Sprite->Height;
       RECT rectg = Sprite->SrcRect;
-      // a) Regarde si le sprite n'est pas en dehors de la fenÍtre
+      // a) Regarde si le sprite n'est pas en dehors de la fen√™tre
       if ((X>=ScreenViewX) || (Y>=ScreenViewY)) return;
       if ((X+Height<0) || (Y+Width<0)) return;
-      // b) RÈajuste le rectangle                                        // BIDOUILLE
-      if (ScX+Width  >= ScreenViewX) { rectg.right-=  ScX+Width - ScreenViewX -4; } // dÈborde ‡ droite
-      if (ScY+Height >= ScreenViewY) { rectg.bottom-= ScY+Height - ScreenViewY; } // dÈborde en bas
-      if (ScX<0) { rectg.left-=ScX; ScX = 0; }   // dÈborde ‡ gauche
-      if (ScY<0) { rectg.top-=ScY; ScY = 0; }    // dÈborde en haut
-      // c) Affiche le sprite ‡ l'Ècran
+      // b) R√©ajuste le rectangle                                        // BIDOUILLE
+      if (ScX+Width  >= ScreenViewX) { rectg.right-=  ScX+Width - ScreenViewX -4; } // d√©borde √† droite
+      if (ScY+Height >= ScreenViewY) { rectg.bottom-= ScY+Height - ScreenViewY; } // d√©borde en bas
+      if (ScX<0) { rectg.left-=ScX; ScX = 0; }   // d√©borde √† gauche
+      if (ScY<0) { rectg.top-=ScY; ScY = 0; }    // d√©borde en haut
+      // c) Affiche le sprite √† l'√©cran
       HRESULT hr;
       hr = DS_VE->pDDSBack->pDDSurf->BltFast(ScX,ScY,Sprite->pFrame->pDDSurf,&rectg,DDBLTFAST_WAIT | DDBLTFAST_SRCCOLORKEY);
     }
@@ -560,16 +560,16 @@ void TViewMap::AfficheObjDecors(DecorsObjet *DecObj, int U, int V)
 };
 //----------------------------------------------------------------------------//
 
-//=== Met ‡ jour les infos de la carte =======================================//
-// -> en particulier avec les objets animÈs du dÈcors rafraichis
+//=== Met √† jour les infos de la carte =======================================//
+// -> en particulier avec les objets anim√©s du d√©cors rafraichis
 void TViewMap::Upgrade()
-{  // 1) Upgrade les objets animÈs du dÈcors ayant changÈ de TileDecors associÈs
+{  // 1) Upgrade les objets anim√©s du d√©cors ayant chang√© de TileDecors associ√©s
   for (int j=0; j < DOLib->DecorsUpgraded.size(); j++)
   {   // Initialisations
       DecorsObjet* decPtr = DOLib->DecorsUpgraded[j];
       TMap *pMap =  MapNiveau->PrincEtage->LayerDecors;
-      // a) Efface de la carte les donnÈes de l'ancien TileDecors
-      //    -> d'abord du trapËze principal
+      // a) Efface de la carte les donn√©es de l'ancien TileDecors
+      //    -> d'abord du trap√®ze principal
       int PosU = decPtr->peOldPosU;
       int PosV = decPtr->peOldPosV;
       pMap->Carte[PosU][PosV].resetInfos();   // init
@@ -578,7 +578,7 @@ void TViewMap::Upgrade()
       pMap->Carte[PosU][PosV].setAccessible(true);
       pMap->Carte[PosU][PosV].TrapCollide = PARTIELLE;
 //      MessageBoxA(NULL,"DEBUG 1 : upgrade","",1);
-      //    -> puis des trapËzes secondaires
+      //    -> puis des trap√®zes secondaires
       for (int i=1;  i < decPtr->DecTileObj->NbTrapeze;  i++)
       {  int dU = decPtr->OldSecondTile->TrapezTab[i].TrapU;
          int dV = decPtr->OldSecondTile->TrapezTab[i].TrapV;
@@ -591,8 +591,8 @@ void TViewMap::Upgrade()
               pMap->Carte[PosU + dU][PosV + dV].TrapCollide = PARTIELLE;
             }
       }
-      // b) Puis ajoute sur la carte les donnÈes du nouveau TileDecors
-      //    -> d'abord du trapËze principal
+      // b) Puis ajoute sur la carte les donn√©es du nouveau TileDecors
+      //    -> d'abord du trap√®ze principal
       PosU = decPtr->PosU;
       PosV = decPtr->PosV;
       pMap->Carte[PosU][PosV].resetInfos();   // init
@@ -600,7 +600,7 @@ void TViewMap::Upgrade()
       pMap->Carte[PosU][PosV].ptrObjet = decPtr;
       pMap->Carte[PosU][PosV].setAccessible(decPtr->SecondTile->TrapezTab[0].Accessible);
       pMap->Carte[PosU][PosV].TrapCollide = decPtr->SecondTile->TrapezTab[0].TrapCollide;
-      // TrapËze Secondaire
+      // Trap√®ze Secondaire
       for (int i=1;  i < decPtr->DecTileObj->NbTrapeze;  i++)
        {
          int dU = decPtr->SecondTile->TrapezTab[i].TrapU;
@@ -616,7 +616,7 @@ void TViewMap::Upgrade()
         };
 
   }
-  DOLib->DecorsUpgraded.clear();   // Efface les objtets contenus de cette boÓte une fois celle-ci parcourue
+  DOLib->DecorsUpgraded.clear();   // Efface les objtets contenus de cette bo√Æte une fois celle-ci parcourue
 }
 //----------------------------------------------------------------------------//
 
@@ -628,7 +628,7 @@ void TViewMap::Upgrade()
 //== Constructeur ============================================================//
 TEtage::TEtage()
 {
-  // Alloue la mem pour les diffÈrents layers
+  // Alloue la mem pour les diff√©rents layers
   LayerSols   = new TMap;
   LayerDecors = new TMap;
 };
@@ -642,10 +642,10 @@ TEtage::~TEtage()
 };
 //----------------------------------------------------------------------------//
 
-//== Initialise les diffÈrents layers ========================================//
+//== Initialise les diff√©rents layers ========================================//
 void TEtage::AlloueCarte(int Width, int Height)
 {
-    // de l'Ètage
+    // de l'√©tage
     EtageWidth  = Width;
     EtageHeight = Height;
     // des layers
@@ -668,13 +668,13 @@ TMapNiveau::TMapNiveau()
   NbEtage = 0;
   NivWidth = NivHeight = 0;
 
-  // Alloue la mem pour l'Ètage de rÈfÈrence/principal
+  // Alloue la mem pour l'√©tage de r√©f√©rence/principal
   PrincEtage = new TEtage;
   PrincEtage->Reference = TRUE;
   PrincEtage->Altitude = 0;
   PrincEtage->EtageU = PrincEtage->EtageV = 0;
 
-  // On crÈe la liste des zones
+  // On cr√©e la liste des zones
   pMapZoneList = new MapZoneList();
 }
 //----------------------------------------------------------------------------//
@@ -687,16 +687,16 @@ TMapNiveau::~TMapNiveau()
 }
 //----------------------------------------------------------------------------//
 
-//== Fourni les DonnÈes aux Layers & ‡ l'Etage ===============================//
+//== Fourni les Donn√©es aux Layers & √† l'Etage ===============================//
 void TMapNiveau::SetInfos(int num,char nom[15])
 {
-    // de l'Ètage
+    // de l'√©tage
     MapNum = num;
     strcpy(Name, nom);
 };
 //----------------------------------------------------------------------------//
 
-//== PrÈpare la carte au chargement ==========================================//
+//== Pr√©pare la carte au chargement ==========================================//
 void TMapNiveau::PrepareLevel(int PrincWidth, int PrincHeight)
 {
 	NivWidth  = PrincWidth;
