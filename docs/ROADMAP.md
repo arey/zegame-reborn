@@ -30,7 +30,10 @@
   - `platform/sdl3/DSLib.cpp` remplace DirectSound et mpglib ; `compat/audio_output.h` choisit la sortie (`Output::Manual` mixe en mémoire pour les tests). Le son s'entendra quand le jeu démarrera : `InitPack_StartGame` et `MainLoop` l'appellent déjà. Pas encore écouté sur un vrai périphérique.
   - `Muzic` et `MusicVolume` de `ZeGame.ini`, ignorés par l'original, sont pris en compte. Comme dans l'original, seules les sources à gauche du héros sont déportées en stéréo, et 2 bruitages mal nommés restent muets. `Sound\Sword Clashes 1.mp3` (du MP3 dans un en-tête RIFF, jamais chargé par le jeu) n'est pas lisible.
   - Pour S7 : ASan ne signale aucune fuite dans l'audio, mais le chargement d'un niveau fuit déjà (surtout `DDSprites.cpp` et `ImDecors2.cpp`).
-- [ ] **S7** : ASan/UBSan, validation iso-fonctionnelle, images de référence
+- [x] **S7** : ASan/UBSan, validation iso-fonctionnelle, images de référence
+  - Presets `macos-asan` et `linux-headless-asan` : aucune erreur mémoire ni comportement indéfini sur les tests, dont de longues parties au hasard sur les 3 niveaux (`test_gameplay.cpp`). Corrigés : sortie de la carte (débordement), sol non redessiné quand la caméra saute (résurrection), `Singleton`, héros figé après un gigotement à l'arrêt (surtout avec Espace), scripts de début de niveau envoyés au seul premier niveau du programme.
+  - `test_checklist.cpp` vérifie les actions du joueur, `test_golden.cpp` l'empreinte de 4 images. Comme dans l'original : le pavé numérique fait tourner sans avancer, Espace n'a pas d'animation, les deux ogres restent sur place (rien n'envoie le déclencheur `SCENARIO` de leur script, ni celui des vases).
+  - Restent des fuites à la fermeture (environ 8 Mo, stables pendant le jeu) : des classes d'origine sans destructeur. Les presets ASan désactivent leur détection. Rien n'est validé à l'écran ni à l'oreille sur un Mac, ni comparé à la vidéo.
 - [ ] **S8** : CI sur 3 systèmes, paquets et releases
 
 ---
