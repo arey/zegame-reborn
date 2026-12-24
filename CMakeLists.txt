@@ -28,7 +28,7 @@ add_library(zegame_engine STATIC ${ZG_ENGINE_SOURCES} ${ZG_PLATFORM_SOURCES})
 target_include_directories(zegame_engine PUBLIC compat engine)
 # Same switches as the original Visual C++ project.
 target_compile_definitions(zegame_engine PUBLIC VISUALC=1 MICROSOFT=1 NEW_FILE_MANAGER=1)
-target_link_libraries(zegame_engine PUBLIC SDL3::SDL3 PRIVATE miniaudio)
+target_link_libraries(zegame_engine PUBLIC SDL3::SDL3 PRIVATE miniaudio imgui)
 zg_engine_warnings(${ZG_ENGINE_SOURCES})
 zg_strict_warnings(${ZG_PLATFORM_SOURCES})
 

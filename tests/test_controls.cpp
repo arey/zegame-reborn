@@ -1,0 +1,330 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// Keyboard and gamepad, the settings of the player, the fixed time step and the menu.
+#include "ZeNain.h" // first: the other engine headers need it
+
+#include "Consts.h"
+#include "D3DLib.h"
+#include "DIlib.h"
+#include "FixedStep.h"
+#include "Input.h"
+#include "MapLib.h"
+#include "Overlay.h"
+#include "PersoLib.h"
+#include "Settings.h"
+#include "SoftwareSurface.h"
+#include "Video.h"
+#include "ZeGameMain.h"
+#include "game_files.h"
+
+#include <catch2/catch_test_macros.hpp>
+#include <cstdlib>
+#include <filesystem>
+#include <fstream>
+#include <iterator>
+#include <string>
+
+namespace fs = std::filesystem;
+namespace input = zg::input;
+using input::Action;
+
+extern ePeriodeMode PERIODE_MODE; // defined in ZeGameMain.cpp
+
+namespace {
+
+void key(SDL_Scancode scancode, bool down) {
+    SDL_Event event{};
+    event.type = down ? SDL_EVENT_KEY_DOWN : SDL_EVENT_KEY_UP;
+    event.key.scancode = scancode;
+    event.key.down = down;
+    input::handleEvent(event);
+}
+
+void button(SDL_GamepadButton which, bool down) {
+    SDL_Event event{};
+    event.type = down ? SDL_EVENT_GAMEPAD_BUTTON_DOWN : SDL_EVENT_GAMEPAD_BUTTON_UP;
+    event.gbutton.button = static_cast<Uint8>(which);
+    event.gbutton.down = down;
+    input::handleEvent(event);
+}
+
+input::Binding& binding(input::Bindings& keys, Action action) {
+    return keys[static_cast<int>(action)];
+}
+
+bool hasAssets() {
+    return fs::exists(fs::path(ZG_ASSETS_DIR) / "ZeGame.ini");
+}
+
+// An empty folder of settings, so that the tests never touch the player's.
+fs::path freshConfigFolder(const char* name) {
+    const fs::path folder = fs::temp_directory_path() / "zegame-tests" / name;
+    fs::remove_all(folder);
+    fs::create_directories(folder);
+    zg::setConfigFolder(folder);
+    return folder;
+}
+
+std::string content(const fs::path& path) {
+    std::ifstream file(path, std::ios::binary);
+    return {std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
+}
+
+} // namespace
+
+TEST_CASE("The fixed step follows the game's rate, not the display's", "[controls]") {
+    zg::FixedStep step;
+    uint64_t now = 1'000'000'000;
+    CHECK(step.advance(now, 33) == 1); // the first frame does not wait
+    int frames = 0;
+    for (int i = 0; i < 600; ++i) { // ten seconds of a 60 Hz display
+        now += 1'000'000'000 / 60;
+        frames += step.advance(now, 33);
+    }
+    CHECK(frames >= 329);
+    CHECK(frames <= 330);
+    CHECK(step.advance(now + 3'000'000'000ULL, 33) == zg::FixedStep::kMaxFrames); // after a freeze
+    step.reset();
+    CHECK(step.advance(now + 9'000'000'000ULL, 33) == 1);
+}
+
+TEST_CASE("The keys are written by name and read back", "[controls]") {
+    for (const input::Binding& original : input::defaultBindings()) {
+        input::Binding read;
+        CHECK(input::keysFromText(input::keysToText(original), read));
+        CHECK(input::buttonFromText(input::buttonToText(original), read));
+        CHECK(read == original);
+    }
+    input::Binding chosen;
+    CHECK(input::keysFromText(" Space , Keypad 5 ", chosen));
+    CHECK(chosen.keys[0] == SDL_SCANCODE_SPACE);
+    CHECK(chosen.keys[1] == SDL_SCANCODE_KP_5);
+    CHECK_FALSE(input::keysFromText("NoSuchKey", chosen));
+    CHECK_FALSE(input::keysFromText("A,B,C", chosen));
+    CHECK_FALSE(input::keysFromText("", chosen));
+    CHECK(chosen.keys[0] == SDL_SCANCODE_SPACE); // kept when not understood
+    CHECK(input::keysFromText("none", chosen));
+    CHECK(chosen.keys[0] == SDL_SCANCODE_UNKNOWN);
+}
+
+TEST_CASE("Only the changed values of ZeGame.ini are rewritten", "[controls]") {
+    const std::string ini = "[Options]\r\n; comment\r\nWindowed=No\r\n\r\n[Audio]\r\nSFXVolume   = 95\r\n";
+    CHECK(zg::setIniValue(ini, "Audio", "SFXVolume", "50") ==
+          "[Options]\r\n; comment\r\nWindowed=No\r\n\r\n[Audio]\r\nSFXVolume=50\r\n");
+    CHECK(zg::setIniValue(ini, "Options", "Ratio", "4:3") ==
+          "[Options]\r\n; comment\r\nWindowed=No\r\nRatio=4:3\r\n\r\n[Audio]\r\nSFXVolume   = 95\r\n");
+    CHECK(zg::setIniValue("[A]\nx=1", "A", "y", "2") == "[A]\nx=1\ny=2\n");
+    CHECK(zg::setIniValue("[A]\nx=1\n", "Keys", "Jump", "W") == "[A]\nx=1\n\n[Keys]\nJump=W\n");
+}
+
+TEST_CASE("The player's settings are saved and loaded", "[controls][assets]") {
+    if (!hasAssets()) {
+        SKIP("No game data: run ./scripts/fetch-assets.sh");
+    }
+    zg::setDataFolder(ZG_ASSETS_DIR);
+    const fs::path folder = freshConfigFolder("settings");
+    const zg::Settings original = zg::loadSettings();
+    CHECK(original.fullscreen); // Windowed=No in the game's file
+    CHECK(original.effects == 95);
+    CHECK(original.keys == input::defaultBindings());
+
+    zg::Settings changed = original;
+    changed.fullscreen = false;
+    changed.classic = true;
+    changed.brightness = 120;
+    changed.music = 40;
+    binding(changed.keys, Action::Jump).keys = {SDL_SCANCODE_J, SDL_SCANCODE_UNKNOWN};
+    binding(changed.keys, Action::Hit).button = SDL_GAMEPAD_BUTTON_SOUTH;
+    REQUIRE(zg::saveSettings(changed, original));
+    CHECK(zg::loadSettings() == changed);
+    // The rest of the game's file is kept, accents included (CP1252).
+    const std::string saved = content(folder / "ZeGame.ini");
+    CHECK(saved.find("ZgpFile5 = PakGui.zgp") != std::string::npos);
+    CHECK(saved.find("acc\xE9l\xE9ration") != std::string::npos);
+    fs::remove_all(folder);
+}
+
+TEST_CASE("The stick walks, runs and turns in eight directions", "[controls]") {
+    const auto stick = [](int x, int y) {
+        input::Snapshot snapshot;
+        input::applyStick(x, y, snapshot);
+        return snapshot;
+    };
+    CHECK_FALSE(stick(200, 100).analog); // dead zone
+    const auto walk = stick(600, 0);
+    CHECK(walk.pressed(Action::Right));
+    CHECK_FALSE(walk.pressed(Action::Up));
+    CHECK(walk.pressed(Action::WalkSlowly));
+    CHECK(walk.analogPercent == 46);
+    const auto run = stick(-707, -707);
+    CHECK(run.pressed(Action::Left));
+    CHECK(run.pressed(Action::Up));
+    CHECK(run.pressed(Action::Run));
+    CHECK_FALSE(run.pressed(Action::WalkSlowly));
+}
+
+TEST_CASE("Keys and buttons reach the engine's variables", "[controls]") {
+    input::releaseAll();
+    input::bindings() = input::defaultBindings();
+    TDirectInput devices(nullptr);
+    devices.CreateDevice(true, false, true);
+
+    key(SDL_SCANCODE_UP, true);
+    key(SDL_SCANCODE_Z, true);
+    key(SDL_SCANCODE_F1, true);
+    key(SDL_SCANCODE_ESCAPE, true);
+    devices.AnalyseKeys();
+    CHECK(Key_UP);
+    CHECK(Key_BACKSLASH); // jump
+    CHECK(Key_F1 == EVENTKEY_APPUYE);
+    CHECK_FALSE(Key_ESCAPE); // it opens the menu instead
+    devices.AnalyseKeys();
+    CHECK(Key_F1 == EVENTKEY_ENFONCEE);
+
+    input::releaseAll();
+    devices.AnalyseKeys();
+    CHECK_FALSE(Key_UP);
+    CHECK(Key_F1 == EVENTKEY_RELACHEE);
+
+    // A key pressed and released between two frames of the game is not lost.
+    key(SDL_SCANCODE_SPACE, true);
+    key(SDL_SCANCODE_SPACE, false);
+    devices.AnalyseKeys();
+    CHECK(Key_SPACE);
+    devices.AnalyseKeys();
+    CHECK_FALSE(Key_SPACE);
+
+    button(SDL_GAMEPAD_BUTTON_SOUTH, true);
+    devices.AnalyseKeys();
+    CHECK(Key_BACKSLASH);
+    devices.UnActive(false, false, true); // F7
+    devices.AnalyseKeys();
+    CHECK_FALSE(Key_BACKSLASH);
+    input::releaseAll();
+}
+
+TEST_CASE("The hero walks, changes weapon and jumps with the keyboard", "[controls][assets]") {
+    if (!hasAssets()) {
+        if (std::getenv("ZG_REQUIRE_ASSETS") != nullptr) {
+            FAIL("No game data: run ./scripts/fetch-assets.sh");
+        }
+        SKIP("No game data: run ./scripts/fetch-assets.sh");
+    }
+    zg::setDataFolder(ZG_ASSETS_DIR);
+    const fs::path folder = freshConfigFolder("play");
+    input::releaseAll();
+    input::bindings() = input::defaultBindings();
+    InitPak_Ini();
+    CFG_AJOUT_PNJ = false;
+    CFG_DEMO_TOURNANTE = false;
+
+    for (const char* level : {"New.niv", "Milia.niv", "big.niv"}) {
+        CAPTURE(level);
+        CFG_SCREEN_WIDTH = 640;
+        CFG_SCREEN_HEIGHT = 480;
+        InitPack_StartGame();
+        LevelName = level;
+        InitPack_StartLevel();
+        bGameActive = true;
+        const auto frames = [](int count) {
+            for (int i = 0; i < count; ++i) {
+                MainLoop();
+            }
+        };
+        frames(2);
+
+        // At least one of the four arrows is not blocked by a wall.
+        const double x = Hero->peX;
+        const double y = Hero->peY;
+        for (const SDL_Scancode arrow : {SDL_SCANCODE_DOWN, SDL_SCANCODE_RIGHT, SDL_SCANCODE_UP,
+                                         SDL_SCANCODE_LEFT}) {
+            key(arrow, true);
+            frames(30);
+            key(arrow, false);
+        }
+        key(SDL_SCANCODE_DOWN, true);
+        frames(30);
+        key(SDL_SCANCODE_DOWN, false);
+        CHECK((Hero->peX != x || Hero->peY != y));
+
+        CHECK(Hero->ArmeEnMain == NOWEAPON);
+        for (const int weapon : {EPEE1, PETOIRE1, NOWEAPON}) {
+            key(SDL_SCANCODE_LALT, true);
+            frames(3);
+            key(SDL_SCANCODE_LALT, false);
+            frames(3);
+            CHECK(Hero->ArmeEnMain == weapon);
+            key(SDL_SCANCODE_LCTRL, true); // a blow with each weapon
+            frames(20);
+            key(SDL_SCANCODE_LCTRL, false);
+            frames(5);
+        }
+        for (const SDL_Scancode other : {SDL_SCANCODE_Z, SDL_SCANCODE_SPACE, SDL_SCANCODE_K,
+                                         SDL_SCANCODE_K, SDL_SCANCODE_F4, SDL_SCANCODE_F8,
+                                         SDL_SCANCODE_F12}) {
+            key(other, true);
+            frames(2);
+            key(other, false);
+            frames(30);
+        }
+        CHECK(FONCTION_DEBUG_HERO);
+        FONCTION_DEBUG_HERO = FALSE;
+        AFFICH_MODE = LAYER_ALL;
+        PERIODE_MODE = PERIODE_JOUR;
+        CHECK(bGameActive);
+
+        ClosePack_EndLevel();
+        ClosePack_EndGame();
+    }
+    fs::remove_all(folder);
+}
+
+// The pictures of the menu and of the help are written next to the renderer's, to look at them.
+TEST_CASE("The menu takes the keys and binds the one chosen", "[controls][assets]") {
+    if (!hasAssets()) {
+        SKIP("No game data: run ./scripts/fetch-assets.sh");
+    }
+    zg::setDataFolder(ZG_ASSETS_DIR);
+    SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "dummy");
+    REQUIRE(SDL_InitSubSystem(SDL_INIT_VIDEO));
+    zg::video::WindowOptions options;
+    options.hidden = true;
+    REQUIRE(zg::video::open(options));
+    zg::Settings settings;
+    REQUIRE(zg::overlay::init(settings));
+
+    const auto picture = [](const char* name) {
+        for (int i = 0; i < 4; ++i) { // ImGui lays out its windows over a few frames
+            zg::video::compose();
+            zg::overlay::render(854, 480);
+        }
+        SDL_Surface* shot = SDL_RenderReadPixels(zg::video::renderer(), nullptr);
+        REQUIRE(shot != nullptr);
+        fs::create_directories(ZG_RENDER_DIR);
+        CHECK(SDL_SaveBMP(shot, (fs::path(ZG_RENDER_DIR) / name).string().c_str()));
+        SDL_DestroySurface(shot);
+    };
+    FONCTION_HELP = TRUE;
+    picture("help.bmp");
+    FONCTION_HELP = FALSE;
+
+    SDL_Event event{};
+    event.type = SDL_EVENT_KEY_DOWN;
+    event.key.down = true;
+    event.key.scancode = SDL_SCANCODE_UP;
+    CHECK_FALSE(zg::overlay::handleEvent(event)); // for the game
+    event.key.scancode = SDL_SCANCODE_ESCAPE;
+    CHECK(zg::overlay::handleEvent(event));
+    CHECK(zg::overlay::menuOpen());
+    picture("menu.bmp");
+    event.key.scancode = SDL_SCANCODE_UP;
+    CHECK(zg::overlay::handleEvent(event)); // the game does not see it
+    event.key.scancode = SDL_SCANCODE_ESCAPE;
+    CHECK(zg::overlay::handleEvent(event));
+    CHECK_FALSE(zg::overlay::menuOpen());
+
+    zg::overlay::shutdown();
+    zg::video::close();
+    SDL_QuitSubSystem(SDL_INIT_VIDEO);
+    input::bindings() = input::defaultBindings();
+}

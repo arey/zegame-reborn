@@ -448,15 +448,13 @@ void MainLoop()
 	UpdateFrameRate();
 
     //--- Aide graphique ---
-	if (FONCTION_HELP) AfficheHelp();                     // Affichage de l'aide si activée
+	// L'aide (FONCTION_HELP) est affichée par platform/sdl3/Overlay.cpp, avec les touches en cours
     if (FONCTION_DEBUG_HERO)  DEBUGPANEL_PERSO(Hero);     // Affichage du panneau de debuggage si activé
 
 	// Affiche des infos textutelles liees au jeu multi-joueur
 	g_pMPMonitor->Update();
 
-    //--- Si le nb de fps est limité, on attend ---
-    if (FlipRefresh->RefreshFixed == TRUE)
-      while (!FlipRefresh->FlipFrame()) {  };
+    // La cadence (REFRESH_FPS) est tenue par la boucle du programme : voir game/main.cpp
 
 	// Test
 /*	static bool essai1 = false;

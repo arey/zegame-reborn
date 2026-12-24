@@ -1,5 +1,5 @@
 # Uses the libraries installed on the system when they are recent enough, and otherwise
-# downloads a pinned version. Dear ImGui (S5) joins when it is used.
+# downloads a pinned version.
 include(FetchContent)
 
 set(SDL_SHARED OFF CACHE BOOL "" FORCE)
@@ -32,6 +32,24 @@ target_link_libraries(miniaudio PUBLIC Threads::Threads ${CMAKE_DL_LIBS})
 if(UNIX)
     target_link_libraries(miniaudio PUBLIC m)
 endif()
+
+# Dear ImGui has no CMake package either: the core and its two SDL3 backends.
+FetchContent_Declare(
+    imgui
+    URL https://github.com/ocornut/imgui/archive/refs/tags/v1.93.1.tar.gz
+    DOWNLOAD_EXTRACT_TIMESTAMP OFF
+    SOURCE_SUBDIR none)
+FetchContent_MakeAvailable(imgui)
+
+add_library(imgui STATIC
+    ${imgui_SOURCE_DIR}/imgui.cpp
+    ${imgui_SOURCE_DIR}/imgui_draw.cpp
+    ${imgui_SOURCE_DIR}/imgui_tables.cpp
+    ${imgui_SOURCE_DIR}/imgui_widgets.cpp
+    ${imgui_SOURCE_DIR}/backends/imgui_impl_sdl3.cpp
+    ${imgui_SOURCE_DIR}/backends/imgui_impl_sdlrenderer3.cpp)
+target_include_directories(imgui SYSTEM PUBLIC ${imgui_SOURCE_DIR} ${imgui_SOURCE_DIR}/backends)
+target_link_libraries(imgui PUBLIC SDL3::SDL3)
 
 if(BUILD_TESTING)
     FetchContent_Declare(
