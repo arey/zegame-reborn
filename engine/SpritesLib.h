@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "SpriteLib.h" : Library secondaire de gestion des sprites 	      //
+//  UnitÃ© "SpriteLib.h" : Library secondaire de gestion des sprites 	      //
 //   	          	      s'appliquant par dessus des anims de persos & objets//
 //															                  //
 //  Copyright (C) 1998 Antoine Rey    antoine.rey@insa-lyon.fr                //
@@ -15,19 +15,19 @@
 //----------------------------------------------------------------- Includes ---
 #include "DDlib.h"		// Routines DirectDraw et gestionnaire de sprites des persos et objets
 #include "AnimAll.h"	// Librairie de lecture/compilation des animations et de leurs transitions
-#pragma hdrstop         // Accéleration par préchargement des headers
+#pragma hdrstop         // AccÃ©leration par prÃ©chargement des headers
 #include <map>			// Dictionnaires de la STL du C++ : dictionnaires
 
-//-------------------------------------------------------- Classes utilisées ---
+//-------------------------------------------------------- Classes utilisÃ©es ---
 //class AnimSprite;
 class SpriteTile;
 
 
-//------------------------------------ Informations sur le sprite à afficher ---
+//------------------------------------ Informations sur le sprite Ã  afficher ---
 struct Sprite2Play
-{	int animID;			// n°ID de l'animation à jouer
+{	int animID;			// nÂ°ID de l'animation Ã  jouer
 	int numSprite;		// index du sprite dans l'animation
-    int x, y;			// Position du sprite à l'écran
+    int x, y;			// Position du sprite Ã  l'Ã©cran
 	// Constructeur
     Sprite2Play(int i_id, int i_num, int i_x, int i_y):
     	animID(i_id),numSprite(i_num), x(i_x), y(i_y) { };
@@ -36,11 +36,11 @@ struct Sprite2Play
 
 class SpriteTileGameLib : public SpriteTileLib
 {
-    typedef std::map<int,SpriteTile*> TSpriteMap;	// Dictionnaire associant un n° à un SpriteTile
+    typedef std::map<int,SpriteTile*> TSpriteMap;	// Dictionnaire associant un nÂ° Ã  un SpriteTile
 //public: //  [AVIRER] le public
 	TSpriteMap  SpriteMap;
 
-    typedef std::map<int,AnimSprite*> TAnimsMap;	// Dictionnaire associant un n° à un AnimSprite
+    typedef std::map<int,AnimSprite*> TAnimsMap;	// Dictionnaire associant un nÂ° Ã  un AnimSprite
 //public: //  [AVIRER] le public
 	TAnimsMap	AnimsMap;
 
@@ -49,7 +49,7 @@ class SpriteTileGameLib : public SpriteTileLib
     			   unsigned int cColor, unsigned int cSpecular, SpriteFrame *pFr, int index);
 
   public:
-	void LoadFileSpriteIna(const char* InaNameTresShort);	// Charge un .ina simplifié pour les anims de sprites "classiques"
+	void LoadFileSpriteIna(const char* InaNameTresShort);	// Charge un .ina simplifiÃ© pour les anims de sprites "classiques"
     virtual ~SpriteTileGameLib();							// Destructeur
     void PlayAnim(int animID, int numSprite, int x, int y);	// Joue une anim en (x,y)
     void PlayAnim(Sprite2Play &spr);						//  "        "
@@ -59,12 +59,12 @@ class SpriteTileGameLib : public SpriteTileLib
 };
 
 // Liste officielle des sprites ne faisant en particulier ni partie des objets, ni des persos
-// mais pouvant être utilisés comme sprites superposés par plusieurs persos ou objets :
-//  fummée, sang qui gicle, étincelles, explosions ...
+// mais pouvant Ãªtre utilisÃ©s comme sprites superposÃ©s par plusieurs persos ou objets :
+//  fummÃ©e, sang qui gicle, Ã©tincelles, explosions ...
 extern SpriteTileGameLib *STGL;
 
 
-//--- Convertit une chaîne de caractère au format hexa '0xA1EF' en un entier ---
+//--- Convertit une chaÃ®ne de caractÃ¨re au format hexa '0xA1EF' en un entier ---
 unsigned int hexatoi(char* str);
 
 #endif  // SpriteLib

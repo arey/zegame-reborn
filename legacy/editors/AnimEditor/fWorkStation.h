@@ -11,7 +11,7 @@
 //---------------------------------------------------------------------------
 class TWokStation : public TForm
 {
-__published:	// Composants gérés par l'EDI
+__published:	// Composants gÃ©rÃ©s par l'EDI
 	TBitBtn *BtnLoadScript;
 	TComboBox *CBListAnims;
         TLabel *Label2;
@@ -83,16 +83,16 @@ __published:	// Composants gérés par l'EDI
 	void __fastcall BtnPlayAnimClassikClick(TObject *Sender);
 private:
 
-public:		// Déclarations de l'utilisateur
+public:		// DÃ©clarations de l'utilisateur
 	__fastcall TWokStation(TComponent* Owner);
 
         void __fastcall CalculeEtatPerso();
         void __fastcall CalculeEtatDecors();
 
         enum eGBSpriteInfos { GBSI_EMPTY, GBSI_PERSO, GBSI_DECORS };
-        eGBSpriteInfos GBSpriteInfos;         // Indique ds quel état se trouve le Groupe-Box des sprites-infos
-        void __fastcall MaJGBSpriteInfos();   // met à jour le contenu du GroupeBox spriteInfos
-        void __fastcall MaJCBTypeFrame();     // met à jour le ComboBox CBTypeFrame
+        eGBSpriteInfos GBSpriteInfos;         // Indique ds quel Ã©tat se trouve le Groupe-Box des sprites-infos
+        void __fastcall MaJGBSpriteInfos();   // met Ã  jour le contenu du GroupeBox spriteInfos
+        void __fastcall MaJCBTypeFrame();     // met Ã  jour le ComboBox CBTypeFrame
 };
 //---------------------------------------------------------------------------
 extern TWokStation *WokStation;

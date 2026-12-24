@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "SpriteLib.h" : Library secondaire de gestion des sprites 	      //
+//  UnitÃ© "SpriteLib.h" : Library secondaire de gestion des sprites 	      //
 //   	          	 s'appliquant par dessus des anims de persos & objets //
 //  Copyright (C) 1998 Antoine Rey    arey@insa-lyon.fr                       //
 //                                    antrey@club-internet.fr                 //
@@ -14,16 +14,16 @@
 //----------------------------------------------------------------- Includes ---
 #include "DDlib.h"		// Routines DirectDraw et gestionnaire de sprites des persos et objets
 #include "Animall.h"	// Gestion des sprites & animations des persos & objets
-#pragma hdrstop         // Accéleration par préchargement des headers
+#pragma hdrstop         // AccÃ©leration par prÃ©chargement des headers
 #include <map>			// Dictionnaires de la STL du C++
 
 
 class SpriteTileGameLib : public SpriteTileLib
 {
-    typedef std::map<int,SpriteTile*> TSpriteMap;	// Dictionnaire associant un n° à un SpriteTile
+    typedef std::map<int,SpriteTile*> TSpriteMap;	// Dictionnaire associant un nÂ° Ã  un SpriteTile
 	TSpriteMap  SpriteMap;
 
-    typedef std::map<int,AnimSprite*> TAnimsMap;	// Dictionnaire associant un n° à un AnimSprite
+    typedef std::map<int,AnimSprite*> TAnimsMap;	// Dictionnaire associant un nÂ° Ã  un AnimSprite
     TAnimsMap	AnimsMap;
 
     void  AddFrameSprites(char *SpiFileName, SpriteFrame *pFr, int startIndex, unsigned int cColor, unsigned int cSpecular);
@@ -31,7 +31,7 @@ class SpriteTileGameLib : public SpriteTileLib
     			   unsigned int cColor, unsigned int cSpecular, SpriteFrame *pFr, int index);
 
   public:
-	void LoadFileSpriteIna(const char* InaNameTresShort);	// Charge un .ina simplifié pour les anims de sprites "classiques"
+	void LoadFileSpriteIna(const char* InaNameTresShort);	// Charge un .ina simplifiÃ© pour les anims de sprites "classiques"
     virtual ~SpriteTileGameLib();							// Destructeur
     void PlayAnim(int animID, int numSprite, int x, int y);	// Joue une anim en (x,y)
 
@@ -41,12 +41,12 @@ class SpriteTileGameLib : public SpriteTileLib
 };
 
 // Liste officielle des sprites ne faisant en particulier ni partie des objets, ni des persos
-// mais pouvant être utilisés comme sprites superposés par plusieurs persos ou objets :
-//  fummée, sang qui gicle, étincelles, explosions ...
+// mais pouvant Ãªtre utilisÃ©s comme sprites superposÃ©s par plusieurs persos ou objets :
+//  fummÃ©e, sang qui gicle, Ã©tincelles, explosions ...
 extern SpriteTileGameLib *STGL;
 
 
-//--- Convertit une chaîne de caractère au format hexa '0xA1EF' en un entier ---
+//--- Convertit une chaÃ®ne de caractÃ¨re au format hexa '0xA1EF' en un entier ---
 unsigned int hexatoi(char* str);
 
 #endif  // SpriteLib

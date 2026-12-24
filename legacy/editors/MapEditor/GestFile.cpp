@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité  "GestFile.cpp"  : S'occupe de mentionner tous les fichiers du jeu  //
+//  UnitÃ©  "GestFile.cpp"  : S'occupe de mentionner tous les fichiers du jeu  //
 //  Copyright (C) 1998 Antoine Rey    arey@insa-lyon.fr                       //
 //                                    antrey@club-internet.fr                 //
 //                                                                            //
@@ -36,7 +36,7 @@ const char *AllFiles[] =
      "Ogre\\Ogre.ina", };
 
 
-// Regarde si tous les fichiers nécessaires existent -------------------------//
+// Regarde si tous les fichiers nÃ©cessaires existent -------------------------//
 void VerifAllFiles()
 {
     FILE *f;
@@ -55,7 +55,7 @@ void VerifAllFiles()
 };
 //----------------------------------------------------------------------------//
 
-SpriteTilePersoLib  *STLHero = NULL;			// Liste officielle des sprites du Héro
+SpriteTilePersoLib  *STLHero = NULL;			// Liste officielle des sprites du HÃ©ro
 SpriteTilePersoLib  *STLOgre = NULL;			// Liste officielle des sprites de l'Ogre
 // Liste officielle de tous les types de personnage du jeu
 SpriteTilePersoLib *STLModelePersos[NbCharacters];
@@ -146,11 +146,11 @@ void LoadFrames()
    #endif
 
    
-   //=== Charge le sprites et les infos concernant les Objets du Décors ======//
-   // Alloue la place pour stocker N objets/décors
+   //=== Charge le sprites et les infos concernant les Objets du DÃ©cors ======//
+   // Alloue la place pour stocker N objets/dÃ©cors
    NbMaxTileDecors=IDObjets->MaxAttribut()+1;
    ListeObjetsDecors = new TAnimTileDecors* [NbMaxTileDecors];
-   // Puis pour chaque objets/décors, charge leurs anims
+   // Puis pour chaque objets/dÃ©cors, charge leurs anims
    for (int i=0 ; i < NbMaxTileDecors; i++)
    {  if (IDObjets->IsElement(i))
       {	 ListeObjetsDecors[i] = new TAnimTileDecors(i);
@@ -167,14 +167,14 @@ void LoadFrames()
 		 ListeObjetsDecors[i]->LoadMdl(LPCSTR(chem));
 		 #endif
       } else
-      {  ListeObjetsDecors[i] = NULL; }  // numéro sauté
+      {  ListeObjetsDecors[i] = NULL; }  // numÃ©ro sautÃ©
    }
 };
 //----------------------------------------------------------------------------//
 
-//=== Décharge les frames contenant les sprites ==============================//
+//=== DÃ©charge les frames contenant les sprites ==============================//
 void GestFile_UnloadFrames()
-{	// Supprime les modèles de personnages
+{	// Supprime les modÃ¨les de personnages
 	for (int i=0 ; i < NbCharacters; i++)
 	{	delete STLModelePersos[i];
 		STLModelePersos[i] = NULL;

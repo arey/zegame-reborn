@@ -1,9 +1,9 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "ScnScript.cpp" : Implémentation des classes ScriptLine, TScript et //
+//  UnitÃ© "ScnScript.cpp" : ImplÃ©mentation des classes ScriptLine, TScript et //
 //							GameScriptList									  //										
 //                                                                            //
-//	Description :  ces classes permettent de lire, stocker et exécuter un     //
-//				   script scénarisé d'un objet, d'un décors ou d'un perso.	  //
+//	Description :  ces classes permettent de lire, stocker et exÃ©cuter un     //
+//				   script scÃ©narisÃ© d'un objet, d'un dÃ©cors ou d'un perso.	  //
 //                                                                            //
 //  Copyright (C) 1999 Antoine Rey    arey@insa-lyon.fr                       //
 //                                    antrey@club-internet.fr                 //
@@ -24,18 +24,18 @@
 
 #pragma hdrstop
 #include "ZeNain.h"         //--- Special for Visual C++ 6 MFC ---
-#include "ScnActions.h"		// Actions que peut exécuter un script
-#include "ScnCauses.h"		// Conditions nécessaires au déclenchement des actions 
-#include "ScnEvents.h"		// Evènements pouvant être déclenché au cours du jeu par à peu près tout
-#include "GameObject.h"		// Classe mère de tous les décors/persos/objets du jeu
+#include "ScnActions.h"		// Actions que peut exÃ©cuter un script
+#include "ScnCauses.h"		// Conditions nÃ©cessaires au dÃ©clenchement des actions 
+#include "ScnEvents.h"		// EvÃ¨nements pouvant Ãªtre dÃ©clenchÃ© au cours du jeu par Ã  peu prÃ¨s tout
+#include "GameObject.h"		// Classe mÃ¨re de tous les dÃ©cors/persos/objets du jeu
 #include "INILib.h"         // Permet de charger et de travailler sur un .ini
 #include "IDMap.h"			// Gestion des identificateurs du jeu
 #include "Consts.h"			// Constantes du jeu
 #include "ScnScript.h"		// Son Header
 
 //----------------------------------------------------------- Variables externes
-std::IDMap *IDGamePersos = NULL;		// Map des ID des personnages joueur/pnj/streum évoluants ds le jeu
-std::IDMap *IDGameDecors = NULL;		//		"	  des DecorsObjets placés dans les divers niveaux du jeu
+std::IDMap *IDGamePersos = NULL;		// Map des ID des personnages joueur/pnj/streum Ã©voluants ds le jeu
+std::IDMap *IDGameDecors = NULL;		//		"	  des DecorsObjets placÃ©s dans les divers niveaux du jeu
 GameScriptList* GameScripts = NULL;		// Librairie incorporant tous les scripts du jeu
 
 //----------------------------------------------------------------------- define
@@ -58,7 +58,7 @@ ScriptLine::ScriptLine()
 //=== Destructeur ============================================================//
 ScriptLine::~ScriptLine()
 {
-    // Désalloue toutes les actions et les causes de la ligne de script et vide le tableau
+    // DÃ©salloue toutes les actions et les causes de la ligne de script et vide le tableau
     if (!vActions.empty())
     {	for (unsigned int i=0 ; i < vActions.size() ; i++)
     	{       // [A REMETTRE absolument]
@@ -76,23 +76,23 @@ ScriptLine::~ScriptLine()
 }
 //----------------------------------------------------------------------------//
 
-//=== Facteur déclencheur d'une ligne de script ==============================//
+//=== Facteur dÃ©clencheur d'une ligne de script ==============================//
 int ScriptLine::GetTrigger()
 {	return iTrigger;
 }
 //----------------------------------------------------------------------------//
 
-//=== Ajoute le facteur déclencheur d'une ligne de script ====================//
+//=== Ajoute le facteur dÃ©clencheur d'une ligne de script ====================//
 void ScriptLine::SetTrigger(int trig)
 {	iTrigger = trig;
 }
 //----------------------------------------------------------------------------//
 
-//=== Ajoute une action à la liste d'après son type ==========================//
+//=== Ajoute une action Ã  la liste d'aprÃ¨s son type ==========================//
 bool ScriptLine::AddAction(int typeAction, ...)
-{	va_list  pParam;					// Pointeur sur les paramètres
-	va_start(pParam, typeAction);		// adresse du 1er paramètre optionnel
-	int numParam = va_arg(pParam, int);	// Nb de paramètres transmis
+{	va_list  pParam;					// Pointeur sur les paramÃ¨tres
+	va_start(pParam, typeAction);		// adresse du 1er paramÃ¨tre optionnel
+	int numParam = va_arg(pParam, int);	// Nb de paramÃ¨tres transmis
 	numParam = numParam;
 	ZG::TAction *action = NULL;
 	char* paramString;
@@ -101,16 +101,16 @@ bool ScriptLine::AddAction(int typeAction, ...)
 	double fParam1, fParam2;
 	bool endSynchro;
 	
-	// Suivant le type de cause, on alloue une instance dérivée de la classe TCause
+	// Suivant le type de cause, on alloue une instance dÃ©rivÃ©e de la classe TCause
 	switch (typeAction)
 	{	
 		// Ajout d'un Memory au GameObject
 		case (ACTION_TYPE_GO_NEWMEMORY) :
-			paramString = va_arg(pParam, char*);  // N°ID du Memory
+			paramString = va_arg(pParam, char*);  // NÂ°ID du Memory
 			sParam1 = paramString;
 			iParam1 = IDMemory->NumID(sParam1);
 			if (numParam == 2)
-			{	paramString = va_arg(pParam, char*);  // N°ID du Perso
+			{	paramString = va_arg(pParam, char*);  // NÂ°ID du Perso
 				sParam1 = paramString;
 				iParam2 = IDGamePersos->NumID(sParam1);
 				action = new TAction_GONewMemory(iParam1,iParam2);
@@ -120,11 +120,11 @@ bool ScriptLine::AddAction(int typeAction, ...)
 			break;
 		// Supprime un Memoru au GameObject
 		case (ACTION_TYPE_GO_DELMEMORY) :
-			paramString = va_arg(pParam, char*);  // N°ID du Memory
+			paramString = va_arg(pParam, char*);  // NÂ°ID du Memory
 			sParam1 = paramString;
 			iParam1 = IDMemory->NumID(sParam1);
 			if (numParam == 2)
-			{	paramString = va_arg(pParam, char*);  // N°ID du Perso
+			{	paramString = va_arg(pParam, char*);  // NÂ°ID du Perso
 				sParam1 = paramString;
 				iParam2 = IDGamePersos->NumID(sParam1);
 				action = new TAction_GODelMemory(iParam1,iParam2);
@@ -134,18 +134,18 @@ bool ScriptLine::AddAction(int typeAction, ...)
 			break;
 
 
-		// Création d'un personnage non joueur
+		// CrÃ©ation d'un personnage non joueur
 		case (ACTION_TYPE_PERSO_CREATE):
 			paramString = va_arg(pParam, char*);	// Type de personnages : OGRE, NAIN ...
 			sParam1 = paramString;
 			iParam1 = IDPatronPersos->NumID(sParam1);
 			switch (numParam)
 			{	case 1:
-					// Le PNJ apparaîtrat à l'endroit où se trouvait l'objet qui a déclenché ce script
+					// Le PNJ apparaÃ®trat Ã  l'endroit oÃ¹ se trouvait l'objet qui a dÃ©clenchÃ© ce script
 					action = new TAction_PersosCreate(iParam1);
 					break;
 				case 3:
-					// Récupère les coordonnées où l'on devra placer le personnage
+					// RÃ©cupÃ¨re les coordonnÃ©es oÃ¹ l'on devra placer le personnage
 					paramString = va_arg(pParam, char*);	
 					fParam1 = atof(paramString);
 					paramString = va_arg(pParam, char*);	
@@ -153,29 +153,29 @@ bool ScriptLine::AddAction(int typeAction, ...)
 					action = new TAction_PersosCreate(iParam1, fParam1, fParam2, TAction_PersosCreate::PERSOCREATE_POINT);
 					break;
 				case 4:
-					// Le PNJ apparaîtrat à l'endroit où se trouvait l'objet qui a déclenché ce script
-					// à plus ou moins près un petit déplacement
-					// Rmq : le 4ième param ne sert pas pour l'instant -> juste pour différencier cette Action avec la n°3
+					// Le PNJ apparaÃ®trat Ã  l'endroit oÃ¹ se trouvait l'objet qui a dÃ©clenchÃ© ce script
+					// Ã  plus ou moins prÃ¨s un petit dÃ©placement
+					// Rmq : le 4iÃ¨me param ne sert pas pour l'instant -> juste pour diffÃ©rencier cette Action avec la nÂ°3
 					paramString = va_arg(pParam, char*);	
 					fParam1 = atof(paramString);
 					paramString = va_arg(pParam, char*);	
 					fParam2 = atof(paramString);
-					// 4ième paramètre bidon
+					// 4iÃ¨me paramÃ¨tre bidon
 					paramString = va_arg(pParam, char*);
 					action = new TAction_PersosCreate(iParam1, fParam1, fParam2, TAction_PersosCreate::PERSOCREATE_OFFSET);
 					break;
 				case 5:
-					// Le PNJ apparaîtrat à l'endroit où se trouvait l'objet qui a déclenché ce script
-					// à plus ou moins près un petit déplacement
-					// Rmq : le 4ième param ne sert pas pour l'instant -> juste pour différencier cette Action avec la n°3
+					// Le PNJ apparaÃ®trat Ã  l'endroit oÃ¹ se trouvait l'objet qui a dÃ©clenchÃ© ce script
+					// Ã  plus ou moins prÃ¨s un petit dÃ©placement
+					// Rmq : le 4iÃ¨me param ne sert pas pour l'instant -> juste pour diffÃ©rencier cette Action avec la nÂ°3
 					// Le perso est important et a son propre ID
 					paramString = va_arg(pParam, char*);	
 					fParam1 = atof(paramString);
 					paramString = va_arg(pParam, char*);	
 					fParam2 = atof(paramString);
-					// 4ième paramètre bidon
+					// 4iÃ¨me paramÃ¨tre bidon
 					paramString = va_arg(pParam, char*);
-					// N°ID du perso
+					// NÂ°ID du perso
 					paramString = va_arg(pParam, char*);
 					sParam1 = paramString;
 					iParam2 = IDGamePersos->NumID(sParam1);
@@ -185,35 +185,35 @@ bool ScriptLine::AddAction(int typeAction, ...)
 			break;
 		// Supression d'un personnage
 		case (ACTION_TYPE_PERSO_DELETE) :
-			paramString = va_arg(pParam, char*);  // N°ID du Memory
+			paramString = va_arg(pParam, char*);  // NÂ°ID du Memory
 			sParam1 = paramString;
 			iParam1 = IDGamePersos->NumID(sParam1);
 			action = new TAction_PersosDelete(iParam1);
 			break;
 
-		// Déplacement d'un personnage en un point (X,Y) ou d'une distance (X,Y)
+		// DÃ©placement d'un personnage en un point (X,Y) ou d'une distance (X,Y)
 		case (ACTION_TYPE_PERSO_MOVETO):
 		case (ACTION_TYPE_PERSO_MOVEFROM):
-			paramString = va_arg(pParam, char*);  // Déplacement X
+			paramString = va_arg(pParam, char*);  // DÃ©placement X
 			fParam1 = atof(paramString);
-			paramString = va_arg(pParam, char*);  // Déplacement Y
+			paramString = va_arg(pParam, char*);  // DÃ©placement Y
 			fParam2 = atof(paramString);
 			iParam1 = 0;
 
-			// Si il y'a un 3ième paramètre, c'est qu'on nous a fournit 
-			// soit le n°ID du perso devant se déplacer, soit un préfixe
+			// Si il y'a un 3iÃ¨me paramÃ¨tre, c'est qu'on nous a fournit 
+			// soit le nÂ°ID du perso devant se dÃ©placer, soit un prÃ©fixe
 			if (numParam == 3)
 			{	paramString = va_arg(pParam, char*);  
-				// Prefix indiquant qu'il faudra prendre le n°ID du perso précédent
+				// Prefix indiquant qu'il faudra prendre le nÂ°ID du perso prÃ©cÃ©dent
 				if (strcmp(paramString, "perso") == 0)
 				{	iParam1 = -1;	 
 				} else
-				{	// N°ID du perso à déplacer 
-					// iParam1 = atoi(paramString); // [ACF] lire plutôt l'ID ds la biblioth. correspondante
+				{	// NÂ°ID du perso Ã  dÃ©placer 
+					// iParam1 = atoi(paramString); // [ACF] lire plutÃ´t l'ID ds la biblioth. correspondante
 					iParam1 = 1;	// [FOR NOW]
 				}				
 			} else
-			// Sinon, c'est le perso possédant ce script qui doit se déplcacer
+			// Sinon, c'est le perso possÃ©dant ce script qui doit se dÃ©plcacer
 			{	iParam1 = 0;
 			}
 
@@ -227,30 +227,30 @@ bool ScriptLine::AddAction(int typeAction, ...)
 			}			
 			break;
 
-		// Joue une animation superposée à l'objet du décors
+		// Joue une animation superposÃ©e Ã  l'objet du dÃ©cors
 		case (ACTION_TYPE_DECORS_PLAYSUPANIM) :
-			paramString = va_arg(pParam, char*);  // N°ID de l'anim superposée
+			paramString = va_arg(pParam, char*);  // NÂ°ID de l'anim superposÃ©e
 			sParam1 = paramString;
 			iParam1 = IDAnimation->NumID(sParam1);
 			action = new TAction_DecorsPlaySupAnim(0, iParam1);
 			break;
 		
-		// Ajoute un état touché par un perso/objet
-		// [ACF] il manque 1 paramètre et c'est pas vraiment au point cette histoire d'anim
+		// Ajoute un Ã©tat touchÃ© par un perso/objet
+		// [ACF] il manque 1 paramÃ¨tre et c'est pas vraiment au point cette histoire d'anim
 		case (ACTION_TYPE_DECORS_NEWSTATE) :
 			if (numParam == 1)
-			{	// Etat du décors possédant ce script
+			{	// Etat du dÃ©cors possÃ©dant ce script
 				paramString = va_arg(pParam, char*);
 				sParam1 = paramString;
 				etatID = IDAnimation->NumID(sParam1);			
 				action = new TAction_DecorsNewState(0, etatID);
 			} else	// if (numParam == 2)
 			{	// Etat d'un autre GameObject
-				// - N° de cet GameObject
+				// - NÂ° de cet GameObject
 				paramString = va_arg(pParam, char*);
 				sParam1 = paramString;
 				iParam2 = IDGamePersos->NumID(sParam1);
-				// - N° de l'anim
+				// - NÂ° de l'anim
 				paramString = va_arg(pParam, char*);
 				sParam1 = paramString;
 				etatID = IDAnimation->NumID(sParam1);
@@ -258,14 +258,14 @@ bool ScriptLine::AddAction(int typeAction, ...)
 			}
 			break;
 		
-		// Attends N ms avant de reprendre l'exécution des action
+		// Attends N ms avant de reprendre l'exÃ©cution des action
 		case (ACTION_TYPE_SYNCHRO_SLEEP) :
 			paramString = va_arg(pParam, char*);
 			iParam1 = atoi(paramString);
 			action = new TAction_Sleep(iParam1);
 			break;
 		
-		// Se synchronise sur la fin de l'action n°iParam1
+		// Se synchronise sur la fin de l'action nÂ°iParam1
 		case (ACTION_TYPE_SYNCHRO_WAITEND) :
 			paramString = va_arg(pParam, char*);
 			iParam1 = atoi(paramString);
@@ -277,22 +277,22 @@ bool ScriptLine::AddAction(int typeAction, ...)
 			return false;	
 	}
 	
-	// Vérifie si l'on n'aura pas besoin de se synchroniser sur la fin de cette action par la suite
+	// VÃ©rifie si l'on n'aura pas besoin de se synchroniser sur la fin de cette action par la suite
 	endSynchro = va_arg(pParam, bool);
 	action->SetEndSynchro(endSynchro);
 	
-	// On ajoute cette action à la suite de la liste
+	// On ajoute cette action Ã  la suite de la liste
 	vActions.push_back(action);
 
-	va_end(pParam);		// Fin d'évaluation : NULL ds pParam
+	va_end(pParam);		// Fin d'Ã©valuation : NULL ds pParam
 	return true;
 }
 //----------------------------------------------------------------------------//
 
-//=== Ajoute une cause à la liste d'après son type ===========================//
+//=== Ajoute une cause Ã  la liste d'aprÃ¨s son type ===========================//
 bool ScriptLine::AddCause(int typeCause, ...)
-{	va_list  pParam;                // Pointeur sur les paramètres
-	va_start(pParam, typeCause);    // adresse du 1er paramètre optionnel
+{	va_list  pParam;                // Pointeur sur les paramÃ¨tres
+	va_start(pParam, typeCause);    // adresse du 1er paramÃ¨tre optionnel
 	TCause *cause = NULL;
 	char* paramString;
 	
@@ -300,48 +300,48 @@ bool ScriptLine::AddCause(int typeCause, ...)
 	AnsiString sParam1;
 
 	
-	// Suivant le type de cause, on alloue une instance dérivée de la classe TCause
+	// Suivant le type de cause, on alloue une instance dÃ©rivÃ©e de la classe TCause
 	switch (typeCause)
 	{	
-		// Objet/décors touché par un perso/objet
+		// Objet/dÃ©cors touchÃ© par un perso/objet
 		case (CAUSE_TYPE_THING_STRIKE_BY) :
 			paramString = va_arg(pParam, char*);	
-			// ID du Objet/Perso/Décors originaire du coup
+			// ID du Objet/Perso/DÃ©cors originaire du coup
 			thingID = 0; //??? paramString ????
 			cause = new TCause_StrikeBy(thingID);
 			break;
 
-		// Objet/Perso/Décors a été frappé avec tel arme/objet
+		// Objet/Perso/DÃ©cors a Ã©tÃ© frappÃ© avec tel arme/objet
 		case (CAUSE_TYPE_THING_STRIKE_WITH) :
 			paramString = va_arg(pParam, char*);	
-			// ID de l'Arme/Objet avec lequel on a frappé
+			// ID de l'Arme/Objet avec lequel on a frappÃ©
 			thingID = 0; //??? paramString ????
 			cause = new TCause_StrikeWith(thingID);
 			break;	
 
-		// Objet/Perso/Décors connait tel chose
+		// Objet/Perso/DÃ©cors connait tel chose
 		case (CAUSE_TYPE_THING_MEMORY_IN) :
 			paramString = va_arg(pParam, char*);
 			sParam1 = paramString;
-			iParam1 = IDMemory->NumID(sParam1);	// ID de la Mémoire
+			iParam1 = IDMemory->NumID(sParam1);	// ID de la MÃ©moire
 			cause = new TCause_MemoryIn(iParam1);
 			break;	
-		// Objet/Perso/Décors ne connait pas tel chose
+		// Objet/Perso/DÃ©cors ne connait pas tel chose
 		case (CAUSE_TYPE_THING_MEMORY_NO) :
 			paramString = va_arg(pParam, char*);
 			sParam1 = paramString;
-			iParam1 = IDMemory->NumID(sParam1);	// ID de la Mémoire à ne pas avoir
+			iParam1 = IDMemory->NumID(sParam1);	// ID de la MÃ©moire Ã  ne pas avoir
 			cause = new TCause_MemoryNo(iParam1);
 			break;	
 
-		// Tire un nombre aléatoire compris entre 0 et (iParam1 - 1)
+		// Tire un nombre alÃ©atoire compris entre 0 et (iParam1 - 1)
 		case (CAUSE_TYPE_RANDOM) :
 			paramString = va_arg(pParam, char*);
 			iParam1 = atoi(paramString);			
 			cause = new TCause_Random(iParam1);
 			break;
 		
-		// Attends iParam1 ms avant de déclencer l'évènement
+		// Attends iParam1 ms avant de dÃ©clencer l'Ã©vÃ¨nement
 		case (CAUSE_TYPE_TIMER) :
 			paramString = va_arg(pParam, char*);
 			iParam1 = atoi(paramString);			
@@ -353,16 +353,16 @@ bool ScriptLine::AddCause(int typeCause, ...)
 			return false;	
 	}
 	
-	// On ajoute cette condition à la suite de la liste
+	// On ajoute cette condition Ã  la suite de la liste
 	vCauses.push_back(cause);
 
-	va_end(pParam);		// Fin d'évaluation : NULL ds pParam
+	va_end(pParam);		// Fin d'Ã©valuation : NULL ds pParam
 	return true;
 }
 //----------------------------------------------------------------------------//
 
 
-//=== Compile une chaîne de car. en une liste d'actions encodées =============//
+//=== Compile une chaÃ®ne de car. en une liste d'actions encodÃ©es =============//
 int ScriptLine::EncodeActions(char *actions)
 {	int cur = 0;
 	int maxLong = strlen(actions);
@@ -377,17 +377,17 @@ int ScriptLine::EncodeActions(char *actions)
 	bool endSynchro;
 	int numPrefix = 0;
 	
-	// Tant que l'on n'est pas arrivé à la fin du script
+	// Tant que l'on n'est pas arrivÃ© Ã  la fin du script
 	while (cur <= maxLong)
-	{	// Saute tous les caractères non interprétables
+	{	// Saute tous les caractÃ¨res non interprÃ©tables
 		while ((isInvalidChar(car = actions[cur])) && (car!='\0')) cur++;
-		// Vérifie si l'on n'est pas arrivé à la fin de la chaîne "actions"
+		// VÃ©rifie si l'on n'est pas arrivÃ© Ã  la fin de la chaÃ®ne "actions"
 		if (cur >= maxLong)
 		{	if (!findAction) return SCRIPT_ERROR_NOTHING;
 			else			return SCRIPT_NOERROR;
 		}
 
-		// Récupère un mot-clef en s'arrêtant lorsque l'on trouve une parenthèse, un '.' ou un blanc
+		// RÃ©cupÃ¨re un mot-clef en s'arrÃªtant lorsque l'on trouve une parenthÃ¨se, un '.' ou un blanc
 		i = 0;
 		do
 		{	car = keyword[i++] = actions[cur++];
@@ -395,43 +395,43 @@ int ScriptLine::EncodeActions(char *actions)
 		while ((!isInvalidChar(car)) /*&& (car!='.')*/ && (car!='(') && (car!='&') && (car!='\0') && (i<MAX_LENGTH_KEYWORD));
 		keyword[i-1] = '\0';
 
-		// Vérifie si il n'y a pas un préfixe devant le mot-clé et l'enlève au cas où
+		// VÃ©rifie si il n'y a pas un prÃ©fixe devant le mot-clÃ© et l'enlÃ¨ve au cas oÃ¹
 		numPrefix = GetActionPrefix(keyword);
 		
-		// Vérifie si c'est un mot-clé et récupère le SCRIPT_ACTION_ associé
+		// VÃ©rifie si c'est un mot-clÃ© et rÃ©cupÃ¨re le SCRIPT_ACTION_ associÃ©
 		ActionType = GetActionType(keyword);
 		if (ActionType == -1) return SCRIPT_ERROR_NOTANACTION;
 
-		// Si c'est une parenthèse, on récupère le ou les paramètres de cette fonction
+		// Si c'est une parenthÃ¨se, on rÃ©cupÃ¨re le ou les paramÃ¨tres de cette fonction
 		if (car == '(')
 		{	findAction = true;
 			numParam = i = 0;
 			while 	((car = actions[cur]) != ')')
-			{	// chgt de paramètre
+			{	// chgt de paramÃ¨tre
 				if (car==',')	
 				{	parameter[numParam][i] = '\0';
 					numParam++;		
 					i = 0;
 					//cur++;
 				}
-				// car. du paramètre
+				// car. du paramÃ¨tre
 				if ((!isInvalidChar(car)) && (car!=',')) parameter[numParam][i++] = car;
 
 				cur++;		// car. suivant
 			}
 			parameter[numParam++][i] = '\0';
 
-			// Vérifie si il n'y aura pas besoin de se synchroniser par la suite
+			// VÃ©rifie si il n'y aura pas besoin de se synchroniser par la suite
 			endSynchro =  (actions[cur+1] == '!');
 			if (endSynchro) cur++;
 
-			// Si l'on a trouvé un préfix, doit donc rajouter un paramètre
+			// Si l'on a trouvÃ© un prÃ©fix, doit donc rajouter un paramÃ¨tre
 			if (numPrefix != ACTION_PREFIXE_NONE)
 			{	strcpy(parameter[numParam++], GetActionPrefixName(numPrefix));
 			}
 		
-			// On ajoute une condition à la liste
-			// -> pour l'instant on peut passer de 0 à 4 paramètres
+			// On ajoute une condition Ã  la liste
+			// -> pour l'instant on peut passer de 0 Ã  4 paramÃ¨tres
 			switch (numParam)
 			{	case  0 : AddAction(ActionType, 0, endSynchro); break;
 				case  1 : AddAction(ActionType, numParam, parameter[0], endSynchro); break;
@@ -446,11 +446,11 @@ int ScriptLine::EncodeActions(char *actions)
 			cur++;		// on saute le car. ')'
 		}
 
-		// Saute tous les caractères non interprétables
+		// Saute tous les caractÃ¨res non interprÃ©tables
 		while ((isInvalidChar(car = actions[cur])) && (car!='\0')) cur++;
 		if ((cur >= maxLong) && (!findAction)) return SCRIPT_ERROR_NOTHING;
 
-		// Nouvelle action trouvée
+		// Nouvelle action trouvÃ©e
 		if (car == '&')
 		{	nbActions++;
 			cur++;		// on saute le car. '&'
@@ -462,7 +462,7 @@ int ScriptLine::EncodeActions(char *actions)
 }
 //----------------------------------------------------------------------------//
 
-//=== Compile une chaîne de car. en des conditions à réunir ==================//
+//=== Compile une chaÃ®ne de car. en des conditions Ã  rÃ©unir ==================//
 int ScriptLine::EncodeCauses(char *causes)
 {	int cur = 0;
 	int maxLong = strlen(causes);
@@ -475,18 +475,18 @@ int ScriptLine::EncodeCauses(char *causes)
 	int numParam = 0;
 	int nbCauses = 1;
 
-	// Tant que l'on n'est pas arrivé à la fin du script
+	// Tant que l'on n'est pas arrivÃ© Ã  la fin du script
 	while (cur <= maxLong)
 	{
-		// Saute tous les caractères non interprétables
+		// Saute tous les caractÃ¨res non interprÃ©tables
 		while ((isInvalidChar(car = causes[cur])) && (car!='\0')) cur++;
-		// Vérifie si l'on n'est pas arrivé à la fin de la chaîne "causes"
+		// VÃ©rifie si l'on n'est pas arrivÃ© Ã  la fin de la chaÃ®ne "causes"
 		if (cur >= maxLong)
 		{	if (!findCause) return SCRIPT_ERROR_NOTHING;
 			else			return SCRIPT_NOERROR;
 		}
 
-		// Récupère un mot-clef en s'arrêtant lorsque l'on trouve une parenthèse, un '.' ou un blanc
+		// RÃ©cupÃ¨re un mot-clef en s'arrÃªtant lorsque l'on trouve une parenthÃ¨se, un '.' ou un blanc
 		i = 0;
 		do
 		{	car = keyword[i++] = causes[cur++];
@@ -494,23 +494,23 @@ int ScriptLine::EncodeCauses(char *causes)
 		while ((!isInvalidChar(car)) && (car!='.') && (car!='(') && (car!='&') && (car!='\0') && (i<MAX_LENGTH_KEYWORD));
 		keyword[i-1] = '\0';
 
-		// Vérifie si c'est un mot-clé et récupère le SCRIPT_CAUSE_ associé
+		// VÃ©rifie si c'est un mot-clÃ© et rÃ©cupÃ¨re le SCRIPT_CAUSE_ associÃ©
 		CauseType = GetCauseType(keyword);
 		if (CauseType == -1) return SCRIPT_ERROR_NOTACAUSE;
 
-		// Si c'est une parenthèse, on récupère le ou les paramètres de cette fonction
+		// Si c'est une parenthÃ¨se, on rÃ©cupÃ¨re le ou les paramÃ¨tres de cette fonction
 		if (car == '(')
 		{	findCause = true;
 			numParam = i = 0;
 			while 	((car = causes[cur]) != ')')
-			{	// chgt de paramètre
+			{	// chgt de paramÃ¨tre
 				if (car==',')	
 				{	parameter[numParam][i] = '\0';
 					numParam++;		
 					i = 0;
 					cur++;
 				}
-				// car. du paramètre
+				// car. du paramÃ¨tre
 				if ((!isInvalidChar(car)) && (car!=','))
 				{	parameter[numParam][i++] = car;
 				}
@@ -519,8 +519,8 @@ int ScriptLine::EncodeCauses(char *causes)
 			}
 			parameter[numParam++][i] = '\0';
 
-			// On ajoute une condition à la liste
-			// -> pour l'instant on peut passer de 0 à 4 paramètres
+			// On ajoute une condition Ã  la liste
+			// -> pour l'instant on peut passer de 0 Ã  4 paramÃ¨tres
 			switch (numParam)
 			{	case  0 : AddCause(CauseType); break;
 				case  1 : AddCause(CauseType, parameter[0]); break;
@@ -533,11 +533,11 @@ int ScriptLine::EncodeCauses(char *causes)
 			cur++;		// on saute le car. ')'
 		}
 
-		// Saute tous les caractères non interprétables
+		// Saute tous les caractÃ¨res non interprÃ©tables
 		while ((isInvalidChar(car = causes[cur])) && (car!='\0')) cur++;
 		if ((cur >= maxLong) && (!findCause)) return SCRIPT_ERROR_NOTHING;
 
-		// Nouvelle condition trouvée
+		// Nouvelle condition trouvÃ©e
 		if (car == '&')
 		{	nbCauses++;
 			cur++;		// on saute le car. '&'
@@ -555,7 +555,7 @@ inline bool ScriptLine::isInvalidChar(char car)
 }
 //----------------------------------------------------------------------------//
 
-//=== Vrai si toutes les conditions sont vérifiées ===========================//
+//=== Vrai si toutes les conditions sont vÃ©rifiÃ©es ===========================//
 bool ScriptLine::isAllCausesRealized(GameObject* pGO, TEvent* pEvent)
 {	
 	USE_PARAM(pGO);
@@ -569,7 +569,7 @@ bool ScriptLine::isAllCausesRealized(GameObject* pGO, TEvent* pEvent)
 //----------------------------------------------------------------------------//
 
 
-//=== Lance telle action (n°iPosition) et récupère les valeurs d'attentes ====//
+//=== Lance telle action (nÂ°iPosition) et rÃ©cupÃ¨re les valeurs d'attentes ====//
 void ScriptLine::ExecuteAction(int iPos, TRunningScript &RunningAction, GameObject* pGO)
 {	vActions[iPos]->PlayAction(RunningAction, pGO);
 }
@@ -603,7 +603,7 @@ TRunningScript::~TRunningScript()
 // Classe TSCRIPTMANAGER							                          //
 ////////////////////////////////////////////////////////////////////////////////
 
-//=== Constructeur par défaut ================================================//
+//=== Constructeur par dÃ©faut ================================================//
 TScriptManager::TScriptManager()
 {
 }
@@ -616,20 +616,20 @@ TScriptManager::~TScriptManager()
 }
 //----------------------------------------------------------------------------//
 
-//=== Renvoie vrai si il a déjà un élément associé ===========================//
+//=== Renvoie vrai si il a dÃ©jÃ  un Ã©lÃ©ment associÃ© ===========================//
 bool TScriptManager::IsTimer(int iID)
 {	std::map<int, int>::iterator t = mTimer.find(iID);
-    return (t != mTimer.end());		// vrai si la clef a été trouvée
+    return (t != mTimer.end());		// vrai si la clef a Ã©tÃ© trouvÃ©e
 }
 //----------------------------------------------------------------------------//
 
-//=== Renvoie la valeur tu timer associé au script n°iID =====================//
+//=== Renvoie la valeur tu timer associÃ© au script nÂ°iID =====================//
 int TScriptManager::GetTimer(int iID)
 {	return mTimer[iID];
 }
 //----------------------------------------------------------------------------//
 
-//=== Associe un n° de script à un timer =====================================//
+//=== Associe un nÂ° de script Ã  un timer =====================================//
 void TScriptManager::SetNewTimer(int iID, int iTimer)
 {	mTimer.insert(std::make_pair(iID, iTimer));
 }
@@ -641,7 +641,7 @@ void TScriptManager::SetTimer(int iID, int iTimer)
 }
 //----------------------------------------------------------------------------//
 
-//=== Ajout d'un Script à la liste des scripts en cours d'exécution ==========//
+//=== Ajout d'un Script Ã  la liste des scripts en cours d'exÃ©cution ==========//
 void TScriptManager::AddRunningActionsScript(int iNumTrigger, int iNumScriptLine, int iNbActions)
 {	TRunningScript *running = new TRunningScript(iNumTrigger, iNumScriptLine, 0, -1, iNbActions);
 	vRunningScripts.push_back(running); 								   	
@@ -668,7 +668,7 @@ TScript::TScript(int zgsID)
 //=== Destructeur ============================================================//
 TScript::~TScript()
 {
-    // Désalloue tous les lignes de script et vide le tableau
+    // DÃ©salloue tous les lignes de script et vide le tableau
     for (int i=0 ; i < SCN_TRIGGER_MAX ; i++)
     {  if (!vScript[i].empty())
        {	for (unsigned int j=0 ; j < vScript[i].size() ; j++)
@@ -680,19 +680,19 @@ TScript::~TScript()
 }
 //----------------------------------------------------------------------------//
 
-//=== Charge le script à partir d'un fichier texte .zgs ======================//
+//=== Charge le script Ã  partir d'un fichier texte .zgs ======================//
 bool TScript::LoadScript(char *scriptname)
 {   
 	char infos[MAX_LINE_CHAR]; 
 	char temp[MAX_LINE_CHAR];
 
-	// 1) Ouvre et charge le .zgs en mémoire
+	// 1) Ouvre et charge le .zgs en mÃ©moire
     TINILib ini(scriptname, true);
 	
-    // 2) Récupère les infos d'en-tête du script
+    // 2) RÃ©cupÃ¨re les infos d'en-tÃªte du script
     // - Nom du script
 	ini.GetStringProfile("HEADER", "ScriptName", Name);
-	// - Type de script : personnalisé ou modèle de script
+	// - Type de script : personnalisÃ© ou modÃ¨le de script
 	ini.GetStringProfile("HEADER", "ScriptType", infos);
 	if (strcmp(infos, "PERSONNALISE") == 0)
 	{	iScriptType = SCRIPT_TYPE_PERSONNALISE;
@@ -701,10 +701,10 @@ bool TScript::LoadScript(char *scriptname)
 	{	iScriptType = SCRIPT_TYPE_MODELE;
 	}
 
-	// - Nom du modèle de script dont il dérive
+	// - Nom du modÃ¨le de script dont il dÃ©rive
 	ini.GetStringProfile("HEADER", "ScriptPatron", infos);
 	if (strcmp(infos,"<none>") != 0)
-	{	// On charge le script père
+	{	// On charge le script pÃ¨re
 		// ...
 	} 
 
@@ -716,8 +716,8 @@ bool TScript::LoadScript(char *scriptname)
 		strcpy(infos,"SCRIPT_LINE_");
 		strcat(infos,temp);
 		endOfScript = (ini.SearchSection(infos) == -1);
-		// Si l'on a trouvé un bloc-ligne de script, on récupère son évènement 
-		// déclencheur, puis on encode les conditions et les actions associées
+		// Si l'on a trouvÃ© un bloc-ligne de script, on rÃ©cupÃ¨re son Ã©vÃ¨nement 
+		// dÃ©clencheur, puis on encode les conditions et les actions associÃ©es
 		if (!endOfScript)
 		{	AddScriptLine(ini, infos);
 		}
@@ -739,16 +739,16 @@ bool TScript::AddScriptLine(TINILib &script, char* scriptLine)
 	script.GetStringProfile(scriptLine, "Trigger", temp);
 	if ((index = GetIndexTrigger(temp)) != -1)
 	{	
-		// Récupère les scripts de conditions
+		// RÃ©cupÃ¨re les scripts de conditions
 		if (script.GetScriptProfile(scriptLine, "Conditions", sConditions) == -1) return false;
 		if (script.GetScriptProfile(scriptLine, "Actions", sActions) == -1) return false;
 		
-		// Crée le bloc-ligne de script et compile les conditions et les actions
+		// CrÃ©e le bloc-ligne de script et compile les conditions et les actions
 		line = new ScriptLine();
 		if (line->EncodeCauses(sConditions) != SCRIPT_NOERROR) return false;
 		if (line->EncodeActions(sActions) != SCRIPT_NOERROR) return false;
 
-		// Ajoute au script (d'après son trigger) cette ligne de script encodée
+		// Ajoute au script (d'aprÃ¨s son trigger) cette ligne de script encodÃ©e
 		vScript[index].push_back(line);
 		return true;
 	}
@@ -757,10 +757,10 @@ bool TScript::AddScriptLine(TINILib &script, char* scriptLine)
 }
 //----------------------------------------------------------------------------//
 
-//=== Exécution Exécution des scripts répondants à l'évènement iTrigger ======//
+//=== ExÃ©cution ExÃ©cution des scripts rÃ©pondants Ã  l'Ã©vÃ¨nement iTrigger ======//
 void TScript::LaunchScript(int iTrigger, GameObject* pGO, TEvent* pEvent)
 {	ScriptLine* line;
-	// Si toutes les conditions sont remplies, on exécute les actions
+	// Si toutes les conditions sont remplies, on exÃ©cute les actions
 	for (int i=0 ; i < vScript[iTrigger].size() ; i++) 
 	{	line = vScript[iTrigger][i];
 		if (line->isAllCausesRealized(pGO, pEvent))
@@ -779,7 +779,7 @@ void TScript::LaunchScript(int iTrigger, GameObject* pGO, TEvent* pEvent)
 // Classe GAMESCRIPTLIST                                                      //
 ////////////////////////////////////////////////////////////////////////////////
 
-//=== Constructeur par défaut ================================================//
+//=== Constructeur par dÃ©faut ================================================//
 GameScriptList::GameScriptList()
 {	TScript*	script = NULL;
 	AnsiString name;
@@ -829,13 +829,13 @@ GameScriptList::~GameScriptList()
 }
 //----------------------------------------------------------------------------//
 
-//=== Récupère le dico des ID des scripts du jeu =============================//
+//=== RÃ©cupÃ¨re le dico des ID des scripts du jeu =============================//
 std::IDMap*  GameScriptList::GetScriptMap()
 {	return IDGameScripts;
 }
 //----------------------------------------------------------------------------//
 
-//=== Renvoie un pointeur vers le script n°iID ===============================//
+//=== Renvoie un pointeur vers le script nÂ°iID ===============================//
 TScript* GameScriptList::GetScript(int iID)
 {	return ScriptsList[iID];
 }
@@ -850,14 +850,14 @@ TScript* GameScriptList::GetScript(int iID)
 //=== Initialise la liste de scripts du jeu ==================================//
 void InitGame_GameScriptList()
 {	// Charge les librairies des identifiants
-	// a] Personnages PNJ/Hero/Monstres ayant leur propre personnalité
+	// a] Personnages PNJ/Hero/Monstres ayant leur propre personnalitÃ©
     IDGamePersos = new std::IDMap();
     #ifndef NEW_FILE_MANAGER
 	IDGamePersos->LireFileID(CheminApplication + cIDGamePersosFilename);
 	#else
 	IDGamePersos->LireFileID(cIDGamePersosFilename);
 	#endif // NEW_FILE_MANAGER
-	// b] Décors scénarisés 
+	// b] DÃ©cors scÃ©narisÃ©s 
 	IDGameDecors = new std::IDMap();
 	#ifndef NEW_FILE_MANAGER
 	IDGameDecors->LireFileID(CheminApplication + cIDGameDecorsFilename);
@@ -872,13 +872,13 @@ void InitGame_GameScriptList()
 
 //=== Referme proprement la liste des scripts ================================//
 void CloseGame_GameScriptList()
-{	// Désalloue les librairies des identifiants
-	// a] Décors scénarisés 
+{	// DÃ©salloue les librairies des identifiants
+	// a] DÃ©cors scÃ©narisÃ©s 
 	delete IDGameDecors; IDGameDecors = NULL;
-	// b] Personnages PNJ/Hero/Monstres ayant leur propre personnalité
+	// b] Personnages PNJ/Hero/Monstres ayant leur propre personnalitÃ©
     delete IDGamePersos; IDGamePersos = NULL;
     	
-	// Désalloue la liste globale des scripts du jeu
+	// DÃ©salloue la liste globale des scripts du jeu
 	delete GameScripts;	GameScripts = NULL;
 }
 //----------------------------------------------------------------------------//

@@ -1,7 +1,7 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité  "D3DLib.cpp"  : Librarie regroupant diverses fonctions pour        //
-//                         Direct3D créées intialement pour gérer des effets  //
-//                         de transparences et de lumières.                   //
+//  UnitÃ©  "D3DLib.cpp"  : Librarie regroupant diverses fonctions pour        //
+//                         Direct3D crÃ©Ã©es intialement pour gÃ©rer des effets  //
+//                         de transparences et de lumiÃ¨res.                   //
 //  Copyright (C) 1998 Antoine Rey    antoine.rey@insa-lyon.fr                //
 //                                    elric@i-france.com                      //
 //                                                                            //
@@ -14,20 +14,20 @@
 //                                                                            //  
 ////////////////////////////////////////////////////////////////////////////////
 
-//------------------------------------------------------------------ définitions
+//------------------------------------------------------------------ dÃ©finitions
 
 //-------------------------------------------------------------- fichiers inclus
 #include "D3DLib.h"         // son Header
 #include "D3DUtil.h"        // outils du SDK Direct3D permettant la manipulation de matrices
-#include "D3DEnum.h"        // Fonctions énumérants les devices, modes graphiques et drivers existants
+#include "D3DEnum.h"        // Fonctions Ã©numÃ©rants les devices, modes graphiques et drivers existants
 #include "GameDebug.h"
 #pragma hdrstop
 
 
 //------------------------------------------------------ variables et constantes
-// Objet principal gérant une fenêtre Direct3D à l'écran
+// Objet principal gÃ©rant une fenÃªtre Direct3D Ã  l'Ã©cran
 TD3DScreen *D3DS = NULL;
-// Objet principal gérant les effets spéciaux du jeu
+// Objet principal gÃ©rant les effets spÃ©ciaux du jeu
 TD3DSpecialEffect *D3D_SE = NULL;
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -36,7 +36,7 @@ TD3DSpecialEffect *D3D_SE = NULL;
 
 //=== Constructeur ===========================================================//
 TD3DScreen::TD3DScreen(HWND i_Hand) :
-  TDirectScreen(i_Hand)         // Fait tout d'abord appel au constructeur de sa classe maître
+  TDirectScreen(i_Hand)         // Fait tout d'abord appel au constructeur de sa classe maÃ®tre
 {
    pD3D = NULL;
    pD3DDevice = NULL;
@@ -52,11 +52,11 @@ TD3DScreen::TD3DScreen(HWND i_Hand) :
 //=== Initialise les divers objets Direct3D ==================================//
 void TD3DScreen::InitD3D()
 {   HRESULT hr;
-    // 1) Crée l'objet IDirect3DX en demandant une interface avec l'objet IDirectDrawX
+    // 1) CrÃ©e l'objet IDirect3DX en demandant une interface avec l'objet IDirectDrawX
     hr = pDD->QueryInterface(IID_IDirect3D3,(LPVOID*) &pD3D);
     if FAILED(hr) TraceErrorD3D(hr,99);
 
-    // 2) Vérifie que l'on est au moins en mode graphiquee 16 bits indispensable à l'alphablending
+    // 2) VÃ©rifie que l'on est au moins en mode graphiquee 16 bits indispensable Ã  l'alphablending
     DDSURFACEDESC2 ddsd;
     ddsd.dwSize = sizeof(DDSURFACEDESC2);
     pDD->GetDisplayMode(&ddsd);
@@ -65,14 +65,14 @@ void TD3DScreen::InitD3D()
     }
 
     // 3) Trouve un device compatible avec cet ordi et sa carte 3D
-    // 3.1) Cherche tout d'abord à utiliser le hardware 3D
+    // 3.1) Cherche tout d'abord Ã  utiliser le hardware 3D
     D3DFINDDEVICESEARCH devSearch;
     D3DFINDDEVICERESULT devResult;
     ZeroMemory(&devSearch, sizeof(devSearch));
     devSearch.dwSize = sizeof(devSearch);
     ZeroMemory(&devResult, sizeof(devResult));
     devResult.dwSize = sizeof(devResult);
-    devSearch.dwFlags =   D3DFDS_HARDWARE| D3DFDS_ALPHACMPCAPS      // Détermine le device d'aprés la variable bHarware
+    devSearch.dwFlags =   D3DFDS_HARDWARE| D3DFDS_ALPHACMPCAPS      // DÃ©termine le device d'aprÃ©s la variable bHarware
                           | D3DFDS_DSTBLENDCAPS | D3DFDS_SRCBLENDCAPS
                           | D3DFDS_TRIANGLES | D3DFDS_TEXTURECAPS;
     devSearch.dpcPrimCaps.dwSize = sizeof(devSearch.dpcPrimCaps);
@@ -80,107 +80,107 @@ void TD3DScreen::InitD3D()
     devSearch.dpcPrimCaps.dwSrcBlendCaps = D3DPBLENDCAPS_SRCALPHA;
     devSearch.dpcPrimCaps.dwAlphaCmpCaps = D3DPCMPCAPS_GREATEREQUAL;
     devSearch.dpcPrimCaps.dwTextureCaps = D3DPTEXTURECAPS_TRANSPARENCY | D3DPTEXTURECAPS_ALPHA;
-    devSearch.bHardware = Hardware3D;         // vrai -> lorsque le carte 3D supporte l'effet, on la fait bosser. Sinon, on l'émule en software
+    devSearch.bHardware = Hardware3D;         // vrai -> lorsque le carte 3D supporte l'effet, on la fait bosser. Sinon, on l'Ã©mule en software
     hr = pD3D->FindDevice(&devSearch, &devResult);
-    // 3.2) Si çà ne marche pas, on essaye en émulation software
+    // 3.2) Si Ã§Ã  ne marche pas, on essaye en Ã©mulation software
     if FAILED(hr)
     {
       #ifdef D3DLIB_DEBUG
-      MessageError("Information Direct3D","Passage en émulation logicielle !",1);
+      MessageError("Information Direct3D","Passage en Ã©mulation logicielle !",1);
       #endif
       Hardware3D = false;
       devSearch.bHardware = Hardware3D;
       hr = pD3D->FindDevice(&devSearch, &devResult);
-      if FAILED(hr) MessageError("Direct3D Erreur","CPU & carte vidéo même pas assez performants pour émuler l'alpha-blending !",2);
+      if FAILED(hr) MessageError("Direct3D Erreur","CPU & carte vidÃ©o mÃªme pas assez performants pour Ã©muler l'alpha-blending !",2);
     }
 
-    // 4) Crée le D3D device d'aprés celui que l'on a trouvé
+    // 4) CrÃ©e le D3D device d'aprÃ©s celui que l'on a trouvÃ©
     hr = pD3D->CreateDevice(devResult.guid, pDDSBack->pDDSurf, &pD3DDevice, NULL);
     if FAILED(hr) TraceErrorD3D(hr,99);
 
-    // 5) Crée la ViewPort : détermine comment la caméra est positionnée et comment la scène 3D va s'afficher sur l'écran.
+    // 5) CrÃ©e la ViewPort : dÃ©termine comment la camÃ©ra est positionnÃ©e et comment la scÃ¨ne 3D va s'afficher sur l'Ã©cran.
     D3DVIEWPORT2 vp;
     ZeroMemory(&vp, sizeof(vp));
     vp.dwSize = sizeof(vp);
-    vp.dwX = vp.dwY = 0;            // Bords supérieurs gauches de la fenêtre de rendu 3D
+    vp.dwX = vp.dwY = 0;            // Bords supÃ©rieurs gauches de la fenÃªtre de rendu 3D
     vp.dwWidth  = Screen_Width;
     vp.dwHeight = Screen_Height;
-    // Viewport de (-1.0,+1.0) sur les X, de (-1.0,+1.0) sur les Y et de (0.0,1.0à sur les Z
+    // Viewport de (-1.0,+1.0) sur les X, de (-1.0,+1.0) sur les Y et de (0.0,1.0Ã  sur les Z
     vp.dvClipX      = -1.0f;
     vp.dvClipWidth  =  2.0f;
     vp.dvClipY      =  1.0f;
     vp.dvClipHeight =  2.0f;
     vp.dvMinZ       =  0.0f;
     vp.dvMaxZ       =  1.0f;
-    hr = pD3D->CreateViewport( &pD3DViewport, NULL );    // Crée le Viewport
+    hr = pD3D->CreateViewport( &pD3DViewport, NULL );    // CrÃ©e le Viewport
     if FAILED(hr) TraceErrorD3D(hr,99);
     hr = pD3DDevice->AddViewport(pD3DViewport);          // Associe le Viewport au device
     if FAILED(hr) TraceErrorD3D(hr,99);
-    hr = pD3DViewport->SetViewport2(&vp);                // Passe les paramètres souhaités au Viewport
+    hr = pD3DViewport->SetViewport2(&vp);                // Passe les paramÃ¨tres souhaitÃ©s au Viewport
     if FAILED(hr) TraceErrorD3D(hr,99);
     hr = pD3DDevice->SetCurrentViewport(pD3DViewport);   // Associe ce nouveau Viewport au device
     if FAILED(hr) TraceErrorD3D(hr,99);
 
-    // Initialise le rectangle délimitant le viewport
+    // Initialise le rectangle dÃ©limitant le viewport
     pD3DViewportRect = new D3DRECT();
     pD3DViewportRect->x1 = pD3DViewportRect->y1 = 0;
     pD3DViewportRect->x2 = Screen_Width;
     pD3DViewportRect->y2 = Screen_Height;
 
-    // 6) Crée l'objet Material : gère les lumières et les effets de réflections
+    // 6) CrÃ©e l'objet Material : gÃ¨re les lumiÃ¨res et les effets de rÃ©flections
     hr = pD3D->CreateMaterial(&pD3DMaterial, NULL);
     if FAILED(hr) TraceErrorD3D(hr,99);
     D3DMATERIAL        matiere;
-    // Initialise les propriétés du matériel
+    // Initialise les propriÃ©tÃ©s du matÃ©riel
     ZeroMemory(&matiere, sizeof(matiere));
     matiere.dwSize   = sizeof(matiere);
-    // Paramètres pour la réflection diffuse
+    // ParamÃ¨tres pour la rÃ©flection diffuse
     matiere.dcvDiffuse.r = (D3DVALUE)0.5;
     matiere.dcvDiffuse.g = (D3DVALUE)0.0;
     matiere.dcvDiffuse.b = (D3DVALUE)0.5;
     matiere.dcvDiffuse.a = (D3DVALUE)1.0;
-    // Paramètres pour la réflection ambiante
+    // ParamÃ¨tres pour la rÃ©flection ambiante
     matiere.dcvAmbient.r = (D3DVALUE)0.5;
     matiere.dcvAmbient.g = (D3DVALUE)0.0;
     matiere.dcvAmbient.b = (D3DVALUE)0.5;
     matiere.dcvAmbient.a = (D3DVALUE)1.0;
-    // Autres paramètres : couleur et sharpness des pecular highlights
+    // Autres paramÃ¨tres : couleur et sharpness des pecular highlights
     matiere.dcvSpecular.r = (D3DVALUE)1.0;
     matiere.dcvSpecular.g = (D3DVALUE)1.0;
     matiere.dcvSpecular.b = (D3DVALUE)1.0;
     matiere.dcvSpecular.a = (D3DVALUE)1.0;
     matiere.dvPower = (float) 50.0;
-    // Si l'on est en ramp emulation, on utilisera 16 entrées de color map
+    // Si l'on est en ramp emulation, on utilisera 16 entrÃ©es de color map
     matiere.dwRampSize = 16;
-    // Ce matériel devient le matériel courant
+    // Ce matÃ©riel devient le matÃ©riel courant
     hr = pD3DMaterial->SetMaterial(&matiere);
     if FAILED(hr) TraceErrorD3D(hr,99);
-    // Sélectionne et valide un matériel pour le calcul de la scène
+    // SÃ©lectionne et valide un matÃ©riel pour le calcul de la scÃ¨ne
     D3DMATERIALHANDLE  hmatiere;
-    hr = pD3DMaterial->GetHandle(pD3DDevice, &hmatiere);    // Récupère son handle
+    hr = pD3DMaterial->GetHandle(pD3DDevice, &hmatiere);    // RÃ©cupÃ¨re son handle
     if FAILED(hr) TraceErrorD3D(hr,99);
     hr = pD3DDevice->SetLightState(D3DLIGHTSTATE_MATERIAL, hmatiere);
     if FAILED(hr) TraceErrorD3D(hr,99);
 
     // 7) Construction des matrices de transformations
-    D3DVECTOR vPointVue   = D3DVECTOR(0.0f, 0.0f, -20.0f);  // positionné sur l'axe des Z
-    D3DVECTOR vRegardVers = D3DVECTOR(0.0f, 0.0f, 0.0f);    // regarde l'origine du repère
+    D3DVECTOR vPointVue   = D3DVECTOR(0.0f, 0.0f, -20.0f);  // positionnÃ© sur l'axe des Z
+    D3DVECTOR vRegardVers = D3DVECTOR(0.0f, 0.0f, 0.0f);    // regarde l'origine du repÃ¨re
     D3DVECTOR vUpVec      = D3DVECTOR(0.0f, 0.0f, 1.0f);
-    // Matrice du monde qui contôle ma position et l'orientation des polygones dans l'espace 3D.
+    // Matrice du monde qui contÃ´le ma position et l'orientation des polygones dans l'espace 3D.
     D3DMATRIX matWorld;
     D3DUtil_SetIdentityMatrix(matWorld);
     pD3DDevice->SetTransform( D3DTRANSFORMSTATE_WORLD, &matWorld );
-    // Matrice de la vue qui définie la position et l'orientation de la caméra
+    // Matrice de la vue qui dÃ©finie la position et l'orientation de la camÃ©ra
     D3DMATRIX matView;
     D3DUtil_SetViewMatrix(matView, vPointVue, vRegardVers, vUpVec);
     pD3DDevice->SetTransform( D3DTRANSFORMSTATE_VIEW, &matView);
-    // Matrice de projection qui définie comment la scène 3D va être projetée sur la surface 2D
+    // Matrice de projection qui dÃ©finie comment la scÃ¨ne 3D va Ãªtre projetÃ©e sur la surface 2D
     D3DMATRIX matProj;
     D3DUtil_SetProjectionMatrix(matProj, 1.57f, 1.0f, 1.0f, 100.0f);
     pD3DDevice->SetTransform( D3DTRANSFORMSTATE_PROJECTION, &matProj);
 
-    // 8) Initialise divers états du monde 3D
-    // Lumière ambiante = white ambient light
+    // 8) Initialise divers Ã©tats du monde 3D
+    // LumiÃ¨re ambiante = white ambient light
     hr = pD3DDevice->SetLightState(D3DLIGHTSTATE_AMBIENT, 0xffffffff);
     if FAILED(hr) TraceErrorD3D(hr,99);
     // Rendu 3D
@@ -194,23 +194,23 @@ void TD3DScreen::InitD3D()
     hr = pD3DDevice->SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
     hr = pD3DDevice->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
     hr = pD3DDevice->SetTextureStageState(0, D3DTSS_MINFILTER, D3DTFN_LINEAR);
-//    hr = pD3DDevice->SetTextureStageState(0, D3DTSS_MAGFILTER, D3DTFG_LINEAR);     // Filtre et lisse les textures, mais pose problème lors de l'utilisation de la keycolor car il reste des pixels roses	
+//    hr = pD3DDevice->SetTextureStageState(0, D3DTSS_MAGFILTER, D3DTFG_LINEAR);     // Filtre et lisse les textures, mais pose problÃ¨me lors de l'utilisation de la keycolor car il reste des pixels roses	
     if FAILED(hr) TraceErrorD3D(hr,99);
 
-    // 9) Verifie les capacités du hardware pour l'alphablending et l'alphatesting
+    // 9) Verifie les capacitÃ©s du hardware pour l'alphablending et l'alphatesting
     devDescHEL.dwSize = sizeof(devDescHEL);
     devDescHAL.dwSize = sizeof(devDescHAL);
     pD3DDevice->GetCaps(&devDescHAL, &devDescHEL);
     D3DDEVICEDESC *pDesc = (devDescHAL.dwFlags) ? &devDescHAL : &devDescHEL;
-    // Vérifie la possibilité de faire de l'alpha-blending
+    // VÃ©rifie la possibilitÃ© de faire de l'alpha-blending
     if (    (pDesc->dpcTriCaps.dwDestBlendCaps & D3DPBLENDCAPS_INVSRCALPHA)
          && (pDesc->dpcTriCaps.dwSrcBlendCaps & D3DPBLENDCAPS_SRCALPHA))
     { supportAlphaBlend = true; }
-    else MessageError("Direct3D Problem","Votre carte vidéo ne supporte l'alpha-blending en HAL",2);
-    // Vérifie la possibiltité de faire de l'alpha-testing
+    else MessageError("Direct3D Problem","Votre carte vidÃ©o ne supporte l'alpha-blending en HAL",2);
+    // VÃ©rifie la possibiltitÃ© de faire de l'alpha-testing
     if (pDesc->dpcTriCaps.dwAlphaCmpCaps & D3DPCMPCAPS_GREATEREQUAL)
     { supportAlphaTest = true; }
-    else MessageError("Direct3D Problem","Votre carte vidéo ne supporte l'alpha-testing en HAL",2);
+    else MessageError("Direct3D Problem","Votre carte vidÃ©o ne supporte l'alpha-testing en HAL",2);
 
 }
 //----------------------------------------------------------------------------//
@@ -218,8 +218,8 @@ void TD3DScreen::InitD3D()
 //=== Recherche si l'utilisations de Direct3D est possible ===================//
 void TD3DScreen::SearchDevice(DWORD flags)
 {   HRESULT hr;
-    // 1) Enumère les devices Direct3D possibles, en lui passant en paramètre les critères
-    // sur lesquels il va accepter ou rejeter tel device d'aprés les capacités que souhaitent l'appli.
+    // 1) EnumÃ¨re les devices Direct3D possibles, en lui passant en paramÃ¨tre les critÃ¨res
+    // sur lesquels il va accepter ou rejeter tel device d'aprÃ©s les capacitÃ©s que souhaitent l'appli.
     if (flags & D3DLIB_ALPHABLENDING)
     { hr = D3DEnum_EnumerateDevices( ConfirmDevice_AphaBlending );
       if FAILED(hr) MessageError("Direct3D Erreur","Votre carte 3D n'est pas assez performante pour cette application !",2);
@@ -227,12 +227,12 @@ void TD3DScreen::SearchDevice(DWORD flags)
 }
 //----------------------------------------------------------------------------//
 
-//=== Indique d'où provient l'erreur détectée par Direct3D ===================//
+//=== Indique d'oÃ¹ provient l'erreur dÃ©tectÃ©e par Direct3D ===================//
 void TD3DScreen::TraceErrorD3D(HRESULT hErr,int Gravite)
 {   AnsiString Erreur;
-    if (pD3D!=NULL) pDD->FlipToGDISurface();  // Revient en mode fenêtré
+    if (pD3D!=NULL) pDD->FlipToGDISurface();  // Revient en mode fenÃªtrÃ©
     switch (hErr)
-    {   case D3D_OK                  : Erreur = "D3D_OK : étrange ..."; break;
+    {   case D3D_OK                  : Erreur = "D3D_OK : Ã©trange ..."; break;
         case D3DERR_BADMAJORVERSION  : Erreur = "D3DERR_BADMAJORVERSION"; break;
         case D3DERR_BADMINORVERSION  : Erreur = "D3DERR_BADMINORVERSION"; break;
         case D3DERR_COLORKEYATTACHED : Erreur = "D3DERR_COLORKEYATTACHED"; break;
@@ -263,9 +263,9 @@ void TD3DScreen::TraceErrorD3D(HRESULT hErr,int Gravite)
 }
 //----------------------------------------------------------------------------//
 
-//=== Désalloue tous les objets et toute la mémoire ==========================//
+//=== DÃ©salloue tous les objets et toute la mÃ©moire ==========================//
 void TD3DScreen::CleanD3D()
-{  // Libère les objets D3D exclusivement utilisés par cette classe
+{  // LibÃ¨re les objets D3D exclusivement utilisÃ©s par cette classe
    if (pD3DViewportRect) delete pD3DViewportRect;
    if (pD3DMaterial)     pD3DMaterial->Release();
    if (pD3DViewport)     pD3DViewport->Release();
@@ -289,25 +289,25 @@ LPDIRECT3DDEVICE3 TD3DScreen::Get3DDevice()
 }
 //----------------------------------------------------------------------------//
 
-//=== Fonction à appeler avant le rendu d'une scène 3D =======================//
+//=== Fonction Ã  appeler avant le rendu d'une scÃ¨ne 3D =======================//
 void TD3DScreen::InitRenderScene3D()
 { HRESULT hr;
   // Efface le contenu du Viewport
   pD3DViewport->Clear2(1UL, pD3DViewportRect, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER,
                        0x20202020, 1.0f, 0L);
-  // On peut commencer à afficher la scène 2D & 3D
+  // On peut commencer Ã  afficher la scÃ¨ne 2D & 3D
   hr = pD3DDevice->BeginScene();
   if FAILED(hr) TraceErrorD3D(hr,99);
 }
 //----------------------------------------------------------------------------//
 
-//=== A appeler aprés avoir rendu la scène 3D ================================//
+//=== A appeler aprÃ©s avoir rendu la scÃ¨ne 3D ================================//
 void TD3DScreen::CloseRenderScene3D()
 {  pD3DDevice->EndScene();
 }
 //----------------------------------------------------------------------------//
 
-//=== Paramétrage du rendu 3D ================================================//
+//=== ParamÃ©trage du rendu 3D ================================================//
 void TD3DScreen::Set3DRenderState(bool alpha_blending, bool alpha_testing, bool specular)
 { // Alpha-blending
   if (alpha_blending)
@@ -346,9 +346,9 @@ void TD3DScreen::Set3DRenderState(bool alpha_blending, bool alpha_testing, bool 
 // Classe SPRITE3DTILE                                                        //
 ////////////////////////////////////////////////////////////////////////////////
 
-//=== Constructeur par défaut ================================================//
+//=== Constructeur par dÃ©faut ================================================//
 Sprite3DTile::Sprite3DTile():
-    SpriteTile()     // appel du constructeur de la classe maître
+    SpriteTile()     // appel du constructeur de la classe maÃ®tre
 { ScrX1 = ScrY1 = ScrX2 = ScrY2 = 0;
   pDevice  = NULL;
   pTexture = NULL;
@@ -359,25 +359,25 @@ Sprite3DTile::Sprite3DTile():
 //=== Informations pour son rendu 3D =========================================//
 void Sprite3DTile::Create3DSprite(LPDIRECT3DDEVICE3 pDev, D3DCOLOR i_col, D3DCOLOR i_spec, float tu1, float tv1, float tu2, float tv2, DDSurface &pFrame)
 {  HRESULT hr;
-   // Infos sur l'intensité des couleurs
+   // Infos sur l'intensitÃ© des couleurs
    cColor = i_col;
    cSpecular = i_spec;
-   // Coordonnées du sprite3D sur la texture
+   // CoordonnÃ©es du sprite3D sur la texture
    TexU1 = tu1; TexV1 = tv1;
    TexU2 = tu2; TexV2 = tv2;
-   // Sélectionne le device utilisé par le rendu 3D
+   // SÃ©lectionne le device utilisÃ© par le rendu 3D
    pDevice = pDev;
    // Rafraichit le tableau des points sans tenir compte de la position des sprites
    RefreshVertices();
    // Obtient une interface vers une texture
-   // Interface ce sprite à sa texture
+   // Interface ce sprite Ã  sa texture
    hr = pFrame.pDDSurf->QueryInterface(IID_IDirect3DTexture2, (void**)&pTexture);
    if FAILED(hr) D3DS->TraceErrorD3D(hr,1);
 
 }
 //----------------------------------------------------------------------------//
 
-//=== Recalcule les vertices d'aprés la position du sprite sur l'écran =======//
+//=== Recalcule les vertices d'aprÃ©s la position du sprite sur l'Ã©cran =======//
 void Sprite3DTile::RefreshVertices()
 { vSpriteVertices[0] = D3DTLVERTEX( D3DVECTOR(ScrX1, ScrY1, 0), 1, cColor, cSpecular, TexU1, TexV1);
   vSpriteVertices[1] = D3DTLVERTEX( D3DVECTOR(ScrX2, ScrY1, 0), 1, cColor, cSpecular, TexU2, TexV1);
@@ -386,7 +386,7 @@ void Sprite3DTile::RefreshVertices()
 }
 //----------------------------------------------------------------------------//
 
-//=== Rafraîchit seulement la position du sprite 3D ==========================//
+//=== RafraÃ®chit seulement la position du sprite 3D ==========================//
 void Sprite3DTile::RefreshPosition()
 { vSpriteVertices[0].sx = ScrX1; vSpriteVertices[0].sy = ScrY1;
   vSpriteVertices[1].sx = ScrX2; vSpriteVertices[1].sy = ScrY1;
@@ -395,7 +395,7 @@ void Sprite3DTile::RefreshPosition()
 }
 //----------------------------------------------------------------------------//
 
-//=== Positionne le sprite sur l'écran =======================================//
+//=== Positionne le sprite sur l'Ã©cran =======================================//
 // -> le sprite conserve sa taille d'origine
 void Sprite3DTile::SetScreenCoord(int x, int y)
 {  ScrX1 = x;
@@ -404,12 +404,12 @@ void Sprite3DTile::SetScreenCoord(int x, int y)
    ScrY2 = y + Height;
    RefreshPosition();
 }
-// -> redimensionné pour l'occasion
+// -> redimensionnÃ© pour l'occasion
 void Sprite3DTile::SetScreenCoord(int x1, int y1, int x2, int y2)
 {  ScrX1 = x1; ScrY1 = y1; ScrX2 = x2; ScrY2 = y2;
    RefreshPosition();
 }
-// -> zoomé
+// -> zoomÃ©
 void Sprite3DTile::SetScreenCoord(int x, int y, float zoom)
 {  ScrX1 = x; ScrY1 = y;
    ScrX2 = x + Width*zoom;
@@ -425,23 +425,23 @@ void Sprite3DTile::SetTextureCoord(float u1, float v1, float u2, float v2)
 }
 //----------------------------------------------------------------------------//
 
-//=== Redéfini les couleurs d'un point de la texture =========================//
+//=== RedÃ©fini les couleurs d'un point de la texture =========================//
 void Sprite3DTile::SetVertexColor(int numVertex, D3DCOLOR col, D3DCOLOR spec)
 { vSpriteVertices[numVertex].color = col;
   vSpriteVertices[numVertex].color = spec;
 }
 //----------------------------------------------------------------------------//
 
-//=== Affiche un sprite 3D à l'écran =========================================//
+//=== Affiche un sprite 3D Ã  l'Ã©cran =========================================//
 void Sprite3DTile::SpriteRender()
 { HRESULT hr;
-  // Archive les paramètres du rendu 3D concernant les z-comparaisons
+  // Archive les paramÃ¨tres du rendu 3D concernant les z-comparaisons
   DWORD oldZState;
   pDevice->GetRenderState(D3DRENDERSTATE_ZFUNC, &oldZState);
   // Tests de comparaisons sur les Z toujours fait
   pDevice->SetRenderState(D3DRENDERSTATE_ZFUNC, D3DCMP_ALWAYS);
 
-  // Vérifie si la texture est en mémoire
+  // VÃ©rifie si la texture est en mÃ©moire
   if (!pFrame->isAllocateTexture)
   { hr = pTexture->Load(pTexture);
     if FAILED(hr) D3DS->TraceErrorD3D(hr,99);
@@ -463,7 +463,7 @@ void Sprite3DTile::SpriteRender()
     pDevice->SetTexture(0,pTexture);
     pDevice->DrawPrimitive(D3DPT_TRIANGLESTRIP, D3DFVF_TLVERTEX, vSpriteVertices , 4, D3DDP_WAIT);
 
-  // Restaure les paramètres de rendu 3D sauvegardés
+  // Restaure les paramÃ¨tres de rendu 3D sauvegardÃ©s
   pDevice->SetRenderState(D3DRENDERSTATE_ZFUNC, oldZState);
 }
 
@@ -485,7 +485,7 @@ void Sprite3DTile::SpriteRender(int x, int y)
 // Classe TD3DSPECIALEFFECT                                                   //
 ////////////////////////////////////////////////////////////////////////////////
 
-//=== Constructeutr par dééfait ==============================================//
+//=== Constructeutr par dÃ©Ã©fait ==============================================//
 TD3DSpecialEffect::TD3DSpecialEffect()
 { transition = false;
   colDay.SetColor(0x0);    // Couleur transparente
@@ -494,7 +494,7 @@ TD3DSpecialEffect::TD3DSpecialEffect()
 };
 //----------------------------------------------------------------------------//
 
-//=== Crée le filtre en lui passant tous les paramètres requis ===============//
+//=== CrÃ©e le filtre en lui passant tous les paramÃ¨tres requis ===============//
 void TD3DSpecialEffect::CreateFilter(DWORD night, DWORD fog, int x, int y, int w, int h, LPDIRECT3DDEVICE3 pDev)
 { colNight.SetColor(night);
   colFog.SetColor(fog);
@@ -508,7 +508,7 @@ void TD3DSpecialEffect::CreateFilter(DWORD night, DWORD fog, int x, int y, int w
 }
 //----------------------------------------------------------------------------//
 
-//=== Change de période journalière brusquement ==============================//
+//=== Change de pÃ©riode journaliÃ¨re brusquement ==============================//
 void TD3DSpecialEffect::SetState(eHOUR state)
 { seFutHour = state;
   sePresHour = state;
@@ -522,12 +522,12 @@ void TD3DSpecialEffect::SetState(eHOUR state)
 }
 //----------------------------------------------------------------------------//
 
-//=== Change de période en fading ============================================//
+//=== Change de pÃ©riode en fading ============================================//
 void TD3DSpecialEffect::ChangeState(eHOUR state)
-{  // Vérifie que l'on ne soit pas déjà à cette période
+{  // VÃ©rifie que l'on ne soit pas dÃ©jÃ  Ã  cette pÃ©riode
    if (sePresHour == state) return;
 
-   // Calcule les différents delta à parcourir avant d'atteindre la couleur désirée
+   // Calcule les diffÃ©rents delta Ã  parcourir avant d'atteindre la couleur dÃ©sirÃ©e
    switch (state)
    {  case HOUR_DAY   : nextColor = colDay;   break;
       case HOUR_NIGHT : nextColor = colNight; break;
@@ -543,7 +543,7 @@ void TD3DSpecialEffect::ChangeState(eHOUR state)
 }
 //----------------------------------------------------------------------------//
 
-//=== Met à jour des couleurs du filtre ======================================//
+//=== Met Ã  jour des couleurs du filtre ======================================//
 void TD3DSpecialEffect::RefreshColorFilter()
 { vScreenFilter[0].color = actualColor.GetColor();
   vScreenFilter[1].color = actualColor.GetColor();
@@ -552,17 +552,17 @@ void TD3DSpecialEffect::RefreshColorFilter()
 }
 //----------------------------------------------------------------------------//
 
-//=== Update le filtre écran =================================================//
+//=== Update le filtre Ã©cran =================================================//
 void TD3DSpecialEffect::UpdateSE()
 {
-   //*** En attendant de gérer convenablement le jour et la nuit *************//
+   //*** En attendant de gÃ©rer convenablement le jour et la nuit *************//
    if ((!transition) && (random(1000)==499))
    { if (sePresHour==HOUR_DAY) ChangeState(HOUR_NIGHT);
      else ChangeState(HOUR_DAY);
    }
    //*************************************************************************//
 
-   // Sort si il n'y a rien à faire
+   // Sort si il n'y a rien Ã  faire
    if (!transition) return;
 
    // Actualise la couleur du filtre courant
@@ -572,7 +572,7 @@ void TD3DSpecialEffect::UpdateSE()
    actualColor.alpha += deltaColor.alpha;
    RefreshColorFilter();
 
-   // Vérifie que l'on ne soit pas arrivé à la couleur recherchée
+   // VÃ©rifie que l'on ne soit pas arrivÃ© Ã  la couleur recherchÃ©e
    if (actualColor.IsSimilaire(nextColor))
    {  sePresHour = seFutHour;
       transition = false;
@@ -580,28 +580,28 @@ void TD3DSpecialEffect::UpdateSE()
 }
 //----------------------------------------------------------------------------//
 
-//=== Applique le filtre à l'écran ===========================================//
+//=== Applique le filtre Ã  l'Ã©cran ===========================================//
 void TD3DSpecialEffect::RenderFilter(bool backup)
 {
   // Regarde si c'est la peine d'afficher le filtre
   if (actualColor.alpha ==0) return; 
 
   DWORD oldAlphablendState, oldSrcblendState, oldDestblendState;
-  // Archive les paramètres du rendu 3D concernant l'aplha-blending
+  // Archive les paramÃ¨tres du rendu 3D concernant l'aplha-blending
   if (backup)
   {  pDevice3D->GetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, &oldAlphablendState);
      pDevice3D->GetRenderState(D3DRENDERSTATE_SRCBLEND, &oldSrcblendState);
      pDevice3D->GetRenderState(D3DRENDERSTATE_DESTBLEND, &oldDestblendState);
   }
 
-  // Paramètres d'Alpha-blending du filtre
+  // ParamÃ¨tres d'Alpha-blending du filtre
   pDevice3D->SetRenderState(D3DRENDERSTATE_SRCBLEND,  D3DBLEND_SRCALPHA  );
   //pDevice3D->SetRenderState(D3DRENDERSTATE_SRCBLEND,  D3DBLEND_ONE);
   pDevice3D->SetRenderState(D3DRENDERSTATE_DESTBLEND, D3DBLEND_INVSRCALPHA);
   pDevice3D->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, true);
   pDevice3D->DrawPrimitive(D3DPT_TRIANGLESTRIP, D3DFVF_TLVERTEX, vScreenFilter, 4, NULL);
 
-  // Restaure les paramètres d'alpha-blending du rendu 3D
+  // Restaure les paramÃ¨tres d'alpha-blending du rendu 3D
   if (backup)
   {  pDevice3D->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, oldAlphablendState);
      pDevice3D->SetRenderState(D3DRENDERSTATE_SRCBLEND, oldSrcblendState);
@@ -616,10 +616,10 @@ void TD3DSpecialEffect::RenderFilter(bool backup)
 // Fonctions ANNEXES                                                          //
 ////////////////////////////////////////////////////////////////////////////////
 
-//=== Appelé lors de l'intialisation, cette fonction vérifie que le device ===//
-// possède un minimum des capacités souhaitées.
+//=== AppelÃ© lors de l'intialisation, cette fonction vÃ©rifie que le device ===//
+// possÃ¨de un minimum des capacitÃ©s souhaitÃ©es.
 HRESULT ConfirmDevice_AphaBlending(DDCAPS* pddDriverCaps, D3DDEVICEDESC* pd3dDeviceDesc)
-{   // Récupère un triangle caps (Hardware ou software) et vérifie l'alpha-blending
+{   // RÃ©cupÃ¨re un triangle caps (Hardware ou software) et vÃ©rifie l'alpha-blending
     // Get triangle caps (Hardware or software) and check for alpha blending
     LPD3DPRIMCAPS pdpc = &pd3dDeviceDesc->dpcTriCaps;
    if((pdpc->dwSrcBlendCaps & pdpc->dwDestBlendCaps & D3DBLEND_ONE) == 0)

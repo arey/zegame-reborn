@@ -1,7 +1,7 @@
 ////////////////////////////////////////////////////////////////////////////////
-// ImDécors.cpp : rassemble les informations d'un sprite du décors            //
-// Conçu pour l'éditeur de niveau, rénové pour le jeu						  //
-//  => Il faudra peut-être faire du ménage                                    //
+// ImDÃ©cors.cpp : rassemble les informations d'un sprite du dÃ©cors            //
+// ConÃ§u pour l'Ã©diteur de niveau, rÃ©novÃ© pour le jeu						  //
+//  => Il faudra peut-Ãªtre faire du mÃ©nage                                    //
 ////////////////////////////////////////////////////////////////////////////////
 
 //---------------------------------------------------------------------- include
@@ -19,32 +19,32 @@
 #include "Animall.h"
 #include "PersoLib.h"
 #include "MemLib.h"				// Lib. regroupant divers canaux de communication entre modules
-#include "FileVirtual.h"		// Fichiers virtuels (dans un .pak, en mémoire ou tout simplement sur le disk)
+#include "FileVirtual.h"		// Fichiers virtuels (dans un .pak, en mÃ©moire ou tout simplement sur le disk)
 #include "ImageUtil.h"			// Lib. de chargements d'images dans des surfaces DirectDraw
 #include "ImDecors2.h"			// Header de la classe
 #pragma hdrstop
 
 
 // Librairie en cours d'utilisation : que ce soit ds la fiche de librairie ou
-// dans l'éditeur
-TileDecors     *TDSelect = NULL;	// Décors-Tile sélectionné ds la liste
-DecorsObjet    *DOSelect = NULL;	// Objet-Décors sélectionné ds la liste ou sur la grille
-DecorsObjetLib *DOLib = NULL;		// Librairie des Objet-Décors de l'éditeur
-DecorsTileLib  *DTLib = NULL;		// Librairie des Décors-Tiles de l'éditeur
-TLevelTileLib  *DULib = NULL;		// Librairie des Décors-Tiles de l'éditeur (2éme version)
+// dans l'Ã©diteur
+TileDecors     *TDSelect = NULL;	// DÃ©cors-Tile sÃ©lectionnÃ© ds la liste
+DecorsObjet    *DOSelect = NULL;	// Objet-DÃ©cors sÃ©lectionnÃ© ds la liste ou sur la grille
+DecorsObjetLib *DOLib = NULL;		// Librairie des Objet-DÃ©cors de l'Ã©diteur
+DecorsTileLib  *DTLib = NULL;		// Librairie des DÃ©cors-Tiles de l'Ã©diteur
+TLevelTileLib  *DULib = NULL;		// Librairie des DÃ©cors-Tiles de l'Ã©diteur (2Ã©me version)
 
 
-double LibTileVersion = 1.01;		// version de la librairie Tile  (utilisé lorsque l'on rajoute des nouveaux éléments ds la liste)
-AnsiString  TileDecExt = ".dec";	// extension de fichier décors
-const char LibDecExt []  =  ".LiD"; 	// extension des librairies de décors
-float TileDecVersion = 0.98f;		// Version du Programme : dernière mise à jour le 27/10/98
+double LibTileVersion = 1.01;		// version de la librairie Tile  (utilisÃ© lorsque l'on rajoute des nouveaux Ã©lÃ©ments ds la liste)
+AnsiString  TileDecExt = ".dec";	// extension de fichier dÃ©cors
+const char LibDecExt []  =  ".LiD"; 	// extension des librairies de dÃ©cors
+float TileDecVersion = 0.98f;		// Version du Programme : derniÃ¨re mise Ã  jour le 27/10/98
 
 const char TrapTERRAINText [TrapTERRAINNb][20] = { "Inconnu", "Sable", "Terre", "Herbe", "Graviers",
       "Bois", "Marbre", "Racine", "Tronc", "Mur", "Objet" };
 
 const char TrapCOLLIDEText [TrapCOLLIDENb][20] = {"Partielle", "Totale", "Zone_Pied"};
 
-//--- Liste de tous les modèles d'objets/décors du jeu ---
+//--- Liste de tous les modÃ¨les d'objets/dÃ©cors du jeu ---
 TAnimTileDecors** ListeObjetsDecors;
 int NbMaxTileDecors;
 //----------------------------------------------------------------------------//
@@ -53,7 +53,7 @@ int NbMaxTileDecors;
 // Fonctions Annexes														  //
 ////////////////////////////////////////////////////////////////////////////////
 
-//== Charge un *.dec dans le TileDecors spécifié =============================//
+//== Charge un *.dec dans le TileDecors spÃ©cifiÃ© =============================//
 void LoadTileDecors(TileDecors *TileLoading, char Name[30])
 {
 	#ifndef NEW_FILE_MANAGER
@@ -92,11 +92,11 @@ void LoadTileDecors(TileDecors *TileLoading, char Name[30])
 	}
 	#endif	// NEW_FILE_MANAGER
 	
-	// Lit les données du .dec
+	// Lit les donnÃ©es du .dec
 	float DecVersion;
 	#ifndef NEW_FILE_MANAGER
 	fread(&DecVersion, sizeof(float), 1, f);
-    if (DecVersion < TileDecVersion) { MessageBoxA(NULL,"Version ancienne de sauvegarde","Problème de lecture",1); fclose(f); return; };
+    if (DecVersion < TileDecVersion) { MessageBoxA(NULL,"Version ancienne de sauvegarde","ProblÃ¨me de lecture",1); fclose(f); return; };
     fread(&TileLoading->DecorsNum, sizeof(int), 1, f);
 	fread(&TileLoading->Nom, sizeof(TileLoading->Nom), 1, f);
     fread(&TileLoading->Width, sizeof(int), 1, f);
@@ -108,7 +108,7 @@ void LoadTileDecors(TileDecors *TileLoading, char Name[30])
     fread(&TileLoading->TrapPrincY, sizeof(int), 1, f);
 	#else
 	freadFV(&DecVersion, sizeof(float), file);
-    if (DecVersion < TileDecVersion) { MessageBoxA(NULL,"Version ancienne de sauvegarde","Problème de lecture",1); fcloseFV(file); return; };
+    if (DecVersion < TileDecVersion) { MessageBoxA(NULL,"Version ancienne de sauvegarde","ProblÃ¨me de lecture",1); fcloseFV(file); return; };
     freadFV(&TileLoading->DecorsNum, sizeof(int), file);
 	freadFV(&TileLoading->Nom, sizeof(TileLoading->Nom), file);
     freadFV(&TileLoading->Width, sizeof(int), file);
@@ -236,13 +236,13 @@ DecorsTileLib::~DecorsTileLib(void)
 };
 //----------------------------------------------------------------------------//
 
-//== Ajoute un fichier à la librairie ========================================//
+//== Ajoute un fichier Ã  la librairie ========================================//
 void DecorsTileLib::Ajouter(TileDecors *TileAdd)
 {
     NbTile++;  // un tile de plus ...
     TileAdd->NumDsList = NbTile;
 
-    // Ajout de ce Tile à la liste
+    // Ajout de ce Tile Ã  la liste
     TileAdd->Suiv = DecorsTileList;
     TileAdd->Prec = NULL;
     if (DecorsTileList!=NULL) DecorsTileList->Prec = TileAdd;
@@ -250,7 +250,7 @@ void DecorsTileLib::Ajouter(TileDecors *TileAdd)
 };
 //----------------------------------------------------------------------------//
 
-//== Vérifie si le Tile n'existe déjà pas par son nom ========================//
+//== VÃ©rifie si le Tile n'existe dÃ©jÃ  pas par son nom ========================//
 BOOL DecorsTileLib::ExisteTile(AnsiString SameName)
 {
     TileDecors *ptr;
@@ -347,7 +347,7 @@ void DecorsTileLib::LoadFile(AnsiString FileToLoad)
     int NbTile2 = 0;
     for (int i=0; i < NbTile ; i++)
       {
-        	// nouvel élément à la liste
+        	// nouvel Ã©lÃ©ment Ã  la liste
            TileDecors*  NewTile;
            NewTile = new TileDecors;
 
@@ -367,7 +367,7 @@ void DecorsTileLib::LoadFile(AnsiString FileToLoad)
 		   strcat(n,".dec");           
 		   LoadTileDecors(NewTile, n);
 
-           // Ajout de ce Tile à la liste
+           // Ajout de ce Tile Ã  la liste
            NewTile->Suiv = DecorsTileList;
            NewTile->Prec = NULL;
            if (DecorsTileList!=NULL) DecorsTileList->Prec = NewTile;
@@ -381,9 +381,9 @@ void DecorsTileLib::LoadFile(AnsiString FileToLoad)
 }
 //----------------------------------------------------------------------------//
 
-//== Alloue et charges les images ds les surfaces des différents Tiles =======//
+//== Alloue et charges les images ds les surfaces des diffÃ©rents Tiles =======//
 void DecorsTileLib::AlloueDDSurface()
-{   // Défile ds le cortège des tiles
+{   // DÃ©file ds le cortÃ¨ge des tiles
     TileDecors *ptr;
     ptr = DecorsTileList;
     while (ptr!=NULL)
@@ -446,16 +446,16 @@ void DecorsObjetLib::DeleteAllLib()
 };
 //----------------------------------------------------------------------------//
 
-//== Rajoute un objet à la liste =============================================//
+//== Rajoute un objet Ã  la liste =============================================//
 void DecorsObjetLib::AddDecObj(DecorsObjet *DecorsObjAdd)
 {
     NbTileObj++;  // un tile de plus ...
 
-    LastNum++;	  // n° de l'objet ajouté à la liste
+    LastNum++;	  // nÂ° de l'objet ajoutÃ© Ã  la liste
     DecorsObjAdd->NumObjet = LastNum;
-    DecorsObjAdd->ObjDessine = 0;		// pas encore dessiné
+    DecorsObjAdd->ObjDessine = 0;		// pas encore dessinÃ©
 
-    // Ajout de ce Tile à la liste
+    // Ajout de ce Tile Ã  la liste
     DecorsObjAdd->Suiv = DecorsObjList;
     DecorsObjAdd->Prec = NULL;
     if (DecorsObjList!=NULL) DecorsObjList->Prec = DecorsObjAdd;
@@ -464,7 +464,7 @@ void DecorsObjetLib::AddDecObj(DecorsObjet *DecorsObjAdd)
 };
 //----------------------------------------------------------------------------//
 
-//== Renvoie l'objet recherché à partir de son numéro ========================//
+//== Renvoie l'objet recherchÃ© Ã  partir de son numÃ©ro ========================//
 DecorsObjet* DecorsObjetLib::SearchObj(unsigned int Numero)
 {
     DecorsObjet *ptr;
@@ -481,12 +481,12 @@ DecorsObjet* DecorsObjetLib::SearchObj(unsigned int Numero)
 //== Supprime l'objet de la liste ============================================//
 void DecorsObjetLib::SupprDecObj(DecorsObjet *ptr)
 {
-    if (ptr->Prec == NULL) // c'est le 1er élément de la liste
+    if (ptr->Prec == NULL) // c'est le 1er Ã©lÃ©ment de la liste
       {  DOLib->DecorsObjList = ptr->Suiv;
       	 if (ptr->Suiv!=NULL) ptr->Suiv->Prec = NULL;
          delete ptr;
       }
-    else	// en plein ds la chaîne
+    else	// en plein ds la chaÃ®ne
       {
        	if (ptr->Suiv!=NULL) ptr->Suiv->Prec = ptr->Prec;
         ptr->Prec->Suiv = ptr->Suiv;
@@ -496,7 +496,7 @@ void DecorsObjetLib::SupprDecObj(DecorsObjet *ptr)
 };
 //----------------------------------------------------------------------------//
 
-//=== Met à zéro toutes les valeures ObjDessine ==============================//
+//=== Met Ã  zÃ©ro toutes les valeures ObjDessine ==============================//
 void DecorsObjetLib::ObjetNonDessine()
 {
     DecorsObjet *ptr;
@@ -511,7 +511,7 @@ void DecorsObjetLib::ObjetNonDessine()
 
 //=== Fait 'vivre' tous les objets ===========================================//
 void DecorsObjetLib::Update()
-{ //--- Anime les objets animés ---
+{ //--- Anime les objets animÃ©s ---
   DecorsObjet *ptr = DecorsObjList;
   while (ptr!=NULL)
   {  if (ptr->DecorsAnime)
@@ -538,29 +538,29 @@ TUniversalTileLib::TUniversalTileLib()
 };
 //----------------------------------------------------------------------------//
 
-//== Initialise le Tableau dynamique des Librairies de décors/fonds ==========//
+//== Initialise le Tableau dynamique des Librairies de dÃ©cors/fonds ==========//
 void TUniversalTileLib::AlloueLib()
 {
-    // utilise les paramètres définis ds "consts.h"
+    // utilise les paramÃ¨tres dÃ©finis ds "consts.h"
     NbTypeUnivers = cNbTypeUnivers;
     NbTypeTiles   = cNbTypeTiles;
 
-    // Alloue la mémoire nécessaire
+    // Alloue la mÃ©moire nÃ©cessaire
 	UnivLib = new DecorsTileLib* [NbTypeUnivers]; 					 // lignes
     for (int i=0 ; i < NbTypeUnivers; i++) UnivLib[i] = new DecorsTileLib [NbTypeTiles];  // colonnes
 
-    // Initialise les données des cases
+    // Initialise les donnÃ©es des cases
     for (int x=0; x < NbTypeUnivers; x++)
     	for (int y=0; y < NbTypeTiles; y++)
            {
-              // Charge la librairie d'aprés la combinaison de nom
+              // Charge la librairie d'aprÃ©s la combinaison de nom
               AnsiString FileName;
               FileName  = cUniversName[x];		// Univers + TypedeTiles
               FileName += cTypeTileName[y];
               FileName +=".LiD";
            	  UnivLib[x][y].LoadFile(FileName);
 
-              // Ajoute quelque trucs sur le type de Décors/Fonds
+              // Ajoute quelque trucs sur le type de DÃ©cors/Fonds
               if ( (y >= cIndexSols) && (y < cIndexSols+cNbTilesSols))
                  UnivLib[x][y].TypeLib = Lib_SOLS;
               else if ( (y >= cIndexDecors) && (y < cIndexDecors+cNbTilesDecors))
@@ -569,7 +569,7 @@ void TUniversalTileLib::AlloueLib()
 };
 //----------------------------------------------------------------------------//
 
-//== Libère la mémoire du tableau dynamique ==================================//
+//== LibÃ¨re la mÃ©moire du tableau dynamique ==================================//
 void TUniversalTileLib::DesaloueLib()
 {
     for (int i=0; i < NbTypeUnivers; i++) delete[] UnivLib[i]; // lignes
@@ -580,7 +580,7 @@ void TUniversalTileLib::DesaloueLib()
 //== Destructeur =============================================================//
 TUniversalTileLib::~TUniversalTileLib()
 {
-	if (UnivLib!=NULL) DesaloueLib();		// libère la mémoire des cases
+	if (UnivLib!=NULL) DesaloueLib();		// libÃ¨re la mÃ©moire des cases
 };
 //----------------------------------------------------------------------------//
 
@@ -594,10 +594,10 @@ TLevelTileLib::TLevelTileLib()
     Nom = "";
     NbTypeTiles = 0;
     NbTotalTiles = 0;
-    MiniLibSelect = cIndexDecors;  // par défaut ds l'éditeur
-    //  Indique si la mini-lib de tiles est une lib de Décors ou de Sols
-    //  et combien ds tiles y'a-t-il par mini-lib  (0 à l'ouverture);
-    //  et crée une mini-lib vide
+    MiniLibSelect = cIndexDecors;  // par dÃ©faut ds l'Ã©diteur
+    //  Indique si la mini-lib de tiles est une lib de DÃ©cors ou de Sols
+    //  et combien ds tiles y'a-t-il par mini-lib  (0 Ã  l'ouverture);
+    //  et crÃ©e une mini-lib vide
     NbTilesPerType = new int [cNbTypeTiles];
     TypeTileLib    = new int [cNbTypeTiles];
     TileMiniLibList = new TileDecors* [cNbTypeTiles];
@@ -612,7 +612,7 @@ TLevelTileLib::TLevelTileLib()
 };
 //----------------------------------------------------------------------------//
 
-//== ajoute en dernier de la mini-lib le tile de décors/sols =================//
+//== ajoute en dernier de la mini-lib le tile de dÃ©cors/sols =================//
 void TLevelTileLib::Ajouter(TileDecors *TileAdd, int index)
 {
     NbTilesPerType[index]++;  // un tile de plus ds la mini-lib...
@@ -620,7 +620,7 @@ void TLevelTileLib::Ajouter(TileDecors *TileAdd, int index)
     TileAdd->NumDsList = NbTilesPerType[index];
     TileAdd->LibIndex  = index;
 
-    // Ajout de ce Tile à la liste
+    // Ajout de ce Tile Ã  la liste
     TileAdd->Suiv = TileMiniLibList[index];
     TileAdd->Prec = NULL;
     if (TileMiniLibList[index]!=NULL) TileMiniLibList[index]->Prec = TileAdd;
@@ -631,7 +631,7 @@ void TLevelTileLib::Ajouter(TileDecors *TileAdd, int index)
 //== Destructeur =============================================================//
 TLevelTileLib::~TLevelTileLib()
 {
-	if (TileMiniLibList!=NULL) DeleteAllLevelLib();		// libère la mémoire des cases
+	if (TileMiniLibList!=NULL) DeleteAllLevelLib();		// libÃ¨re la mÃ©moire des cases
 };
 //----------------------------------------------------------------------------//
 
@@ -652,13 +652,13 @@ void TLevelTileLib::EffaceOneLevelLib(int index)
 };
 //----------------------------------------------------------------------------//
 
-//== Libère la mémoire du tableau dynamique ==================================//
+//== LibÃ¨re la mÃ©moire du tableau dynamique ==================================//
 void TLevelTileLib::DeleteAllLevelLib()
 {
-    // Efface chaque mini-lib thématique
+    // Efface chaque mini-lib thÃ©matique
     for (int i=0; i < cNbTypeTiles; i++) EffaceOneLevelLib(i);
 
-    // Redémare à zéro quelques trucs
+    // RedÃ©mare Ã  zÃ©ro quelques trucs
 	delete NbTilesPerType; NbTilesPerType = NULL;
 	delete TypeTileLib; TypeTileLib = NULL;
     Nom = "";
@@ -667,7 +667,7 @@ void TLevelTileLib::DeleteAllLevelLib()
 };
 //----------------------------------------------------------------------------//
 
-//== Vérifie si le Tile n'existe déjà pas par son nom ds tte la Lib ==========//
+//== VÃ©rifie si le Tile n'existe dÃ©jÃ  pas par son nom ds tte la Lib ==========//
 BOOL TLevelTileLib::ExisteTile(AnsiString SameName)
 {
     TileDecors *ptr;
@@ -687,7 +687,7 @@ BOOL TLevelTileLib::ExisteTile(AnsiString SameName)
 };
 //----------------------------------------------------------------------------//
 
-//=== Renvoie un pointeur sur le Tile ayant ce n°ID ==========================//
+//=== Renvoie un pointeur sur le Tile ayant ce nÂ°ID ==========================//
 // Nouveau depuis le 05/05/99
 TileDecors* TLevelTileLib::getTileDecors(int numID)
 {   TileDecors *ptr;
@@ -703,7 +703,7 @@ TileDecors* TLevelTileLib::getTileDecors(int numID)
 //----------------------------------------------------------------------------//
 
 //== Sauvegarde ds un fichier *.LiL toute la Lib du Level ====================//
-//  => fichier au format binaire pour plus de compréhensions /*.LiD
+//  => fichier au format binaire pour plus de comprÃ©hensions /*.LiD
 void TLevelTileLib::SaveToFile()
 {
     FILE *f;
@@ -770,7 +770,7 @@ void TLevelTileLib::LoadFile(AnsiString FileName)
         int NbTile2 = 0;
         for (int u=0 ; u < NbTilesPerType[i] ; u++)
          {
-           // nouvel Mini-Lib à la liste
+           // nouvel Mini-Lib Ã  la liste
            NewTile = new TileDecors;
 
            NbTile2++;  // un tile de plus ...
@@ -796,7 +796,7 @@ void TLevelTileLib::LoadFile(AnsiString FileName)
 		   LoadTileDecors(NewTile, (char*) LPCSTR(n));
 		   #endif   		   
 
-           // Ajout de ce Tile à la liste
+           // Ajout de ce Tile Ã  la liste
 	       NewTile->Suiv = TileMiniLibList[i];
      	   NewTile->Prec = NULL;
            if (TileMiniLibList[i]!=NULL) TileMiniLibList[i]->Prec = NewTile;
@@ -809,10 +809,10 @@ void TLevelTileLib::LoadFile(AnsiString FileName)
 };
 //----------------------------------------------------------------------------//
 
-//== Alloue et charges les images ds les surfaces des différents Tiles =======//
+//== Alloue et charges les images ds les surfaces des diffÃ©rents Tiles =======//
 void TLevelTileLib::AlloueDDSurface()
 {	char bmpName[256];
-    // Défile ds le cortège des tiles
+    // DÃ©file ds le cortÃ¨ge des tiles
     TileDecors *ptr;
     for (int u=0; u < cNbTypeTiles ; u++)
     {
@@ -855,14 +855,14 @@ void TLevelTileLib::AlloueDDSurface()
 }
 //----------------------------------------------------------------------------//
 
-//=== Fonction appelée après un chgt de Mode Vidéo ===========================//
+//=== Fonction appelÃ©e aprÃ¨s un chgt de Mode VidÃ©o ===========================//
 void TLevelTileLib::ChangeTileVideoMode()
 {	HRESULT hr;
 	TileDecors* tile;
 	LPDIRECTDRAWSURFACE4 surface = NULL;
 	
 	// Test les surfaces DirectDraw de la liste, et (si il le faut)
-	// recrée les surfaces et recharge les bitmaps
+	// recrÃ©e les surfaces et recharge les bitmaps
 	for (int u=0; u < cNbTypeTiles ; u++)
     {	
 		tile = TileMiniLibList[u];
@@ -875,9 +875,9 @@ void TLevelTileLib::ChangeTileVideoMode()
 			}
 
 			if (hr == DDERR_WRONGMODE)
-			{	// Libère la surface
+			{	// LibÃ¨re la surface
 				surface->Release();
-				// Puis on la réalloue
+				// Puis on la rÃ©alloue
 				tile->TileSurface = new DDSurface(DS, tile->Width, tile->Height, VIDEO_MEMORY);
 				// Et l'on recharge le bmp
 				AnsiString BitmapName = tile->Nom; BitmapName+=".bmp";
@@ -913,11 +913,11 @@ void TLevelTileLib::ChangeTileVideoMode()
 DecorsObjet::DecorsObjet():
 	GameObject(START_ID_ANY_DECORS)
 {   
-	NumObjet = 0;		// n° non attribué
-    ObjDessine = 0;     // pas encore affiché
+	NumObjet = 0;		// nÂ° non attribuÃ©
+    ObjDessine = 0;     // pas encore affichÃ©
 
-    peEtat = peFutEtat = peOldEtat = ARRET1;       // à l'arrêt
-    peDirection = peFutDirection =  or_S;          // orienté vers le sud
+    peEtat = peFutEtat = peOldEtat = ARRET1;       // Ã  l'arrÃªt
+    peDirection = peFutDirection =  or_S;          // orientÃ© vers le sud
     peNumSprite = peNbSprite = peSprNumLib = 0;
     peOldPosU = peOldPosV = 0;
     peCollideEtat = NOSTATE;
@@ -931,28 +931,28 @@ DecorsObjet::DecorsObjet():
     peNumClassikAnim = NULL;
 	iEndAnimSynchro = -1;		// Aucune synchronisation de fin d'anim
 
-	peAnimSpeed = 1.0;			// Vitesse d'animation par défaut
+	peAnimSpeed = 1.0;			// Vitesse d'animation par dÃ©faut
 	peNumSpriteInterm = 0;
 };
 //----------------------------------------------------------------------------//
 
-//=== Renvoie le n° de l'anim courante =======================================//
+//=== Renvoie le nÂ° de l'anim courante =======================================//
 int DecorsObjet::getNumAnim()
 { int anm = 0;
   while (anm < Element->peNbAnim)
   { if (Element->AnimSpriteLib[anm]->Numero==peEtat) return anm;
     anm++;
   };
-  return -1;  // n° impossible
+  return -1;  // nÂ° impossible
 }
 //----------------------------------------------------------------------------//
 
-//=== Fonction d'animation des décors d'aprés leurs états ====================//
+//=== Fonction d'animation des dÃ©cors d'aprÃ©s leurs Ã©tats ====================//
 void DecorsObjet::ResultAction()
 {
-    // Trouve le n° de l' ACTION COURANTE
+    // Trouve le nÂ° de l' ACTION COURANTE
     int anm = peNumAnim;
-    // Si l'animation a changée, il se peut que l'on doit revenir au départ
+    // Si l'animation a changÃ©e, il se peut que l'on doit revenir au dÃ©part
     if (peNumSprite>=peNbSprite)
 	{	peNumSprite=0;
 		peNumSpriteInterm = 0;
@@ -962,13 +962,13 @@ void DecorsObjet::ResultAction()
 		}
 	}
 
-    // renvoie le n° du sprite correspondant
+    // renvoie le nÂ° du sprite correspondant
     switch (Element->AnimSpriteLib[anm]->Type)
        {
          case 0 : // Image BMP d'un TileDecors
             {  peShowTile = true;
                peSprNumLib = 0;
-               // On vérifie si l'on n'a pas changé de TileDecors de référence
+               // On vÃ©rifie si l'on n'a pas changÃ© de TileDecors de rÃ©fÃ©rence
                if (peChangeAnim)
                {  peOldTileDecorsAssoc = peTileDecorsAssoc;
                   peTileDecorsAssoc = Element->AnimInfos[anm].numTileDecorsAssoc;
@@ -976,31 +976,31 @@ void DecorsObjet::ResultAction()
                   { // Place le TileDecors correspondant dans 'SecondTile'
                     OldSecondTile = SecondTile;
                     SecondTile = DULib->getTileDecors(Element->AnimSpriteLib[anm]->FirstSprite);
-                    // Modifie les coordonnées du trap. principale du TileDecors
+                    // Modifie les coordonnÃ©es du trap. principale du TileDecors
                     //if (peEtat!=ARRET1)
                     {  peOldPosU = PosU; peOldPosV = PosV;
                        PosU -= Element->AnimInfos[anm].dX;
                        PosV -= Element->AnimInfos[anm].dY;
                     }
-                    // Objet changé
+                    // Objet changÃ©
                     DOLib->DecorsUpgraded.push_back(this);
                   }
                }
             }; break;
-       	 case 1 : // 8 positions de caméra
+       	 case 1 : // 8 positions de camÃ©ra
             {  peSprNumLib = peNumSprite + peNbSprite * peDirection
                              + Element->AnimSpriteLib[anm]->FirstSprite;
                peShowTile = false;
             }; break;
-       	 case 3 : // 1 position de caméra
+       	 case 3 : // 1 position de camÃ©ra
             {  peSprNumLib = peNumSprite + Element->AnimSpriteLib[anm]->FirstSprite;
                peShowTile = false;
             }; break;
-   		 case 2 : // n° des sprites réparties dans un tableau : 8 positions de caméra
+   		 case 2 : // nÂ° des sprites rÃ©parties dans un tableau : 8 positions de camÃ©ra
             {  peSprNumLib = Element->AnimSpriteLib[anm]->SprRepertoire[peDirection][peNumSprite];
                peShowTile = false;
             }; break;
-         case 4 : // n° des sprites réparties dans un tableau : 1 suele position de caméra
+         case 4 : // nÂ° des sprites rÃ©parties dans un tableau : 1 suele position de camÃ©ra
             {  peSprNumLib = Element->AnimSpriteLib[anm]->SprRepertoire[0][peNumSprite];
                peShowTile = false;
             }; break;
@@ -1010,18 +1010,18 @@ void DecorsObjet::ResultAction()
 };
 //----------------------------------------------------------------------------//
 
-//=== Anim (et fait avancer) les décors ======================================//
+//=== Anim (et fait avancer) les dÃ©cors ======================================//
 void DecorsObjet::peBouge()
 {
 	
-    // Calcul le déplacement et affecte les nouvelles coordonnées au perso
+    // Calcul le dÃ©placement et affecte les nouvelles coordonnÃ©es au perso
     // DeplacementRealist();
     // Deplacement();
 
     // Transfert des informations de l'action courante vers le perso
     ResultAction();
 
-    // Incohérences !!
+    // IncohÃ©rences !!
     if ((peNumAnim==0) && (peEtat==ARRET1) && (!peShowTile))
 	{	
 		#ifdef CBUILDER
@@ -1037,20 +1037,20 @@ void DecorsObjet::peBouge()
 
 
 /*    else
-    { // On vérifie si l'on n'a pas changé de TileDecors de référence
+    { // On vÃ©rifie si l'on n'a pas changÃ© de TileDecors de rÃ©fÃ©rence
       peOldTileDecorsAssoc = peTileDecorsAssoc;
       peTileDecorsAssoc = Element->AnimInfos[peNumAnim].numTileDecorsAssoc;
     }*/
 };
 //----------------------------------------------------------------------------//
 
-// Rmq : défini provisoirement pour l'IA
+// Rmq : dÃ©fini provisoirement pour l'IA
 #define PIG1     0
 #define BOCAL1   1
 #define LOCO	 2
 #define ROBOT1	 3
 
-//=== Gère PROVISOIREMENT l'IA des DECORS ====================================//
+//=== GÃ¨re PROVISOIREMENT l'IA des DECORS ====================================//
 void DecorsObjet::Update()
 {
    
@@ -1059,7 +1059,7 @@ void DecorsObjet::Update()
    for (int i=0 ; i < Element->peNbClassikAnim ; i++)
    {  if (peNumClassikAnim[i] != -1)
       {	peNumClassikAnim[i]++;	// frame suivante
-        // Vérifie s'il ne faut pas arrêter l'animation
+        // VÃ©rifie s'il ne faut pas arrÃªter l'animation
       	AnimSprite*	anim = STGL->GetAnimSprite(Element->ClassikAnimInfos[i].iAnimID);
       	if (peNumClassikAnim[i] >= anim->NbSprites) peNumClassikAnim[i] = -1;
       }
@@ -1082,12 +1082,12 @@ void DecorsObjet::Update()
          else if (random(300) == 99) peFutEtat=BRISE2;
        }
        break;*/
-	 /*case LOCO : // Lui fait cracher de la fumée
+	 /*case LOCO : // Lui fait cracher de la fumÃ©e
        for (int i=0 ; i < Element->peNbClassikAnim ; i++)
        {	if (Element->ClassikAnimInfos[i].iAnimID == 1000)	// FUMEELOCO1	 1000
        		{   if ((rand() % 40)==0)
             	if (peNumClassikAnim[i] == -1)
-            	{	peNumClassikAnim[i] = 0;	// Début de l'anim
+            	{	peNumClassikAnim[i] = 0;	// DÃ©but de l'anim
                 }
             }
        }
@@ -1097,28 +1097,28 @@ void DecorsObjet::Update()
 //----------------------------------------------------------------------------//
 
 // Transitions FUTUR ETAT -> ETAT PRESENT ------------------------------------//
-// RMQ : Repomper complètement sur 'void Personnage::Fut2PresEtat(void)'
-// à partir des Directions Futures & Présentes du perso, regarde les transitions
-// possibles données par le *.ina et les effectuent si possible
+// RMQ : Repomper complÃ¨tement sur 'void Personnage::Fut2PresEtat(void)'
+// Ã  partir des Directions Futures & PrÃ©sentes du perso, regarde les transitions
+// possibles donnÃ©es par le *.ina et les effectuent si possible
 void DecorsObjet::Fut2PresEtat()
 {  peChangeAnim = false;
    bool sort = false;
 
-   //  if (peFutEtat!=peEtat) // PAS FORCEMMENT  => ex: MEURT1-MORT1 à l'AIR DE MARCHER
+   //  if (peFutEtat!=peEtat) // PAS FORCEMMENT  => ex: MEURT1-MORT1 Ã  l'AIR DE MARCHER
    // scrute toutes les transitions possibles
    for ( int i=0 ; (i < Element->peNbTrans) && (!sort); i++)
    {  // --- TOUT DROIT --
-      if (   (peFutEtat!=peEtat)     // Si l'état voulu n'est plus le même que précédemment
+      if (   (peFutEtat!=peEtat)     // Si l'Ã©tat voulu n'est plus le mÃªme que prÃ©cÃ©demment
           && (Element->AnimTransLib[i]->NumActFut==peFutEtat)
           && ( Element->AnimTransLib[i]->NumActCour==peEtat)
           && (    (Element->AnimTransLib[i]->ImageA==peNumSprite)
-               || (Element->AnimTransLib[i]->ImageA== -1)   // cas où ImageA = "n"
+               || (Element->AnimTransLib[i]->ImageA== -1)   // cas oÃ¹ ImageA = "n"
              ) )
-      {   // on le fait changer d'état
-          peOldEtat = peEtat;          // conserve l'ancien état
+      {   // on le fait changer d'Ã©tat
+          peOldEtat = peEtat;          // conserve l'ancien Ã©tat
           peEtat = Element->AnimTransLib[i]->NumActInterm;
           peNumSprite = Element->AnimTransLib[i]->ImageB;
-          peNumAnim = getNumAnim();    // Récupère le n° de l'anim
+          peNumAnim = getNumAnim();    // RÃ©cupÃ¨re le nÂ° de l'anim
           peNbSprite = Element->AnimSpriteLib[peNumAnim]->NbSprites;
           peChangeAnim = true;
           sort = true;
@@ -1142,20 +1142,20 @@ void DecorsObjet::Fut2PresEtat()
            &&  (Element->AnimTransLib[i]->NumActFut==Element->AnimTransLib[i]->NumActCour)
            &&  (    (Element->AnimTransLib[i]->ImageA+1==peNumSprite)
                  || (Element->AnimTransLib[i]->ImageA==-1) ))
-         { peOldEtat = peEtat;                       // conserve l'ancien état
+         { peOldEtat = peEtat;                       // conserve l'ancien Ã©tat
            peEtat = Element->AnimTransLib[i]->NumActInterm;
            peFutEtat = peEtat;
            peNumSprite = Element->AnimTransLib[i]->ImageB;
            peChangeAnim = true;
            sort = true;
-           peNumAnim = getNumAnim();    // Récupère le n° de l'anim
+           peNumAnim = getNumAnim();    // RÃ©cupÃ¨re le nÂ° de l'anim
            peNbSprite = Element->AnimSpriteLib[peNumAnim]->NbSprites;
 		   peAnimSpeed = Element->AnimSpriteLib[peNumAnim]->fAnimSpeed;
 		   peNumSpriteInterm = (float) peNumSprite;
          }
    }
 
-   // Si l'on arrive à la fin de l'animation et rien n'a changé, => on revient à son début
+   // Si l'on arrive Ã  la fin de l'animation et rien n'a changÃ©, => on revient Ã  son dÃ©but
    if (!peChangeAnim)
    {	if (peNumSprite>=peNbSprite) 
 		{	peNumSprite=0;
@@ -1170,11 +1170,11 @@ void DecorsObjet::Fut2PresEtat()
 };
 //----------------------------------------------------------------------------//
 
-//=== Assigne à l'objet un patron de décors ==================================//
+//=== Assigne Ã  l'objet un patron de dÃ©cors ==================================//
 void DecorsObjet::SetAnimTileDecors(TAnimTileDecors *element)
 {   Element = element;
 
-    // Initialise toutes lesanims superposables "classiques" à NULL (<=> -1)
+    // Initialise toutes lesanims superposables "classiques" Ã  NULL (<=> -1)
     if (element->peNbClassikAnim != 0)
     {	peNumClassikAnim = new int[element->peNbClassikAnim];
     	memset(peNumClassikAnim, -1, sizeof(peNumClassikAnim));
@@ -1183,13 +1183,13 @@ void DecorsObjet::SetAnimTileDecors(TAnimTileDecors *element)
 //----------------------------------------------------------------------------//
 
 
-//=== S'occupe d'afficher à l'écran les animations superposées ===============//
+//=== S'occupe d'afficher Ã  l'Ã©cran les animations superposÃ©es ===============//
 void DecorsObjet::RenderClassikAnims(int ScrX, int ScrY)
 {
-	// Vérifie si c'est un objet animé
+	// VÃ©rifie si c'est un objet animÃ©
 	if ((Element==NULL) || (!DecorsAnime)) return;
 
-	// Calcul la position de l'objet sur l'écran
+	// Calcul la position de l'objet sur l'Ã©cran
     int X, Y;
     TransUVtoXY(PosU, PosV, &X, &Y);
     X -= ScrX;
@@ -1226,8 +1226,8 @@ void DecorsObjet::RenderClassikAnims(int ScrX, int ScrY)
 ////////////////////////////////////////////////////////////////////////////////
 
 //--- Constantes statiques de la classe ---
-float TAnimTileDecors::MdlVersion = 0.5;         // N° de version du mdl
-float TAnimTileDecors::AnimInfosVersion = 1.0;   // N° de version de la structure SAnimsInfos
+float TAnimTileDecors::MdlVersion = 0.5;         // NÂ° de version du mdl
+float TAnimTileDecors::AnimInfosVersion = 1.0;   // NÂ° de version de la structure SAnimsInfos
 
 
 //=== Constructeur ===========================================================//
@@ -1267,17 +1267,17 @@ void TAnimTileDecors::LoadIna(AnsiString InaName)
 // Charge tout le contenu du fichier .mdl contenant toutes les informations
 // de chaque tiles des anims du persos ...
 void TAnimTileDecors::LoadMdl(const char* MdlName)
-{  // 1) Charge les informations reliant les anims des objets animés entre elles 
-   // Alloue la mémoire
+{  // 1) Charge les informations reliant les anims des objets animÃ©s entre elles 
+   // Alloue la mÃ©moire
    if (AnimInfos!=NULL) delete AnimInfos;
    AnimInfos = new SAnimInfos[peNbAnim];
-   // On complète cette structure en l'initialisant à vide
+   // On complÃ¨te cette structure en l'initialisant Ã  vide
    for (int i=0 ; i < peNbAnim ; i++)
    { AnimInfos[i].numTileDecorsAssoc = i;
      AnimInfos[i].dX = 0;
      AnimInfos[i].dY = 0;
    }
-   // On charge les données que l'on a peut-être
+   // On charge les donnÃ©es que l'on a peut-Ãªtre
    // Ouvre le fichier binaire en lecture
    #ifndef NEW_FILE_MANAGER
    FILE *f;
@@ -1286,14 +1286,14 @@ void TAnimTileDecors::LoadMdl(const char* MdlName)
    TFileVirtual *f;
    if ((f = fopenFV((char*) MdlName))==NULL)
    #endif
-   { // Si l'ouverture du fichier à échouée -> on suppose que le fichier n'a pas encore été créé
-     MessageBoxA(NULL,"Impossible de lire le fichier : Création d'un nouveau fichier vide",MdlName,1);
+   { // Si l'ouverture du fichier Ã  Ã©chouÃ©e -> on suppose que le fichier n'a pas encore Ã©tÃ© crÃ©Ã©
+     MessageBoxA(NULL,"Impossible de lire le fichier : CrÃ©ation d'un nouveau fichier vide",MdlName,1);
      FILE *f;
 	 if ((f = fopen(MdlName,"wb"))==NULL)
-     { MessageBoxA(NULL,"Impossible de créer le fichier : ",MdlName,1);
+     { MessageBoxA(NULL,"Impossible de crÃ©er le fichier : ",MdlName,1);
      } else
      { // Sauve les infos de bases
-       // a) N° de version du mdl
+       // a) NÂ° de version du mdl
        fwrite(&MdlVersion,sizeof(MdlVersion), 1, f);
        // b) Informations des anims
        SaveToFileAnimInfos(*f);
@@ -1319,7 +1319,7 @@ void TAnimTileDecors::LoadMdl(const char* MdlName)
 	    MessageBoxA(NULL,"Version de la structure sAnimInfos trop ancienne", v, 1);
         return;
      }
-     LoadFromFileAnimInfos(*f);     // 1ère moitiée du .mdl
+     LoadFromFileAnimInfos(*f);     // 1Ã¨re moitiÃ©e du .mdl
      LoadFromFileAnimClassik(*f);   // Infos des anims "classiques"
 	 #ifndef NEW_FILE_MANAGER
      fclose(f);
@@ -1365,7 +1365,7 @@ void TAnimTileDecors::LoadFromFileAnimInfos(FILE &fichier)
     }
 
     // b) Nombre de structures d'infos <=> nb d'anims actuelles
-    int nbInfos = 0; // peut-être différent de 'peNbAnim' courant si l'on a rajouté des anims au décors
+    int nbInfos = 0; // peut-Ãªtre diffÃ©rent de 'peNbAnim' courant si l'on a rajoutÃ© des anims au dÃ©cors
     fread(&nbInfos,sizeof(nbInfos), 1, &fichier);
     // c) Liste des structures d'infos
     for (int num = 0; num < nbInfos ; num++)
@@ -1392,7 +1392,7 @@ void TAnimTileDecors::LoadFromFileAnimInfos(TFileVirtual &fichier)
     }
 
     // b) Nombre de structures d'infos <=> nb d'anims actuelles
-    int nbInfos = 0; // peut-être différent de 'peNbAnim' courant si l'on a rajouté des anims au décors
+    int nbInfos = 0; // peut-Ãªtre diffÃ©rent de 'peNbAnim' courant si l'on a rajoutÃ© des anims au dÃ©cors
     fichier.read(&nbInfos, sizeof(nbInfos));
     // c) Liste des structures d'infos
     for (int num = 0; num < nbInfos ; num++)
@@ -1403,7 +1403,7 @@ void TAnimTileDecors::LoadFromFileAnimInfos(TFileVirtual &fichier)
 }
 //----------------------------------------------------------------------------//
 
-//=== Renvoie un poiteur sur la structure ayant ce n° d'id ===================//
+//=== Renvoie un poiteur sur la structure ayant ce nÂ° d'id ===================//
 SClassikAnimInfos* TAnimTileDecors::GetClassikAnim(int id)
 {	for (int i=0 ; i < peNbClassikAnim ; i++)
 	{	if (ClassikAnimInfos[i].iAnimID == id) return &ClassikAnimInfos[i];
@@ -1414,7 +1414,7 @@ SClassikAnimInfos* TAnimTileDecors::GetClassikAnim(int id)
 
 //=== Sauve les infos sur les anims superposables "classiques" ===============//
 void TAnimTileDecors::SaveToFileAnimClassik(FILE &fichier)
-{   // Nb d'anims classiques sauvées
+{   // Nb d'anims classiques sauvÃ©es
 	fwrite(&peNbClassikAnim, sizeof(peNbClassikAnim), 1 ,&fichier);
     // Puis sauvegarde tous les ClassikAnimInfos
     for (int i=0; i < peNbClassikAnim ; i++)
@@ -1429,7 +1429,7 @@ void TAnimTileDecors::SaveToFileAnimClassik(FILE &fichier)
 
 //=== Charge les infos sur les anims superposables "classiques" ==============//
 bool TAnimTileDecors::LoadFromFileAnimClassik(FILE &fichier)
-{	// Nb d'anims classiques sauvegardées
+{	// Nb d'anims classiques sauvegardÃ©es
 	int nbClassikAnim;
     int nbOctets;
 	nbOctets = fread(&nbClassikAnim, sizeof(nbClassikAnim), 1 ,&fichier);
@@ -1455,9 +1455,9 @@ bool TAnimTileDecors::LoadFromFileAnimClassik(FILE &fichier)
     return true;
 }
 bool TAnimTileDecors::LoadFromFileAnimClassik(TFileVirtual &fichier)
-{	// Nb d'anims classiques sauvegardées
+{	// Nb d'anims classiques sauvegardÃ©es
 	int nbClassikAnim;
-	// On vérifie si le fichier a été complété
+	// On vÃ©rifie si le fichier a Ã©tÃ© complÃ©tÃ©
 	if (fichier.eof()) return false;
     
 	fichier.read(&nbClassikAnim, sizeof(nbClassikAnim));
@@ -1482,14 +1482,14 @@ bool TAnimTileDecors::LoadFromFileAnimClassik(TFileVirtual &fichier)
 }
 //----------------------------------------------------------------------------//
 
-//=== Renvoie l'index de l'anim n°iAnmID =====================================//
+//=== Renvoie l'index de l'anim nÂ°iAnmID =====================================//
 int TAnimTileDecors::GetClassikAnimIndex(int iAnmID)
 {  for (int i=0 ; i < peNbClassikAnim ; i++)
    {	if (ClassikAnimInfos[i].iAnimID == iAnmID)
    		{	return i;
         }
    }
-	return -1;		// Anim pas trouvée
+	return -1;		// Anim pas trouvÃ©e
 }
 //----------------------------------------------------------------------------//
 
@@ -1501,18 +1501,18 @@ int TAnimTileDecors::GetClassikAnimIndex(int iAnmID)
 // Fonctions ANNEXES                                                          //
 ////////////////////////////////////////////////////////////////////////////////
 
-// Renvoie le 1er TAnimTileDecors trouvé dans 'ListeObjetsDecors' associé au
-// n° de TileDecors.DecorsNum (sûrement provisoire)
+// Renvoie le 1er TAnimTileDecors trouvÃ© dans 'ListeObjetsDecors' associÃ© au
+// nÂ° de TileDecors.DecorsNum (sÃ»rement provisoire)
 TAnimTileDecors* getAnimTileDecors(int numTileDecors)
 { for (int i=0 ; i < NbMaxTileDecors ; i++)
   { if ((ListeObjetsDecors[i]!=NULL) && (ListeObjetsDecors[i]->NoDecorsNumAssoc==numTileDecors)) 
     { return ListeObjetsDecors[i];
     } 
   }
-  return NULL;  // Renoie un pointeur NULL si on en a pas trouvé
+  return NULL;  // Renoie un pointeur NULL si on en a pas trouvÃ©
 }
 
-//=== Chgt de mode vidéo en plein cours du jeu ===============================//
+//=== Chgt de mode vidÃ©o en plein cours du jeu ===============================//
 void  ChangeAnimTileDecorsVideoMode()
 {	for (int i=0 ; i < NbMaxTileDecors ; i++)
 	{	if (ListeObjetsDecors[i]->FrameSuperpList != NULL)

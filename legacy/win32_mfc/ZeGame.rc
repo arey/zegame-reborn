@@ -82,7 +82,7 @@ FONT 8, "MS Sans Serif", 0, 0, 0x1
 BEGIN
     DEFPUSHBUTTON   "OK",IDOK,260,7,50,14
     PUSHBUTTON      "Annuler",IDCANCEL,260,23,50,14
-    LTEXT           "A FAIRE: Placez les contrôles de boîtes de dialogue ici.",
+    LTEXT           "A FAIRE: Placez les contrÃ´les de boÃ®tes de dialogue ici.",
                     IDC_STATIC,50,90,200,8
 END
 
@@ -95,7 +95,7 @@ BEGIN
     DEFPUSHBUTTON   "Let's Go",ID_LETSGO,113,83,41,11
     COMBOBOX        IDC_COMBO_RESOLUTION,83,3,70,72,CBS_DROPDOWNLIST | 
                     WS_VSCROLL | WS_TABSTOP
-    LTEXT           "Résolution d'affichage",IDC_STATIC_RESOLUTION,2,5,68,9
+    LTEXT           "RÃ©solution d'affichage",IDC_STATIC_RESOLUTION,2,5,68,9
     EDITTEXT        IDC_EDIT_LEVEL_NAME,45,21,67,12,ES_AUTOHSCROLL
     LTEXT           "Level Name",IDC_STATIC_LEVELNAME,4,23,37,8
     PUSHBUTTON      "Charger",IDC_BUTTON_CHARGER,118,22,34,10
@@ -103,7 +103,7 @@ BEGIN
                     BS_AUTOCHECKBOX | WS_TABSTOP,5,77,81,8
     CONTROL         "Transitions Jour/Nuit",IDC_CHECK_JOURNUIT,"Button",
                     BS_AUTOCHECKBOX | WS_TABSTOP,5,86,77,8
-    CONTROL         "Démo tournante",IDC_CHECK_DEMO,"Button",BS_AUTOCHECKBOX | 
+    CONTROL         "DÃ©mo tournante",IDC_CHECK_DEMO,"Button",BS_AUTOCHECKBOX | 
                     WS_TABSTOP,93,67,62,8
     GROUPBOX        " Multi-player",IDC_STATIC,2,38,153,26
     CONTROL         "Play Online",IDC_CHECK_PLAYONLINE,"Button",

@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-// Unité DDLibAsm.h : Regroupe les fonctions graphiques DirectDraw écrites en //
+// UnitÃ© DDLibAsm.h : Regroupe les fonctions graphiques DirectDraw Ã©crites en //
 //                    assembleurs.                                            //
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -11,13 +11,13 @@ class SpriteTile;
 class SpriteTileLib;
 
 
-//--- Affiche un sprite à l'écran en rendant translucide sa couleur d'ombrage ---
+//--- Affiche un sprite Ã  l'Ã©cran en rendant translucide sa couleur d'ombrage ---
 extern void SpriteDrawShadow(int ScX,int ScY,int NumSprite,DDSurface *pSurface,SpriteTileLib* STLperso);
-//--- Affiche un sprite à l'écran en rendant translucide sa couleur d'ombrage + clipping ---
+//--- Affiche un sprite Ã  l'Ã©cran en rendant translucide sa couleur d'ombrage + clipping ---
 extern void SpriteDrawShadowClip(int ScX,int ScY,int NumSprite,DDSurface *pSurface,SpriteTileLib* STLperso);
 extern void SpriteDrawShadowClip(int ScX,int ScY,DDSurface *pSurface,SpriteTile* Sprite);
 extern void SpriteDrawShadowClip(DDSurface *pSurface, DDSurface *pSrcSurface);
-//--- Applique un filtre bleuté à l'écran ---
+//--- Applique un filtre bleutÃ© Ã  l'Ã©cran ---
 extern void NightFilter();
 //--- Affiche un sprite en (ScX,ScY) avec de la transluence alpha ---
 extern void SpriteDrawTransluenceClip(int ScX,int ScY,DDSurface *pSurface,SpriteTile* Sprite, int alpha);

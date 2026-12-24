@@ -6,7 +6,7 @@
 #pragma hdrstop
 #define INITGUID        // Pour pouvoir toucher aux IID_IDirectDrawSurface4
 
-#include "fNewMap.h"		// fiche de création d'une nouvelle carte
+#include "fNewMap.h"		// fiche de crÃ©ation d'une nouvelle carte
 #include "MapLib.h"
 #include "uMapView.h"
 #include "fEditLibDecors.h"
@@ -17,24 +17,24 @@
 #include "fObjOutils.h"
 #include "fPrefer.h"
 #include "fPathFinding.h"       // Fiche de la barre d'outils de recherche de chemins
-#include "IDMap.h"              // Gère les Identificateurs des noms  présent dans le jeu
+#include "IDMap.h"              // GÃ¨re les Identificateurs des noms  prÃ©sent dans le jeu
 #include "Animall.h"
 #include "IDMap.h"				// Librairie de gestion des ID
-#include "ScnScript.h"			// Gestion des scripts scénarisés
-#include "MapZone.h"			// Gère les zones au sol
+#include "ScnScript.h"			// Gestion des scripts scÃ©narisÃ©s
+#include "MapZone.h"			// GÃ¨re les zones au sol
 #include "GameDebug.h"
 #include "fLibOutils.h"			// Barre d'outils
 #include "Editor.h"				// Header
                         
 //----------------------------------------------------------------------------//
 #pragma resource "*.dfm"
-// Fiche principale ou se déroulera toute la création des niveaux & gestion des tiles
+// Fiche principale ou se dÃ©roulera toute la crÃ©ation des niveaux & gestion des tiles
 
 TEditeur *Editeur;
 char MapExt [] = ".niv";
 
 int ConfigType = ConfigNormal;						// type de config visuelles
-TColor ConfigBoxColor  = ColorBoxNormal,			// couleur des boîtes de textes
+TColor ConfigBoxColor  = ColorBoxNormal,			// couleur des boÃ®tes de textes
 	   ConfigBoxColor2 = ColorBoxNormal2;
 
 AnsiString CheminEditor;
@@ -49,10 +49,10 @@ __fastcall TEditeur::TEditeur(TComponent* Owner)
 }
 //----------------------------------------------------------------------------//
 
-// Création d'une nouvelle carte =============================================//
+// CrÃ©ation d'une nouvelle carte =============================================//
 void __fastcall TEditeur::NouvelleCarte1Click(TObject *Sender)
 {
-    // fait apparaître la boite de dialogue
+    // fait apparaÃ®tre la boite de dialogue
     NewCarte->ShowModal();
     if (!NewCarte->isMapCreated()) return;
     
@@ -66,21 +66,21 @@ void __fastcall TEditeur::NouvelleCarte1Click(TObject *Sender)
 }
 //----------------------------------------------------------------------------//
 
-//== Souris déplacée sur la fiche maître =====================================//
+//== Souris dÃ©placÃ©e sur la fiche maÃ®tre =====================================//
 void __fastcall TEditeur::FormMouseMove(TObject *Sender, TShiftState Shift,
 	int X, int Y)
 {
-   // Regarde si le pointer sort de la fenêtre de représentation du jeu
+   // Regarde si le pointer sort de la fenÃªtre de reprÃ©sentation du jeu
    if  ( (MapView->ScrollHor!=0) || (MapView->ScrollVert!=0))
      {  MapView->ScrollHor = MapView->ScrollVert = 0; };
 
 }
 //----------------------------------------------------------------------------//
 
-//== Edition de la librairie des Décors ======================================//
+//== Edition de la librairie des DÃ©cors ======================================//
 void __fastcall TEditeur::Editerlibrairiedesdcors1Click(TObject *Sender)
 {
-    EditLibDecors->ShowModal();		// fait apparaître la fiche
+    EditLibDecors->ShowModal();		// fait apparaÃ®tre la fiche
 }
 //----------------------------------------------------------------------------//
 
@@ -99,32 +99,32 @@ void __fastcall TEditeur::SauverCarte1Click(TObject *Sender)
     // Version d'un niveau
 	fwrite(&VersLiL, sizeof(float), 1, f);
 
-    // Sauvegarde des paramètres de la carte
+    // Sauvegarde des paramÃ¨tres de la carte
     fwrite(MapNiveau->Name, sizeof(MapNiveau->Name), 1, f);
     fwrite(&MapNiveau->MapNum, sizeof(int), 1, f);
     fwrite(&MapNiveau->NivWidth, sizeof(int), 1, f);
     fwrite(&MapNiveau->NivHeight, sizeof(int), 1, f);
     fwrite(MapNiveau->DTLibName, sizeof(MapNiveau->DTLibName), 1, f);
-    fwrite(&MapNiveau->NbEtage, sizeof(int), 1, f);		// Nb d'étage du niveau
+    fwrite(&MapNiveau->NbEtage, sizeof(int), 1, f);		// Nb d'Ã©tage du niveau
 
 
-    // Sauvegarde les objets de la Librairie de décors
+    // Sauvegarde les objets de la Librairie de dÃ©cors
     // de l'ETAGE PRINCIPAL
     fwrite(&DOLib->NbTileObj, sizeof(int), 1, f);			// nb d'objet
     DecorsObjet	*ptr = DOLib->DecorsObjList;
     while (ptr!=NULL)
       {
-		  fwrite(&ptr->DecTileObj->DecorsNum, sizeof(int), 1, f);  // Sauvegarde le n° de l'image correspondante
+		  fwrite(&ptr->DecTileObj->DecorsNum, sizeof(int), 1, f);  // Sauvegarde le nÂ° de l'image correspondante
           fwrite(&ptr->PosU, sizeof(int), 1, f);            // position de l'objet
           fwrite(&ptr->PosV, sizeof(int), 1, f);
           fwrite(&ptr->ObjEtage, sizeof(int), 1, f);		// Etage auquel il appartient
           fwrite(&ptr->ObjLayer, sizeof(int), 1, f);		// Layer    "    "    "
 
           //--- Sauvegarde les informations concernant le GameObject ---
-          // Rmq : ajouté depuis la version 2.1 le 13/09/99
+          // Rmq : ajoutÃ© depuis la version 2.1 le 13/09/99
           ptr->SaveGOInfosToFile(f);             
 
-          // Sauvegarde toutes les autres infos relatives à l'objet-décors
+          // Sauvegarde toutes les autres infos relatives Ã  l'objet-dÃ©cors
           // ...
 
           ptr = ptr->Suiv;
@@ -134,7 +134,7 @@ void __fastcall TEditeur::SauverCarte1Click(TObject *Sender)
 	MapNiveau->pMapZoneList->SaveZonesToFile(*f);
 
     fclose(f);
-    MessageBoxA(NULL,fNom.c_str(),"Sauvegarde effectuée",0);
+    MessageBoxA(NULL,fNom.c_str(),"Sauvegarde effectuÃ©e",0);
 }
 //----------------------------------------------------------------------------//
 
@@ -166,9 +166,9 @@ void __fastcall TEditeur::OuvrirCarte1Click(TObject *Sender)
     	fread(&MapNiveau->NivWidth, sizeof(int), 1, f);
     	fread(&MapNiveau->NivHeight, sizeof(int), 1, f);
     	fread(MapNiveau->DTLibName, sizeof(MapNiveau->DTLibName), 1, f);
-        fread(&MapNiveau->NbEtage, sizeof(int), 1, f);		// Nb d'étage du niveau
+        fread(&MapNiveau->NbEtage, sizeof(int), 1, f);		// Nb d'Ã©tage du niveau
 
-        // Prepare UNIQUEMENT l'étage PRINCIPAL
+        // Prepare UNIQUEMENT l'Ã©tage PRINCIPAL
 	MapNiveau->PrepareLevel(MapNiveau->NivWidth, MapNiveau->NivHeight);
         MapNiveau->SetInfos(MapNiveau->MapNum, MapNiveau->Name );
 
@@ -180,7 +180,7 @@ void __fastcall TEditeur::OuvrirCarte1Click(TObject *Sender)
     	MapView->ScrollViewVert->SetParams(0, -ScreenViewY/2, ViewMap->MapPixHeight-ScreenViewY/2);
     	ViewMap->ScreenX = - ScreenViewX/2;
     	ViewMap->ScreenY = 0;
-	// Donne les Map-infos à la barre d'Outils
+	// Donne les Map-infos Ã  la barre d'Outils
         MapOutils->MapName->Text   = MapNiveau->Name;
         MapOutils->MapNumber->Text = MapNiveau->MapNum;
         MapOutils->MapWidth->Text  = MapNiveau->NivWidth;
@@ -199,7 +199,7 @@ void __fastcall TEditeur::OuvrirCarte1Click(TObject *Sender)
         strcpy(MapNiveau->DTLibName, DULib->Nom.c_str());
         // Puis alloue les surfaces DDraw et charge les bitmaps dedans
         DULib->AlloueDDSurface();
-        // Et sélectionne le 1er des Tiles <=> dernier de la liste
+        // Et sÃ©lectionne le 1er des Tiles <=> dernier de la liste
         TDSelect = DULib->TileMiniLibList[DULib->MiniLibSelect];
         if (TDSelect!=NULL) while (TDSelect->Suiv!=NULL) TDSelect = TDSelect->Suiv;
         NumDecorsSelect = TDSelect->NumDsList;
@@ -207,7 +207,7 @@ void __fastcall TEditeur::OuvrirCarte1Click(TObject *Sender)
         LibOutils->NumElement->Caption = TDSelect->NumDsList;
 
         // Dans la fiche "fObjOutils" remplit les trucs
-        // 1er Tile sélectionné = 1er Objet de la liste
+        // 1er Tile sÃ©lectionnÃ© = 1er Objet de la liste
      //   DOSelect->DecorsLibName = NameLib;
         DOSelect->DecTileObj = TDSelect;
         ObjOutils->UpgradeFicheObj();
@@ -223,24 +223,24 @@ void __fastcall TEditeur::OuvrirCarte1Click(TObject *Sender)
          {
               ptr = new DecorsObjet;
               int NumObjDecors;
-              fread(&NumObjDecors, sizeof(int), 1, f);		   // n° de l'objet
+              fread(&NumObjDecors, sizeof(int), 1, f);		   // nÂ° de l'objet
               fread(&ptr->PosU, sizeof(int), 1, f);            // position de l'objet
               fread(&ptr->PosV, sizeof(int), 1, f);
               fread(&ptr->ObjEtage, sizeof(int), 1, f);		   // Etage auquel il appartient
               fread(&ptr->ObjLayer, sizeof(int), 1, f);		   // Layer    "    "    "
 
 			  //--- Charge les informations concernant le GameObject ---
-			  // Rmq : rajouté depuis la version 2.1 le 13/09/99
+			  // Rmq : rajoutÃ© depuis la version 2.1 le 13/09/99
               if (Version >= 2.1-0.0001)
               {	ptr->LoadGOInfosFromFile(f, Version);
               }
 
-           // charge toutes les autres infos relatives à l'objet-décors
+           // charge toutes les autres infos relatives Ã  l'objet-dÃ©cors
            // ...
 //           	  AnsiString debug = NumObjDecors;
 //              MessageBoxA(NULL,"DEBUGGAGE",debug.c_str(),0);
-           // On cherche sur quelle Image-décors il pointe
-           // A partir du n° de l'objet, on parcourt la liste d'objet
+           // On cherche sur quelle Image-dÃ©cors il pointe
+           // A partir du nÂ° de l'objet, on parcourt la liste d'objet
 
              int i=0;
              TileDecors* yo = DULib->TileMiniLibList[i];
@@ -257,13 +257,13 @@ void __fastcall TEditeur::OuvrirCarte1Click(TObject *Sender)
                     }
                     if (yo==NULL)  { i++; if (i<cNbTypeTiles) yo = DULib->TileMiniLibList[i]; }
                 };
-			   // Si objet trouvé, (sinon ... ou a-t-il disparu ?)
+			   // Si objet trouvÃ©, (sinon ... ou a-t-il disparu ?)
                if ((i < cNbTypeTiles) && (ptr->DecTileObj!=NULL) && (ptr->DecTileObj->DecorsNum==NumObjDecors))
                 {
-                // On place l'objet-décors dans la liste
+                // On place l'objet-dÃ©cors dans la liste
                    DOLib->AddDecObj(ptr);
                 // on remplit la Map des indications de l'objet suivant l'Etage & le Lyer auquel il appartient
-                   TEtage *Etage;		// On détermine l'étage
+                   TEtage *Etage;		// On dÃ©termine l'Ã©tage
                    switch (ptr->ObjEtage)
                     {
                        case (Etage_PRINCIPAL) : Etage = MapNiveau->PrincEtage; break;
@@ -277,7 +277,7 @@ void __fastcall TEditeur::OuvrirCarte1Click(TObject *Sender)
                      default : Application->Terminate();
                     };
 
-                  // Trapèze Principal
+                  // TrapÃ¨ze Principal
                   int PosU = ptr->PosU;
                   int PosV = ptr->PosV;
                   pMap->Carte[PosU][PosV].resetInfos();
@@ -286,7 +286,7 @@ void __fastcall TEditeur::OuvrirCarte1Click(TObject *Sender)
                   pMap->Carte[PosU][PosV].setAccessible(ptr->DecTileObj->TrapezTab[0].Accessible);
                   pMap->Carte[PosU][PosV].TrapCollide = ptr->DecTileObj->TrapezTab[0].TrapCollide;
 
-                  // Trapèze Secondaire
+                  // TrapÃ¨ze Secondaire
                   for (int i=1;  i < ptr->DecTileObj->NbTrapeze;  i++)
                     { int dU = ptr->DecTileObj->TrapezTab[i].TrapU;
                       int dV = ptr->DecTileObj->TrapezTab[i].TrapV;
@@ -304,19 +304,19 @@ void __fastcall TEditeur::OuvrirCarte1Click(TObject *Sender)
                       }
                     };
                 }
-                else // pas trouvé
+                else // pas trouvÃ©
                 {
              	  delete ptr;
                 }
 
            //*** Nouveau depuis le 11/05/1999 ***
-           // => Vérifie si ce n'est pas un objet animé ayant un .ina associé
+           // => VÃ©rifie si ce n'est pas un objet animÃ© ayant un .ina associÃ©
            TAnimTileDecors* ptrAnimTileDecors;
            ptrAnimTileDecors = getAnimTileDecors(ptr->DecTileObj->DecorsNum);
-           if (ptrAnimTileDecors!=NULL)  // Il a une anim associée
+           if (ptrAnimTileDecors!=NULL)  // Il a une anim associÃ©e
            { ptr->SetAnimTileDecors(ptrAnimTileDecors);
              ptr->DecorsAnime = true;
-             // Paramètres spéciaux pour objets animés à initialiser
+             // ParamÃ¨tres spÃ©ciaux pour objets animÃ©s Ã  initialiser
              ptr->peTileDecorsAssoc = ptr->Element->AnimInfos[ptr->peNumAnim].numTileDecorsAssoc;
              ptr->SecondTile = DULib->getTileDecors(ptr->Element->AnimSpriteLib[ptr->peNumAnim]->FirstSprite);
            }
@@ -338,7 +338,7 @@ void __fastcall TEditeur::OuvrirCarte1Click(TObject *Sender)
 }
 //----------------------------------------------------------------------------//
 
-//== Agrandie ou raptissie la fenêtre de visualisation =======================//
+//== Agrandie ou raptissie la fenÃªtre de visualisation =======================//
 void __fastcall TEditeur::VueCarteClick(TObject *Sender)
 {
     MapView->Show();
@@ -346,7 +346,7 @@ void __fastcall TEditeur::VueCarteClick(TObject *Sender)
 }
 //----------------------------------------------------------------------------//
 
-//== Ouverture de la fiche "Préférences"  ====================================//
+//== Ouverture de la fiche "PrÃ©fÃ©rences"  ====================================//
 void __fastcall TEditeur::Preferenc1Click(TObject *Sender)
 {
     Prefer->ShowModal();
@@ -368,7 +368,7 @@ void __fastcall TEditeur::LibduLevel1Click(TObject *Sender)
 //----------------------------------------------------------------------------//
 void __fastcall TEditeur::FormShow(TObject *Sender)
 {
-    // Chemin duqel est lancé l'application
+    // Chemin duqel est lancÃ© l'application
     CheminEditor = Application->ExeName;
     CheminEditor.Delete(CheminEditor.Pos("MAPEDITOR.EXE"),strlen("MAPEDITOR.EXE"));
     CheminEditor.Delete(CheminEditor.Pos("MapEditor.exe"),strlen("MapEditor.exe"));
@@ -384,10 +384,10 @@ void __fastcall TEditeur::MenuPathFindingClick(TObject*Sender)
 //----------------------------------------------------------------------------//
 
 //=== Constructeur ===========================================================//
-//  - charge tous les n°ID dont on a besoin
-//  - les .bmp du jeu : décors
+//  - charge tous les nÂ°ID dont on a besoin
+//  - les .bmp du jeu : dÃ©cors
 void __fastcall TEditeur::FormCreate(TObject *Sender)
-{   //--- n°ID ---
+{   //--- nÂ°ID ---
     // A inclure dans le jeu (leture des .ina)
     // 1.a] patrons
     IDPatronPersos = new std::IDMap;
@@ -407,14 +407,14 @@ void __fastcall TEditeur::FormCreate(TObject *Sender)
     // 1.e] Charge les ID d'animation
     IDAnimation = new std::IDMap;
     IDAnimation->LireFileID(CheminEditor+cIDAnimationFilename);
-    // 1.f] Charge les ID des objets animés
+    // 1.f] Charge les ID des objets animÃ©s
     IDObjets = new std::IDMap;
     IDObjets->LireFileID(CheminEditor+cIDObjetsFilename);
-    // 1.g] Identificateurs des différents TILES
+    // 1.g] Identificateurs des diffÃ©rents TILES
     if (IDTiles!=NULL) { delete (IDTiles); IDTiles=NULL; };
     IDTiles = new std::IDMap;
     IDTiles->LireFileID(CheminEditor+cIDTilesFilename);
-    // 1.h] Identificateurs des Mémoires des GameObjects
+    // 1.h] Identificateurs des MÃ©moires des GameObjects
 	if (IDMemory!=NULL) { delete (IDMemory); IDMemory=NULL; };
     IDMemory = new std::IDMap;
     IDMemory->LireFileID(CheminApplication+cIDMemoryFilename);
@@ -442,10 +442,10 @@ void __fastcall TEditeur::FormClose(TObject *Sender, TCloseAction &Action)
 
     delete ZeGameDebug; ZeGameDebug = NULL;
         
-	//--- Désallocation des bibliothèques d'ID ---
-	// a] Identificateurs des différents TILES
+	//--- DÃ©sallocation des bibliothÃ¨ques d'ID ---
+	// a] Identificateurs des diffÃ©rents TILES
     delete IDTiles;	IDTiles = NULL;
-	// b] ID des objets animés
+	// b] ID des objets animÃ©s
     delete IDObjets; IDObjets = NULL;
 	// c] ID des animations
 	delete IDAnimation; IDAnimation = NULL;

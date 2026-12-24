@@ -6,7 +6,7 @@
 #endif  // CBUILDER
 
 
-//=== Renvoie le n° correspondant au nom du trigger passé en paramètre ===
+//=== Renvoie le nÂ° correspondant au nom du trigger passÃ© en paramÃ¨tre ===
 int GetIndexTrigger(char* triggertype)
 {	for (int i=0 ; i < SCN_TRIGGER_MAX ; i++)
 	{	if (strcmp(triggertype, sTriggerType[i]) == 0)
@@ -16,7 +16,7 @@ int GetIndexTrigger(char* triggertype)
 	return -1;
 }
 
-//=== Renvoie le n° de l'action correspondant à cette chaîne ===
+//=== Renvoie le nÂ° de l'action correspondant Ã  cette chaÃ®ne ===
 int GetActionType(char* action)
 {	for (int i=FIRST_ACTION_TYPE ; i < MAX_ACTION_TYPE ; i++)
 	{	for (int j=0 ; j < NB_SCRIPT_LANGUAGE ; j++)
@@ -28,7 +28,7 @@ int GetActionType(char* action)
 	return -1;
 }
 
-//=== Renvoie le n° de la cause correspondant à cette chaîne ===
+//=== Renvoie le nÂ° de la cause correspondant Ã  cette chaÃ®ne ===
 int GetCauseType(char *cause)
 {	for (int i=FIRST_CAUSE_TYPE ; i < MAX_CAUSE_TYPE ; i++)
 	{	for (int j=0 ; j < NB_SCRIPT_LANGUAGE ; j++)
@@ -40,7 +40,7 @@ int GetCauseType(char *cause)
 	return -1;
 }
 
-//=== Renvoie le n° de l'options de la ligne d'un script ===
+//=== Renvoie le nÂ° de l'options de la ligne d'un script ===
 int GetScriptLineOption(char* option)
 {	for (int i=FIRST_SCRIPTLINE_OPTION ; i < MAX_SCRIPTLINE_OPTION ; i++)
 	{	for (int j=0 ; j < NB_SCRIPT_LANGUAGE ; j++)
@@ -52,7 +52,7 @@ int GetScriptLineOption(char* option)
 	return -1;
 }
 
-//=== Renvoie le n° de l'option  d'un script ===
+//=== Renvoie le nÂ° de l'option  d'un script ===
 int GetScriptOption(char* option)
 {	for (int i=FIRST_SCRIPT_OPTION ; i < MAX_SCRIPT_OPTION ; i++)
 	{	for (int j=0 ; j < NB_SCRIPT_LANGUAGE ; j++)
@@ -65,8 +65,8 @@ int GetScriptOption(char* option)
 }
 
 
-//=== Renvoie le n° du prefix d'une action ===
-//	  ainsi que le bon mot-clé
+//=== Renvoie le nÂ° du prefix d'une action ===
+//	  ainsi que le bon mot-clÃ©
 int GetActionPrefix(char* action)
 {	char prefix[MAX_LENGTH_PREFIX];
 	char keyword[MAX_LENGTH_KEYWORD];
@@ -94,7 +94,7 @@ int GetActionPrefix(char* action)
 	return ACTION_PREFIXE_NONE;
 }
 
-//=== Renvoie le nom du prefix n°numPrefix (en anglais) ===
+//=== Renvoie le nom du prefix nÂ°numPrefix (en anglais) ===
 char* GetActionPrefixName(int numPrefix)
 {	return (char*) sActionPrefixe[numPrefix][LANGUAGE_FRANGLAIS];
 }

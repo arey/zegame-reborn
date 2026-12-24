@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  fMenuScript :  fenêtre permettant d'éditer des fichiers texts comme les   //
+//  fMenuScript :  fenÃªtre permettant d'Ã©diter des fichiers texts comme les   //
 //				   scripts d'animations *.ina ou les fichiers *.id			  //
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -23,7 +23,7 @@ TFormScriptEditor *FormScriptEditor;
 enum eScriptMode { DESACTIVATE, NEW_SCRIPT_ANIMATION };
 eScriptMode ScriptMode;
 
-AnsiString IDScriptFilename;		// nom et chemin du fichier script à sauver
+AnsiString IDScriptFilename;		// nom et chemin du fichier script Ã  sauver
 int typePERSO = PERSO;
 
 
@@ -34,7 +34,7 @@ __fastcall TFormScriptEditor::TFormScriptEditor(TComponent* Owner)
     // Positionnement de la fiche sur la fiche MDI principale
     Left = 0; Top = 418;
     Width = 577; Height = 274;
-    // Mode désactivé
+    // Mode dÃ©sactivÃ©
     ScriptMode = DESACTIVATE;
     ScrNew->Enabled = false;
     ScrSave->Enabled = false;
@@ -43,18 +43,18 @@ __fastcall TFormScriptEditor::TFormScriptEditor(TComponent* Owner)
 }
 //----------------------------------------------------------------------------//
 
-//=== Crée un nouveau fichier script d'animation =============================//
+//=== CrÃ©e un nouveau fichier script d'animation =============================//
 void __fastcall TFormScriptEditor::FichierAnimation1Click(TObject *Sender)
-{  // Active la fenêtre
+{  // Active la fenÃªtre
    RichEditScript->Enabled = true;
    RichEditScript->Clear();  // Efface son contenu
    // Initialise le mode d'ouverture
    ScriptMode = NEW_SCRIPT_ANIMATION;
-   // Permet de sauver le fichier  => fichier de même nom que le répertoire
+   // Permet de sauver le fichier  => fichier de mÃªme nom que le rÃ©pertoire
    ScrSaveAs->Enabled = true;
    // Permet de charger un wizard
    ScrWizard->Enabled = true;
-   // Remplit l'en-tête du fichier *.ina
+   // Remplit l'en-tÃªte du fichier *.ina
    AnsiString EnTete = "// Animations et transitions de "+IDName;
    RichEditScript->Lines[0].Text = EnTete;
    RichEditScript->Enabled = true;
@@ -62,7 +62,7 @@ void __fastcall TFormScriptEditor::FichierAnimation1Click(TObject *Sender)
 }
 //----------------------------------------------------------------------------//
 
-//== Sauve le fichier sous un nom à déterminer ===============================//
+//== Sauve le fichier sous un nom Ã  dÃ©terminer ===============================//
 void __fastcall TFormScriptEditor::ScrSaveAsClick(TObject *Sender)
 {  // Essaye de trouver un nom par defaut
    IDScriptFilename = IDPathFiles;
@@ -70,12 +70,12 @@ void __fastcall TFormScriptEditor::ScrSaveAsClick(TObject *Sender)
    while ((index = IDScriptFilename.AnsiPos("\\")) != 0)
    {  IDScriptFilename.Delete(1, index);
    }
-   // Ouvre la boîte de dialogue
+   // Ouvre la boÃ®te de dialogue
    SaveDialogScriptAs->FilterIndex = 1;
    SaveDialogScriptAs->InitialDir = IDPathFiles;
    SaveDialogScriptAs->FileName = IDScriptFilename;
    SaveDialogScriptAs->Execute();
-   // Récupère le nom du fichier
+   // RÃ©cupÃ¨re le nom du fichier
    IDScriptFilename = SaveDialogScriptAs->FileName;
    if (IDScriptFilename=="")
    {	MessageBoxA(NULL,"Vous n'avez pas rentre de nom de fichier valide","Sauvegarde annulee",1);
@@ -90,7 +90,7 @@ void __fastcall TFormScriptEditor::ScrSaveAsClick(TObject *Sender)
    FILE *f;
    AnsiString filename = IDScriptFilename;
    if ((f = fopen(filename.c_str(),"wb"))==NULL)
-           MessageBoxA(NULL,filename.c_str(),"Impossible de créer le fichier :",1);
+           MessageBoxA(NULL,filename.c_str(),"Impossible de crÃ©er le fichier :",1);
    AnsiString ligne;
    ligne = RichEditScript->Text;
    fwrite(ligne.c_str(),ligne.Length(), 1, f);
@@ -113,9 +113,9 @@ void __fastcall TFormScriptEditor::ScrSaveAsClick(TObject *Sender)
 }
 //----------------------------------------------------------------------------//
 
-//=== Charge le squelette d'un script d'animation à la suite du script =======//
+//=== Charge le squelette d'un script d'animation Ã  la suite du script =======//
 void __fastcall TFormScriptEditor::ScrWizardAnimationClick(TObject *Sender)
-{  // Charge le squelette ds le RichEdit à partir du fichier
+{  // Charge le squelette ds le RichEdit Ã  partir du fichier
    // Ouvre le fichier
    FILE *f;
    AnsiString filename = CheminApplication + '\\' + cPersosAnimationSqueletteFilename;
@@ -126,7 +126,7 @@ void __fastcall TFormScriptEditor::ScrWizardAnimationClick(TObject *Sender)
    // Scrute le fichier ligne par ligne
    while (fgets(cligne, 256, f) != NULL)  // tant que le fichier n'est pas fini
    {  AnsiString lin = cligne;
-      lin.SetLength(lin.Length()-1);	  // supprime le caractère de fin de ligne
+      lin.SetLength(lin.Length()-1);	  // supprime le caractÃ¨re de fin de ligne
       RichEditScript->Lines->Add(lin);
    }
    fclose(f);
@@ -138,7 +138,7 @@ void __fastcall TFormScriptEditor::ScrWizardAnimationClick(TObject *Sender)
 
 //=== Charge le fichier dans le RichEdit =====================================//
 void __fastcall TFormScriptEditor::ShowFile(AnsiString filename)
-{ // Charge le squelette ds le RichEdit à partir du fichier
+{ // Charge le squelette ds le RichEdit Ã  partir du fichier
    // Ouvre le fichier
    FILE *f;
    if ((f = fopen(filename.c_str(),"r"))==NULL)
@@ -148,12 +148,12 @@ void __fastcall TFormScriptEditor::ShowFile(AnsiString filename)
    // Scrute le fichier ligne par ligne
    while (fgets(cligne, 256, f) != NULL)  // tant que le fichier n'est pas fini
    {  AnsiString lin = cligne;
-      lin.SetLength(lin.Length()-1);	  // supprime le caractère de fin de ligne
+      lin.SetLength(lin.Length()-1);	  // supprime le caractÃ¨re de fin de ligne
       RichEditScript->Lines->Add(lin);
    }
    fclose(f);
 
-   // Met en place le contrôle TRichEdit
+   // Met en place le contrÃ´le TRichEdit
    RichEditScript->Realign();
    RichEditScript->Repaint();
    RichEditScript->Enabled = true;
@@ -161,19 +161,19 @@ void __fastcall TFormScriptEditor::ShowFile(AnsiString filename)
 }
 //----------------------------------------------------------------------------//
 
-//== Donne le focus à la fiche du script =====================================//
+//== Donne le focus Ã  la fiche du script =====================================//
 void __fastcall TFormScriptEditor::FichierScriptClick(TObject *Sender)
 {	FormScriptEditor->SetFocus();
 }
 //----------------------------------------------------------------------------//
 
-//=== Sauvegarde le fichier *.ina dans le répertoire =========================//
+//=== Sauvegarde le fichier *.ina dans le rÃ©pertoire =========================//
 void __fastcall TFormScriptEditor::ScrSaveClick(TObject *Sender)
 {
    FILE *f;
    AnsiString filename = IDScriptFilename;
    if ((f = fopen(filename.c_str(),"wb"))==NULL)
-           MessageBoxA(NULL,filename.c_str(),"Impossible de créer le fichier :",1);
+           MessageBoxA(NULL,filename.c_str(),"Impossible de crÃ©er le fichier :",1);
    AnsiString ligne = RichEditScript->Text;
    fwrite(ligne.c_str(),ligne.Length(), 1, f);
    fclose(f);
@@ -182,17 +182,17 @@ void __fastcall TFormScriptEditor::ScrSaveClick(TObject *Sender)
 
 bool essaiDebug = false;
 //=== Ouvre un script d'animation des personnages ============================//
-// => forme provisoire pour augmenter la rapidité d'édition
+// => forme provisoire pour augmenter la rapiditÃ© d'Ã©dition
 // => A JARTER PAR LA SUITE OU A TOTALEMENT MODIFIER
 void __fastcall TFormScriptEditor::OpenAndLoadScript(AnsiString ScriptName)
-{  IDScriptShortFilename = ScriptName;   // Assigne le nom du fichier script à ouvrir
+{  IDScriptShortFilename = ScriptName;   // Assigne le nom du fichier script Ã  ouvrir
 
    // 0) Sauvegarde de la pile
    tPlayingAnimationState ctemp = aPlayingAnimationState;
    aPlayingAnimationState = OFF;
 
    // PROVIENT DE FANIMVIEW
-   // 1) On charge les identificateurs à partir du fichier
+   // 1) On charge les identificateurs Ã  partir du fichier
 //   if (IDPatronPersos!=NULL) { delete (IDPatronPersos); IDPatronPersos=NULL; };
    IDPatronPersos = new std::IDMap;
    IDPatronPersos->LireFileID(CheminApplication+cPersosPatronFilename);
@@ -201,7 +201,7 @@ void __fastcall TFormScriptEditor::OpenAndLoadScript(AnsiString ScriptName)
 //   if (IDAnimation!=NULL) { delete (IDAnimation); IDAnimation=NULL; };
    IDAnimation = new std::IDMap;
    IDAnimation->LireFileID(CheminApplication+cIDAnimationFilename);
-  // Charge par défaut un fichier
+  // Charge par dÃ©faut un fichier
     // *** 1) Compilation du Script ***
     // Initialise la SpriteTileLib
 
@@ -224,13 +224,13 @@ void __fastcall TFormScriptEditor::OpenAndLoadScript(AnsiString ScriptName)
     ScriptCompiled = true;
 
     // *** 2) Initialise la WorkStation ***
-    // On Ajoute à la Combobox, le nom des anims
+    // On Ajoute Ã  la Combobox, le nom des anims
     WokStation->CBListAnims->Clear();
     for (int i=0; i < Charact->peNbAnim ; i++)
      { WokStation->CBListAnims->Items->Add(Charact->AnimSpriteLib[i]->Nom);
      }
 
-    // On ajoute à une ListBox le nom des membres
+    // On ajoute Ã  une ListBox le nom des membres
     WokStation->ListBoxMembres->Clear();
     for (int i=0; i <= IDMembres->MaxAttribut() ; i++)
      { if (IDMembres->IsElement(i))
@@ -238,7 +238,7 @@ void __fastcall TFormScriptEditor::OpenAndLoadScript(AnsiString ScriptName)
        }
      }
 
-    // Speed Boutons du pavé des points cardinaux
+    // Speed Boutons du pavÃ© des points cardinaux
     BarOutils->SpdBtnNO->Enabled = true;
     BarOutils->SpdBtnO->Enabled = true;
     BarOutils->SpdBtnSO->Enabled = true;
@@ -257,10 +257,10 @@ void __fastcall TFormScriptEditor::OpenAndLoadScript(AnsiString ScriptName)
     aPlayingAnimationState = ctemp;   // Restitution de la pile.
 
     WokStation->LabelTypePersosObjets->Caption = "Liste des types de persos";
-    AnimationObjet = OBJET_PERSOS;            // Mode édition d'un perso
+    AnimationObjet = OBJET_PERSOS;            // Mode Ã©dition d'un perso
     INFOSFileName = IDScriptShortFilename;    // Sauve le fichier
 
-    // Affiche le script .ina à l'écran
+    // Affiche le script .ina Ã  l'Ã©cran
     ShowFile(CheminApplication+cPathPersos+IDScriptShortFilename+'\\'+IDScriptShortFilename+".ina");
 	// Permet la sauvegarde classique et par renommage
 	ScrSave->Enabled = true;
@@ -271,14 +271,14 @@ void __fastcall TFormScriptEditor::OpenAndLoadScript(AnsiString ScriptName)
 //=== Cherche un chemin de persos, puis ouvre et charge le script ============//
 void __fastcall TFormScriptEditor::OuvrirScriptAnimationClick(
       TObject *Sender)
-{  // Préléminaires : on récupère le nom raccourci du script à ouvrir : Nain, Ogre, Hero ...
+{  // PrÃ©lÃ©minaires : on rÃ©cupÃ¨re le nom raccourci du script Ã  ouvrir : Nain, Ogre, Hero ...
    DialogOuvrirScript->InitialDir = CheminApplication + cPathPersos;
    if (!DialogOuvrirScript->Execute()) return;
    AnsiString temp = DialogOuvrirScript->FileName;
    AnsiString chem = CheminApplication + cPathPersos;
    temp = temp.LowerCase();  // Convertit tout en minuscules
    chem = chem.LowerCase();
-   temp.Delete(temp.Pos(chem.c_str()),chem.Length());   // Supprime le chemin de départ
+   temp.Delete(temp.Pos(chem.c_str()),chem.Length());   // Supprime le chemin de dÃ©part
    temp.Delete(temp.Pos(".ina"),strlen(".ina"));        // Supprime l'extension .ina
    temp.SetLength(temp.Pos("\\")-1);                    // Conserve seulement le chemin
 
@@ -286,10 +286,10 @@ void __fastcall TFormScriptEditor::OuvrirScriptAnimationClick(
 }
 //----------------------------------------------------------------------------//
 
-//=== Chargement des différents persos déjà existant =========================//
+//=== Chargement des diffÃ©rents persos dÃ©jÃ  existant =========================//
 void __fastcall TFormScriptEditor::Hero1Click(TObject *Sender)
 { typePERSO = HERO1;
-  OpenAndLoadScript("Hero"); // Ouvre & Charge le script du Héro
+  OpenAndLoadScript("Hero"); // Ouvre & Charge le script du HÃ©ro
 }
 void __fastcall TFormScriptEditor::Ogre1Click(TObject *Sender)
 { typePERSO = OGRE1;
@@ -301,15 +301,15 @@ void __fastcall TFormScriptEditor::Nain1Click(TObject *Sender)
 }
 //----------------------------------------------------------------------------//
 
-//=== Ouvre un script d'animation pour les décors ============================//
+//=== Ouvre un script d'animation pour les dÃ©cors ============================//
 void __fastcall TFormScriptEditor::OpenAndLoadScriptDecors(AnsiString ScriptName)
-{  IDScriptShortFilename = ScriptName;   // Assigne le nom du fichier script à ouvrir
+{  IDScriptShortFilename = ScriptName;   // Assigne le nom du fichier script Ã  ouvrir
 
    // 0) Sauvegarde de la pile
    tPlayingAnimationState ctemp = aPlayingAnimationState;
    aPlayingAnimationState = OFF;
 
-   // 1) On charge les identificateurs à partir du fichier
+   // 1) On charge les identificateurs Ã  partir du fichier
    IDPatronPersos = new std::IDMap;
    IDPatronPersos->LireFileID(CheminApplication+cPersosPatronFilename);
 
@@ -324,11 +324,11 @@ void __fastcall TFormScriptEditor::OpenAndLoadScriptDecors(AnsiString ScriptName
    DULib->LoadFile(CheminApplication + cPathLevels + NameLib);
    DULib->AlloueDDSurface();     // Puis alloue les surfaces DDraw et charge les bitmaps dedans
 
-   // Charge par défaut un fichier
+   // Charge par dÃ©faut un fichier
    // *** 1) Compilation du Script ***
    // Initialise la SpriteTileLib
 
-    // Alloue les objets relatifs aux décors sur lesquels on va travailler
+    // Alloue les objets relatifs aux dÃ©cors sur lesquels on va travailler
     if (DecObj!=NULL) delete DecObj;
     DecObj = new DecorsObjet;
     DecObj->Element = new TAnimTileDecors;
@@ -345,14 +345,14 @@ void __fastcall TFormScriptEditor::OpenAndLoadScriptDecors(AnsiString ScriptName
     ScriptCompiled = true;
 
     // *** 2) Initialise la WorkStation ***
-    // On Ajoute à la Combobox, le nom des anims
+    // On Ajoute Ã  la Combobox, le nom des anims
     WokStation->CBListAnims->Clear();
     for (int i=0; i < DecObj->Element->peNbAnim ; i++)
     { WokStation->CBListAnims->Items->Add(DecObj->Element->AnimSpriteLib[i]->Nom);
     }
 
-    // Speed Boutons du pavé des points cardinaux
-    // => Que le Sud pour les Décors
+    // Speed Boutons du pavÃ© des points cardinaux
+    // => Que le Sud pour les DÃ©cors
     BarOutils->SpdBtnNO->Enabled = false;
     BarOutils->SpdBtnO->Enabled = false;
     BarOutils->SpdBtnSO->Enabled = false;
@@ -369,15 +369,15 @@ void __fastcall TFormScriptEditor::OpenAndLoadScriptDecors(AnsiString ScriptName
     AnsiString chem2 = CheminApplication+cPathObjets+IDScriptShortFilename+".mdl";
     DecObj->Element->LoadMdl(chem2.c_str());
 
-    // Affiche le script .ina à l'écran
+    // Affiche le script .ina Ã  l'Ã©cran
     ShowFile(CheminApplication+cPathObjets+IDScriptShortFilename+".ina");
 
     aPlayingAnimationState = ctemp;   // Restitution de la pile.
-    WokStation->LabelTypePersosObjets->Caption = "Liste des types de décors";
-    AnimationObjet = OBJET_DECORS;              // Travaille sur un décors
+    WokStation->LabelTypePersosObjets->Caption = "Liste des types de dÃ©cors";
+    AnimationObjet = OBJET_DECORS;              // Travaille sur un dÃ©cors
     INFOSFileName = IDScriptShortFilename;      // Conserve le fichier sur lequel on travaille
 
-     // On ajoute à la seconde CB le noms des anims "simples" superposables
+     // On ajoute Ã  la seconde CB le noms des anims "simples" superposables
     WokStation->ListBoxAnims->Clear();
     for (int i=0 ; i < DecObj->Element->peNbClassikAnim ; i++)
     {  WokStation->ListBoxAnims->Items->Add(IDAnimation->CleID(DecObj->Element->ClassikAnimInfos[i].iAnimID));
@@ -391,19 +391,19 @@ void __fastcall TFormScriptEditor::OpenAndLoadScriptDecors(AnsiString ScriptName
 //----------------------------------------------------------------------------//
 
 
-//=== Ouverture d'un script de décors ========================================//
+//=== Ouverture d'un script de dÃ©cors ========================================//
 void __fastcall TFormScriptEditor::Chercher1Click(TObject *Sender)
-{ // Préléminaires : on récupère le nom raccourci du script à ouvrir : Porte, Cochon, Bocal ...
+{ // PrÃ©lÃ©minaires : on rÃ©cupÃ¨re le nom raccourci du script Ã  ouvrir : Porte, Cochon, Bocal ...
    DialogOuvrirScript->InitialDir = CheminApplication + cPathObjets;
    if (!DialogOuvrirScript->Execute()) return;
    AnsiString temp = DialogOuvrirScript->FileName;
    AnsiString chem = CheminApplication + cPathObjets;
    temp = temp.LowerCase();  // Convertit tout en minuscules
    chem = chem.LowerCase();
-   temp.Delete(temp.Pos(chem.c_str()),chem.Length());   // Supprime le chemin de départ
+   temp.Delete(temp.Pos(chem.c_str()),chem.Length());   // Supprime le chemin de dÃ©part
    temp.Delete(temp.Pos(".ina"),strlen(".ina"));        // Supprime l'extension .ina
 
-   OpenAndLoadScriptDecors(temp);   // Ouvre & Charge le script du décors
+   OpenAndLoadScriptDecors(temp);   // Ouvre & Charge le script du dÃ©cors
 }
 //----------------------------------------------------------------------------//
 

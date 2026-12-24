@@ -21,15 +21,15 @@ FILE *SpiFile2;
 // informations sur la banque
 FrInfo  FrameInfo;
 
-// informations relatives ‡ chaque Sprite de la banque
+// informations relatives √† chaque Sprite de la banque
 SprInfo *SpriteInfo;
 
 int NbAnim;					// Nb d'animation : 1 ou 8
 int NbSpritesPerAnim;       // assez parlant !
-int NumAnim;				// numÈro de l'anim courante
-int NumSprite;				// numÈro du sprite courant
+int NumAnim;				// num√©ro de l'anim courante
+int NumSprite;				// num√©ro du sprite courant
 int Zoom = 1;				// zoom
-int MouseX, MouseY;			// coordonnÈes de la souris
+int MouseX, MouseY;			// coordonn√©es de la souris
 bool PlaceGravAllAnim = false;          // Place-t-il le pt pour toute l'anim en cours?
 
 //---------------------------------------------------------------------------
@@ -56,7 +56,7 @@ void __fastcall TFormGrilleGrav::FormShow(TObject *Sender)
                 MessageBox(0,tilename.c_str(),"Error de lecture de fichier",1);
     fread(&FrameInfo,sizeof(FrameInfo),1,SpiFile2);
 
-    // Alloue le place nÈcessaire pour charger toutes les structures SprInfo
+    // Alloue le place n√©cessaire pour charger toutes les structures SprInfo
     SpriteInfo = new SprInfo [FrameInfo.NbSprites];
     for (int i=0 ; i < FrameInfo.NbSprites ; i++)
      {
@@ -134,7 +134,7 @@ void __fastcall TFormGrilleGrav::SpriteScrollChange(TObject *Sender)
     SpriteImage->Canvas->FillRect(SpriteImage->Canvas->ClipRect);	// d'abord le vide
 	SpriteImage->Canvas->StretchDraw(dest,PartOfGrille->Picture->Graphic);
 
-    // Place le centre de gravitÈ, si celui-ci est dÈj‡ placÈ
+    // Place le centre de gravit√©, si celui-ci est d√©j√† plac√©
     int grX = SpriteInfo[indice].GravX;
     int grY = SpriteInfo[indice].GravY;
     if ((grX!=-1) && (grY!=-1))
@@ -157,13 +157,13 @@ void __fastcall TFormGrilleGrav::TrackBarZoomChange(TObject *Sender)
 {
 	Zoom = TrackBarZoom->Position;
     LabelZoom->Caption = Zoom;
-    SpriteScrollChange(Sender);			// redessine l'image ds ce zoom l‡
+    SpriteScrollChange(Sender);			// redessine l'image ds ce zoom l√†
 }
 //---------------------------------------------------------------------------
 void __fastcall TFormGrilleGrav::SpriteImageMouseMove(TObject *Sender,
 	TShiftState Shift, int X, int Y)
 {
-    // Choppe les coordonnÈes de la souris et les transforme d'aprÈs le zoom
+    // Choppe les coordonn√©es de la souris et les transforme d'apr√©s le zoom
     MouseX = X / Zoom;
     MouseY = Y / Zoom;
 	EditMouseX->Text = MouseX;
@@ -172,7 +172,7 @@ void __fastcall TFormGrilleGrav::SpriteImageMouseMove(TObject *Sender,
 //---------------------------------------------------------------------------
 void __fastcall TFormGrilleGrav::SpriteImageClick(TObject *Sender)
 {
-    // Place le nouveau centre de gravitÈ pour toute l'anim courante
+    // Place le nouveau centre de gravit√© pour toute l'anim courante
     if (PlaceGravAllAnim)
      {
        for (int indice = (NumAnim-1)*NbSpritesPerAnim ; indice < NumAnim*NbSpritesPerAnim ; indice++)
@@ -185,22 +185,22 @@ void __fastcall TFormGrilleGrav::SpriteImageClick(TObject *Sender)
      }
     else
     {
-      // Place le nouveau centre de gravitÈ
+      // Place le nouveau centre de gravit√©
       int indice = (NumSprite-indiceSpriteIni) + (NumAnim-1)*NbSpritesPerAnim;
       SpriteInfo[indice].GravX = MouseX;
       SpriteInfo[indice].GravY = MouseY;
     }
 
-    SpriteScrollChange(Sender);			// redessine l'image ds ce zoom l‡
+    SpriteScrollChange(Sender);			// redessine l'image ds ce zoom l√†
 }
 //---------------------------------------------------------------------------
 void __fastcall TFormGrilleGrav::BitBtn1Click(TObject *Sender)
 // Animation suivante
 {
-	// VÈrifie qu'il a remplit tous les centres de gravitÈs
+	// V√©rifie qu'il a remplit tous les centres de gravit√©s
     for (int i=(NumAnim-1)*NbSpritesPerAnim ; i < NumAnim*NbSpritesPerAnim ; i++)
       { if ((SpriteInfo[i].GravX==-1) && (SpriteInfo[i].GravY==-1))
-      		{  MessageBox(0,"Warning !","Vous n'avez pas dÈsignÈ tous les centres",0);
+      		{  MessageBox(0,"Warning !","Vous n'avez pas d√©sign√© tous les centres",0);
                return;
             }
       }
@@ -211,49 +211,49 @@ void __fastcall TFormGrilleGrav::BitBtn1Click(TObject *Sender)
          AnsiString tilename = CheminApplication + cPathTemp + Designation->Caption;
          tilename += ".spi";
          if ((SpiFile2 = fopen(tilename.c_str(),"wb"))==NULL)
-                     MessageBox(0,tilename.c_str(),"Error d'Ècriture de fichier",0);
+                     MessageBox(0,tilename.c_str(),"Error d'√©criture de fichier",0);
          fwrite(&FrameInfo,sizeof(FrameInfo),1,SpiFile2);
          for (int i=0 ; i < FrameInfo.NbSprites ; i++)
             fwrite(&SpriteInfo[i],sizeof(SprInfo),1,SpiFile2);
 
-         // on libËre tout
+         // on lib√®re tout
 		 delete [] SpriteInfo;
 	     fclose(SpiFile2);
 
-         MessageBox(0,tilename.c_str(),"Sauvegarde rÈussie",0);
+         MessageBox(0,tilename.c_str(),"Sauvegarde r√©ussie",0);
 		 Close();
       }
-    else					// sinon, on est ds le cas o˘ NbAnim=8
+    else					// sinon, on est ds le cas o√π NbAnim=8
       {  NumAnim++;
          NumSprite = indiceSpriteIni;
          SpriteScroll->Position = NumSprite;
          fNumAnim->Caption = NumAnim;
          FNumFrame->Caption = NumSprite;
 
-         SpriteScrollChange(Sender);			// redessine l'image ds ce zoom l‡
+         SpriteScrollChange(Sender);			// redessine l'image ds ce zoom l√†
       };
 }
 //---------------------------------------------------------------------------
 void __fastcall TFormGrilleGrav::BitBtn2Click(TObject *Sender)
 {
-     // Revient ‡ l'animation prÈcÈdente arriËre pour faire des modifs
-     if (NumAnim != 1)        // si c'est pas la 1Ëre
+     // Revient √† l'animation pr√©c√©dente arri√®re pour faire des modifs
+     if (NumAnim != 1)        // si c'est pas la 1√®re
      {   NumAnim--;
          NumSprite = 1;
          SpriteScroll->Position = NumSprite;
          fNumAnim->Caption = NumAnim;
          FNumFrame->Caption = NumSprite;
 
-         SpriteScrollChange(Sender);			// redessine l'image ds ce zoom l‡
+         SpriteScrollChange(Sender);			// redessine l'image ds ce zoom l√†
       };
 }
 //---------------------------------------------------------------------------
 
-//=== Place le point au mÍme endroite paour toute l'anim =====================//
-// => ne modifie que les points non dÈfinis
+//=== Place le point au m√™me endroite paour toute l'anim =====================//
+// => ne modifie que les points non d√©finis
 void __fastcall TFormGrilleGrav::BitBtn3Click(TObject *Sender)
 {
-    // Place le prochaine point comme centre de gravitÈ pour toute l'anim courante
+    // Place le prochaine point comme centre de gravit√© pour toute l'anim courante
     PlaceGravAllAnim = true;
 }
 //---------------------------------------------------------------------------

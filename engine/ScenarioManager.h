@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "ScenarioManager.h" : interface de la classe ScenarioManager        //
+//  UnitÃ© "ScenarioManager.h" : interface de la classe ScenarioManager        //
 //                                                                            //
 //	Description :  Cette classe est un singleton qui manage les differents    //
 //				   ScenarioObject pourvus de scripts scenaritiques leur		  //
@@ -42,11 +42,11 @@ class GameObject;
 ////////////////////////////////////////////////////////////////////////////////
 // Classe SCENARIOMANAGER													  //
 class ScenarioManager  : public Singleton <ScenarioManager>
-{ // ---------------------------------------------------------- Attributs privés
+{ // ---------------------------------------------------------- Attributs privÃ©s
   protected:
 	std::map<int, ScenarioObject*> mScenarioObject;	// Liste de ScenarioObject repertorie par ID
 	
-	// -------------------------------------------------------- Méthodes publiques
+	// -------------------------------------------------------- MÃ©thodes publiques
   public:
 	//--- Constructeurs & Destructeurs ---
 	ScenarioManager();					// Constructeur par defaut
@@ -55,9 +55,9 @@ class ScenarioManager  : public Singleton <ScenarioManager>
 	void init();						// Initialise tous les objets lies au scenario
 	void update();						// MaJ le Scenario
 	
-	// --------------------------------------------------------- Méthodes privées
+	// --------------------------------------------------------- MÃ©thodes privÃ©es
   private:
-	void CreateEvent(int status, int type, int typeInf, GameObject* pDest); // Crée directement un évènement et l'ajoute à la liste
+	void CreateEvent(int status, int type, int typeInf, GameObject* pDest); // CrÃ©e directement un Ã©vÃ¨nement et l'ajoute Ã  la liste
 };
 //=================== Fin de la classe SCENARIOMANAGER ========================//
 

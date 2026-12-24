@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  fBarOutils :  fenêtre permettant de contrôler une animation				  //	
+//  fBarOutils :  fenÃªtre permettant de contrÃ´ler une animation				  //	
 ////////////////////////////////////////////////////////////////////////////////
 
 //---------------------------------------------------------------------------
@@ -21,7 +21,7 @@ __fastcall TBarOutils::TBarOutils(TComponent* Owner)
     Top = 0;
     Height = 418;
 
-    // Désactionne tous les boutons
+    // DÃ©sactionne tous les boutons
     SpdBtnForward->Enabled = false;
     SpdBtnBackward->Enabled = false;
     SpdBtnPause->Enabled = false;
@@ -76,7 +76,7 @@ void __fastcall TBarOutils::SpdBtnPlayClick(TObject *Sender)
 }
 //----------------------------------------------------------------------------//
 
-//=== TrackBar des zooms modifiée ============================================//
+//=== TrackBar des zooms modifiÃ©e ============================================//
 void __fastcall TBarOutils::TrackBarZoomChange(TObject *Sender)
 { // On change la valeur du zoom
   AnimView->Zoom = TrackBarZoom->Position;
@@ -84,7 +84,7 @@ void __fastcall TBarOutils::TrackBarZoomChange(TObject *Sender)
   AnimView->ScrollViewHor->LargeChange = AnimView->Zoom;
   AnimView->ScrollViewVert->SmallChange = AnimView->Zoom;
   AnimView->ScrollViewHor->SmallChange = AnimView->Zoom;
-  // Et l'on recadre la fenêtre
+  // Et l'on recadre la fenÃªtre
   AnimView->RecadreView();
 }
 //----------------------------------------------------------------------------//
@@ -111,9 +111,9 @@ void __fastcall TBarOutils::SpdBtnPauseClick(TObject *Sender)
 }
 //----------------------------------------------------------------------------//
 
-//=== Bouton Retour en arrière ===============================================//
+//=== Bouton Retour en arriÃ¨re ===============================================//
 void __fastcall TBarOutils::SpdBtnBackwardClick(TObject *Sender)
-{  // Revient à la 1ère image de l'anim
+{  // Revient Ã  la 1Ã¨re image de l'anim
    if (aPlayingAnimationState == STOP)
    {  if (AnimationObjet == OBJET_PERSOS) Perso->peNumSprite = 0;
       else if (AnimationObjet == OBJET_DECORS) DecObj->peNumSprite = 0;
@@ -121,9 +121,9 @@ void __fastcall TBarOutils::SpdBtnBackwardClick(TObject *Sender)
 }
 //----------------------------------------------------------------------------//
 
-//=== Bouton Avance à la fin  ================================================//
+//=== Bouton Avance Ã  la fin  ================================================//
 void __fastcall TBarOutils::SpdBtnForwardClick(TObject *Sender)
-{  // Se place sur la dernière image de l'anim
+{  // Se place sur la derniÃ¨re image de l'anim
    if (aPlayingAnimationState == STOP)
    {  if (AnimationObjet == OBJET_PERSOS)      Perso->peNumSprite = Perso->peNbSprite - 1;
       else if (AnimationObjet == OBJET_DECORS) DecObj->peNumSprite = DecObj->peNbSprite - 1;
@@ -131,9 +131,9 @@ void __fastcall TBarOutils::SpdBtnForwardClick(TObject *Sender)
 }
 //----------------------------------------------------------------------------//
 
-//=== Scroll Bar des numéros de sprites ======================================//
+//=== Scroll Bar des numÃ©ros de sprites ======================================//
 void __fastcall TBarOutils::ScrollBarStepChange(TObject *Sender)
-{ // Se place sur l'image souhaitée
+{ // Se place sur l'image souhaitÃ©e
   if (aPlayingAnimationState == STOP)
    {  if (AnimationObjet == OBJET_PERSOS)      Perso->peNumSprite = ScrollBarStep->Position;
       else if (AnimationObjet == OBJET_DECORS) DecObj->peNumSprite = ScrollBarStep->Position;
@@ -144,7 +144,7 @@ void __fastcall TBarOutils::ScrollBarStepChange(TObject *Sender)
 }
 //----------------------------------------------------------------------------//
 
-//=== Modifie les paramètres du sprite superposable d'aprés les param. =======//
+//=== Modifie les paramÃ¨tres du sprite superposable d'aprÃ©s les param. =======//
 //    de l'anim courante
 void __fastcall TBarOutils::SpriteSuperposeeMoving()
 {     // ????????????,

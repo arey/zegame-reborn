@@ -8,12 +8,12 @@
 #include <vcl\Forms.hpp>
 #include <vcl\Buttons.hpp>
 
-#include "FPath.h"                   // procédures de Path Finding
+#include "FPath.h"                   // procÃ©dures de Path Finding
 
 //---------------------------------------------------------------------------
 class TPathFinding : public TForm
 {
-__published:	// Composants gérés par l'EDI
+__published:	// Composants gÃ©rÃ©s par l'EDI
         TBitBtn *DepartBtn;
         TBitBtn *ArriveeBtn;
         TLabel *Label1;
@@ -45,19 +45,19 @@ __published:	// Composants gérés par l'EDI
         void __fastcall FormShow(TObject *Sender);
         void __fastcall FindPathBtnClick(TObject *Sender);
         void __fastcall CBCompletClick(TObject *Sender);
-private:	// Déclarations de l'utilisateur
-public:		// Déclarations de l'utilisateur
+private:	// DÃ©clarations de l'utilisateur
+public:		// DÃ©clarations de l'utilisateur
         __fastcall TPathFinding(TComponent* Owner);
 
         void __fastcall SendCaseCoord(int cU, int cV);
         void __fastcall InitPF();
 
-        enum ePFPoint { PF_DEPART, PF_ARRIVEE };  // 2 types de points : départ & arrivée
-        ePFPoint PFPoint;                         // Point à sélectionner
-        int depU,depV, arrU, arrV;                // Coordonnées de ces 2 points
-        bool pfDep, pfArr;                        // Les points ont-ils été saisis ?
-        PathVector   CheminTrouve;                // Chemin à trouver
-        PFStatistics PFStats;                     // Statistiques résultantes
+        enum ePFPoint { PF_DEPART, PF_ARRIVEE };  // 2 types de points : dÃ©part & arrivÃ©e
+        ePFPoint PFPoint;                         // Point Ã  sÃ©lectionner
+        int depU,depV, arrU, arrV;                // CoordonnÃ©es de ces 2 points
+        bool pfDep, pfArr;                        // Les points ont-ils Ã©tÃ© saisis ?
+        PathVector   CheminTrouve;                // Chemin Ã  trouver
+        PFStatistics PFStats;                     // Statistiques rÃ©sultantes
         bool pfChemTrouve;                        // Indique que l'on peut afficher ce chemin
 };
 //---------------------------------------------------------------------------

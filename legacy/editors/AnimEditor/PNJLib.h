@@ -1,17 +1,17 @@
 ////////////////////////////////////////////////////////////////////////////////
-// Fichier : PNJLib.h  créé le 01/04/1999                                     //
-// Classe  : PersoPNJ dérivée de la classe Personnage                         //
-// Rôle    : traite tout ce qui au Personnages Non Joueurs :                  //
-//           IA, Comportements & réaction, Combats ...                        //
+// Fichier : PNJLib.h  crÃ©Ã© le 01/04/1999                                     //
+// Classe  : PersoPNJ dÃ©rivÃ©e de la classe Personnage                         //
+// RÃ´le    : traite tout ce qui au Personnages Non Joueurs :                  //
+//           IA, Comportements & rÃ©action, Combats ...                        //
 //                                                                            //
 // Classe  : GamePersos                                                       //
-// Rôle    : Liste des personnages intervenants dans le jeu                   //
+// RÃ´le    : Liste des personnages intervenants dans le jeu                   //
 //                                                                            //
 ////////////////////////////////////////////////////////////////////////////////
 #ifndef PNJLibH
 #define PNJLibH
 
-//----------------------------------------------------------- fichiers à inclure
+//----------------------------------------------------------- fichiers Ã  inclure
 #include "PersoLib.h"        // Classe Personnage
 #include "FPath.h"           // Algo de recherche de chemin
 
@@ -19,7 +19,7 @@
 class PersoPNJ : public Personnage
 {  public:
      PersoPNJ(int persoType);             // Constructeur
-     void Update();                       // Gère PROVISOIREMENT l'IA du PNJ
+     void Update();                       // GÃ¨re PROVISOIREMENT l'IA du PNJ
      void Keyb2FutEtat(void);
 
 
@@ -27,35 +27,35 @@ class PersoPNJ : public Personnage
      enum ePNJDeplac { INACTIF=0, CHERCHEPOSITION, POSITIONNEMENT, AVANCE }; // Sous-Action en cours lors d'un DEPLACEMENT
 
    private:
-     bool LetsGo(int DestU, int DestV);   // Calcule le chemin à suivre pour se rendre en telle case (si possible)
+     bool LetsGo(int DestU, int DestV);   // Calcule le chemin Ã  suivre pour se rendre en telle case (si possible)
      bool PersoPNJ::IsHere(GridCoord gc, double diam);
 
      PathVector   CheminTrouve;           // Chemin trouver par l'algo de recherche de chemin
-     PFStatistics PFStats;                // Statistiques résultantes de ce chemin
+     PFStatistics PFStats;                // Statistiques rÃ©sultantes de ce chemin
      ePNJAction   PNJAction;              // Action en cours
-     ePNJDeplac   PNJDeplac;              // Utilisé lors d'un déplacament
-     double correctdx, correctdy;         // Correcteur à ajouter aux coordonnées lorsque le perso se déplace
+     ePNJDeplac   PNJDeplac;              // UtilisÃ© lors d'un dÃ©placament
+     double correctdx, correctdy;         // Correcteur Ã  ajouter aux coordonnÃ©es lorsque le perso se dÃ©place
      int NbCorrect;
 
    private:
-     PersoPNJ();    // Constructeur par défaut à ne pas appeler directement
+     PersoPNJ();    // Constructeur par dÃ©faut Ã  ne pas appeler directement
 };
 //----------------------------------------------------------------------------//
 
 /// FONCTIONS ANNEXES //////////////////////////////////////////////////////////
-//--- Change de repère : carte vue du dessus -> vue du jeu ---
+//--- Change de repÃ¨re : carte vue du dessus -> vue du jeu ---
 int DirectionMap2Vue(MapDirection2 mp);
 int DirectionMap2Vue(MapDirection  mp);
 
 //========================= Classe GamePersos ================================//
 class GamePersos
-{  //--- Méthodes ---
+{  //--- MÃ©thodes ---
    public:
-     GamePersos();                        // Constructeur par défaut
-     ~GamePersos();                       // Destructeur par défaut
+     GamePersos();                        // Constructeur par dÃ©faut
+     ~GamePersos();                       // Destructeur par dÃ©faut
 
      void Update();                       // Fait bouger tout ce petit monde
-     void AddPerso(Personnage* perso);    // Ajoute un personnage déjà créé à la liste
+     void AddPerso(Personnage* perso);    // Ajoute un personnage dÃ©jÃ  crÃ©Ã© Ã  la liste
 
    private:
      void Vide();                         // Vide et efface les PNJ de la liste

@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité  "DDLib.h"  : Library des principales fonctions de DirectDraw       //
+//  UnitÃ©  "DDLib.h"  : Library des principales fonctions de DirectDraw       //
 //  Copyright (C) 1998 Antoine Rey    arey@insa-lyon.fr                       //
 //                                    antrey@club-internet.fr                 //
 //                                                                            //
@@ -14,7 +14,7 @@
 #define DDLib
 
 //---------------------------------------------------------------------- include
-#include "DDraw.h"      // Bibliohotèque Microsoft DirectDraw
+#include "DDraw.h"      // BibliohotÃ¨que Microsoft DirectDraw
 #include <vector>       // tableau dynamique provenant de la librairie STL
 #ifdef CBUILDER
 #include <stdio>
@@ -25,12 +25,12 @@
 #define	DDLIB_COLOR_TRANSPARENT	0x00FF00FF
 #define	DDLIB_COLOR_TRANSLUENT	0x000F000F
 
-// résolution d'affichage
+// rÃ©solution d'affichage
 extern int SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_BITS;
 extern bool SCREEN_FULLSCREEN;
 const enum SURFACEMEM { VIDEO_MEMORY, SYSTEM_MEMORY, TEXTURE_MEMORY };
 
-class DDSurface;			// définie par la suite
+class DDSurface;			// dÃ©finie par la suite
 struct IDirect3DDevice3;
 class TFileVirtual;
 
@@ -42,58 +42,58 @@ class TDirectScreen
     public:                                     // VARIABLES
      // Variables purement DirectX
     	LPDIRECTDRAW4			pDD;	        //  Objet DirectDraw
-        DDSurface           	*pDDSPrimary;  	//  Surface affichée au 1er plan
+        DDSurface           	*pDDSPrimary;  	//  Surface affichÃ©e au 1er plan
         DDSurface               *pDDSBack;      //  Back Buffer pour le flipping
-        LPDIRECTDRAWPALETTE     pDDPal;		    //  Palette (si utilisée ?)
+        LPDIRECTDRAWPALETTE     pDDPal;		    //  Palette (si utilisÃ©e ?)
         LPDIRECTDRAWCLIPPER 	pDDClipper;	    //  Clipping
 
         // Autres variables ...
-        HWND    DDHandle;			// Donne accès au handle de fenêtre de la fiche (fenêtre) principale
+        HWND    DDHandle;			// Donne accÃ¨s au handle de fenÃªtre de la fiche (fenÃªtre) principale
         BOOL    FullScreen;			// Plein Ecran
         BOOL    ModeX;				// Alloue t'on en ModeX
-        BOOL    Hardware;			// Utilise-t-on l'accélération vidéo en Hard ?
-        BOOL	HardwareClipping;	// Clipping réalisé par la carte graphique
-        int     Screen_Width,		// Paramètres de la résolution
+        BOOL    Hardware;			// Utilise-t-on l'accÃ©lÃ©ration vidÃ©o en Hard ?
+        BOOL	HardwareClipping;	// Clipping rÃ©alisÃ© par la carte graphique
+        int     Screen_Width,		// ParamÃ¨tres de la rÃ©solution
                 Screen_Height,
                 Screen_Bits;
 
-		RECT	g_rcViewport;       // Position et taille de la fenêtre pour blitter
-		RECT	g_rcScreen;         // d'une surface à l'écran (en windowed-mode)
+		RECT	g_rcViewport;       // Position et taille de la fenÃªtre pour blitter
+		RECT	g_rcScreen;         // d'une surface Ã  l'Ã©cran (en windowed-mode)
 		RECT    g_rcWindow;         
 
 
     public:
     	TDirectScreen() { };                                   // FONCTIONS
     	TDirectScreen(HWND Handle);	            // Constructeur (Application->Handle ou Form1->Handle)
-		~TDirectScreen(void);		    		// Destructeur à faire
+		~TDirectScreen(void);		    		// Destructeur Ã  faire
 
         void     InitDDraw();                           // Initialisation de DirectDraw
         BOOL     LoadBitmap(const char* BitmapName);    // Charge un *.bmp de le back buffer
         BOOL     LoadPalette(const char* BitmapName);   // Charge la palette d'un bmp
         HRESULT  FlipSurfaces();                        // Surface flipping
-        void     Fill(DWORD ColFill);                   // Remplit l'écran d'une seule couleur
-		void	 UpdateWindowPos();						// MaJ de la taille et de la position de la fenêtre
+        void     Fill(DWORD ColFill);                   // Remplit l'Ã©cran d'une seule couleur
+		void	 UpdateWindowPos();						// MaJ de la taille et de la position de la fenÃªtre
 		virtual void ToggleFullScreenMode();			// Permutation du mode FullScreen <-> Windowed
 
         //** Nouveau **
         void     BackLine(int X1, int Y1, int X2, int Y2, int Col);  // trace une ligne
-        void 	 BackISOTrapeze(int X, int Y, int Col, int Typr);    // trapèze en fonctions des données isométriques
+        void 	 BackISOTrapeze(int X, int Y, int Col, int Typr);    // trapÃ¨ze en fonctions des donnÃ©es isomÃ©triques
 
-        // BOOL CheckSurfaces();                        // Regarde si la surface est perdue et la récupère ds ce cas
+        // BOOL CheckSurfaces();                        // Regarde si la surface est perdue et la rÃ©cupÃ¨re ds ce cas
         // UINT FlipSurfaces();                         // Surface flipping
 
-        //--- Gamma Control DirectX 6 : depuis Noël 98 ---
+        //--- Gamma Control DirectX 6 : depuis NoÃ«l 98 ---
         LPDIRECTDRAWGAMMACONTROL pDDGammaControl;       // objet directdraw GammaControl
         DDGAMMARAMP  lpGammaRamp;                       // structure contenant la table de WORD rouge, vert & bleu
         void ChangeGammaRamp();                         // change visuellement le gamma ramp
         void SetGammaRamp(double& Rcoeff, double& Vcoeff, double& Bcoeff);       // assigne les coefficients
-        double RedCoeff, GreenCoeff, BlueCoeff;         // Coefficients servant à calculer la table
+        double RedCoeff, GreenCoeff, BlueCoeff;         // Coefficients servant Ã  calculer la table
 };
 
 extern TDirectScreen  *DS;
 
 // DDSURFACE ///////////////////////////////////////////////////////////////////
-// Objet gérant toutes les surfaces possibles :                               //
+// Objet gÃ©rant toutes les surfaces possibles :                               //
 //       - Surface principale                                                 //
 //       - Surface Back Buffer                                                //
 //       - Surface Off-Screen                                                 //
@@ -105,28 +105,28 @@ class DDSurface
         DDSurface(void);
         DDSurface(int Width, int Height);
         ~DDSurface();											// Destructeur
-        BOOL CheckSurfaces();                           // Vérifie si la surface n'a pas été perdue
+        BOOL CheckSurfaces();                           // VÃ©rifie si la surface n'a pas Ã©tÃ© perdue
         bool Restaure();                                // Restaure la surface perdue
         void Draw(DDSurface* pDDSurfDest);              // Copie la surface ds une autre
-        void DrawNoKey(DDSurface* pDDSurfDest);			// même chose sans tenir compte de la Colorkey
+        void DrawNoKey(DDSurface* pDDSurfDest);			// mÃªme chose sans tenir compte de la Colorkey
         void DrawNoKeyXY(DDSurface* pDDSurfDest, int X, int Y);
         void DrawFast(DDSurface* pDDSurfDest,int PosX,int PosY);  // Copie la surface en 10% + vite
         void DrawFastCK(DDSurface* pDDSurfDest,int PosX,int PosY);  // Copie la surface en 10% + vite + ColorKey
         void Lock();                                    // Renvoit un pointer vers la surface ds DDSurfDesc
         void Lock2();                                   // Renvoit un pointer vers la surface ds DDSurfDesc
-        void UnLock();                                  // Dévérouille la surface
+        void UnLock();                                  // DÃ©vÃ©rouille la surface
         void PutPixel(int X,int Y,unsigned int Col);    // Affiche un pixel
-        unsigned int GetPixel(int X,int Y);             // Récupère la valuer d'un pixel
-        void ColorKey(DWORD c1,DWORD c2);               // Défini l'intervalle du color key 16 bits
+        unsigned int GetPixel(int X,int Y);             // RÃ©cupÃ¨re la valuer d'un pixel
+        void ColorKey(DWORD c1,DWORD c2);               // DÃ©fini l'intervalle du color key 16 bits
         void TextSurf(int X,int Y,COLORREF Col,LPCTSTR Texte);  // Ecrit un text en (X,Y)
         void ChangeFont(const char* Nome,int Width,int Height,int Attributes); // Change la police
         void LoadBitmap2Surf(const char* BitmapName);
-        void Fill(DWORD colFill);										// efface l'écran avec <colFill>
+        void Fill(DWORD colFill);										// efface l'Ã©cran avec <colFill>
         void Line(int X1, int Y1, int X2, int Y2, int Col);				// Trace un segment entre 2 points
         void PutCroix(int X1, int Y1, int largeur, int longueur, int Col);  // Trace une croix
 
-        // Nouveau depuis le 27/02/99 (pour pouvoir créer une surface sans allouer de mémoire)
-        void AllocateMemory(LPDIRECTDRAW4 *pDD2, SURFACEMEM surfMem);        // Allloue de la mémoire pour la DirectDrawSurface
+        // Nouveau depuis le 27/02/99 (pour pouvoir crÃ©er une surface sans allouer de mÃ©moire)
+        void AllocateMemory(LPDIRECTDRAW4 *pDD2, SURFACEMEM surfMem);        // Allloue de la mÃ©moire pour la DirectDrawSurface
         void AllocateMemory(TDirectScreen *pScreen, SURFACEMEM surfMem);
     public:                                             // VARIABLES
         LPDIRECTDRAWSURFACE4   pDDSurf;                 // Surface IDirectDrawSurface3
@@ -139,81 +139,81 @@ class DDSurface
         RECT DestRect;
         DWORD ColKey1;                                  // Interval de couleurs
         DWORD ColKey2;                                  // => Color Key
-        HFONT SurfFont;                                 // Police de caractère
+        HFONT SurfFont;                                 // Police de caractÃ¨re
 
-        // Nouveau depuis le 12/04/99 (pour pouvoir charger des textures sans allouer de mémoire)
-        bool isAllocateTexture;   // La texture est-elle allouée ? (par IDirect3DTexture2::Load)
-        bool isTextureDirect3D;   // Indique si cette surface peut être utilisée comme texture par Direct3D
+        // Nouveau depuis le 12/04/99 (pour pouvoir charger des textures sans allouer de mÃ©moire)
+        bool isAllocateTexture;   // La texture est-elle allouÃ©e ? (par IDirect3DTexture2::Load)
+        bool isTextureDirect3D;   // Indique si cette surface peut Ãªtre utilisÃ©e comme texture par Direct3D
 
 };
 
 extern unsigned long RGBto16(unsigned long col); // Transforme (8:8:8) en (5:6:5)
 
 // Constitution du fichier "*.spi"  => SPrites Informations
-// Données utilisées lors de sa relecture
-typedef struct  // En-tête du fichier  *.spi <=> Description de la frame
+// DonnÃ©es utilisÃ©es lors de sa relecture
+typedef struct  // En-tÃªte du fichier  *.spi <=> Description de la frame
     {   char Description [12];   // Nom du fichier
         int NbSprites;           // Nombre de sprites
         int  CoulFond,           // Couleur de fond pour la transparence
-             CoulOmbr;           // Couleur de l'ombre pour l'opacité
-        unsigned int cfRGB,coRGB;   // Composantes des couleurs précédentes
+             CoulOmbr;           // Couleur de l'ombre pour l'opacitÃ©
+        unsigned int cfRGB,coRGB;   // Composantes des couleurs prÃ©cÃ©dentes
     } FrInfo;
 
 typedef struct  // 1 structure pour chaque sprite de la frame
     {
-        int Num,                //  Numéro du sprite en cours
+        int Num,                //  NumÃ©ro du sprite en cours
             Width,Height,       //  Taille (X,Y) du sprite
             CoordX,CoordY,      // Position du sprite sur le SpriteScreen
-            GravX,GravY;        // Position du centre de gravité (X,Y)
+            GravX,GravY;        // Position du centre de gravitÃ© (X,Y)
     } SprInfo;
 
-//============================= Définition des Classes =======================//
+//============================= DÃ©finition des Classes =======================//
 
-// Déclaration d'une classe que l'on utilise dans SpriteTile mais qui est
-// définie plus bas
+// DÃ©claration d'une classe que l'on utilise dans SpriteTile mais qui est
+// dÃ©finie plus bas
 class CGeneralSpriteInfos;
 
 //  SPRITEFRAME ////////////////////////////////////////////////////////////////////////
-// Simple surface contenant divers Tiles de différentes taille repérée par un numéro  //
+// Simple surface contenant divers Tiles de diffÃ©rentes taille repÃ©rÃ©e par un numÃ©ro  //
 class SpriteFrame : public DDSurface
 {
 
   public:
     // Constructeur
     SpriteFrame(TDirectScreen *pScreen,int Width,int Height,SURFACEMEM surfMem = SYSTEM_MEMORY);
-    // Constructeur n'allouant pas la mémoire pour IDirectDrawSurface
+    // Constructeur n'allouant pas la mÃ©moire pour IDirectDrawSurface
     SpriteFrame(int Width,int Height);
 	// Destructeur
 	virtual ~SpriteFrame();
 
-    // Pour créer la frame, il faut le nom du *.bmp et du *.spi associés et un numéro l'identifiant
+    // Pour crÃ©er la frame, il faut le nom du *.bmp et du *.spi associÃ©s et un numÃ©ro l'identifiant
     void CreateFrame(TDirectScreen *Screen,void* STLperso, const char* BitmapName,const char* SpiName,int NbFrame,SpriteFrame *New_Frame, int i_IDFrame = 0,bool BmpToMem=true);
 
   public:
-    int NumFrame;               // n° de la frame
+    int NumFrame;               // nÂ° de la frame
     char Description [12];      // Nom du fichier
     int NbSprites;              // Nombre de sprites qu'il contient
-    int CoulFond,CoulOmbr;      // n° Couleur de fond et de l'ombre
+    int CoulFond,CoulOmbr;      // nÂ° Couleur de fond et de l'ombre
     unsigned int cfRGB,coRGB;   // composantes des couleurs
 
     //*** New depuis le 25/02/99 : depuis l'ajout des anims superposables ***
-    int IDFrame;                // n° d'ID de la frame
-    bool BmpLoadIntoMemory;     // indique si le .bmp a été chargé en mémoire
-    bool BmpAlwaysIntoMemory;   // indique si le .bmp doit toujours résider en mémoire
-    char *BitmapPathName;       // chemin + nom du bitmap (au cas où faudra le charger plus tard)
-    int Semaphore;              // Lorsqu'il est à 0, personne ne s'en sert.
-    // Si un perso se sert de l'image il incrémente ce compteur; et quand il a fini avec, il le décrémente.
+    int IDFrame;                // nÂ° d'ID de la frame
+    bool BmpLoadIntoMemory;     // indique si le .bmp a Ã©tÃ© chargÃ© en mÃ©moire
+    bool BmpAlwaysIntoMemory;   // indique si le .bmp doit toujours rÃ©sider en mÃ©moire
+    char *BitmapPathName;       // chemin + nom du bitmap (au cas oÃ¹ faudra le charger plus tard)
+    int Semaphore;              // Lorsqu'il est Ã  0, personne ne s'en sert.
+    // Si un perso se sert de l'image il incrÃ©mente ce compteur; et quand il a fini avec, il le dÃ©crÃ©mente.
 
 	//*** New depuis le 26/06/99
-    int iStartSpriteIndex;		// Index de début du 1er sprite de cette frame dans sa librairie    
+    int iStartSpriteIndex;		// Index de dÃ©but du 1er sprite de cette frame dans sa librairie    
 
     void ReserveMemoryAndLoadBmp(LPDIRECTDRAW4 *pDD2);   // Charge le bmp dans la IDirectDrawSurface
-    void DesallocateMemory(LPDIRECTDRAW4 *pDD2);         // Désalloue la mémoire utilisée par le bmp
-	void ChangeVideoMode(LPDIRECTDRAW4 *pDD4);			 // Changement de Mode Vidéo
+    void DesallocateMemory(LPDIRECTDRAW4 *pDD2);         // DÃ©salloue la mÃ©moire utilisÃ©e par le bmp
+	void ChangeVideoMode(LPDIRECTDRAW4 *pDD4);			 // Changement de Mode VidÃ©o
 
     
     SpriteFrame *SF_Suiv;       // Pointe vers la Frame Suivante
-    SpriteFrame *SF_Prec;       // Pointe vers la Frame le précedant
+    SpriteFrame *SF_Prec;       // Pointe vers la Frame le prÃ©cedant
 };
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -221,27 +221,27 @@ class SpriteFrame : public DDSurface
 #define SPRITE_TILE_3D		2
 
 // SPRITETILE //////////////////////////////////////////////////////////////////
-// Comporte toutes les informations relatives à un sprite                     //
+// Comporte toutes les informations relatives Ã  un sprite                     //
 class  SpriteTile
 {   public:
       SpriteTile(void);
       void DrawFast(int ScrX,int ScrY,DDSurface* pSurface); // Affiche le sprite
 
     public:
-      int NumSprite;            // N° de Référence du Sprite
-      int TypeSprite;			// Catégorie de sprite auxquel appartient ce sprite 2D ou 3D ?
+      int NumSprite;            // NÂ° de RÃ©fÃ©rence du Sprite
+      int TypeSprite;			// CatÃ©gorie de sprite auxquel appartient ce sprite 2D ou 3D ?
       int CoordX,CoordY;        // Position du sprite sur la frame;
       int Width,Height;         // Dimensions du Sprite
-      int GravX,GravY;          // Centre de gravité
-      int CoulFond,CoulOmbr;    // n° de couleur de l'ombre et du fond
+      int GravX,GravY;          // Centre de gravitÃ©
+      int CoulFond,CoulOmbr;    // nÂ° de couleur de l'ombre et du fond
       unsigned int cfRGB,coRGB; // composantes des couleurs
-      RECT SrcRect;				// Rectangle où se trouve le sprite sur sa frame
+      RECT SrcRect;				// Rectangle oÃ¹ se trouve le sprite sur sa frame
 	  unsigned char AlphaBlend;	// Facteur de transluence du sprite
 
       SpriteTile *Suiv;         // Pointe vers le Sprite suivant
-      SpriteTile *Prec;         // Pointe vers le Sprite précédent
+      SpriteTile *Prec;         // Pointe vers le Sprite prÃ©cÃ©dent
       SpriteFrame *pFrame;      // Pointe vers la Frame sur lequel il se trouve
-      int NumFrame;             // n° de cet frame (au cas où)
+      int NumFrame;             // nÂ° de cet frame (au cas oÃ¹)
 };
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -250,7 +250,7 @@ class SpriteTilePerso : public SpriteTile
 {  //*** New : editeur de perso 14/12/98 ***
    public:
       SpriteTilePerso();
-      CGeneralSpriteInfos  *GSprInf;   // Informations générales sur le sprite : collisions ...
+      CGeneralSpriteInfos  *GSprInf;   // Informations gÃ©nÃ©rales sur le sprite : collisions ...
 };
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -259,55 +259,55 @@ class SpriteTilePerso : public SpriteTile
 class SpriteTileLib
 {
   public:
-    SpriteTileLib(void);		// Constructeur par défaut
+    SpriteTileLib(void);		// Constructeur par dÃ©faut
 	virtual ~SpriteTileLib();	// Destructeur
-    // Ajoute un Sprite à la liste
+    // Ajoute un Sprite Ã  la liste
     virtual void AddSprite(SprInfo InfSprite,int CF,int CO,unsigned int RGBcf,unsigned int RGBco
                    ,int NumFr,SpriteFrame *pFr);
-    // Crée le tableau dynamique de pointers en utilisant NbSprites
+    // CrÃ©e le tableau dynamique de pointers en utilisant NbSprites
     void CreateSprIndex(void);
 
-	void AddSpriteTile3D(SpriteTile* sprite3D);			// Ajoute un sprite 3D à la liste vSprite3DList
+	void AddSpriteTile3D(SpriteTile* sprite3D);			// Ajoute un sprite 3D Ã  la liste vSprite3DList
 	void ChangeD3DDevice(IDirect3DDevice3* device3D);	// Changement du device3D de toute la liste
 
   public:
 
-    SpriteTile *SL_List;      // Début de la liste
+    SpriteTile *SL_List;      // DÃ©but de la liste
     int NbSprites;            // Nombre de sprites
-    SpriteTile** SprIndex;    // Tableau dynamique de pointers indexant chaque sprite d'aprés leur n°
+    SpriteTile** SprIndex;    // Tableau dynamique de pointers indexant chaque sprite d'aprÃ©s leur nÂ°
 
     // Ajout le 05/12/98
-    unsigned int nbFrames;    // nb de frames utilisées par la lib de sprites
-    char **fileInaBmpName;    // tableau contenant le nom court des fichiers utilisés
+    unsigned int nbFrames;    // nb de frames utilisÃ©es par la lib de sprites
+    char **fileInaBmpName;    // tableau contenant le nom court des fichiers utilisÃ©s
 
-	// Ajout le 21/08/99 : pour gérer le cht dynamique fullscreen/windowed mode
-	std::vector<SpriteTile*> vSprite3DList;		// Liste de tous les sprites 3D utilisée afin de changer leur device 3D
+	// Ajout le 21/08/99 : pour gÃ©rer le cht dynamique fullscreen/windowed mode
+	std::vector<SpriteTile*> vSprite3DList;		// Liste de tous les sprites 3D utilisÃ©e afin de changer leur device 3D
 };
 
 
 class SpriteTilePersoLib : public SpriteTileLib
 {
   public:
-    // Ajoute un Sprite à la liste
+    // Ajoute un Sprite Ã  la liste
     void AddSprite(SprInfo InfSprite,int CF,int CO,unsigned int RGBcf,unsigned int RGBco
                    ,int NumFr,SpriteFrame *pFr);
 };
 
 
 // SPRITEFRAMELIST /////////////////////////////////////////////////////////////
-// Liste de toutes les frames chargées                                        //
+// Liste de toutes les frames chargÃ©es                                        //
 class SpriteFrameList
 {
   public:
-    SpriteFrameList(void);      // Constructeur par défaut
+    SpriteFrameList(void);      // Constructeur par dÃ©faut
 	~SpriteFrameList(void);		// Destructeur
-    SpriteFrame* AddFrame(TDirectScreen *Screen,void* STLperso,const char* BitmapName,const char* SpiName, int i_IDFrame=0,bool BmpToMem=true, bool texture = false); // Ajoute une frame à la liste
+    SpriteFrame* AddFrame(TDirectScreen *Screen,void* STLperso,const char* BitmapName,const char* SpiName, int i_IDFrame=0,bool BmpToMem=true, bool texture = false); // Ajoute une frame Ã  la liste
 	SpriteFrame* GetFrame(int numIDFrame);
 	void Clear();					// Supprime toutes les SpriteFrame de la liste
-	void ChangeSpriteFrameVideoMode(LPDIRECTDRAW4 *pDD4);		// Chgt de Mode Vidéo
+	void ChangeSpriteFrameVideoMode(LPDIRECTDRAW4 *pDD4);		// Chgt de Mode VidÃ©o
 
   public:
-    SpriteFrame *SF_List;       // Début de la liste
+    SpriteFrame *SF_List;       // DÃ©but de la liste
     int NbFrame;                // Nombre de frames
 };
 ////////////////////////////////////////////////////////////////////////////////
@@ -315,9 +315,9 @@ class SpriteFrameList
 // Permet de coder une couleur sur 16 bits (5:6:5) ----------------------------//
 typedef struct
 {
-    unsigned long Blue;         // codé sur 5 bits  => max de 31
-    unsigned long Green;        // codé sur 6 bits  => max de 63
-    unsigned long Red;          // codé sur 5 bits  => max de 31
+    unsigned long Blue;         // codÃ© sur 5 bits  => max de 31
+    unsigned long Green;        // codÃ© sur 6 bits  => max de 63
+    unsigned long Red;          // codÃ© sur 5 bits  => max de 31
 } tHighColor;
 
 
@@ -332,30 +332,30 @@ extern unsigned long RGBto16(unsigned long Red,unsigned long Green,unsigned long
 extern unsigned long RGB24(unsigned long Red,unsigned long Green,unsigned long Blue);
 
 ////////////////////////////////////////////////////////////////////////////////
-// Compléments d'informations sur les sprites :                               //
+// ComplÃ©ments d'informations sur les sprites :                               //
 // collisions ...                                                             //
-// => utilisé à partir de l'éditeur de persos du 14/12/98                     //
+// => utilisÃ© Ã  partir de l'Ã©diteur de persos du 14/12/98                     //
 ////////////////////////////////////////////////////////////////////////////////
 
 //=== Zone rectangulaire du sol ==============================================//
-// => le 1er point est celui en haut à gauche
+// => le 1er point est celui en haut Ã  gauche
 struct ZoneRect
 {      // 2 points
-       int x1, y1;     // haut à gauche
-       int x2, y2;     // bas à droite
+       int x1, y1;     // haut Ã  gauche
+       int x2, y2;     // bas Ã  droite
        bool Enabled;
        ZoneRect() { x1 = y1 = x2 = y2 = -1; Enabled = false;};    // Constructeur
        // Permet de remplir les points du rectangle rapidement
        void remplitRect(int u1, int v1, int u2, int v2)
            { x1 = u1; x2 = u2; y1 = v1; y2 = v2; Enabled = true; };
-       // Sauvegarde les 4 coordonnées des 2 points du rectangle
+       // Sauvegarde les 4 coordonnÃ©es des 2 points du rectangle
        void SaveToFile(FILE &fichier);
-       // Charge les 4 coordonnées des 2 points du rectangle
+       // Charge les 4 coordonnÃ©es des 2 points du rectangle
        void LoadFromFile(FILE &fichier);
 	   void LoadFromFile(TFileVirtual &fichier);
 };
 
-//=== Zone rectangulaire orienté 8 directions ================================//
+//=== Zone rectangulaire orientÃ© 8 directions ================================//
 // => Orientation des points commencant par celui le plus haut puis en suivant
 //    le sens des aiguilles d'une montre.
 struct ZoneOrientRect
@@ -369,80 +369,80 @@ struct ZoneOrientRect
        void remplitRect(int u1, int v1, int u2, int v2, int u3, int v3, int u4, int v4)
            { x1 = u1; x2 = u2; y1 = v1; y2 = v2;
              x3 = u3; x4 = u4; y3 = v3; y4 = v4;  Enabled = true; };
-       // Sauvegarde les 4 coordonnées des 2 points du rectangle
+       // Sauvegarde les 4 coordonnÃ©es des 2 points du rectangle
        void SaveToFile(FILE &fichier);
-       // Charge les 4 coordonnées des 2 points du rectangle
+       // Charge les 4 coordonnÃ©es des 2 points du rectangle
        void LoadFromFile(FILE &fichier);
 	   void LoadFromFile(TFileVirtual &fichier);
 };
 
 //=== Point ==================================================================//
 struct ZonePoint
-{      // 2 coordonnées
+{      // 2 coordonnÃ©es
        int x, y;
        bool Enabled;
        ZonePoint() { x = y = -1; Enabled = false; }
        void remplitPoint(int u, int v)     // Set les points
            { x = u; y = v; Enabled = true; }
-       void SaveToFile(FILE &fichier);     // Sauve les points dans un fichier déjà ouvert
-       void LoadFromFile(FILE &fichier);   // Charge les points à partir d'un fichier
+       void SaveToFile(FILE &fichier);     // Sauve les points dans un fichier dÃ©jÃ  ouvert
+       void LoadFromFile(FILE &fichier);   // Charge les points Ã  partir d'un fichier
 	   void LoadFromFile(TFileVirtual &fichier);
 };
 //----------------------------------------------------------------------------//
 
-//=== Liste d'anim superposées pour un type d'objet ==========================//
+//=== Liste d'anim superposÃ©es pour un type d'objet ==========================//
 class ZoneAnimSuperp
 { private:
      typedef struct sanimsuperp
-     {  int x, y;                  // coordonnées relatives par rapport au centre de gravité du sprite superposé
-        int numIDTypeObjSprite;    // n°ID du type d'objet pouvant se supperposer à ce sprite
-        int numIDSpriteSuperpose;  // n°ID du sprite superpose correspondant
+     {  int x, y;                  // coordonnÃ©es relatives par rapport au centre de gravitÃ© du sprite superposÃ©
+        int numIDTypeObjSprite;    // nÂ°ID du type d'objet pouvant se supperposer Ã  ce sprite
+        int numIDSpriteSuperpose;  // nÂ°ID du sprite superpose correspondant
         sanimsuperp(int &i_x,int &i_y, int &i_numIDT, int &i_numIDS):   // Constructeur
            x(i_x),y(i_y),numIDTypeObjSprite(i_numIDT),numIDSpriteSuperpose(i_numIDS)  { };
      } sAnimSuperp;
 
-     std::vector <sAnimSuperp> TabAnimSuperp;          // Tableau d'anim superposées
+     std::vector <sAnimSuperp> TabAnimSuperp;          // Tableau d'anim superposÃ©es
 
   public:
      void Add(int &i_x, int &i_y, int &i_numIDT, int &i_numIDS);   // Ajoute un sprite superposable au vecteur
-     void SaveToFile(FILE &fichier);              // Sauvegarde 3*4 entiers par anims superposables + 1 int d'en-tête
+     void SaveToFile(FILE &fichier);              // Sauvegarde 3*4 entiers par anims superposables + 1 int d'en-tÃªte
      void LoadFromFile(FILE &fichier);            // Charge les anims superposables dans le vecteur
 	 void LoadFromFile(TFileVirtual &fichier);            
-     bool Existe(int num_ID);                     // Renvoie vrai si le sAnimSuperp correspondant à ce n° existe
-     void GetCoord(int num_ID, int &xs,int &ys);  // Renvoie les coords du sprite de n°num_ID
-     void SetCoord(int num_ID, int &xs,int &ys);  // Modifie les coordonnées du sprite de n°num_ID
-     int  GetIDS(int num_IDT);                    // Rennvoie le n°ID du sprite superposable correspondant au n°ID du type d'objet
+     bool Existe(int num_ID);                     // Renvoie vrai si le sAnimSuperp correspondant Ã  ce nÂ° existe
+     void GetCoord(int num_ID, int &xs,int &ys);  // Renvoie les coords du sprite de nÂ°num_ID
+     void SetCoord(int num_ID, int &xs,int &ys);  // Modifie les coordonnÃ©es du sprite de nÂ°num_ID
+     int  GetIDS(int num_IDT);                    // Rennvoie le nÂ°ID du sprite superposable correspondant au nÂ°ID du type d'objet
 };
 //----------------------------------------------------------------------------//
 
 //=== Renseignements valables pour tous les sprites quel qu'ils soient =======//
-// -> décors, persos, animos, ...
-// => classe utilisée pour l'héritage
-// => 100 octets réservés par sprites pour ne pas à avoir à changer de format
+// -> dÃ©cors, persos, animos, ...
+// => classe utilisÃ©e pour l'hÃ©ritage
+// => 100 octets rÃ©servÃ©s par sprites pour ne pas Ã  avoir Ã  changer de format
 //    toutes les 2 secondes
 class CGeneralSpriteInfos
 {  public :
       CGeneralSpriteInfos();              // Constructeur
-      void SaveToFile(FILE &fichier);     // Sauvegarde les informations contenue de cette structure dans le fichier passé en paramètre
-      void LoadFromFile(FILE &fichier);   // Charge les informations contenue de cette structure dans le fichier passé en paramètre
+      void SaveToFile(FILE &fichier);     // Sauvegarde les informations contenue de cette structure dans le fichier passÃ© en paramÃ¨tre
+      void LoadFromFile(FILE &fichier);   // Charge les informations contenue de cette structure dans le fichier passÃ© en paramÃ¨tre
 	  void LoadFromFile(TFileVirtual &fichier); 
-      static float Version;               // n° de version
+      static float Version;               // nÂ° de version
 
-      // Humains, Animaux à 4 pattes, ...
-      // Zone délimitant le contour au sol d'un sprite => utilisé dans les collisions
+      // Humains, Animaux Ã  4 pattes, ...
+      // Zone dÃ©limitant le contour au sol d'un sprite => utilisÃ© dans les collisions
       ZoneRect ZoneSol;				// taille de 4x4 = 16 octets
-      // Point désignant le centre du sprite au sol => utilisé pour placer le personnage
+      // Point dÃ©signant le centre du sprite au sol => utilisÃ© pour placer le personnage
       ZonePoint GravSol;			// taille de  2x4 =  8 octets
-      // Liste des sprites superposables : positions + n°ID
+      // Liste des sprites superposables : positions + nÂ°ID
       ZoneAnimSuperp ListAnimSuperp;
-      // Zone délimitant les pieds du personnage => utilisé pour les collisions
+      // Zone dÃ©limitant les pieds du personnage => utilisÃ© pour les collisions
       ZoneOrientRect ZonePied;		// taille de 8x4 = 32 octets
 
       int temp [19];
 };
 //----------------------------------------------------------------------------//
 
-// S'occupe d'interrompre le programme si problèmes
+// S'occupe d'interrompre le programme si problÃ¨mes
 void MessageError(char *from,char *Erreur,int Gravite);
 void TraceErrorDD(HRESULT hErr,int Gravite);
 

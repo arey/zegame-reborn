@@ -2,35 +2,35 @@
 #include <vcl\vcl.h>
 
 #include "DDlibEditor.h"	// Routines DirectDraw et gestionnaire de sprites des persos et objets
-#include "D3DLib.h"			// Routines Direct3D principalement utilisée pour la transluence des textures
+#include "D3DLib.h"			// Routines Direct3D principalement utilisÃ©e pour la transluence des textures
 #include "Animall.h"		// Gestion des sprites & animations des persos & objets
 #include "fPrincipale.h"		// Header principal du jeu
-#pragma hdrstop         	// Accéleration par préchargement des headers
+#pragma hdrstop         	// AccÃ©leration par prÃ©chargement des headers
 #include "SpritesLib.h"
 #include "GameDebug.h"
 
 
 bool GetLabel(char* label, char* texte, FILE *f)
 {   int i=0, c=0;
-	int MaxLine = 512;	    // Nb maximal de caractères / ligne
+	int MaxLine = 512;	    // Nb maximal de caractÃ¨res / ligne
     char BufLine[512];	    // Buffer de lecture d'une ligne du fichier
 
-    // Récupère la ligne courante
+    // RÃ©cupÃ¨re la ligne courante
     if (fgets(BufLine, MaxLine, f) == NULL)  return false;	// fin du fichier
 
-    // Saute les espaces et les tabulations du début de ligne
+    // Saute les espaces et les tabulations du dÃ©but de ligne
     while ((BufLine[i]==' ') || (BufLine[i]=='\t')) i++;
 
-    // Récupère le label
+    // RÃ©cupÃ¨re le label
     while ((BufLine[i]!=' ') && (BufLine[i]!='\t') && (BufLine[i]!='='))
     {	texte[c++]=BufLine[i++]; }
     texte[c]='\0';
     if (strcmp(texte, label) != 0) return false;	// ce n'est pas la bonne ligne
 
-    // Saute les espaces, les tabs et le signe égal
+    // Saute les espaces, les tabs et le signe Ã©gal
     while ((BufLine[i]==' ') || (BufLine[i]=='\t') || (BufLine[i]=='=')) i++;
 
-    // Récupère le champs demandé
+    // RÃ©cupÃ¨re le champs demandÃ©
     c=0;
     while ((BufLine[i]!=' ') && (BufLine[i]!='\t') && (BufLine[i]!='\n'))
     {	texte[c++]=BufLine[i++]; }
@@ -42,8 +42,8 @@ bool GetLabel(char* label, char* texte, FILE *f)
 
 
 // Liste officielle des sprites ne faisant en particulier ni partie des objets, ni des persos
-// mais pouvant être utilisés comme sprites superposés par plusieurs persos ou objets :
-//  fummée, sang qui gicle, étincelles, explosions ...
+// mais pouvant Ãªtre utilisÃ©s comme sprites superposÃ©s par plusieurs persos ou objets :
+//  fummÃ©e, sang qui gicle, Ã©tincelles, explosions ...
 SpriteTileGameLib *STGL = NULL;
 
 //=== Charge tout le fichier *.ina ===========================================//
@@ -55,13 +55,13 @@ void SpriteTileGameLib::LoadFileSpriteIna(const char* InaNameTresShort)
 
     FILE *f;
     int ComptLine = 1;      // Compte le nombre de ligne
-    int MaxLine = 512;	    // Nb maximal de caractères / ligne
+    int MaxLine = 512;	    // Nb maximal de caractÃ¨res / ligne
     char BufLine[512];	    // Buffer de lecture d'une ligne du fichier
     int Etape = 0;	     	// Etape du fichier
     int NbAnim;		     	// Nombre d'animations ou de ...
-    int NumAnim;	     	// Curseur pour se repérer dans la Liste
+    int NumAnim;	     	// Curseur pour se repÃ©rer dans la Liste
 
-    // Pointers à renvoyés à la fin de la fonction à l'appelante
+    // Pointers Ã  renvoyÃ©s Ã  la fin de la fonction Ã  l'appelante
     AnimSprite **ASL;
 
     // Ouvre le fichier
@@ -70,7 +70,7 @@ void SpriteTileGameLib::LoadFileSpriteIna(const char* InaNameTresShort)
        return;
     }
 
-   TRACEDBG("--- Début du chargement ---\n");
+   TRACEDBG("--- DÃ©but du chargement ---\n");
 
     // Scrute le fichier ligne par ligne
     while (fgets(BufLine, MaxLine, f) != NULL)  // tant que le fichier n'est pas fini
@@ -78,38 +78,38 @@ void SpriteTileGameLib::LoadFileSpriteIna(const char* InaNameTresShort)
    		if (BufLine[0]=='\n') goto _FinDeLigne; 		 	  			// Ligne vide
         if ((BufLine[0]=='/') && (BufLine[1]=='/')) goto _FinDeLigne;	// Commentaires
 
-        // Changement d'étape
+        // Changement d'Ã©tape
         if (BufLine[0]=='#')
         {
             char Entete[128];
             int i=1, curseur;
-	    // Lit les caractères et les ranges ds Entete jusqu'à tabulation
+	    // Lit les caractÃ¨res et les ranges ds Entete jusqu'Ã  tabulation
             while ((BufLine[i]!='\t') && (BufLine[i]!=' ') && (BufLine[i]!='\n'))
             { Entete[i-1]=BufLine[i]; i++;
             }
             Entete[i-1]='\0';
 
 
-            // Passe à l'étape souhaitée
+            // Passe Ã  l'Ã©tape souhaitÃ©e
             if (strcmp(Entete,"frame")==0) Etape = 3;
             if (strcmp(Entete,"SimpleAnims")==0) Etape = 1;
 
-            // Puis récupère le nombre de frames ou d'anims
+            // Puis rÃ©cupÃ¨re le nombre de frames ou d'anims
             curseur = ++i; i=0;
             while ((BufLine[curseur]!='\n') && (BufLine[curseur]!=' ') && (BufLine[curseur]!='\n'))
             { Entete[i] = BufLine[curseur]; i++; curseur++;
             };
             Entete[i]='\0';
-            NbAnim = atoi(Entete);     // conversion chaîne de caractères -> integer
+            NbAnim = atoi(Entete);     // conversion chaÃ®ne de caractÃ¨res -> integer
             NumAnim = 0;
 
 
-            // Alloue de la mémoire suivant Etape & NbAnim
-            // Alloue la mémoire nécessaire vers le tableau
+            // Alloue de la mÃ©moire suivant Etape & NbAnim
+            // Alloue la mÃ©moire nÃ©cessaire vers le tableau
             switch (Etape)
             {  case  1 :      //  #SimpleAnims
 		    		//if ((ASL = (AnimSprite**) malloc(sizeof(AnimSprite*) * NbAnim)) == NULL)
-         	        //   MessageBoxA(NULL,"Problème de mémoire","LoadFileSpriteIna",1);
+         	        //   MessageBoxA(NULL,"ProblÃ¨me de mÃ©moire","LoadFileSpriteIna",1);
                 //--DEBUGY--    pNbAnim = NbAnim;
                     break;
                 case  3 :     //  #frame
@@ -119,61 +119,61 @@ void SpriteTileGameLib::LoadFileSpriteIna(const char* InaNameTresShort)
                    break;
             }
 
-        	// passe à la ligne suivante
+        	// passe Ã  la ligne suivante
             goto _FinDeLigne;
           }
 
-        // Si l'on arrive jusque là, c'est que l'on est arrivé à une ligne importante de l'étape
+        // Si l'on arrive jusque lÃ , c'est que l'on est arrivÃ© Ã  une ligne importante de l'Ã©tape
         switch (Etape)
         { //===--  #FRAME --====
           case 3 :
            {
-           	  // variables utilisées
+           	  // variables utilisÃ©es
               int c=0, i=2;	  // compteurs
               char texte[128];  // buffer
               unsigned int cColor    = 0xEEFFFFFF;		// Composantes RGBA du sprite
               unsigned int cSpecular = 0x00000001;
               int iStartIndex = 0;						// index du 1er sprite de la frame
-              int iTypeSprite;							// Type de sprite appartenant à la frame : 2D ou 3D
+              int iTypeSprite;							// Type de sprite appartenant Ã  la frame : 2D ou 3D
               bool is3DFrame = false;
 
-              // 1) Récupère le nom du bitmap et du spi qui sont identiques
+              // 1) RÃ©cupÃ¨re le nom du bitmap et du spi qui sont identiques
               if ((BufLine[0]=='F') && (BufLine[1]==':'))
                 while ((BufLine[i]!=' ') && (BufLine[i]!='\t')) texte[c++]=BufLine[i++];
-              else MessageBoxA(NULL,"Erreur ds le fichier à la ligne n°"+ComptLine,InaName.c_str(),1);
+              else MessageBoxA(NULL,"Erreur ds le fichier Ã  la ligne nÂ°"+ComptLine,InaName.c_str(),1);
               texte[c]='\0';
               TRACEDBG("Nom de la frame : %s\n",texte);
-              // l'affecte à AS et traîte qq infos
+              // l'affecte Ã  AS et traÃ®te qq infos
 	          AnsiString BmpSpiName = texte;
               AnsiString filePathBmp = "Anims\\";
               filePathBmp =  filePathBmp + texte + ".bmp";
               AnsiString filePathSpi = "Anims\\";
               filePathSpi = filePathSpi + texte + ".spi";
 
-              // 2) Vérifie si ce nom existe bien dans le fichier des IDBmpFrame
+              // 2) VÃ©rifie si ce nom existe bien dans le fichier des IDBmpFrame
               if (!IDBmpFrame->IsCle(BmpSpiName))
-                 MessageBoxA(NULL,"Nom de frame *.bmp inexistant à la ligne n° ?",InaName.c_str(),1);
+                 MessageBoxA(NULL,"Nom de frame *.bmp inexistant Ã  la ligne nÂ° ?",InaName.c_str(),1);
 
-              // 3) Récupère le n°ID associé à cette frame
+              // 3) RÃ©cupÃ¨re le nÂ°ID associÃ© Ã  cette frame
               int numIDFrame = IDBmpFrame->NumID(BmpSpiName);
               TRACEDBG("NumIDFrame : %d\n",numIDFrame);
               TRACEDBG("Nom du bmp : %s\n",filePathBmp.c_str());
 
-              // 4) Récupère l'offset de départ (iStartIndex) du 1er sprite de cette frame
+              // 4) RÃ©cupÃ¨re l'offset de dÃ©part (iStartIndex) du 1er sprite de cette frame
               i++; c=0;
               if ((BufLine[i]=='D') && (BufLine[i+1]==':'))
               { i+=2;
                 while ((BufLine[i]!='\t') && (BufLine[i]!=' ')) texte[c++]=BufLine[i++];
-              } else MessageBoxA(NULL,"Erreur ds le fichier à la ligne n° ?",InaName.c_str(),1);
+              } else MessageBoxA(NULL,"Erreur ds le fichier Ã  la ligne nÂ° ?",InaName.c_str(),1);
               texte[c]='\0';
               iStartIndex = atoi(texte);
               TRACEDBG("StartIndex : %d\n", iStartIndex);
 
-              // 5)  Récupère le type de sprite auxquel on a affaire dans cette frame : 2D ou 3D
+              // 5)  RÃ©cupÃ¨re le type de sprite auxquel on a affaire dans cette frame : 2D ou 3D
               i++; c=0;
               if ((BufLine[i]=='T') && (BufLine[i+1]==':'))
               { i+=2;  while ((BufLine[i]!='\t') && (BufLine[i]!=' ') && (BufLine[i]!='\n')) texte[c++]=BufLine[i++];
-              } else MessageBoxA(NULL,"Erreur ds le fichier à la ligne n° ?",InaName.c_str(),1);
+              } else MessageBoxA(NULL,"Erreur ds le fichier Ã  la ligne nÂ° ?",InaName.c_str(),1);
               texte[c]='\0';
               if (strcmp("3D",texte) == 0)
               {	iTypeSprite = SPRITE_TILE_3D; is3DFrame = true;
@@ -188,7 +188,7 @@ void SpriteTileGameLib::LoadFileSpriteIna(const char* InaNameTresShort)
                  i++; c=0;
               	 if ((BufLine[i]=='C') && (BufLine[i+1]==':'))
                  { i+=2;  while ((BufLine[i]!='\t') && (BufLine[i]!=' ') && (BufLine[i]!='\n')) texte[c++]=BufLine[i++];
-              	 } else MessageBoxA(NULL,"Erreur ds le fichier à la ligne n° ?",InaName.c_str(),1);
+              	 } else MessageBoxA(NULL,"Erreur ds le fichier Ã  la ligne nÂ° ?",InaName.c_str(),1);
               	texte[c]='\0';
                 cColor = hexatoi(texte);
                 TRACEDBG("cColor : %d\n",cColor);
@@ -196,15 +196,15 @@ void SpriteTileGameLib::LoadFileSpriteIna(const char* InaNameTresShort)
                  i++; c=0;
               	 if ((BufLine[i]=='S') && (BufLine[i+1]==':'))
                  { i+=2;  while ((BufLine[i]!='\t') && (BufLine[i]!=' ') && (BufLine[i]!='\n')) texte[c++]=BufLine[i++];
-              	 } else MessageBoxA(NULL,"Erreur ds le fichier à la ligne n° ?",InaName.c_str(),1);
+              	 } else MessageBoxA(NULL,"Erreur ds le fichier Ã  la ligne nÂ° ?",InaName.c_str(),1);
               	texte[c]='\0';
                 cSpecular = hexatoi(texte);
                 TRACEDBG("cSpecular : %d\n",cSpecular);
               }
 
-              // 7) Ajoute la frame à la banque de frame du jeu [PAR DEFAUT : en mémoire]
+              // 7) Ajoute la frame Ã  la banque de frame du jeu [PAR DEFAUT : en mÃ©moire]
 //*** SPECIAL EDITOR ***
-// -> Direct3D non gégré
+// -> Direct3D non gÃ©grÃ©
 			  is3DFrame = false;
 //**********************
               SpriteFrame *New_Frame = SFL->AddFrame(&DS_VA->pDD,NULL,filePathBmp.c_str(),filePathSpi.c_str(),numIDFrame, true, is3DFrame);
@@ -217,14 +217,14 @@ void SpriteTileGameLib::LoadFileSpriteIna(const char* InaNameTresShort)
 
            //===--  #SimpleAnims --===
            case 1 :
-           {  // variables utilisées
+           {  // variables utilisÃ©es
               int c=0, i=1;	   		// compteurs
               char texte[128];   	// buffer
               AnimSprite* AS;       // Nouveal AnimSprite
 
               AS = new AnimSprite();	// Alloue une instance d'AnimSprite
 
-              // 1) Récupère le nom de l'animation
+              // 1) RÃ©cupÃ¨re le nom de l'animation
               if (BufLine[0]=='[')
               {  while (BufLine[i]!=']') texte[c++]=BufLine[i++]; }
               else MessageBoxA(NULL,"Erreur ds le fichier : ",InaName.c_str(),1);
@@ -233,36 +233,36 @@ void SpriteTileGameLib::LoadFileSpriteIna(const char* InaNameTresShort)
               AnsiString AnimName = texte;
               TRACEDBG("Nom de l'anim : %s\n", texte);
 
-              // 2) Vérifie si ce nom existe bien dans le fichier des IDBmpFrame
+              // 2) VÃ©rifie si ce nom existe bien dans le fichier des IDBmpFrame
               if (!IDAnimation->IsCle(AnimName))
               {	 AnsiString error = "Nom de l'anim inexistant : " + AnimName;
                  MessageBoxA(NULL,error.c_str(),InaName.c_str(),1);
               }
-              // 3) Récupère le n°ID associé à cette frame
+              // 3) RÃ©cupÃ¨re le nÂ°ID associÃ© Ã  cette frame
               int numIDAnim = IDAnimation->NumID(AnimName);
-              TRACEDBG("N° de l'anim : %d\n",numIDAnim);
+              TRACEDBG("NÂ° de l'anim : %d\n",numIDAnim);
 
-              // 4) Récupère le nombre d'image par orientation
+              // 4) RÃ©cupÃ¨re le nombre d'image par orientation
               if (!GetLabel("NbSprites", texte, f))
               {  AnsiString error = "Champs 'NbSprites' inexistant !";
                  MessageBoxA(NULL,error.c_str(),InaName.c_str(),1);
               }
               TRACEDBG("NbSprites : %s\n",texte);
-              AS->NbSprites = atoi(texte); 			// l'affecte à l'AnimSprite;
+              AS->NbSprites = atoi(texte); 			// l'affecte Ã  l'AnimSprite;
 
-              // 5) Récupère le type de l'animation
+              // 5) RÃ©cupÃ¨re le type de l'animation
 	          if (!GetLabel("Type", texte, f))
               {  AnsiString error = "Champs 'Type' inexistant !";
                  MessageBoxA(NULL,error.c_str(),InaName.c_str(),1);
               }
               TRACEDBG("Type : %s\n",texte);
-              AS->Type = atoi(texte);				// l'affecte à l'AnimSprite;
+              AS->Type = atoi(texte);				// l'affecte Ã  l'AnimSprite;
 
-              // 6) suivant le type d'animation, choppe le n° d'image de départ ou la suite des n° d'images
+              // 6) suivant le type d'animation, choppe le nÂ° d'image de dÃ©part ou la suite des nÂ° d'images
               switch (AS->Type)
               {
-                  case 3 :  // 1 seule orientation de caméra (et non 8)
-                  { // Récupère le label derrière "Index = "
+                  case 3 :  // 1 seule orientation de camÃ©ra (et non 8)
+                  { // RÃ©cupÃ¨re le label derriÃ¨re "Index = "
                   	if (!GetLabel("Index", BufLine, f))
               		{  AnsiString error = "Champs 'Index' inexistant !";
                  	   MessageBoxA(NULL,error.c_str(),InaName.c_str(),1);
@@ -276,13 +276,13 @@ void SpriteTileGameLib::LoadFileSpriteIna(const char* InaNameTresShort)
                     } else MessageBoxA(NULL,"Syntaxe de frame incorrecte",InaName.c_str(),1);
                     AnsiString Frame = texte;
               		if (!IDBmpFrame->IsCle(Frame)) 	MessageBoxA(NULL,"Nom de frame inexistant ?",InaName.c_str(),1);
-					int numIDFrame = IDBmpFrame->NumID(Frame); // Récupère le n°ID associé à cette frame
+					int numIDFrame = IDBmpFrame->NumID(Frame); // RÃ©cupÃ¨re le nÂ°ID associÃ© Ã  cette frame
                     TRACEDBG("NumIDFrame : %d\n", numIDFrame);
 
                     // Saute les virgules, espaces et tabs
                     while ((BufLine[i]==',') || (BufLine[i]==' ') || (BufLine[i]=='\t')) i++;
 
-                    // A partir de l'ID de la frame, récupère l'offset de départ de l'anim
+                    // A partir de l'ID de la frame, rÃ©cupÃ¨re l'offset de dÃ©part de l'anim
                     c=0;
                     while ((BufLine[i]!=',') && (BufLine[i]!=' ') && (BufLine[i]!='\n') && (BufLine[i]!='\t'))
                     { texte[c++]=BufLine[i++];
@@ -296,7 +296,7 @@ void SpriteTileGameLib::LoadFileSpriteIna(const char* InaNameTresShort)
                     }
                     offset += frame->iStartSpriteIndex;
                     TRACEDBG("Offset : %d\n", offset);
-                    AS->FirstSprite = offset;  // n°image de départ;
+                    AS->FirstSprite = offset;  // nÂ°image de dÃ©part;
                   } break;
               }
 
@@ -309,7 +309,7 @@ void SpriteTileGameLib::LoadFileSpriteIna(const char* InaNameTresShort)
               bool sprite3D = false;
               if (strcmp(texte,"YES")==0) sprite3D = true;
 
-              // 8) Si c'est un sprite 3D, on récupère les composantes alpha et specular
+              // 8) Si c'est un sprite 3D, on rÃ©cupÃ¨re les composantes alpha et specular
               if (sprite3D)
               { unsigned int cColor    = 0xEEFFFFFF;		// Composantes RGBA du sprite
               	unsigned int cSpecular = 0x00000001;
@@ -350,21 +350,21 @@ void SpriteTileGameLib::LoadFileSpriteIna(const char* InaNameTresShort)
 //--DEBUGY--    *pASL = ASL;
 }
 
-//=== Ajoute une banque de sprites appartenant à une frame ===================//
+//=== Ajoute une banque de sprites appartenant Ã  une frame ===================//
 void  SpriteTileGameLib::AddFrameSprites(char *SpiFileName, SpriteFrame *pFr, int startIndex, unsigned int cColor, unsigned int cSpecular)
 { 	FILE *f;
     FrInfo Spi;
 
-    // Vérifie l'état des noms du fichier et du pointeur
+    // VÃ©rifie l'Ã©tat des noms du fichier et du pointeur
     if ((SpiFileName==NULL) || (pFr==NULL))
             MessageError("SpritesLib::AddSprites","Noms de fichiers non valides",99);
 
-    // Ouvre le .SPI et lit l'en-tête
+    // Ouvre le .SPI et lit l'en-tÃªte
     AnsiString pathSpi = CheminApplication + SpiFileName;
-    if ((f = fopen(pathSpi.c_str(),"rb"))==NULL) MessageError("SpritesLib::AddSprites","N'arrive pas à ouvrir le fichier",99);
+    if ((f = fopen(pathSpi.c_str(),"rb"))==NULL) MessageError("SpritesLib::AddSprites","N'arrive pas Ã  ouvrir le fichier",99);
     fread(&Spi,sizeof(Spi),1,f);
 
-	// S'occupe de répartir les sprites ds leur librairie
+	// S'occupe de rÃ©partir les sprites ds leur librairie
     SprInfo SI;
     int index = startIndex;
     for (int compt=0; compt < Spi.NbSprites; compt++)
@@ -377,15 +377,15 @@ void  SpriteTileGameLib::AddFrameSprites(char *SpiFileName, SpriteFrame *pFr, in
 }
 //----------------------------------------------------------------------------//
 
-//=== Crée et ajoute un sprite au dictionnaire ===============================//
+//=== CrÃ©e et ajoute un sprite au dictionnaire ===============================//
 void SpriteTileGameLib::AddOneSprite(SprInfo InfSprite,int CF,int CO,unsigned int RGBcf,unsigned int RGBco,
 									  unsigned int cColor, unsigned int cSpecular, SpriteFrame *pFr, int index)
 {
 	SpriteTile *New_Node;
 
-    // Crée un nouveau Sprite 3D ou 2D
+    // CrÃ©e un nouveau Sprite 3D ou 2D
     if (pFr->isTextureDirect3D)
-    {   // Calcul des cordonnées de texture d'apès la position du sprite sur sa frame
+    {   // Calcul des cordonnÃ©es de texture d'apÃ¨s la position du sprite sur sa frame
         //  -> comprises entre [0..1]
         float posX1, posY1, posX2, posY2;
         posX1 = ((float) InfSprite.CoordX) / pFr->PixWidth;
@@ -405,13 +405,13 @@ void SpriteTileGameLib::AddOneSprite(SprInfo InfSprite,int CF,int CO,unsigned in
     New_Node->CoordY = InfSprite.CoordY;
     New_Node->Width  = InfSprite.Width;			// Dimension
     New_Node->Height = InfSprite.Height;
-    New_Node->GravX  = InfSprite.GravX;			// Centre de "gravité"
+    New_Node->GravX  = InfSprite.GravX;			// Centre de "gravitÃ©"
     New_Node->GravY  = InfSprite.GravY;
     New_Node->CoulFond = CF;					// Index ds la palette 256c de la couleur de fond et d'ombre
     New_Node->CoulOmbr = CO;
     New_Node->cfRGB = RGBcf;					// Composantes des couleurs de fond et d'ombre
     New_Node->coRGB = RGBco;
-    New_Node->NumFrame = pFr->NumFrame;			// N° et pointer sur sa frame
+    New_Node->NumFrame = pFr->NumFrame;			// NÂ° et pointer sur sa frame
     New_Node->pFrame = pFr;
     New_Node->NumSprite = index;
     New_Node->SrcRect.left = InfSprite.CoordX;	// Rectangle source
@@ -426,7 +426,7 @@ void SpriteTileGameLib::AddOneSprite(SprInfo InfSprite,int CF,int CO,unsigned in
 
 //=== Destructeur ============================================================//
 SpriteTileGameLib::~SpriteTileGameLib()
-{	// Désalloue tous les sprites de la librairie
+{	// DÃ©salloue tous les sprites de la librairie
 	for (TSpriteMap::iterator iter = SpriteMap.begin(); iter!=SpriteMap.end() ; iter++)
     {   SpriteTile*  sprite = (*iter).second;
 		delete sprite;
@@ -434,7 +434,7 @@ SpriteTileGameLib::~SpriteTileGameLib()
     // Puis vide le dictionnaire
     SpriteMap.clear();
 
-    // Désalloue toutes les anims de la librairie et vide le dico
+    // DÃ©salloue toutes les anims de la librairie et vide le dico
 	for (TAnimsMap::iterator iter = AnimsMap.begin(); iter!=AnimsMap.end() ; iter++)
     {   AnimSprite*  anim = (*iter).second;
 		delete anim;
@@ -448,7 +448,7 @@ SpriteTileGameLib::~SpriteTileGameLib()
 //=== Joue une anim en (x,y) =================================================//
 void SpriteTileGameLib::PlayAnim(int animID, int numSprite, int x, int y)
 {	AnimSprite* anim = AnimsMap[animID];
- 	if (anim==NULL) TRACEDBG("Animation n° %d non trouvée dans SpriteTileGameLib::PlayAnim\n", animID);
+ 	if (anim==NULL) TRACEDBG("Animation nÂ° %d non trouvÃ©e dans SpriteTileGameLib::PlayAnim\n", animID);
 	int spriteID = anim->FirstSprite + numSprite;
     TRACEDBG("SpriteID : %d\n", spriteID);
     SpriteTile* sprite = SpriteMap[spriteID];
@@ -472,7 +472,7 @@ AnimSprite*	SpriteTileGameLib::GetAnimSprite(int numID)
 
 
 
-//--- Convertit une chaîne de caractère exprimée en hexa "0xF0E123" en entier //
+//--- Convertit une chaÃ®ne de caractÃ¨re exprimÃ©e en hexa "0xF0E123" en entier //
 unsigned int hexatoi(char* str)
 {	int mul2 = 0;
 	unsigned int number = 0;
@@ -490,5 +490,5 @@ unsigned int hexatoi(char* str)
         number += num * pow(16, mul2);
         mul2++;
     }
-    return 0;		// on n'a pas rencontré le caractère 'x' ou 'X' exprimant que l'on a affaire a un nb en héxa
+    return 0;		// on n'a pas rencontrÃ© le caractÃ¨re 'x' ou 'X' exprimant que l'on a affaire a un nb en hÃ©xa
 }

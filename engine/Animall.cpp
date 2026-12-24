@@ -7,7 +7,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 //---------------------------------------------------------------------- include
-#include "ZeNain.h"			// define & disable nécessaires
+#include "ZeNain.h"			// define & disable nÃ©cessaires
 #ifdef CBUILDER
 #include <vcl\system.hpp>	// pour les pointers NULL
 #include <vcl\vcl.h>
@@ -18,10 +18,10 @@
 #endif
 #endif // CBUILDER
 #ifdef NEW_FILE_MANAGER
-#include "FileVirtual.h"	// Fichiers virtuels (dans un .pak, en mémoire ou tout simplement sur le disk)
+#include "FileVirtual.h"	// Fichiers virtuels (dans un .pak, en mÃ©moire ou tout simplement sur le disk)
 #endif // NEW_FILE_MANAGER
 #include "PersoLib.h"
-#include "ImDecors2.h"		// Librairie de gestion des décors
+#include "ImDecors2.h"		// Librairie de gestion des dÃ©cors
 #include "consts.h"			// Constantes globales au projet
 #include "Animall.h"		// Header du fichier
 #ifdef VISUALC
@@ -29,7 +29,7 @@
 #endif
 
 
-// retourne la valeur affectée à l'état
+// retourne la valeur affectÃ©e Ã  l'Ã©tat
 int ValEtat(const char* phrase)
 {
     if (strcmp(phrase,"MARCHE1")==0) return MARCHE1;
@@ -63,14 +63,14 @@ int ValEtat(const char* phrase)
 	if (strcmp(phrase,"RESSUSCITE1")==0)  return RESSUSCITE1;
     if (strcmp(phrase,"NOSTATE")==0) return NOSTATE; 
 
-    // si arrive jusque là : erreur
+    // si arrive jusque lÃ  : erreur
     MessageBoxA(NULL,phrase,"Animall.cpp : ValEtat",1);
     return -1;
 }
 //----------------------------------------------------------------------------//
 
 
-//=== Convertit le n° de l'Etat en chaîne de caractère =======================//
+//=== Convertit le nÂ° de l'Etat en chaÃ®ne de caractÃ¨re =======================//
 void EtatToString(int etat, char* texte)
 {    switch(etat)
      { case MARCHE1      : strcpy(texte, "MARCHE1"); break;
@@ -117,7 +117,7 @@ AnimSprite::AnimSprite(void)
     Numero = -1;
     Type   =  0;
     NbSprites = 0;
-	fAnimSpeed = 1;		// Vitesse par défaut
+	fAnimSpeed = 1;		// Vitesse par dÃ©faut
     FirstSprite = -1;
     for (int i=0 ; i<8 ; i++) SprRepertoire[i] = NULL;
 };
@@ -160,14 +160,14 @@ void LoadFileIna(const char* InaNameTresShort,AnimSprite*** pASL, AnimTransition
 
     
     int ComptLine = 1;  	// Compte le nombre de ligne
-    int MaxLine = 512;		// Nb maximal de caractères / ligne
+    int MaxLine = 512;		// Nb maximal de caractÃ¨res / ligne
     char BufLine[512];		// Buffer de lecture d'une ligne du fichier
     int Etape = 0;			// Etape du fichier
 
     int NbAnim;				// Nombre d'animations ou de transitions ou de ...
-    int NumAnim;			// Curseur pour se repérer dans la Liste
+    int NumAnim;			// Curseur pour se repÃ©rer dans la Liste
 
-    // Pointers à renvoyés à la fin de la fonction à l'appelante
+    // Pointers Ã  renvoyÃ©s Ã  la fin de la fonction Ã  l'appelante
     AnimSprite **ASL;
     AnimTransition **ATL;
 
@@ -181,40 +181,40 @@ void LoadFileIna(const char* InaNameTresShort,AnimSprite*** pASL, AnimTransition
    		if (BufLine[0]=='\n') goto _FinDeLigne; 				  		// Ligne vide
         if ((BufLine[0]=='/') && (BufLine[1]=='/')) goto _FinDeLigne;	// Commentaires
 
-        // Changement d'étape
+        // Changement d'Ã©tape
         if ((Etape!=1) || (Etape!=2) || (Etape!=3))
          if (BufLine[0]=='#')
           {
             char Entete[128];
             int i=1, curseur;
-			// Lit les caractères et les ranges ds Entete jusqu'à tabulation
+			// Lit les caractÃ¨res et les ranges ds Entete jusqu'Ã  tabulation
             while (BufLine[i]!='\t') { Entete[i-1]=BufLine[i]; i++; };
             Entete[i-1]='\0';
 
-            // Passe à l'étape souhaitée
+            // Passe Ã  l'Ã©tape souhaitÃ©e
             if (strcmp(Entete,"anim")==0) Etape = 1;
             else if (strcmp(Entete,"transition")==0) Etape = 2;
             else if (strcmp(Entete,"frame")==0) Etape = 3;
             else if (strcmp(Entete,"frameSuperposee")==0) Etape = 4;
 
-            // Puis récupère le nombre d'anim, de transition ou de ...
+            // Puis rÃ©cupÃ¨re le nombre d'anim, de transition ou de ...
             curseur = ++i; i=0;
             while (BufLine[curseur]!='\n') { Entete[i] = BufLine[curseur]; i++; curseur++; };
             Entete[i]='\0';
-            NbAnim = atoi(Entete);     // conversion chaîne de caractères -> integer
+            NbAnim = atoi(Entete);     // conversion chaÃ®ne de caractÃ¨res -> integer
             NumAnim = 0;
 
-            // Alloue de la mémoire suivant Etape & NbAnim
-            // Alloue la mémoire nécessaire vers le tableau
+            // Alloue de la mÃ©moire suivant Etape & NbAnim
+            // Alloue la mÃ©moire nÃ©cessaire vers le tableau
             switch (Etape)  {
             	case  1 :      //  #anim
                     if ((ASL = (AnimSprite**) malloc(sizeof(AnimSprite*) * NbAnim)) == NULL)
-         	           MessageBoxA(NULL,"Problème de mémoire","LoadFileIna",1);
+         	           MessageBoxA(NULL,"ProblÃ¨me de mÃ©moire","LoadFileIna",1);
                     *pNbAnim = NbAnim;
                     break;
                 case  2 :     //  #transition
                   if ((ATL = (AnimTransition**) malloc(sizeof(AnimTransition*) * NbAnim)) == NULL)
-         	          MessageBoxA(NULL,"Problème de mémoire","LoadFileIna",1);
+         	          MessageBoxA(NULL,"ProblÃ¨me de mÃ©moire","LoadFileIna",1);
                   *pNbTrans = NbAnim;
                    break;
                 case  3 :     //  #frame
@@ -227,20 +227,20 @@ void LoadFileIna(const char* InaNameTresShort,AnimSprite*** pASL, AnimTransition
                    break;
             };
 
-        	// passe à la ligne suivante
+        	// passe Ã  la ligne suivante
             goto _FinDeLigne;
           };
 
-		// Si l'on arrive jusque là, c'est que l'on est arrivé à une ligne importante de l'étape
+		// Si l'on arrive jusque lÃ , c'est que l'on est arrivÃ© Ã  une ligne importante de l'Ã©tape
         switch (Etape)
         {
         	case 1 :  //  #anim
-             {  // variables utilisées
+             {  // variables utilisÃ©es
                 int c=0, i=2;	  // compteurs
              	char texte[128];  // buffer
                 AnimSprite* AS;
 
-                // crée le pointer vers l'objet et l'affecte à la liste
+                // crÃ©e le pointer vers l'objet et l'affecte Ã  la liste
                 AS = new AnimSprite();
                 ASL[NumAnim] = AS;
 
@@ -249,13 +249,13 @@ void LoadFileIna(const char* InaNameTresShort,AnimSprite*** pASL, AnimTransition
                   while (BufLine[i]!='\t') texte[c++]=BufLine[i++];
                 else {	
 					#ifdef CBUILDER
-					MessageBoxA(NULL,"Erreur ds le fichier à la ligne n°",InaNameCommon,1);
+					MessageBoxA(NULL,"Erreur ds le fichier Ã  la ligne nÂ°",InaNameCommon,1);
 					#else
-					MessageBoxA(NULL,"Erreur ds le fichier à la ligne n°"+ComptLine, LPCSTR(InaNameCommon),1);
+					MessageBoxA(NULL,"Erreur ds le fichier Ã  la ligne nÂ°"+ComptLine, LPCSTR(InaNameCommon),1);
 					#endif
 				}
                 texte[c]='\0';
-                // l'affecte à AS et traîte qq infos
+                // l'affecte Ã  AS et traÃ®te qq infos
                 strcpy(AS->Nom,texte);
                 AS->Numero = ValEtat(texte);
 
@@ -265,13 +265,13 @@ void LoadFileIna(const char* InaNameTresShort,AnimSprite*** pASL, AnimTransition
                   { i+=2; while (BufLine[i]!='\t') texte[c++]=BufLine[i++]; }
                 else { 
 					#ifdef CBUILDER
-					MessageBoxA(NULL,"Erreur ds le fichier à la ligne n° ?",InaNameCommon,1);
+					MessageBoxA(NULL,"Erreur ds le fichier Ã  la ligne nÂ° ?",InaNameCommon,1);
 					#else
-					MessageBoxA(NULL,"Erreur ds le fichier à la ligne n° ?",LPCSTR(InaNameCommon),1);
+					MessageBoxA(NULL,"Erreur ds le fichier Ã  la ligne nÂ° ?",LPCSTR(InaNameCommon),1);
 					#endif
 				}
                 texte[c]='\0';
-                AS->Type = atoi(texte); // l'affecte à AS;
+                AS->Type = atoi(texte); // l'affecte Ã  AS;
 
                 // choppe le nombre d'image par orientation
                 i++; c=0;
@@ -279,15 +279,15 @@ void LoadFileIna(const char* InaNameTresShort,AnimSprite*** pASL, AnimTransition
                   { i+=2; while (BufLine[i]!='\t') texte[c++]=BufLine[i++]; }
                 else {
 					#ifdef CBUILDER
-					MessageBoxA(NULL,"Erreur ds le fichier à la ligne n° ?",InaNameCommon,1);
+					MessageBoxA(NULL,"Erreur ds le fichier Ã  la ligne nÂ° ?",InaNameCommon,1);
 					#else
-					MessageBoxA(NULL,"Erreur ds le fichier à la ligne n° ?",LPCSTR(InaNameCommon),1);
+					MessageBoxA(NULL,"Erreur ds le fichier Ã  la ligne nÂ° ?",LPCSTR(InaNameCommon),1);
 					#endif
 				}
                 texte[c]='\0';
-                AS->NbSprites = atoi(texte); // l'affecte à AS;
+                AS->NbSprites = atoi(texte); // l'affecte Ã  AS;
 
-                // suivant le type d'animation, choppe le n° d'image de départ ou la suite des n° d'images
+                // suivant le type d'animation, choppe le nÂ° d'image de dÃ©part ou la suite des nÂ° d'images
                 switch (AS->Type) {
                 	case 1 :  // type 1
                     {	i++; c=0;
@@ -295,31 +295,31 @@ void LoadFileIna(const char* InaNameTresShort,AnimSprite*** pASL, AnimTransition
                          { i+=2; while (BufLine[i]!='\n') texte[c++]=BufLine[i++]; }
                         else {
 							#ifdef CBUILDER
-							MessageBoxA(NULL,"Erreur ds le fichier à la ligne n° ?",InaNameCommon,1);
+							MessageBoxA(NULL,"Erreur ds le fichier Ã  la ligne nÂ° ?",InaNameCommon,1);
 							#else
-							MessageBoxA(NULL,"Erreur ds le fichier à la ligne n° ?",LPCSTR(InaNameCommon),1);
+							MessageBoxA(NULL,"Erreur ds le fichier Ã  la ligne nÂ° ?",LPCSTR(InaNameCommon),1);
 							#endif
 						}
                         texte[c]='\0';
-                        AS->FirstSprite = atoi(texte);  // n°image de départ;
+                        AS->FirstSprite = atoi(texte);  // nÂ°image de dÃ©part;
                     }; break;
                     case 2 :  // type 2
-                    {   // Crée le tableau dynamique ou se trouveront les n° lus
+                    {   // CrÃ©e le tableau dynamique ou se trouveront les nÂ° lus
                         for (int j=0; j<8; j++)
                            AS->SprRepertoire[j] =(int*) malloc(sizeof(int)*AS->NbSprites);
 
-                        // puis lit les données
+                        // puis lit les donnÃ©es
                         i+=1;
                         if (!((BufLine[i]=='I') && (BufLine[i+1]==':'))) 
 						{	
 							#ifdef CBUILDER
-							MessageBoxA(NULL,"Erreur ds le fichier à la ligne n° ?",InaNameCommon,1);
+							MessageBoxA(NULL,"Erreur ds le fichier Ã  la ligne nÂ° ?",InaNameCommon,1);
 							#else
-							MessageBoxA(NULL,"Erreur ds le fichier à la ligne n° ?",LPCSTR(InaNameCommon),1);
+							MessageBoxA(NULL,"Erreur ds le fichier Ã  la ligne nÂ° ?",LPCSTR(InaNameCommon),1);
 							#endif
 						}
-                        i+=2; // pointe sur le prochaine chiffre à lire
-                        for (int j2=0; j2<8; j2++) // choppe les n°images pour chaque orientation
+                        i+=2; // pointe sur le prochaine chiffre Ã  lire
+                        for (int j2=0; j2<8; j2++) // choppe les nÂ°images pour chaque orientation
                          	{
                                for (int n=0; n<AS->NbSprites ; n++)
                                  { c=0;
@@ -331,40 +331,40 @@ void LoadFileIna(const char* InaNameTresShort,AnimSprite*** pASL, AnimTransition
                                  };
                             }
                     } break;
-					 // Type 3 : même chose ke le type 1 sauf qu'ici il n'y a qu'1 orientation de caméra
+					 // Type 3 : mÃªme chose ke le type 1 sauf qu'ici il n'y a qu'1 orientation de camÃ©ra
 					case 3 : 
                     {	i++; c=0;
                     	if ((BufLine[i]=='I') && (BufLine[i+1]==':'))
                         { i+=2; while ((BufLine[i]!='\n') && (BufLine[i]!='\t')) texte[c++]=BufLine[i++]; }
                         else {
 							#ifdef CBUILDER
-							MessageBoxA(NULL,"Erreur ds le fichier à la ligne n° ?",InaNameCommon,1);
+							MessageBoxA(NULL,"Erreur ds le fichier Ã  la ligne nÂ° ?",InaNameCommon,1);
 							#else
-							MessageBoxA(NULL,"Erreur ds le fichier à la ligne n° ?",LPCSTR(InaNameCommon),1);
+							MessageBoxA(NULL,"Erreur ds le fichier Ã  la ligne nÂ° ?",LPCSTR(InaNameCommon),1);
 							#endif
 						}
                         texte[c]='\0';
-                        AS->FirstSprite = atoi(texte);  // n°image de départ;
+                        AS->FirstSprite = atoi(texte);  // nÂ°image de dÃ©part;
                     } break;
 
-					// Type 4 : même chose ke pour le type 4 mais avec
+					// Type 4 : mÃªme chose ke pour le type 4 mais avec
 					case 4 :  
-                    {  	// Crée le tableau dynamique ou se trouveront les n° lus
-						// mais pour une seule position de caméra et non 8
+                    {  	// CrÃ©e le tableau dynamique ou se trouveront les nÂ° lus
+						// mais pour une seule position de camÃ©ra et non 8
                         AS->SprRepertoire[0] =(int*) malloc(sizeof(int)*AS->NbSprites);
 
-                        // puis lit les données
+                        // puis lit les donnÃ©es
                         i+=1;
 						if (!((BufLine[i]=='I') && (BufLine[i+1]==':'))) 
 						{	
 							#ifdef CBUILDER
-							MessageBoxA(NULL,"Erreur ds le fichier à la ligne n° ?",InaNameCommon,1);
+							MessageBoxA(NULL,"Erreur ds le fichier Ã  la ligne nÂ° ?",InaNameCommon,1);
 							#else
-							MessageBoxA(NULL,"Erreur ds le fichier à la ligne n° ?",LPCSTR(InaNameCommon),1);
+							MessageBoxA(NULL,"Erreur ds le fichier Ã  la ligne nÂ° ?",LPCSTR(InaNameCommon),1);
 							#endif
 						}
-                        i+=2; // pointe sur le prochaine chiffre à lire
-                        // choppe les n°images pour 1 seule orientation
+                        i+=2; // pointe sur le prochaine chiffre Ã  lire
+                        // choppe les nÂ°images pour 1 seule orientation
                         for (int n=0; n<AS->NbSprites ; n++)
                         { c=0;
                           while ((BufLine[i]!=',') && (BufLine[i]!=';') && ((BufLine[i]!='\n') && (BufLine[i]!='\t')))
@@ -381,7 +381,7 @@ void LoadFileIna(const char* InaNameTresShort,AnimSprite*** pASL, AnimTransition
 				{	i++; c=0;
 					if ((BufLine[i]=='S') && (BufLine[i+1]==':'))
 						{ i+=2; while (BufLine[i]!='\n') texte[c++]=BufLine[i++]; }
-					else MessageBoxA(NULL,"Erreur ds le fichier à la ligne n° ?", InaNameCommon, 1);
+					else MessageBoxA(NULL,"Erreur ds le fichier Ã  la ligne nÂ° ?", InaNameCommon, 1);
 					texte[c]='\0';
 					AS->fAnimSpeed = (float) atof(texte);
 				}
@@ -390,81 +390,81 @@ void LoadFileIna(const char* InaNameTresShort,AnimSprite*** pASL, AnimTransition
              }; break;
 
        		case 2 : //  #transition
-            {   // variables utilisées
+            {   // variables utilisÃ©es
                 int c=0, i=2;	 	  // compteurs
              	char texte[128];      // buffer
                 AnimTransition* AT;
 
-                // réserve la mémoirez nécessaire
+                // rÃ©serve la mÃ©moirez nÃ©cessaire
                 AT = new AnimTransition();
                 ATL[NumAnim] = AT;
 
-                // choppe le nom de l'état en cours
+                // choppe le nom de l'Ã©tat en cours
                 if ((BufLine[0]=='P') && (BufLine[1]==':'))
                   while (BufLine[i]!='\t') texte[c++]=BufLine[i++];
 				else { 
 					#ifdef CBUILDER
-					MessageBoxA(NULL,"Erreur ds le fichier à la ligne n°"+ComptLine,InaNameCommon,1);
+					MessageBoxA(NULL,"Erreur ds le fichier Ã  la ligne nÂ°"+ComptLine,InaNameCommon,1);
 					#else
-					MessageBoxA(NULL,"Erreur ds le fichier à la ligne n°"+ComptLine,LPCSTR(InaNameCommon),1);
+					MessageBoxA(NULL,"Erreur ds le fichier Ã  la ligne nÂ°"+ComptLine,LPCSTR(InaNameCommon),1);
 					#endif
 				}
                 texte[c]='\0';
                 AT->NumActCour = ValEtat(texte);
 
-                // choppe le nom du futur état
+                // choppe le nom du futur Ã©tat
                 i++; c=0;
                 if ((BufLine[i]=='F') && (BufLine[i+1]==':'))
                   { i+=2; while (BufLine[i]!='\t') texte[c++]=BufLine[i++]; }
                 else {
 					#ifdef CBUILDER
-					MessageBoxA(NULL,"Erreur ds le fichier à la ligne n° ?",InaNameCommon,1);
+					MessageBoxA(NULL,"Erreur ds le fichier Ã  la ligne nÂ° ?",InaNameCommon,1);
 					#else
-					MessageBoxA(NULL,"Erreur ds le fichier à la ligne n° ?",LPCSTR(InaNameCommon),1);
+					MessageBoxA(NULL,"Erreur ds le fichier Ã  la ligne nÂ° ?",LPCSTR(InaNameCommon),1);
 					#endif
 				}
                 texte[c]='\0';
                 AT->NumActFut = ValEtat(texte);
 
-                // choppe le n°image A
+                // choppe le nÂ°image A
                 i++; c=0;
                 if ((BufLine[i]=='A') && (BufLine[i+1]==':'))
                   { i+=2; while (BufLine[i]!='\t') texte[c++]=BufLine[i++]; }
                 else  {
 					#ifdef CBUILDER
-					MessageBoxA(NULL,"Erreur ds le fichier à la ligne n° ?",InaNameCommon,1);
+					MessageBoxA(NULL,"Erreur ds le fichier Ã  la ligne nÂ° ?",InaNameCommon,1);
 					#else
-					MessageBoxA(NULL,"Erreur ds le fichier à la ligne n° ?",LPCSTR(InaNameCommon),1);
+					MessageBoxA(NULL,"Erreur ds le fichier Ã  la ligne nÂ° ?",LPCSTR(InaNameCommon),1);
 					#endif
 				}
                 texte[c]='\0';
                 if (strcmp("n",texte)==0) AT->ImageA = -1;
                 else AT->ImageA = atoi(texte);
 
-                // choppe le n°image B
+                // choppe le nÂ°image B
                 i++; c=0;
                 if ((BufLine[i]=='B') && (BufLine[i+1]==':'))
                   { i+=2; while (BufLine[i]!='\t') texte[c++]=BufLine[i++]; }
                 else  {
 					#ifdef CBUILDER 
-					MessageBoxA(NULL,"Erreur ds le fichier à la ligne n° ?",InaNameCommon,1);
+					MessageBoxA(NULL,"Erreur ds le fichier Ã  la ligne nÂ° ?",InaNameCommon,1);
 					#else
-					MessageBoxA(NULL,"Erreur ds le fichier à la ligne n° ?",LPCSTR(InaNameCommon),1);
+					MessageBoxA(NULL,"Erreur ds le fichier Ã  la ligne nÂ° ?",LPCSTR(InaNameCommon),1);
 					#endif
 				}
                 texte[c]='\0';
                 if (strcmp("n",texte)==0) AT->ImageB = -1;
                 else AT->ImageB = atoi(texte);
 
-                // choppe le nom de l'état intermédiaire
+                // choppe le nom de l'Ã©tat intermÃ©diaire
                 i++; c=0;
                 if ((BufLine[i]=='I') && (BufLine[i+1]==':'))
                   { i+=2; while (BufLine[i]!='\n') texte[c++]=BufLine[i++]; }
                 else  {
 					#ifdef CBUILDER 
-					MessageBoxA(NULL,"Erreur ds le fichier à la ligne n° ?",InaNameCommon,1);
+					MessageBoxA(NULL,"Erreur ds le fichier Ã  la ligne nÂ° ?",InaNameCommon,1);
 					#else
-					MessageBoxA(NULL,"Erreur ds le fichier à la ligne n° ?",LPCSTR(InaNameCommon),1);
+					MessageBoxA(NULL,"Erreur ds le fichier Ã  la ligne nÂ° ?",LPCSTR(InaNameCommon),1);
 					#endif
 				}
                 texte[c]='\0';
@@ -474,7 +474,7 @@ void LoadFileIna(const char* InaNameTresShort,AnimSprite*** pASL, AnimTransition
             }; break;
 
             case 3 :  //  #frame
-             {  // variables utilisées
+             {  // variables utilisÃ©es
                 int c=0, i=2;	  // compteurs
              	char texte[128];  // buffer
 
@@ -483,13 +483,13 @@ void LoadFileIna(const char* InaNameTresShort,AnimSprite*** pASL, AnimTransition
                   while (BufLine[i]!='\n') texte[c++]=BufLine[i++];
                 else  {
 					#ifdef CBUILDER 
-					MessageBoxA(NULL,"Erreur ds le fichier à la ligne n° ?",InaNameCommon,1);
+					MessageBoxA(NULL,"Erreur ds le fichier Ã  la ligne nÂ° ?",InaNameCommon,1);
 					#else
-					MessageBoxA(NULL,"Erreur ds le fichier à la ligne n° ?",LPCSTR(InaNameCommon),1);
+					MessageBoxA(NULL,"Erreur ds le fichier Ã  la ligne nÂ° ?",LPCSTR(InaNameCommon),1);
 					#endif
 				}
                 texte[c]='\0';
-                // l'affecte à AS et traîte qq infos
+                // l'affecte Ã  AS et traÃ®te qq infos
                 AnsiString BmpSpiName = texte;
                 AnsiString filePathBmp =  InaNameTresShort;
                 filePathBmp = cPathPersos + filePathBmp + "\\" + texte + ".bmp";
@@ -498,17 +498,17 @@ void LoadFileIna(const char* InaNameTresShort,AnimSprite*** pASL, AnimTransition
 				char temp[256];
 				strcpy(temp, LPCSTR(BmpSpiName));
 
-                // 2) Vérifie si ce nom existe bien dans le fichier des IDBmpFrame
+                // 2) VÃ©rifie si ce nom existe bien dans le fichier des IDBmpFrame
                 if (!IDBmpFrame->IsCle(BmpSpiName))
                 {	
 					#ifdef CBUILDER
-					MessageBoxA(NULL,"Nom de frame *.bmp inexistant à la ligne n° ?",InaNameCommon,1);
+					MessageBoxA(NULL,"Nom de frame *.bmp inexistant Ã  la ligne nÂ° ?",InaNameCommon,1);
 					#else
-					MessageBoxA(NULL,"Nom de frame *.bmp inexistant à la ligne n° ?",LPCSTR(InaNameCommon),1);
+					MessageBoxA(NULL,"Nom de frame *.bmp inexistant Ã  la ligne nÂ° ?",LPCSTR(InaNameCommon),1);
 					#endif
 				}
                 
-				// 3) Récupère le n°ID associé à cette frame
+				// 3) RÃ©cupÃ¨re le nÂ°ID associÃ© Ã  cette frame
                 int numIDFrame = IDBmpFrame->NumID(BmpSpiName);
 
                 #ifdef CBUILDER
@@ -517,7 +517,7 @@ void LoadFileIna(const char* InaNameTresShort,AnimSprite*** pASL, AnimTransition
 				SFL->AddFrame(DS,*STLPerso, LPCSTR(filePathBmp), LPCSTR(filePathSpi), numIDFrame);
 				#endif
 
-                // Ajoute le nom contenu dans "texte" à la lib
+                // Ajoute le nom contenu dans "texte" Ã  la lib
                 (*STLPerso)->fileInaBmpName[NumAnim] = new char [strlen(texte)+1];
                 strcpy(texte,(*STLPerso)->fileInaBmpName[NumAnim]);
 
@@ -525,163 +525,163 @@ void LoadFileIna(const char* InaNameTresShort,AnimSprite*** pASL, AnimTransition
              }; break;
 
              case 4 :  //  #frameSuperposee
-             {  // variables utilisées
+             {  // variables utilisÃ©es
                 int c=0, i=2;	  // compteurs
              	char texte[128];  // buffer
 
-                // 1.a) choppe le nom du bitmap et du spi qui sont identiques de la frame superposée
+                // 1.a) choppe le nom du bitmap et du spi qui sont identiques de la frame superposÃ©e
                 if ((BufLine[0]=='S') && (BufLine[1]==':'))
                   while (BufLine[i]!='\t') texte[c++]=BufLine[i++];
                 else {
 					#ifdef CBUILDER 
-					MessageBoxA(NULL,"Erreur ds frameSuperposée à la ligne n°", InaNameCommon, 1);
+					MessageBoxA(NULL,"Erreur ds frameSuperposÃ©e Ã  la ligne nÂ°", InaNameCommon, 1);
 					#else
-					MessageBoxA(NULL,"Erreur ds frameSuperposée à la ligne n°", LPCSTR(InaNameCommon), 1);
+					MessageBoxA(NULL,"Erreur ds frameSuperposÃ©e Ã  la ligne nÂ°", LPCSTR(InaNameCommon), 1);
 					#endif
 				}
                 texte[c]='\0';
-                // l'affecte à AS et traîte qq infos
+                // l'affecte Ã  AS et traÃ®te qq infos
                 AnsiString BmpSpiName = texte;
                 AnsiString filePathBmp =  InaNameTresShort;
                 filePathBmp = cPathPersos + filePathBmp + "\\" + texte + ".bmp";
                 AnsiString filePathSpi =  InaNameTresShort;
                 filePathSpi = cPathPersos + filePathSpi + "\\" + texte + ".spi";
 
-                // 1.b) Vérifie si ce nom existe bien dans le fichier des IDBmpFrame
+                // 1.b) VÃ©rifie si ce nom existe bien dans le fichier des IDBmpFrame
                 if (!IDBmpFrame->IsCle(BmpSpiName))
 				{
 					#ifdef CBUILDER	
-					MessageBoxA(NULL,"Nom de frame inexistant à la ligne n° ?",InaNameCommon,1);
+					MessageBoxA(NULL,"Nom de frame inexistant Ã  la ligne nÂ° ?",InaNameCommon,1);
 					#else
-					MessageBoxA(NULL,"Nom de frame inexistant à la ligne n° ?",LPCSTR(InaNameCommon),1);
+					MessageBoxA(NULL,"Nom de frame inexistant Ã  la ligne nÂ° ?",LPCSTR(InaNameCommon),1);
 					#endif
 				}
-                // 1.c) Récupère le n°ID associé à cette frame
+                // 1.c) RÃ©cupÃ¨re le nÂ°ID associÃ© Ã  cette frame
                 int numIDFrameSuperposee = IDBmpFrame->NumID(BmpSpiName);
 
-                // 2.a) Récupère le nom de la frame existante sur laquelle doit s'appliquer les sprites de cette frame
+                // 2.a) RÃ©cupÃ¨re le nom de la frame existante sur laquelle doit s'appliquer les sprites de cette frame
                 i++; c=0;
                 if ((BufLine[i]=='F') && (BufLine[i+1]==':'))
                   { i+=2; while (BufLine[i]!='\t') texte[c++]=BufLine[i++]; }
                 else {
 					#ifdef CBUILDER 
-					MessageBoxA(NULL,"Erreur ds frameSuperposée à la ligne n° ?",InaNameCommon, 1);
+					MessageBoxA(NULL,"Erreur ds frameSuperposÃ©e Ã  la ligne nÂ° ?",InaNameCommon, 1);
 					#else
-					MessageBoxA(NULL,"Erreur ds frameSuperposée à la ligne n° ?",LPCSTR(InaNameCommon), 1);
+					MessageBoxA(NULL,"Erreur ds frameSuperposÃ©e Ã  la ligne nÂ° ?",LPCSTR(InaNameCommon), 1);
 					#endif
 				}
                 texte[c]='\0';
                 AnsiString BmpFrameOriginal = texte;
 
-                // 2.b) Vérifie si ce nom existe bien dans le fichier des IDBmpFrame
+                // 2.b) VÃ©rifie si ce nom existe bien dans le fichier des IDBmpFrame
                 if (!IDBmpFrame->IsCle(BmpFrameOriginal))
 				{
 					#ifdef CBUILDER	
-					MessageBoxA(NULL,"Numéro ou nom de frame Existant inexistant à la ligne n° ?", InaNameCommon, 1);
+					MessageBoxA(NULL,"NumÃ©ro ou nom de frame Existant inexistant Ã  la ligne nÂ° ?", InaNameCommon, 1);
 					#else
-					MessageBoxA(NULL,"Numéro ou nom de frame Existant inexistant à la ligne n° ?", LPCSTR(InaNameCommon), 1);
+					MessageBoxA(NULL,"NumÃ©ro ou nom de frame Existant inexistant Ã  la ligne nÂ° ?", LPCSTR(InaNameCommon), 1);
 					#endif
 				}
 
-                // 2.c) Récupère le n°ID associé à cette frame
+                // 2.c) RÃ©cupÃ¨re le nÂ°ID associÃ© Ã  cette frame
                 int numIDFrameOriginal = IDBmpFrame->NumID(BmpFrameOriginal);
 
-                // 3.a) Récupère le nom du type d'objet correspondant à cette frame superposée
+                // 3.a) RÃ©cupÃ¨re le nom du type d'objet correspondant Ã  cette frame superposÃ©e
                 i++; c=0;
                 if ((BufLine[i]=='T') && (BufLine[i+1]==':'))
                   { i+=2; while (BufLine[i]!='\t') texte[c++]=BufLine[i++]; }
                 else {
 					#ifdef CBUILDER
-					MessageBoxA(NULL,"Erreur ds frameSuperposée à la ligne n° ?",InaNameCommon,1);
+					MessageBoxA(NULL,"Erreur ds frameSuperposÃ©e Ã  la ligne nÂ° ?",InaNameCommon,1);
 					#else
-					MessageBoxA(NULL,"Erreur ds frameSuperposée à la ligne n° ?",LPCSTR(InaNameCommon),1);
+					MessageBoxA(NULL,"Erreur ds frameSuperposÃ©e Ã  la ligne nÂ° ?",LPCSTR(InaNameCommon),1);
 					#endif
 				}
                 texte[c]='\0';
                 AnsiString typeObjSprite = texte;
 
-                // 3.b) Vérifie si ce nom existe bien dans le fichier des cIDTypeObjSpriteFilename
+                // 3.b) VÃ©rifie si ce nom existe bien dans le fichier des cIDTypeObjSpriteFilename
                 if (!IDTypeObjSprite->IsCle(typeObjSprite))
 				{
 					#ifdef CBUILDER	
-					MessageBoxA(NULL,"Numéro ou nom de type d'Objet inexistant à la ligne n° ?",InaNameCommon,1);
+					MessageBoxA(NULL,"NumÃ©ro ou nom de type d'Objet inexistant Ã  la ligne nÂ° ?",InaNameCommon,1);
 					#else
-					MessageBoxA(NULL,"Numéro ou nom de type d'Objet inexistant à la ligne n° ?",LPCSTR(InaNameCommon),1);
+					MessageBoxA(NULL,"NumÃ©ro ou nom de type d'Objet inexistant Ã  la ligne nÂ° ?",LPCSTR(InaNameCommon),1);
 					#endif
 				}
 
-                // 3.c) Récupère le n°ID associé à ce type d'objet
+                // 3.c) RÃ©cupÃ¨re le nÂ°ID associÃ© Ã  ce type d'objet
                 int numIDTypeObjSprite = IDTypeObjSprite->NumID(typeObjSprite);
 
-                // 4.a) Récupère le nom du membre humain surlequel doit se positionner cette frame
+                // 4.a) RÃ©cupÃ¨re le nom du membre humain surlequel doit se positionner cette frame
                 i++; c=0;
                 if ((BufLine[i]=='M') && (BufLine[i+1]==':'))
                   { i+=2; while (BufLine[i]!='\t') texte[c++]=BufLine[i++]; }
                 else {
 					#ifdef CBUILDER 
-					MessageBoxA(NULL,"Erreur ds frameSuperposée à la ligne n° ?",InaNameCommon,1);
+					MessageBoxA(NULL,"Erreur ds frameSuperposÃ©e Ã  la ligne nÂ° ?",InaNameCommon,1);
 					#else
-					MessageBoxA(NULL,"Erreur ds frameSuperposée à la ligne n° ?",LPCSTR(InaNameCommon),1);
+					MessageBoxA(NULL,"Erreur ds frameSuperposÃ©e Ã  la ligne nÂ° ?",LPCSTR(InaNameCommon),1);
 					#endif
 				}
 
                 texte[c]='\0';
                 AnsiString typeMembre = texte;
 
-                // 4.b) Vérifie si ce nom existe bien dans le fichier des cIDPersosMembresFilename
+                // 4.b) VÃ©rifie si ce nom existe bien dans le fichier des cIDPersosMembresFilename
                 if (!IDMembres->IsCle(typeMembre))
 				{
 					#ifdef CBUILDER
-					MessageBoxA(NULL,"Numéro ou nom de type d'Objet inexistant à la ligne n° ?",InaNameCommon,1);
+					MessageBoxA(NULL,"NumÃ©ro ou nom de type d'Objet inexistant Ã  la ligne nÂ° ?",InaNameCommon,1);
 					#else
-					MessageBoxA(NULL,"Numéro ou nom de type d'Objet inexistant à la ligne n° ?", LPCSTR(InaNameCommon),1);
+					MessageBoxA(NULL,"NumÃ©ro ou nom de type d'Objet inexistant Ã  la ligne nÂ° ?", LPCSTR(InaNameCommon),1);
 					#endif
 				}
 
 
-                // 4.c) Récupère le n°ID associé à ce membre
+                // 4.c) RÃ©cupÃ¨re le nÂ°ID associÃ© Ã  ce membre
                 int numIDMembres = IDMembres->NumID(typeMembre);
 
-                // 5.a) Récupère l'indication suivante :
-                //        - MEM si le bmp doit toujours être chargé en mémoire
-                //        - DD  si le bmp peut être laissé sur Disque Dur qd on ne s'en sert pas 
+                // 5.a) RÃ©cupÃ¨re l'indication suivante :
+                //        - MEM si le bmp doit toujours Ãªtre chargÃ© en mÃ©moire
+                //        - DD  si le bmp peut Ãªtre laissÃ© sur Disque Dur qd on ne s'en sert pas 
                 i++; c=0;
                 if ((BufLine[i]=='E') && (BufLine[i+1]==':'))
                   { i+=2; while (BufLine[i]!='\n') texte[c++]=BufLine[i++]; }
                 else {
 					#ifdef CBUILDER
-					MessageBoxA(NULL,"Erreur ds frameSuperposée à la ligne n° ?",InaNameCommon,1);
+					MessageBoxA(NULL,"Erreur ds frameSuperposÃ©e Ã  la ligne nÂ° ?",InaNameCommon,1);
 					#else
-					MessageBoxA(NULL,"Erreur ds frameSuperposée à la ligne n° ?", LPCSTR(InaNameCommon),1);
+					MessageBoxA(NULL,"Erreur ds frameSuperposÃ©e Ã  la ligne nÂ° ?", LPCSTR(InaNameCommon),1);
 					#endif
 				}
                 texte[c]='\0';
                 AnsiString typeLoadMemory = texte;
 
-                // 5.b) Transforme cette indication en booléen
+                // 5.b) Transforme cette indication en boolÃ©en
                 bool loadBmpInMem;
                 if (typeLoadMemory == "DD") loadBmpInMem = false;
                 else if (typeLoadMemory == "MEM") loadBmpInMem = true;
                 else {
 					#ifdef CBUILDER
-					MessageBoxA(NULL,"Type de mémoire (MEM ou DD) invalide à la ligne n° ?",InaNameCommon,1);
+					MessageBoxA(NULL,"Type de mÃ©moire (MEM ou DD) invalide Ã  la ligne nÂ° ?",InaNameCommon,1);
 					#else
-					MessageBoxA(NULL,"Type de mémoire (MEM ou DD) invalide à la ligne n° ?", LPCSTR(InaNameCommon),1);
+					MessageBoxA(NULL,"Type de mÃ©moire (MEM ou DD) invalide Ã  la ligne nÂ° ?", LPCSTR(InaNameCommon),1);
 					#endif
 				}
 
-                //*** 5) Complète les infos du Personnage ***
+                //*** 5) ComplÃ¨te les infos du Personnage ***
                 // a) Ajoute un couple numObjet-numFrameSuperposee-numFrameOriginal perso
                 Individu->ObjetFrame[numIDMembres].Add(numIDTypeObjSprite,numIDFrameSuperposee,numIDFrameOriginal);
 
-                // b) Ajoute la frame bmp à la liste sans le charger mais en chargeant le .spi
+                // b) Ajoute la frame bmp Ã  la liste sans le charger mais en chargeant le .spi
                 #ifdef CBUILDER
 				Individu->FrameSuperpList->AddFrame(DS, Individu->STLFrameSuperp,filePathBmp.c_str(),filePathSpi.c_str(),numIDFrameSuperposee,loadBmpInMem);
 				#else
 				Individu->FrameSuperpList->AddFrame(DS, Individu->STLFrameSuperp, LPCSTR(filePathBmp), LPCSTR(filePathSpi), numIDFrameSuperposee,loadBmpInMem);
 				#endif
 					
-                // c) Ajoute le nom contenu dans "texte" à la lib
+                // c) Ajoute le nom contenu dans "texte" Ã  la lib
                 Individu->STLFrameSuperp->fileInaBmpName[NumAnim] = new char [strlen(texte)+1];
                 strcpy(texte,Individu->STLFrameSuperp->fileInaBmpName[NumAnim]);
 
@@ -742,14 +742,14 @@ void LoadFileInaDecors(const char* InaNameTresShort,AnimSprite*** pASL, AnimTran
 	#endif	// NEW_FILE_MANAGER
 
     int ComptLine = 1;       // Compte le nombre de ligne
-    int MaxLine = 512;	     // Nb maximal de caractères / ligne
+    int MaxLine = 512;	     // Nb maximal de caractÃ¨res / ligne
     char BufLine[512];	     // Buffer de lecture d'une ligne du fichier
     int Etape = 0;	     // Etape du fichier
 
     int NbAnim;		     // Nombre d'animations ou de transitions ou de ...
-    int NumAnim;	     // Curseur pour se repérer dans la Liste
+    int NumAnim;	     // Curseur pour se repÃ©rer dans la Liste
 
-    // Pointers à renvoyés à la fin de la fonction à l'appelante
+    // Pointers Ã  renvoyÃ©s Ã  la fin de la fonction Ã  l'appelante
     AnimSprite **ASL;
     AnimTransition **ATL;
 
@@ -763,42 +763,42 @@ void LoadFileInaDecors(const char* InaNameTresShort,AnimSprite*** pASL, AnimTran
 		if (BufLine[0]=='\n') goto _FinDeLigne; 				  		// Ligne vide
         if ((BufLine[0]=='/') && (BufLine[1]=='/')) goto _FinDeLigne;	// Commentaires
 
-        // Changement d'étape
+        // Changement d'Ã©tape
         if ((Etape!=1) || (Etape!=2) || (Etape!=3))
          if (BufLine[0]=='#')
           {
             char Entete[128];
             int i=1, curseur;
-	    // Lit les caractères et les ranges ds Entete jusqu'à tabulation
+	    // Lit les caractÃ¨res et les ranges ds Entete jusqu'Ã  tabulation
             while (BufLine[i]!='\t') { Entete[i-1]=BufLine[i]; i++; };
             Entete[i-1]='\0';
 
 
-            // Passe à l'étape souhaitée
+            // Passe Ã  l'Ã©tape souhaitÃ©e
             if (strcmp(Entete,"anim")==0) Etape = 1;
             else if (strcmp(Entete,"transition")==0) Etape = 2;
             else if (strcmp(Entete,"frame")==0) Etape = 3;
             else if (strcmp(Entete,"frameSuperposee")==0) Etape = 4;
             else if (strcmp(Entete,"ClassikAnim")==0) Etape = 5;            
 
-            // Puis récupère le nombre d'anim, de transition ou de ...
+            // Puis rÃ©cupÃ¨re le nombre d'anim, de transition ou de ...
             curseur = ++i; i=0;
             while (BufLine[curseur]!='\n') { Entete[i] = BufLine[curseur]; i++; curseur++; };
             Entete[i]='\0';
-            NbAnim = atoi(Entete);     // conversion chaîne de caractères -> integer
+            NbAnim = atoi(Entete);     // conversion chaÃ®ne de caractÃ¨res -> integer
             NumAnim = 0;
 
-            // Alloue de la mémoire suivant Etape & NbAnim
-            // Alloue la mémoire nécessaire vers le tableau
+            // Alloue de la mÃ©moire suivant Etape & NbAnim
+            // Alloue la mÃ©moire nÃ©cessaire vers le tableau
             switch (Etape)  {
             	case  1 :      //  #anim
 		    if ((ASL = (AnimSprite**) malloc(sizeof(AnimSprite*) * NbAnim)) == NULL)
-         	        MessageBoxA(NULL,"Problème de mémoire","LoadFileIna",1);
+         	        MessageBoxA(NULL,"ProblÃ¨me de mÃ©moire","LoadFileIna",1);
                     pNbAnim = NbAnim;
                     break;
                 case  2 :     //  #transition
                   if ((ATL = (AnimTransition**) malloc(sizeof(AnimTransition*) * NbAnim)) == NULL)
-                    MessageBoxA(NULL,"Problème de mémoire","LoadFileIna",1);
+                    MessageBoxA(NULL,"ProblÃ¨me de mÃ©moire","LoadFileIna",1);
                     pNbTrans = NbAnim;
                     break;
                 case  3 :     //  #frame
@@ -815,29 +815,29 @@ void LoadFileInaDecors(const char* InaNameTresShort,AnimSprite*** pASL, AnimTran
                    break;
             };
 
-        	// passe à la ligne suivante
+        	// passe Ã  la ligne suivante
             goto _FinDeLigne;
           };
 
-        // Si l'on arrive jusque là, c'est que l'on est arrivé à une ligne importante de l'étape
+        // Si l'on arrive jusque lÃ , c'est que l'on est arrivÃ© Ã  une ligne importante de l'Ã©tape
         switch (Etape)
         {
              case 1 :  //  #anim
-             {  // variables utilisées
+             {  // variables utilisÃ©es
                 int c=0, i=2;	   // compteurs
              	char texte[128];   // buffer
                 AnimSprite* AS;
 
-                // crée le pointer vers l'objet et l'affecte à la liste
+                // crÃ©e le pointer vers l'objet et l'affecte Ã  la liste
                 AS = new AnimSprite();
                 ASL[NumAnim] = AS;
 
                 // choppe le nom de l'animation
                 if ((BufLine[0]=='N') && (BufLine[1]==':'))
                   while (BufLine[i]!='\t') texte[c++]=BufLine[i++];
-                else MessageBoxA(NULL,"Erreur ds le fichier à la ligne n°?", InaNameCommon, 1);
+                else MessageBoxA(NULL,"Erreur ds le fichier Ã  la ligne nÂ°?", InaNameCommon, 1);
                 texte[c]='\0';
-                // l'affecte à AS et traîte qq infos
+                // l'affecte Ã  AS et traÃ®te qq infos
                 strcpy(AS->Nom,texte);
                 AS->Numero = ValEtat(texte);
 
@@ -845,71 +845,71 @@ void LoadFileInaDecors(const char* InaNameTresShort,AnimSprite*** pASL, AnimTran
                 i++; c=0;
                 if ((BufLine[i]=='T') && (BufLine[i+1]==':'))
                   { i+=2; while (BufLine[i]!='\t') texte[c++]=BufLine[i++]; }
-                else MessageBoxA(NULL,"Erreur ds le fichier à la ligne n° ?", InaNameCommon, 1);
+                else MessageBoxA(NULL,"Erreur ds le fichier Ã  la ligne nÂ° ?", InaNameCommon, 1);
                 texte[c]='\0';
-                AS->Type = atoi(texte); // l'affecte à AS;
+                AS->Type = atoi(texte); // l'affecte Ã  AS;
 
                 // choppe le nombre d'image par orientation
                 i++; c=0;
                 if ((BufLine[i]=='C') && (BufLine[i+1]==':'))
                   { i+=2; while (BufLine[i]!='\t') texte[c++]=BufLine[i++]; }
-                else MessageBoxA(NULL,"Erreur ds le fichier à la ligne n° ?", InaNameCommon, 1);
+                else MessageBoxA(NULL,"Erreur ds le fichier Ã  la ligne nÂ° ?", InaNameCommon, 1);
                 texte[c]='\0';
-                AS->NbSprites = atoi(texte); // l'affecte à AS;
+                AS->NbSprites = atoi(texte); // l'affecte Ã  AS;
 
-                // suivant le type d'animation, choppe le n° d'image de départ ou la suite des n° d'images
+                // suivant le type d'animation, choppe le nÂ° d'image de dÃ©part ou la suite des nÂ° d'images
                 switch (AS->Type) {
                     // type 0 : on ne tient ni compte de C:, ni de I:
                     // => 0 indique qu'il faudra prendre l'image bitmap du sprite au repos
                     case 0 :
                     {	i++; c=0;
-                        // On doit récupérer le nom du tile qui nous donne son n°
+                        // On doit rÃ©cupÃ©rer le nom du tile qui nous donne son nÂ°
                     	if ((BufLine[i]=='T') && (BufLine[i+1]==':'))
                          { i+=2; while ((BufLine[i]!='\n') && (BufLine[i]!='\t')) texte[c++]=BufLine[i++]; }
-                        else MessageBoxA(NULL,"Erreur ds le fichier à la ligne n° ?", InaNameCommon, 1);
+                        else MessageBoxA(NULL,"Erreur ds le fichier Ã  la ligne nÂ° ?", InaNameCommon, 1);
                         texte[c]='\0';
-                        // Convertit le nom du tile en n°
+                        // Convertit le nom du tile en nÂ°
                         AnsiString t = texte;
-                        AS->FirstSprite = IDTiles->NumID(t); // n°ID du tileDecors
+                        AS->FirstSprite = IDTiles->NumID(t); // nÂ°ID du tileDecors
 
                         if (AS->Numero == ARRET1)
-                        { elem->NoDecorsNumAssoc = AS->FirstSprite; // n°ID du TilDecors Principal
+                        { elem->NoDecorsNumAssoc = AS->FirstSprite; // nÂ°ID du TilDecors Principal
                         }
 
-                        // Si c'est le Tile Principal représentant l'anim (<=>ARRET1) , on le signale
+                        // Si c'est le Tile Principal reprÃ©sentant l'anim (<=>ARRET1) , on le signale
                         /*if (AS->Numero == ARRET1)
-                        { // DULib n'est pas encore chargé à ce niveau là !
+                        { // DULib n'est pas encore chargÃ© Ã  ce niveau lÃ  !
                           elem->MainTile = DULib->getTileDecors(AS->FirstSprite);
                         } */
 
                     }; break;
-                    case 1 :  // type 1 : 8 positions de caméra
+                    case 1 :  // type 1 : 8 positions de camÃ©ra
                     {	i++; c=0;
                     	if ((BufLine[i]=='I') && (BufLine[i+1]==':'))
                          { i+=2; while ((BufLine[i]!='\n') && (BufLine[i]!='\t')) texte[c++]=BufLine[i++]; }
-                        else MessageBoxA(NULL,"Erreur ds le fichier à la ligne n° ?", InaNameCommon, 1);
+                        else MessageBoxA(NULL,"Erreur ds le fichier Ã  la ligne nÂ° ?", InaNameCommon, 1);
                         texte[c]='\0';
-                        AS->FirstSprite = atoi(texte);  // n°image de départ;
+                        AS->FirstSprite = atoi(texte);  // nÂ°image de dÃ©part;
                     }; break;
-                    case 3 :  // type 3 : même chose ke le type 1 sauf qu'ici il n'y a qu'1 orientation de caméra
+                    case 3 :  // type 3 : mÃªme chose ke le type 1 sauf qu'ici il n'y a qu'1 orientation de camÃ©ra
                     {	i++; c=0;
                     	if ((BufLine[i]=='I') && (BufLine[i+1]==':'))
                          { i+=2; while ((BufLine[i]!='\n') && (BufLine[i]!='\t')) texte[c++]=BufLine[i++]; }
-                        else MessageBoxA(NULL,"Erreur ds le fichier à la ligne n° ?", InaNameCommon, 1);
+                        else MessageBoxA(NULL,"Erreur ds le fichier Ã  la ligne nÂ° ?", InaNameCommon, 1);
                         texte[c]='\0';
-                        AS->FirstSprite = atoi(texte);  // n°image de départ;
+                        AS->FirstSprite = atoi(texte);  // nÂ°image de dÃ©part;
                     }; break;
 
                     case 2 :  // type 2
-                    {   // Crée le tableau dynamique ou se trouveront les n° lus
+                    {   // CrÃ©e le tableau dynamique ou se trouveront les nÂ° lus
                         for (int j=0; j<8; j++)
                            AS->SprRepertoire[j] =(int*) malloc(sizeof(int)*AS->NbSprites);
 
-                        // puis lit les données
+                        // puis lit les donnÃ©es
                         i+=1;
-                        if (!((BufLine[i]=='I') && (BufLine[i+1]==':'))) MessageBoxA(NULL,"Erreur ds le fichier à la ligne n° ?", InaNameCommon,1);
-                        i+=2; // pointe sur le prochaine chiffre à lire
-                        for (int j2=0; j2<8; j2++) // choppe les n°images pour chaque orientation
+                        if (!((BufLine[i]=='I') && (BufLine[i+1]==':'))) MessageBoxA(NULL,"Erreur ds le fichier Ã  la ligne nÂ° ?", InaNameCommon,1);
+                        i+=2; // pointe sur le prochaine chiffre Ã  lire
+                        for (int j2=0; j2<8; j2++) // choppe les nÂ°images pour chaque orientation
                             	{
                                for (int n=0; n<AS->NbSprites ; n++)
                                  { c=0;
@@ -922,15 +922,15 @@ void LoadFileInaDecors(const char* InaNameTresShort,AnimSprite*** pASL, AnimTran
                             }
                     }; break;
 
-                    case 4 :  // type 4 : même chose ke le type 2 sauf qu'ici il n'y a qu'1 orientation de caméra
-                    {   // Crée le tableau dynamique ou se trouveront les n° lus
+                    case 4 :  // type 4 : mÃªme chose ke le type 2 sauf qu'ici il n'y a qu'1 orientation de camÃ©ra
+                    {   // CrÃ©e le tableau dynamique ou se trouveront les nÂ° lus
                         AS->SprRepertoire[0] =(int*) malloc(sizeof(int)*AS->NbSprites);
 
-                        // puis lit les données
+                        // puis lit les donnÃ©es
                         i+=1;
-                        if (!((BufLine[i]=='I') && (BufLine[i+1]==':'))) MessageBoxA(NULL,"Erreur ds le fichier à la ligne n° ?", InaNameCommon, 1);
-                        i+=2; // pointe sur le prochaine chiffre à lire
-                        // choppe les n°images pour 1 seule orientation
+                        if (!((BufLine[i]=='I') && (BufLine[i+1]==':'))) MessageBoxA(NULL,"Erreur ds le fichier Ã  la ligne nÂ° ?", InaNameCommon, 1);
+                        i+=2; // pointe sur le prochaine chiffre Ã  lire
+                        // choppe les nÂ°images pour 1 seule orientation
                         for (int n=0; n<AS->NbSprites ; n++)
                         { c=0;
                           while ((BufLine[i]!=',') && (BufLine[i]!=';') && ((BufLine[i]!='\n') && (BufLine[i]!='\t')))
@@ -942,12 +942,12 @@ void LoadFileInaDecors(const char* InaNameTresShort,AnimSprite*** pASL, AnimTran
                     }; break;
                 }
 
-				// [New 10/02/00] : rapidité de l'animation
+				// [New 10/02/00] : rapiditÃ© de l'animation
 				if (BufLine[i] == '\t')
 				{	i++; c=0;
 					if ((BufLine[i]=='S') && (BufLine[i+1]==':'))
 						{ i+=2; while (BufLine[i]!='\n') texte[c++]=BufLine[i++]; }
-					else MessageBoxA(NULL,"Erreur ds le fichier à la ligne n° ?", InaNameCommon, 1);
+					else MessageBoxA(NULL,"Erreur ds le fichier Ã  la ligne nÂ° ?", InaNameCommon, 1);
 					texte[c]='\0';
 					AS->fAnimSpeed = (float) atof(texte);
 				}
@@ -957,53 +957,53 @@ void LoadFileInaDecors(const char* InaNameTresShort,AnimSprite*** pASL, AnimTran
              }; break;
 
        		case 2 : //  #transition
-            {   // variables utilisées
+            {   // variables utilisÃ©es
                 int c=0, i=2;	      // compteurs
              	char texte[128];      // buffer
                 AnimTransition* AT;
 
-                // réserve la mémoirez nécessaire
+                // rÃ©serve la mÃ©moirez nÃ©cessaire
                 AT = new AnimTransition();
                 ATL[NumAnim] = AT;
 
-                // choppe le nom de l'état en cours
+                // choppe le nom de l'Ã©tat en cours
                 if ((BufLine[0]=='P') && (BufLine[1]==':'))
                   while (BufLine[i]!='\t') texte[c++]=BufLine[i++];
-                else MessageBoxA(NULL,"Erreur ds le fichier à la ligne n° ?", InaNameCommon, 1);
+                else MessageBoxA(NULL,"Erreur ds le fichier Ã  la ligne nÂ° ?", InaNameCommon, 1);
                 texte[c]='\0';
                 AT->NumActCour = ValEtat(texte);
 
-                // choppe le nom du futur état
+                // choppe le nom du futur Ã©tat
                 i++; c=0;
                 if ((BufLine[i]=='F') && (BufLine[i+1]==':'))
                   { i+=2; while (BufLine[i]!='\t') texte[c++]=BufLine[i++]; }
-                else MessageBoxA(NULL,"Erreur ds le fichier à la ligne n° ?", InaNameCommon, 1);
+                else MessageBoxA(NULL,"Erreur ds le fichier Ã  la ligne nÂ° ?", InaNameCommon, 1);
                 texte[c]='\0';
                 AT->NumActFut = ValEtat(texte);
 
-                // choppe le n°image A
+                // choppe le nÂ°image A
                 i++; c=0;
                 if ((BufLine[i]=='A') && (BufLine[i+1]==':'))
                   { i+=2; while (BufLine[i]!='\t') texte[c++]=BufLine[i++]; }
-                else MessageBoxA(NULL,"Erreur ds le fichier à la ligne n° ?", InaNameCommon, 1);
+                else MessageBoxA(NULL,"Erreur ds le fichier Ã  la ligne nÂ° ?", InaNameCommon, 1);
                 texte[c]='\0';
                 if (strcmp("n",texte)==0) AT->ImageA = -1;
                 else AT->ImageA = atoi(texte);
 
-                // choppe le n°image B
+                // choppe le nÂ°image B
                 i++; c=0;
                 if ((BufLine[i]=='B') && (BufLine[i+1]==':'))
                   { i+=2; while (BufLine[i]!='\t') texte[c++]=BufLine[i++]; }
-                else MessageBoxA(NULL,"Erreur ds le fichier à la ligne n° ?",InaNameCommon, 1);
+                else MessageBoxA(NULL,"Erreur ds le fichier Ã  la ligne nÂ° ?",InaNameCommon, 1);
                 texte[c]='\0';
                 if (strcmp("n",texte)==0) AT->ImageB = -1;
                 else AT->ImageB = atoi(texte);
 
-                // choppe le nom de l'état intermédiaire
+                // choppe le nom de l'Ã©tat intermÃ©diaire
                 i++; c=0;
                 if ((BufLine[i]=='I') && (BufLine[i+1]==':'))
                   { i+=2; while (BufLine[i]!='\n') texte[c++]=BufLine[i++]; }
-                else MessageBoxA(NULL,"Erreur ds le fichier à la ligne n° ?", InaNameCommon, 1);
+                else MessageBoxA(NULL,"Erreur ds le fichier Ã  la ligne nÂ° ?", InaNameCommon, 1);
                 texte[c]='\0';
                 AT->NumActInterm = ValEtat(texte);
 
@@ -1011,27 +1011,27 @@ void LoadFileInaDecors(const char* InaNameTresShort,AnimSprite*** pASL, AnimTran
             }; break;
 
             case 3 :  //  #frame
-             {  // variables utilisées
+             {  // variables utilisÃ©es
                 int c=0, i=2;	  // compteurs
              	char texte[128];  // buffer
 
                 // 1) choppe le nom du bitmap et du spi qui sont identiques
                 if ((BufLine[0]=='F') && (BufLine[1]==':'))
                   while (BufLine[i]!='\n') texte[c++]=BufLine[i++];
-                else MessageBoxA(NULL,"Erreur ds le fichier à la ligne n° ?",InaNameCommon, 1);
+                else MessageBoxA(NULL,"Erreur ds le fichier Ã  la ligne nÂ° ?",InaNameCommon, 1);
                 texte[c]='\0';
-                // l'affecte à AS et traîte qq infos
+                // l'affecte Ã  AS et traÃ®te qq infos
                 AnsiString BmpSpiName = texte;
                 AnsiString filePathBmp =  InaNameTresShort;
                 filePathBmp = cPathObjets + texte + ".bmp";
                 AnsiString filePathSpi =  InaNameTresShort;
                 filePathSpi = cPathObjets + texte + ".spi";
 
-                // 2) Vérifie si ce nom existe bien dans le fichier des IDBmpFrame
+                // 2) VÃ©rifie si ce nom existe bien dans le fichier des IDBmpFrame
                 if (!IDBmpFrame->IsCle(BmpSpiName))
-                   MessageBoxA(NULL,"Nom de frame *.bmp inexistant à la ligne n° ?", InaNameCommon, 1);
+                   MessageBoxA(NULL,"Nom de frame *.bmp inexistant Ã  la ligne nÂ° ?", InaNameCommon, 1);
 
-                // 3) Récupère le n°ID associé à cette frame
+                // 3) RÃ©cupÃ¨re le nÂ°ID associÃ© Ã  cette frame
                 int numIDFrame = IDBmpFrame->NumID(BmpSpiName);
 
 				#ifdef CBUILDER
@@ -1040,7 +1040,7 @@ void LoadFileInaDecors(const char* InaNameTresShort,AnimSprite*** pASL, AnimTran
 				SFL->AddFrame(DS,*STLObjets, LPCSTR(filePathBmp), LPCSTR(filePathSpi), numIDFrame);
 				#endif
 
-                // Ajoute le nom contenu dans "texte" à la lib
+                // Ajoute le nom contenu dans "texte" Ã  la lib
                 (*STLObjets)->fileInaBmpName[NumAnim] = new char [strlen(texte)+1];
                 strcpy(texte,(*STLObjets)->fileInaBmpName[NumAnim]);
 
@@ -1048,101 +1048,101 @@ void LoadFileInaDecors(const char* InaNameTresShort,AnimSprite*** pASL, AnimTran
              }; break;
 
              case 4 :  //  #frameSuperposee
-             {  // variables utilisées
+             {  // variables utilisÃ©es
                 int c=0, i=2;	  // compteurs
              	char texte[128];  // buffer
 
-                // 1.a) choppe le nom du bitmap et du spi qui sont identiques de la frame superposée
+                // 1.a) choppe le nom du bitmap et du spi qui sont identiques de la frame superposÃ©e
                 if ((BufLine[0]=='S') && (BufLine[1]==':'))
                   while (BufLine[i]!='\t') texte[c++]=BufLine[i++];
-                else MessageBoxA(NULL,"Erreur ds frameSuperposée à la ligne n° ?", InaNameCommon, 1);
+                else MessageBoxA(NULL,"Erreur ds frameSuperposÃ©e Ã  la ligne nÂ° ?", InaNameCommon, 1);
                 texte[c]='\0';
-                // l'affecte à AS et traîte qq infos
+                // l'affecte Ã  AS et traÃ®te qq infos
                 AnsiString BmpSpiName = texte;
                 AnsiString filePathBmp =  InaNameTresShort;
                 filePathBmp = cPathObjets + texte + ".bmp";
                 AnsiString filePathSpi =  InaNameTresShort;
                 filePathSpi = cPathObjets + texte + ".spi";
 
-                // 1.b) Vérifie si ce nom existe bien dans le fichier des IDBmpFrame
+                // 1.b) VÃ©rifie si ce nom existe bien dans le fichier des IDBmpFrame
                 if (!IDBmpFrame->IsCle(BmpSpiName))
-                   MessageBoxA(NULL,"Nom de frame inexistant à la ligne n° ?", InaNameCommon, 1);
-                // 1.c) Récupère le n°ID associé à cette frame
+                   MessageBoxA(NULL,"Nom de frame inexistant Ã  la ligne nÂ° ?", InaNameCommon, 1);
+                // 1.c) RÃ©cupÃ¨re le nÂ°ID associÃ© Ã  cette frame
                 int numIDFrameSuperposee = IDBmpFrame->NumID(BmpSpiName);
 
-                // 2.a) Récupère le nom de la frame existante sur laquelle doit s'appliquer les sprites de cette frame
+                // 2.a) RÃ©cupÃ¨re le nom de la frame existante sur laquelle doit s'appliquer les sprites de cette frame
                 i++; c=0;
                 if ((BufLine[i]=='F') && (BufLine[i+1]==':'))
                   { i+=2; while (BufLine[i]!='\t') texte[c++]=BufLine[i++]; }
-                else MessageBoxA(NULL,"Erreur ds frameSuperposée à la ligne n° ?", InaNameCommon, 1);
+                else MessageBoxA(NULL,"Erreur ds frameSuperposÃ©e Ã  la ligne nÂ° ?", InaNameCommon, 1);
                 texte[c]='\0';
                 AnsiString BmpFrameOriginal = texte;
 
-                // 2.b) Vérifie si ce nom existe bien dans le fichier des IDBmpFrame
+                // 2.b) VÃ©rifie si ce nom existe bien dans le fichier des IDBmpFrame
                 if (!IDBmpFrame->IsCle(BmpFrameOriginal))
-                   MessageBoxA(NULL,"Numéro ou nom de frame Existant inexistant à la ligne n° ?", InaNameCommon, 1);
+                   MessageBoxA(NULL,"NumÃ©ro ou nom de frame Existant inexistant Ã  la ligne nÂ° ?", InaNameCommon, 1);
 
-                // 2.c) Récupère le n°ID associé à cette frame
+                // 2.c) RÃ©cupÃ¨re le nÂ°ID associÃ© Ã  cette frame
                 int numIDFrameOriginal = IDBmpFrame->NumID(BmpFrameOriginal);
 
-                // 3.a) Récupère le nom du type d'objet correspondant à cette frame superposée
+                // 3.a) RÃ©cupÃ¨re le nom du type d'objet correspondant Ã  cette frame superposÃ©e
                 i++; c=0;
                 if ((BufLine[i]=='T') && (BufLine[i+1]==':'))
                   { i+=2; while (BufLine[i]!='\t') texte[c++]=BufLine[i++]; }
-                else MessageBoxA(NULL,"Erreur ds frameSuperposée à la ligne n° ?", InaNameCommon, 1);
+                else MessageBoxA(NULL,"Erreur ds frameSuperposÃ©e Ã  la ligne nÂ° ?", InaNameCommon, 1);
                 texte[c]='\0';
                 AnsiString typeObjSprite = texte;
 
-                // 3.b) Vérifie si ce nom existe bien dans le fichier des cIDTypeObjSpriteFilename
+                // 3.b) VÃ©rifie si ce nom existe bien dans le fichier des cIDTypeObjSpriteFilename
                 if (!IDTypeObjSprite->IsCle(typeObjSprite))
-                   MessageBoxA(NULL,"Numéro ou nom de type d'Objet inexistant à la ligne n° ?", InaNameCommon, 1);
+                   MessageBoxA(NULL,"NumÃ©ro ou nom de type d'Objet inexistant Ã  la ligne nÂ° ?", InaNameCommon, 1);
 
-                // 3.c) Récupère le n°ID associé à ce type d'objet
+                // 3.c) RÃ©cupÃ¨re le nÂ°ID associÃ© Ã  ce type d'objet
                 int numIDTypeObjSprite = IDTypeObjSprite->NumID(typeObjSprite);
 
-                // 4.a) Récupère le nom du membre humain surlequel doit se positionner cette frame
+                // 4.a) RÃ©cupÃ¨re le nom du membre humain surlequel doit se positionner cette frame
                 i++; c=0;
                 if ((BufLine[i]=='M') && (BufLine[i+1]==':'))
                   { i+=2; while (BufLine[i]!='\t') texte[c++]=BufLine[i++]; }
-                else MessageBoxA(NULL,"Erreur ds frameSuperposée à la ligne n° ?", InaNameCommon, 1);
+                else MessageBoxA(NULL,"Erreur ds frameSuperposÃ©e Ã  la ligne nÂ° ?", InaNameCommon, 1);
                 texte[c]='\0';
                 AnsiString typeMembre = texte;
 
-                // 4.b) Vérifie si ce nom existe bien dans le fichier des cIDPersosMembresFilename
+                // 4.b) VÃ©rifie si ce nom existe bien dans le fichier des cIDPersosMembresFilename
                 if (!IDMembres->IsCle(typeMembre))
-                   MessageBoxA(NULL,"Numéro ou nom de type d'Objet inexistant à la ligne n° ?", InaNameCommon, 1);
+                   MessageBoxA(NULL,"NumÃ©ro ou nom de type d'Objet inexistant Ã  la ligne nÂ° ?", InaNameCommon, 1);
 
-                // 4.c) Récupère le n°ID associé à ce membre
+                // 4.c) RÃ©cupÃ¨re le nÂ°ID associÃ© Ã  ce membre
                 int numIDMembres = IDMembres->NumID(typeMembre);
 
-                // 5.a) Récupère l'indication suivante :
-                //        - MEM si le bmp doit toujours être chargé en mémoire
-                //        - DD  si le bmp peut être laissé sur Disque Dur qd on ne s'en sert pas
+                // 5.a) RÃ©cupÃ¨re l'indication suivante :
+                //        - MEM si le bmp doit toujours Ãªtre chargÃ© en mÃ©moire
+                //        - DD  si le bmp peut Ãªtre laissÃ© sur Disque Dur qd on ne s'en sert pas
                 i++; c=0;
                 if ((BufLine[i]=='E') && (BufLine[i+1]==':'))
                   { i+=2; while (BufLine[i]!='\n') texte[c++]=BufLine[i++]; }
-                else MessageBoxA(NULL,"Erreur ds frameSuperposée à la ligne n° ?", InaNameCommon, 1);
+                else MessageBoxA(NULL,"Erreur ds frameSuperposÃ©e Ã  la ligne nÂ° ?", InaNameCommon, 1);
                 texte[c]='\0';
                 AnsiString typeLoadMemory = texte;
 
-                // 5.b) Transforme cette indication en booléen
+                // 5.b) Transforme cette indication en boolÃ©en
                 bool loadBmpInMem;
                 if (typeLoadMemory == "DD") loadBmpInMem = false;
                 else if (typeLoadMemory == "MEM") loadBmpInMem = true;
-                else MessageBoxA(NULL,"Type de mémoire (MEM ou DD) invalide à la ligne n° ?", InaNameCommon ,1);
+                else MessageBoxA(NULL,"Type de mÃ©moire (MEM ou DD) invalide Ã  la ligne nÂ° ?", InaNameCommon ,1);
 
-                //*** 5) Complète les infos du Personnage ***
+                //*** 5) ComplÃ¨te les infos du Personnage ***
                 // a) Ajoute un couple numObjet-numFrameSuperposee-numFrameOriginal perso
                 elem->ObjetFrame[numIDMembres].Add(numIDTypeObjSprite,numIDFrameSuperposee,numIDFrameOriginal);
 
-                // b) Ajoute la frame bmp à la liste sans le charger mais en chargeant le .spi
+                // b) Ajoute la frame bmp Ã  la liste sans le charger mais en chargeant le .spi
 				#ifdef CBUILDER
 				elem->FrameSuperpList->AddFrame(DS, elem->STLFrameSuperp,filePathBmp.c_str(), filePathSpi.c_str(), numIDFrameSuperposee, loadBmpInMem);
 				#else
 				elem->FrameSuperpList->AddFrame(DS, elem->STLFrameSuperp, LPCSTR(filePathBmp), LPCSTR(filePathSpi), numIDFrameSuperposee, loadBmpInMem);
 				#endif
 
-                // c) Ajoute le nom contenu dans "texte" à la lib
+                // c) Ajoute le nom contenu dans "texte" Ã  la lib
                 elem->STLFrameSuperp->fileInaBmpName[NumAnim] = new char [strlen(texte)+1];
                 strcpy(texte,elem->STLFrameSuperp->fileInaBmpName[NumAnim]);
 
@@ -1150,7 +1150,7 @@ void LoadFileInaDecors(const char* InaNameTresShort,AnimSprite*** pASL, AnimTran
              }; break;
 
              case 5 :  //  #ClassikAnim
-             {  // variables utilisées
+             {  // variables utilisÃ©es
                 int c=0, i=2;	  // compteurs
              	char texte[128];  // buffer
 
@@ -1160,22 +1160,22 @@ void LoadFileInaDecors(const char* InaNameTresShort,AnimSprite*** pASL, AnimTran
                 else MessageBoxA(NULL,"ClassikAnim (1): Erreur ds le fichier", InaNameCommon ,1);
                 texte[c]='\0';
 
-                // 2) Vérifie si cette anim existe bien dans le fichier des IDAnimations
+                // 2) VÃ©rifie si cette anim existe bien dans le fichier des IDAnimations
                 AnsiString AnimName = texte;
                 if (!IDAnimation->IsCle(AnimName))
                    MessageBoxA(NULL,"ClassikAnim (2): Erreur ds le fichier", InaNameCommon ,1);
 
-                // 3) Récupère le n°ID associé à cette anim
+                // 3) RÃ©cupÃ¨re le nÂ°ID associÃ© Ã  cette anim
                 int numIDAnim = IDAnimation->NumID(AnimName);
 
-                // 4) Recherche une structure libre dans 'elem->ClassikAnimInfos' et y stock ce n° d'anim
+                // 4) Recherche une structure libre dans 'elem->ClassikAnimInfos' et y stock ce nÂ° d'anim
                 int index=0;
 				while (    (elem->ClassikAnimInfos[index].iAnimID!=-1)
                         && (index<elem->peNbClassikAnim))
                 {	index++; }
                 elem->ClassikAnimInfos[index].iAnimID =  numIDAnim;
                                      
-                // 5) Récupère le n° de l'anim associée sur laquelle on applique cette anim superposable
+                // 5) RÃ©cupÃ¨re le nÂ° de l'anim associÃ©e sur laquelle on applique cette anim superposable
                 i++; c=0;
                 if ((BufLine[i]=='A') && (BufLine[i+1]==':'))
                 {	i+=2;
@@ -1183,19 +1183,19 @@ void LoadFileInaDecors(const char* InaNameTresShort,AnimSprite*** pASL, AnimTran
                     {	texte[c++]=BufLine[i++];
                     }
                 }
-                else MessageBoxA(NULL,"ClassikAnim (5): Nom de l'anim associée inexistante", InaNameCommon,1);
+                else MessageBoxA(NULL,"ClassikAnim (5): Nom de l'anim associÃ©e inexistante", InaNameCommon,1);
                 texte[c]='\0';
 
-                // 6) Regarde si cette anim superposable n'est pas destinée à toutes les anims principales de l'objet
+                // 6) Regarde si cette anim superposable n'est pas destinÃ©e Ã  toutes les anims principales de l'objet
                 if (strcmp(texte,"[ALL]")==0)
                 {	elem->ClassikAnimInfos[index].iMainAnimID = -1;
                 } else
-                {	// 7) Vérifie si cette anim existe bien dans le fichier des IDAnimations
+                {	// 7) VÃ©rifie si cette anim existe bien dans le fichier des IDAnimations
                 	AnimName = texte;
                 	if (!IDAnimation->IsCle(AnimName))
-                   		MessageBoxA(NULL,"ClassikAnim (7): Nom de l'anim associée inexistant ds la lib", InaNameCommon, 1);
+                   		MessageBoxA(NULL,"ClassikAnim (7): Nom de l'anim associÃ©e inexistant ds la lib", InaNameCommon, 1);
 
-                	// 8) Récupère le n°ID associé à cette anim et l'ajoute à la liste
+                	// 8) RÃ©cupÃ¨re le nÂ°ID associÃ© Ã  cette anim et l'ajoute Ã  la liste
                 	int numIDAnimAssocie = IDAnimation->NumID(AnimName);
                 	elem->ClassikAnimInfos[index].iMainAnimID =  numIDAnimAssocie;
                 }

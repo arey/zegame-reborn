@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "PhysicProjectileObject.h" : interface de  PhysicProjectileObject   //
+//  UnitÃ© "PhysicProjectileObject.h" : interface de  PhysicProjectileObject   //
 //                                                                            //
 //	Description :  Modelisation physique d'un projectile quelconque			  //
 //				   fleche, lance, pierre, balle, missile ...				  //
@@ -18,7 +18,7 @@
 #include "PhysicInorganicObject.h"	// Modelisation physique d'un objet inorganic
 
 //----------------------------------------------------------------- Define & enum
-// Types de classes qui pourront directement dériver de la classe PhysicInorganicObject
+// Types de classes qui pourront directement dÃ©river de la classe PhysicInorganicObject
 // -> mineraux, 
 enum
 {	PHYSICPROJECTILEOBJECT_UNDEFINED	= 0,
@@ -31,7 +31,7 @@ enum
 ////////////////////////////////////////////////////////////////////////////////
 // Classe PHYSIC_PROJECTILE_OBJECT											  //
 class PhysicProjectileObject : public PhysicInorganicObject
-{ // ---------------------------------------------------------- Attributs privés
+{ // ---------------------------------------------------------- Attributs privÃ©s
   protected:
 	int m_iProjectileType;		// Type de cet objet inorganic
 	
@@ -40,7 +40,7 @@ class PhysicProjectileObject : public PhysicInorganicObject
 
 	//--- 
 
-  // ------------------------------------------------------ Méthodes publiques
+  // ------------------------------------------------------ MÃ©thodes publiques
   public:
 	
 	//--- Constructeurs & Destructeurs ---

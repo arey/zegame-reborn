@@ -1,7 +1,7 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité	 : fBeginDlg.h													  //
-//	Rôle	 : fiche de configuration lancée au démarrage du jeu			  //	
-//	Remarque : même rôle que l'unité fBegin sous C++Builder					  //	
+//  UnitÃ©	 : fBeginDlg.h													  //
+//	RÃ´le	 : fiche de configuration lancÃ©e au dÃ©marrage du jeu			  //	
+//	Remarque : mÃªme rÃ´le que l'unitÃ© fBegin sous C++Builder					  //	
 ////////////////////////////////////////////////////////////////////////////////
 
 #ifndef dBeginDlgH
@@ -14,7 +14,7 @@
 #include "resource.h"
 
 /////////////////////////////////////////////////////////////////////////////
-// Classe fBeginDlg  :  boîte de dialogue avec le joueur				   //
+// Classe fBeginDlg  :  boÃ®te de dialogue avec le joueur				   //
 /////////////////////////////////////////////////////////////////////////////
 class fBeginDlg : public CDialog
 {
@@ -50,13 +50,13 @@ public:
 
 // Implementation
 protected:
-	HICON m_hIcon;						// Handle sur l'icône
-	CString CheminApplication_deb;		// Chemin de l'exécutable
+	HICON m_hIcon;						// Handle sur l'icÃ´ne
+	CString CheminApplication_deb;		// Chemin de l'exÃ©cutable
 	bool bLetsGo;						// Vrai lorsque l'utilisateur a appuye sur le btn OK
 	static bool bShowDialogBox;			// Indique si il faut afficher cette boite de dialogue au demarrage ou non
 	int resolution;
 
-	int GetResolution(char* res);		// Renvoi la résolution 
+	int GetResolution(char* res);		// Renvoi la rÃ©solution 
 	AnsiString randomName();			//Renvoi aleatoirement un nom de joueur
 	
 public:

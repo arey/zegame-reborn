@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
-// IDMap.cpp : permet de gÈrer la gestion de tous les IDENTIFICATEURS du jeu, //
-//			   utilisÈs dans les divers Èditeurs.							  //
+// IDMap.cpp : permet de g√©rer la gestion de tous les IDENTIFICATEURS du jeu, //
+//			   utilis√©s dans les divers √©diteurs.							  //
 ////////////////////////////////////////////////////////////////////////////////
 
 
@@ -11,12 +11,12 @@
 
 //---------------------------------------------------------------------------
 //=== Permet de mettre dans le dictionnaire un fichier contenant les noms ====//
-//=== des identificateurs et leur numÈro associÈ						  ====//
+//=== des identificateurs et leur num√©ro associ√©						  ====//
 void std::IDMap::LireFileID(AnsiString IDfichier)
 {
     FILE *f;
     int ComptLine = 1;  	// Compte le nombre de ligne lue
-	const int MaxLine = 1024;		// Nb maximal de caractËres / ligne
+	const int MaxLine = 1024;		// Nb maximal de caract√®res / ligne
     char BufLine[MaxLine];	// Buffer de lecture d'une ligne du fichier
 
     // Ouvre le fichier
@@ -29,18 +29,18 @@ void std::IDMap::LireFileID(AnsiString IDfichier)
     // Scrute le fichier ligne par ligne
 	while (fgets(BufLine, MaxLine, f) != NULL)  // tant que le fichier n'est pas fini
      {
-        AnsiString cle;             // cle de la map sous forme de chaÓnes
+        AnsiString cle;             // cle de la map sous forme de cha√Ænes
         AnsiString sattribut;	// attribut de la map
         int attribut;
 
-        int iter = 0;			// dÈbut de ligne
+        int iter = 0;			// d√©but de ligne
 
 	  	if (BufLine[0]=='\n') goto _FinDeLigne; 				  		// Ligne vide
     	if ((BufLine[0]=='/') && (BufLine[1]=='/')) goto _FinDeLigne;	// Commentaires
-        // Pour chaque ligne, on va lire : l'entier & la chaÓne de caractËres sÈparÈs
+        // Pour chaque ligne, on va lire : l'entier & la cha√Æne de caract√®res s√©par√©s
         // par des espaces
 
-        // saute les espaces de dÈbut de ligne
+        // saute les espaces de d√©but de ligne
         while ((BufLine[iter]==' ') || (BufLine[iter]=='\t'))  iter++;
 
         // On lit le nom de l'identificateur
@@ -51,10 +51,10 @@ void std::IDMap::LireFileID(AnsiString IDfichier)
                 MessageBoxA(NULL,"fichier Identificateur corrompu",ligne.c_str(),1);
               }
            char a = BufLine[iter];
-		   cle += a;    // ajout d'un caractËre
-		   iter++;		// un caractËre de plus
+		   cle += a;    // ajout d'un caract√®re
+		   iter++;		// un caract√®re de plus
          };
-        // saute les espaces de dÈbut de ligne
+        // saute les espaces de d√©but de ligne
         while ((BufLine[iter]==' ') || (BufLine[iter]=='\t'))  iter++;
 
         // On lit le chiffre
@@ -62,16 +62,16 @@ void std::IDMap::LireFileID(AnsiString IDfichier)
         while ((BufLine[iter]!=' ') && (BufLine[iter]!='\n') && (BufLine[iter]!='\t'))
          {
            char a = BufLine[iter];
-		   sattribut += a;    // ajout d'un caractËre
-		   iter++;		      // un caractËre de plus
+		   sattribut += a;    // ajout d'un caract√®re
+		   iter++;		      // un caract√®re de plus
          };
 
-        // transforme la chaÓne de caractËre en entier
-//        MessageBoxA(NULL,"Ligne n∞",cle.c_str(),0);
-//        MessageBoxA(NULL,"Ligne n∞",sattribut.c_str(),0);
+        // transforme la cha√Æne de caract√®re en entier
+//        MessageBoxA(NULL,"Ligne n¬∞",cle.c_str(),0);
+//        MessageBoxA(NULL,"Ligne n¬∞",sattribut.c_str(),0);
 		if (sattribut!="")  attribut = sattribut.ToInt();
 
-        // Ajoute ‡ la map une paire <AnsiString,int>
+        // Ajoute √† la map une paire <AnsiString,int>
         AjoutID(cle, attribut);
 
        _FinDeLigne:						// Ligne suivante
@@ -81,7 +81,7 @@ fclose(f);
 };
 //----------------------------------------------------------------------------//
 
-//== Ajoute un ÈlÈment ‡ la map ==============================================//
+//== Ajoute un √©l√©ment √† la map ==============================================//
 // => Si la clef n'existe pas !
 void std::IDMap::AjoutID(AnsiString cle, int attribut)
 {
@@ -89,23 +89,23 @@ void std::IDMap::AjoutID(AnsiString cle, int attribut)
 }
 //----------------------------------------------------------------------------//
 
-//== Ajout d'un ÈlÈment ‡ la map =============================================//
-// => en Ècrasant l'attribut des clefs dÈj‡ existante
+//== Ajout d'un √©l√©ment √† la map =============================================//
+// => en √©crasant l'attribut des clefs d√©j√† existante
 void std::IDMap::EcraseID(AnsiString cle, int attribut)
 {
     MapID[cle] = attribut;
 }
 //----------------------------------------------------------------------------//
 
-// Recherche si la clef est dÈj‡ utilisÈe dans la map ========================//
+// Recherche si la clef est d√©j√† utilis√©e dans la map ========================//
 bool std::IDMap::IsCle(AnsiString cle)
 {
     Iterat t = MapID.find(cle);
-    return (t != MapID.end());		// vrai si la clef a ÈtÈ trouvÈe
+    return (t != MapID.end());		// vrai si la clef a √©t√© trouv√©e
 }
 //----------------------------------------------------------------------------//
 
-// Recherche si l'ÈlÈment "int" existe dans la map ===========================//
+// Recherche si l'√©l√©ment "int" existe dans la map ===========================//
 bool std::IDMap::IsElement(int element)
 {   // scrute toute la map
     bool trouve = false;
@@ -124,14 +124,14 @@ bool std::IDMap::IsCouple(AnsiString &cle, int element)
 }
 //----------------------------------------------------------------------------//
 
-// Retourne le numÈro d'ID correspondant ‡ la clef ===========================//
+// Retourne le num√©ro d'ID correspondant √† la clef ===========================//
 int std::IDMap::NumID(AnsiString &cle)
 {  Iterat t = MapID.find(cle);
    return (*t).second;
 }
 //----------------------------------------------------------------------------//
 
-// Renvoi le plus grand attribut trouvÈ ds la map ============================//
+// Renvoi le plus grand attribut trouv√© ds la map ============================//
 int std::IDMap::MaxAttribut()
 {
     int max = 0;
@@ -142,7 +142,7 @@ int std::IDMap::MaxAttribut()
     return max;
 };
 
-// Ajout une clef ‡ la map en dÈterminant lui-mÍme l'attribut ================//
+// Ajout une clef √† la map en d√©terminant lui-m√™me l'attribut ================//
 void std::IDMap::AjoutClef(AnsiString cle)
 {
     int attrib = MaxAttribut() + 1;
@@ -150,18 +150,18 @@ void std::IDMap::AjoutClef(AnsiString cle)
 }
 //----------------------------------------------------------------------------//
 
-// CrÈation d'une paire ‡ partir d'un n∞ donnÈ et d'une cle de base
+// Cr√©ation d'une paire √† partir d'un n¬∞ donn√© et d'une cle de base
 bool std::IDMap::CreateBasedNumID(AnsiString cleDefaut, int attribut)
 {
-    // l'attribut est dÈfini
+    // l'attribut est d√©fini
     int num = attribut;
-    if (IsElement(num)) return false;	    // vÈrifie que l'ÈlÈment n'existe dÈj‡ pas
+    if (IsElement(num)) return false;	    // v√©rifie que l'√©l√©ment n'existe d√©j√† pas
 
-    // Composition de la cle ‡ partir de la cle de base : cle_num
+    // Composition de la cle √† partir de la cle de base : cle_num
     AnsiString cle = cleDefaut + "_";
     AnsiString numString = num;
     cle += numString.c_str();
-    // Regarde si la cle n'existe dej‡ pas
+    // Regarde si la cle n'existe dej√† pas
     if (IsCle(cle)) return false;
 
     AjoutID(cle, num);		// l'ajoute enfin au dico
@@ -170,13 +170,13 @@ bool std::IDMap::CreateBasedNumID(AnsiString cleDefaut, int attribut)
 }
 //----------------------------------------------------------------------------//
 
-// CrÈation d'une paire uniquement ‡ partir d'un nom par dÈfaut
+// Cr√©ation d'une paire uniquement √† partir d'un nom par d√©faut
 void std::IDMap::CreateBasedID(AnsiString cleDefaut)
 {
     // Nouvel attribut
     int attrib = MaxAttribut() + 1;
 
-    // DÈtermination d'une cle non existante
+    // D√©termination d'une cle non existante
     int num = 1;
     AnsiString cle;
     AnsiString numString;
@@ -184,14 +184,14 @@ void std::IDMap::CreateBasedID(AnsiString cleDefaut)
      {
     	cle = cleDefaut + "_";
     	numString = num;
-        // Rajoute des zÈros pour qu'il y est 3 chiffres
+        // Rajoute des z√©ros pour qu'il y est 3 chiffres
         for (int i=numString.Length() ; i < 3 ; i++) cle += "0"; 
     	cle += numString.c_str();
         num++;
       }
     while (IsCle(cle));
 
-    AjoutID(cle, attrib);	// et l'ajoute ‡ la map
+    AjoutID(cle, attrib);	// et l'ajoute √† la map
 }
 
 
@@ -200,35 +200,35 @@ void std::IDMap::SauveFileID(AnsiString IDfichier)
 {
 	FILE *f;
 
-    // Si l'on n'a passÈ aucun nom de fichier, on prends celui utilisÈ lors de l'ouverture
+    // Si l'on n'a pass√© aucun nom de fichier, on prends celui utilis√© lors de l'ouverture
     if (IDfichier=="") IDfichier = IDFilename;
 
-    // Ouvre le fichier binaire en Ècriture
+    // Ouvre le fichier binaire en √©criture
     if ((f = fopen(IDfichier.c_str(),"wb"))==NULL)
            MessageBoxA(NULL,"FICHIER MANQUANT :",IDfichier.c_str(),1);
 
-	// Ècrit chaque paire du dico dans ce fichier dans l'ordre des clefs
+	// √©crit chaque paire du dico dans ce fichier dans l'ordre des clefs
     for (Iterat iter = MapID.begin(); iter!=MapID.end() ; iter++)
     {
-       // PrÈpare les donnÈes ‡ Ècrire
+       // Pr√©pare les donn√©es √† √©crire
        AnsiString cle = (*iter).first;
        int typ = (*iter).second;
        AnsiString t= typ;
 
-       // Ècrit la clÈ
+       // √©crit la cl√©
        fwrite(cle.c_str(),cle.Length(), 1, f);
 
        // place quelques espaces entre les 2 valeurs
-       // => essaye de le placer au 20iËme caractËre
+       // => essaye de le placer au 20i√®me caract√®re
 	   if (cle.Length() < 20)
          for (int i=0 ; i <= 20 - cle.Length()-t.Length(); i++) fwrite(" ",sizeof(char), 1, f);
        else fwrite("  ",sizeof("  "), 1, f);  // sinon place qq espaces
 
 
-       // Ècrit le type
+       // √©crit le type
        fwrite(t.c_str(),t.Length(), 1, f);
 
-       // retourne chariot et ‡ la ligne
+       // retourne chariot et √† la ligne
        char RC = 13;
        fwrite(&RC, sizeof(char), 1, f);
        fwrite("\n", sizeof(char), 1, f);
@@ -240,10 +240,10 @@ void std::IDMap::SauveFileID(AnsiString IDfichier)
 //=== Change le nom de l'identificateur par un autre =========================//
 bool std::IDMap::ChangeClef(AnsiString src, AnsiString dest)
 {
-	// VÈrifie si le nom de la source existe bien
+	// V√©rifie si le nom de la source existe bien
     if (!IsCle(src)) return false;
 
-    // VÈrifie si le nouveau nom n'est pas dÈj‡ utilisÈ
+    // V√©rifie si le nouveau nom n'est pas d√©j√† utilis√©
     if (IsCle(dest)) return false;
 
     // On peut intervertir les 2 noms
@@ -260,8 +260,8 @@ void std::IDMap::SupprID(AnsiString cle)
 }
 //----------------------------------------------------------------------------//
 
-//=== Renvoie la cle de n∞ element ===========================================//
-//*** Contrat : le n∞ doit absolument exister ***
+//=== Renvoie la cle de n¬∞ element ===========================================//
+//*** Contrat : le n¬∞ doit absolument exister ***
 AnsiString std::IDMap::CleID(int element)
 {   // scrute toute la map
     for (Iterat iter = MapID.begin(); iter!=MapID.end() ; iter++)

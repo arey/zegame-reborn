@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "ScnConsts.h"  :  regroupe toutes les constantes et les definitions //
-//							propre à la gestion de scénarios.				  //
+//  UnitÃ© "ScnConsts.h"  :  regroupe toutes les constantes et les definitions //
+//							propre Ã  la gestion de scÃ©narios.				  //
 ////////////////////////////////////////////////////////////////////////////////
 #ifndef ScnConstsH
 #define ScnConstsH
@@ -10,13 +10,13 @@
 #define LANGUAGE_ENGLISH		1
 #define NB_SCRIPT_LANGUAGE		2
 
-#define MAX_LENGTH_KEYWORD	  196		// Nb car. max. pour les mots-clés entre parenthèse (HERO, PORTE_SUD, ...)
-#define MAX_LENGTH_PREFIX	   32		// Nb car. max. d'un préfixe précédent une action ou une cause
+#define MAX_LENGTH_KEYWORD	  196		// Nb car. max. pour les mots-clÃ©s entre parenthÃ¨se (HERO, PORTE_SUD, ...)
+#define MAX_LENGTH_PREFIX	   32		// Nb car. max. d'un prÃ©fixe prÃ©cÃ©dent une action ou une cause
 
 
 //------------------------------------------------------------------------- Enum
 
-//=== Trigger déclenchant une ligne de script ===
+//=== Trigger dÃ©clenchant une ligne de script ===
 enum
 {	SCN_TRIGGER_FIRST = 0,
 	SCN_TRIGGER_UNKNOW = SCN_TRIGGER_FIRST,	
@@ -52,14 +52,14 @@ enum
 	// Concerne tous les types de GameObject
 		ACTION_TYPE_GO_NEWMEMORY,
 		ACTION_TYPE_GO_DELMEMORY,
-	// Personnages : héro, pnj, monstres
+	// Personnages : hÃ©ro, pnj, monstres
 		ACTION_TYPE_PERSO_MOVETO,
 		ACTION_TYPE_PERSO_MOVEFROM,
 		ACTION_TYPE_PERSO_CREATE,
 		ACTION_TYPE_PERSO_DELETE,
 	// Objets : arme, outil
 		ACTION_TYPE_OBJET_UTILISER,		
-	// Décors : arbre, grue, table, porte 
+	// DÃ©cors : arbre, grue, table, porte 
 		ACTION_TYPE_DECORS_FRAPPER,
 		ACTION_TYPE_DECORS_UTILISER,
 		ACTION_TYPE_DECORS_PLAYANIM,
@@ -69,7 +69,7 @@ enum
 		ACTION_TYPE_SOUND_PLAY,
 	// Synchro
 		ACTION_TYPE_SYNCHRO_SLEEP,			// Attends N ms
-		ACTION_TYPE_SYNCHRO_WAITEND,		// Synchronisation sur une action précédente
+		ACTION_TYPE_SYNCHRO_WAITEND,		// Synchronisation sur une action prÃ©cÃ©dente
 	LAST_ACTION_YPE						= ACTION_TYPE_SYNCHRO_WAITEND,
 	MAX_ACTION_TYPE
 };
@@ -95,7 +95,7 @@ const char* const  sActionType[MAX_ACTION_TYPE][NB_SCRIPT_LANGUAGE] =
 };
 
 
-//=== TAction : Préfixe pouvant précédé un nom d'action ====
+//=== TAction : PrÃ©fixe pouvant prÃ©cÃ©dÃ© un nom d'action ====
 enum
 {	
 	FIRST_ACTION_PREFIXE				=   0,
@@ -140,11 +140,11 @@ const char* const  sCauseType[MAX_CAUSE_TYPE][NB_SCRIPT_LANGUAGE] =
 
 //-------------------------------------------------------------- Fonctions annexes
 
-int GetIndexTrigger(char* triggertype);		// Renvoie le n° correspondant au nom du trigger passé en paramètre
-int GetActionType(char* action);			// Renvoie le n° de l'action correspondant à cette chaîne
-int GetCauseType(char *cause);				// Renvoie le n° de la cause correspondant à cette chaîne
-int GetActionPrefix(char* action);			// Renvoie le n° du prefix d'une action  et renvoie l'action
-char* GetActionPrefixName(int numPrefix);	// Renvoie le nom du prefix n°numPrefix (en anglais)
+int GetIndexTrigger(char* triggertype);		// Renvoie le nÂ° correspondant au nom du trigger passÃ© en paramÃ¨tre
+int GetActionType(char* action);			// Renvoie le nÂ° de l'action correspondant Ã  cette chaÃ®ne
+int GetCauseType(char *cause);				// Renvoie le nÂ° de la cause correspondant Ã  cette chaÃ®ne
+int GetActionPrefix(char* action);			// Renvoie le nÂ° du prefix d'une action  et renvoie l'action
+char* GetActionPrefixName(int numPrefix);	// Renvoie le nom du prefix nÂ°numPrefix (en anglais)
 
 
 

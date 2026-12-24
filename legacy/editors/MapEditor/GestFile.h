@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité  "GestFile.h"  : S'occupe de mentionner tous les fichiers du jeu    //
+//  UnitÃ©  "GestFile.h"  : S'occupe de mentionner tous les fichiers du jeu    //
 //  Copyright (C) 1998 Antoine Rey    arey@insa-lyon.fr                       //
 //                                    antrey@club-internet.fr                 //
 //                                                                            //
@@ -15,19 +15,19 @@
 #include "DDLib.h"
 #include "PersoLib.h"
 
-// Enumère tous les fichiers que le jeu recquière
+// EnumÃ¨re tous les fichiers que le jeu recquiÃ¨re
 const int NbFiles = 16;
 extern const char *AllFiles[];
 
 
-// Regarde si tous les fichiers nécessaires existent -------------------------//
+// Regarde si tous les fichiers nÃ©cessaires existent -------------------------//
 void VerifAllFiles();
 // Charge les frames contenant les sprites -----------------------------------//
 void LoadFrames();
-// Décharge les frames contenant les sprites ---------------------------------//
+// DÃ©charge les frames contenant les sprites ---------------------------------//
 void GestFile_UnloadFrames();
 
-extern SpriteTilePersoLib  *STLHero;		 // Liste officielle des sprites du Héro
+extern SpriteTilePersoLib  *STLHero;		 // Liste officielle des sprites du HÃ©ro
 extern SpriteTilePersoLib  *STLOgre;		 // Liste officielle des sprites de l'Ogre
 // Liste officielle de tous les types de personnage du jeu
 extern SpriteTilePersoLib *STLModelePersos[NbCharacters];

@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "MPMonitor.h" : S'occupe de l'affichage des informations liees	  //
+//  UnitÃ© "MPMonitor.h" : S'occupe de l'affichage des informations liees	  //
 //						  a la partie multi-joueur de ZeGame				  //
 //                                                                            //
 //	Description :															  //
@@ -29,7 +29,7 @@ class TDirectScreen;
 ////////////////////////////////////////////////////////////////////////////////
 // Classe MPMONITOR															  //
 class MPMonitor
-{ // ---------------------------------------------------------- Attributs privés
+{ // ---------------------------------------------------------- Attributs privÃ©s
   protected:
 	  MPSession*		m_pSession;		// Pointeur sur la session multi-joueur
 	  TDirectScreen*	m_pScreen;		// Pointeur sur le module d'affichage 2D
@@ -59,15 +59,15 @@ class MPMonitor
 	  int		m_iClientDisplayingIndex;
 	  static const DWORD	s_dwClientAlreadyConnectedDisplayDelay;	// Duree d'affichage du texte
 
-	  // Joueurs ayant quittés le jeu
-	  int		m_iPlayerExit;									// Traite l'affichage des noms des joueurs ayant quitté la partie (flag)
-	  char		m_szPlayerExitText[512];						// Texte affiché
+	  // Joueurs ayant quittÃ©s le jeu
+	  int		m_iPlayerExit;									// Traite l'affichage des noms des joueurs ayant quittÃ© la partie (flag)
+	  char		m_szPlayerExitText[512];						// Texte affichÃ©
 	  DWORD		m_dwPlayerExitDisplayTime;						// Heure a laquelle ce module a pris la main
 	  static const DWORD	s_dwPlayerExitDisplayDelay;			// Duree d'affichage du texte	  
 
 	  // Joueurs ayant rejoints la partie
 	  int		m_iPlayerEnter;									// Traite l'affichage des noms des joueurs venant de joindre la partie (flag)
-	  char		m_szPlayerEnterText[512];						// Texte affiché
+	  char		m_szPlayerEnterText[512];						// Texte affichÃ©
 	  DWORD		m_dwPlayerEnterDisplayTime;						// Heure a laquelle ce module a pris la main
 	  static const DWORD	s_dwPlayerEnterDisplayDelay;		// Duree d'affichage du texte	  
 
@@ -75,7 +75,7 @@ class MPMonitor
 	  
 	  
 	  	
-  // ------------------------------------------------------ Méthodes publiques
+  // ------------------------------------------------------ MÃ©thodes publiques
   public:
 	
 	//--- Constructeurs & Destructeurs ---
@@ -89,7 +89,7 @@ class MPMonitor
 	void setScreen(TDirectScreen* s) { m_pScreen = s; }
 	
 
-	// -------------------------------------------------------- Méthodes privees
+	// -------------------------------------------------------- MÃ©thodes privees
   protected:
 	
 

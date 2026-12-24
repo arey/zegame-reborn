@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité  "ForceFeedbackEffect.cpp" - Implementation de ForceFeedbackEffect  //
+//  UnitÃ©  "ForceFeedbackEffect.cpp" - Implementation de ForceFeedbackEffect  //
 //																			  //
 //	Description : Classe permettant de creer un effet a retour de force, a le //
 //				  downloader dans le joystick, a le modifier et a tester si   //

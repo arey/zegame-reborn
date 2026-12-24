@@ -10,12 +10,12 @@
 #include "consts.h"
 
 
-// Déclarations des données utilisées par l'éditeur
+// DÃ©clarations des donnÃ©es utilisÃ©es par l'Ã©diteur
 float ViewZoom = 1.0;		// Zoom sur la vue du jeu
 
-// DirectScreen View Editor : fenêtre représentant la vue du jeu
+// DirectScreen View Editor : fenÃªtre reprÃ©sentant la vue du jeu
 TDirectScreen_Editor  *DS_VE = NULL;
-// DirectScreen Map Editor : fenêtre représentant la vue de dessus
+// DirectScreen Map Editor : fenÃªtre reprÃ©sentant la vue de dessus
 TDirectScreen_Editor  *DS_ME = NULL;
 
 
@@ -46,11 +46,11 @@ TDirectScreen_Editor::~TDirectScreen_Editor(void)
 }
 //----------------------------------------------------------------------------//
 
-// A utiliser lorsque l'on ouvre une nouvelle fenêtre, -----------------------//
-//		par exemple aprés un changement de résolution
+// A utiliser lorsque l'on ouvre une nouvelle fenÃªtre, -----------------------//
+//		par exemple aprÃ©s un changement de rÃ©solution
 void  TDirectScreen_Editor::InitDDraw(int ScrWidth, int ScrHeight)
 {
-    HRESULT hr=0;   // gère les erreurs
+    HRESULT hr=0;   // gÃ¨re les erreurs
 
     Screen_Width = ScrWidth;
     Screen_Height = ScrHeight;
@@ -60,7 +60,7 @@ void  TDirectScreen_Editor::InitDDraw(int ScrWidth, int ScrHeight)
     SCREEN_HEIGHT = ScrHeight;
 
    /* if (FAILED(CoInitialize(NULL))) asm int 3;
-    // Crée l'objet COM DirectDraw
+    // CrÃ©e l'objet COM DirectDraw
    LPDIRECTDRAW lpDD=NULL;
     hr = DirectDrawCreate(NULL,&lpDD,NULL);
     if FAILED(hr) TraceErrorDD(hr,99);
@@ -77,18 +77,18 @@ void  TDirectScreen_Editor::InitDDraw(int ScrWidth, int ScrHeight)
     hr = IDirectDraw4_Initialize(pDD, NULL);
     if(FAILED(hr)) asm int 3;
 
-    // Défini un niveau de coopérationon exclusif afin de pouvoir changer le mode d'affichage
+    // DÃ©fini un niveau de coopÃ©rationon exclusif afin de pouvoir changer le mode d'affichage
     hr = pDD->SetCooperativeLevel(DDHandle,DDSCL_NORMAL);
-    if (FAILED(hr)) TraceErrorDD(hr,99);  // s'arrête si windows ne veut coopérer
-    // Change la résolution en SCREEN_WIDTH x SCREEN_HEIGHT x SCREEN_BITS  full-screen mode
+    if (FAILED(hr)) TraceErrorDD(hr,99);  // s'arrÃªte si windows ne veut coopÃ©rer
+    // Change la rÃ©solution en SCREEN_WIDTH x SCREEN_HEIGHT x SCREEN_BITS  full-screen mode
     hr = pDD->SetDisplayMode(EditorWidth, EditorHeight, EditorBits,0,0);
     if (FAILED(hr)) TraceErrorDD(hr,99);  // ne peut pas non plus continuer
 
 
     LPDIRECTDRAWSURFACE4 lpSurf;
-    // Crée la Surface Primaire
+    // CrÃ©e la Surface Primaire
     pDDSPrimary = new DDSurface(Screen_Width,Screen_Height);
-    memset(&pDDSPrimary->DDSurfDesc,0,sizeof(pDDSPrimary->DDSurfDesc));  // met tout à zéro
+    memset(&pDDSPrimary->DDSurfDesc,0,sizeof(pDDSPrimary->DDSurfDesc));  // met tout Ã  zÃ©ro
     pDDSPrimary->DDSurfDesc.dwSize = sizeof(pDDSPrimary->DDSurfDesc);    // taille de sa propre strucutre
     pDDSPrimary->DDSurfDesc.dwFlags = DDSD_CAPS;
     pDDSPrimary->DDSurfDesc.ddsCaps.dwCaps = DDSCAPS_PRIMARYSURFACE;
@@ -99,7 +99,7 @@ void  TDirectScreen_Editor::InitDDraw(int ScrWidth, int ScrHeight)
 
     // Lui attache une surface secondaire
     pDDSBack    = new DDSurface(Screen_Width,Screen_Height);
-    memset(&pDDSBack->DDSurfDesc,0,sizeof(pDDSBack->DDSurfDesc));  // met tout à zéro
+    memset(&pDDSBack->DDSurfDesc,0,sizeof(pDDSBack->DDSurfDesc));  // met tout Ã  zÃ©ro
     pDDSBack->DDSurfDesc.dwSize   = sizeof(pDDSBack->DDSurfDesc);    // taille de sa propre strucutre
     pDDSBack->DDSurfDesc.dwFlags  = DDSD_CAPS | DDSD_WIDTH | DDSD_HEIGHT;
     pDDSBack->DDSurfDesc.dwWidth  = ScrWidth;
@@ -113,9 +113,9 @@ void  TDirectScreen_Editor::InitDDraw(int ScrWidth, int ScrHeight)
     if FAILED(hr) TraceErrorDD(hr,99);
     lpSurf->Release();
 
-    // en Windowed-mode, on ne peut pas attacher la surface arrière au 1er plan
+    // en Windowed-mode, on ne peut pas attacher la surface arriÃ¨re au 1er plan
 
-    // Défini le Clipper de la fenêtre
+    // DÃ©fini le Clipper de la fenÃªtre
     hr = pDD->CreateClipper(0,&pDDClipper,NULL);
     if (FAILED(hr)) TraceErrorDD(hr,99);
     hr = pDDClipper->SetHWnd(0,DDHandle);
@@ -147,7 +147,7 @@ HRESULT TDirectScreen_Editor::FlipSurfaces()
 };
 //----------------------------------------------------------------------------//
 
-// Affiche un pixel sur la surface arrière ===================================//
+// Affiche un pixel sur la surface arriÃ¨re ===================================//
 void TDirectScreen_Editor::PutBackPixel(int X, int Y, unsigned int Color)
 {
     WORD *Bitmap = (WORD*) pDDSBack->DDSurfDesc.lpSurface;
@@ -159,13 +159,13 @@ void TDirectScreen_Editor::PutBackPixel(int X, int Y, unsigned int Color)
 
 };
 
-// Affiche du texte sur la surface arrière ===================================//
+// Affiche du texte sur la surface arriÃ¨re ===================================//
 void TDirectScreen_Editor::PutBackText(int X, int Y, unsigned int Color, LPCTSTR Texte)
 {  pDDSBack->TextSurf(X, Y, Color, Texte);
 };
 
 
-// Efface l'écran d'une couleur spécifique -----------------------------------//
+// Efface l'Ã©cran d'une couleur spÃ©cifique -----------------------------------//
 void TDirectScreen_Editor::Fill(DWORD ColFill)
 {
     DDBLTFX ddBltFx;
@@ -177,14 +177,14 @@ void TDirectScreen_Editor::Fill(DWORD ColFill)
 //----------------------------------------------------------------------------//
 
 // MAPEDITOR
-void Swap(int *a, int*b)  // échange 2 integers  (utilisé par l'algo de lignes)
+void Swap(int *a, int*b)  // Ã©change 2 integers  (utilisÃ© par l'algo de lignes)
 {
 	int Temp = *a;
     *a = *b;
     *b = Temp;
 };
 
-//== Trace une ligne sur l'écran par interpolation ===========================//
+//== Trace une ligne sur l'Ã©cran par interpolation ===========================//
 void TDirectScreen_Editor::BackLine(int X1, int Y1, int X2, int Y2, int Col)
 {
 	double xStep, yStep, X, Y;
@@ -220,7 +220,7 @@ void TDirectScreen_Editor::BackLine(int X1, int Y1, int X2, int Y2, int Col)
 };
 //----------------------------------------------------------------------------//
 
-//== Trace un trapèze d'aprés les données ISO ================================//
+//== Trace un trapÃ¨ze d'aprÃ©s les donnÃ©es ISO ================================//
 void TDirectScreen_Editor::BackISOTrapeze(int X, int Y, int Col, int Type)
 {
          int X2 = X-ISO_WIDTH_HALF;

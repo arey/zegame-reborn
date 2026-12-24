@@ -1,9 +1,9 @@
 ////////////////////////////////////////////////////////////////////////////////
-// TileDecors.cpp : Editeur d'images se dÈcoupant en trapËzes et servant de   //
-//					dÈcors au RPG                                             //
+// TileDecors.cpp : Editeur d'images se d√©coupant en trap√®zes et servant de   //
+//					d√©cors au RPG                                             //
 ////////////////////////////////////////////////////////////////////////////////
 
-//=== DonnÈes ================================================================//
+//=== Donn√©es ================================================================//
 #include <vcl\vcl.h>
 #include <stdio.h>
 #include <math.h>
@@ -13,7 +13,7 @@
 
 float TileDecVersion = 0.98;	        // Version du Programme
 
-int ImageWidth  = 350,			// Image o˘ sera tracÈe la grille
+int ImageWidth  = 350,			// Image o√π sera trac√©e la grille
     ImageHeight = 364;
 
 int GrilleX = ImageWidth / 2,
@@ -21,11 +21,11 @@ int GrilleX = ImageWidth / 2,
 
 int Zoom = 2;
 
-int DecorsCornerX, DecorsCornerY;	// Position du coin supÈrieur gauche du dÈcors sur la grille
+int DecorsCornerX, DecorsCornerY;	// Position du coin sup√©rieur gauche du d√©cors sur la grille
 unsigned int CoulTransRVB;		// composante de la Couleur Transparente
 AnsiString  TileDecExt = ".dec";	// extension de fichier
 
-// DonnÈes gÈomÈtriques d'un trapËze
+// Donn√©es g√©om√©triques d'un trap√®ze
 int ISO_HEIGHT 		= 21-1,
     ISO_WIDTH  		= 39-1,
     ISO_HEIGHT_HALF = 10,
@@ -35,51 +35,51 @@ int ColorFond = clPurple;
 
 AnsiString ficTravail;			// nom de fichier sur lequel on bosse (sans l'extension *.bmp/*.dec)
 
-Graphics::TBitmap *MonBitmap;           //  MonBitmap repÈsente l'image o˘ se situe la grille
-TRect gScreen;                          //  Surface de cette mÍme image
+Graphics::TBitmap *MonBitmap;           //  MonBitmap rep√©sente l'image o√π se situe la grille
+TRect gScreen;                          //  Surface de cette m√™me image
 
-//  Permet de savoir directement ‡ quelle Ètape de l'Èdition on est
+//  Permet de savoir directement √† quelle √©tape de l'√©dition on est
 #define Etape_NOTHING           0	// on peut tout faire
 #define Etape_PLACEDECORS       1	// On place l'objet
-#define Etape_TRAPEZEPRINCIPAL  2	// On place le trapËze initial
-#define Etape_AUTRESTRAPEZE	3	// On place les autres trapËzes
+#define Etape_TRAPEZEPRINCIPAL  2	// On place le trap√®ze initial
+#define Etape_AUTRESTRAPEZE	3	// On place les autres trap√®zes
 #define Etape_COULTRANSPARENTE  4	// On doit choisir la couleur de fond
-#define Etape_INFOTRAPEZE       5       // On doit sÈlectionner un trapËze pour lui donner quelques infos
-#define Etape_SELECTZONE        6       // On doit sÈlectionner une zone du sprite
-#define Etape_SELECTZONECERCLE  7       // On doit sÈlectionner une zone circulaire autour du sprite
+#define Etape_INFOTRAPEZE       5       // On doit s√©lectionner un trap√®ze pour lui donner quelques infos
+#define Etape_SELECTZONE        6       // On doit s√©lectionner une zone du sprite
+#define Etape_SELECTZONECERCLE  7       // On doit s√©lectionner une zone circulaire autour du sprite
 
-int Etape = Etape_NOTHING;		// Suivant l'Ètape en cours, des fonctions sont appelÈes
+int Etape = Etape_NOTHING;		// Suivant l'√©tape en cours, des fonctions sont appel√©es
 
-BOOL DecorsPlace = FALSE;		// indique si l'objet est placÈ
-int DecorsX, DecorsY;			// Position de la souris sur l'image DÈcors
+BOOL DecorsPlace = FALSE;		// indique si l'objet est plac√©
+int DecorsX, DecorsY;			// Position de la souris sur l'image D√©cors
 int circleCenterX, circleCenterY;       // Coord. du centre du cercle
-int circleRadius;                       // Rayon du mÍme cercle
+int circleRadius;                       // Rayon du m√™me cercle
 
 #pragma resource "*.dfm"
 TForm1 *Form1;				// Fiche principale
 
-AnsiString CheminDecorsTile;    	// chemin d'accÈs de la lib
+AnsiString CheminDecorsTile;    	// chemin d'acc√©s de la lib
 
-// Carte des trapËzes
-int NbSelectTrap;			// nb de trapËzes sÈlectionnÈs
-int NbTabTrap;				// nb de trapeze de chaque cotÈ du tableau
-int TrapPrincX, TrapPrincY;		// !!! CoordonnÈes du coin supÈrieur du trapËze principal par rapport au coin supÈrieur-gauche de l'IMAGE ET NON DE LA GRILLE COMME DS LA STRUCT
-int TrapPrincU, TrapPrincV;		// CoordonnÈes du trapËze Principal ds the grille
-int TrapSelectU, TrapSelectV;		// CoordonnÈes du trapËze sÈlectionnÈ ds the grille
+// Carte des trap√®zes
+int NbSelectTrap;			// nb de trap√®zes s√©lectionn√©s
+int NbTabTrap;				// nb de trapeze de chaque cot√© du tableau
+int TrapPrincX, TrapPrincY;		// !!! Coordonn√©es du coin sup√©rieur du trap√®ze principal par rapport au coin sup√©rieur-gauche de l'IMAGE ET NON DE LA GRILLE COMME DS LA STRUCT
+int TrapPrincU, TrapPrincV;		// Coordonn√©es du trap√®ze Principal ds the grille
+int TrapSelectU, TrapSelectV;		// Coordonn√©es du trap√®ze s√©lectionn√© ds the grille
 
-// CoordonnÈes de certains points
-int ZoneX1, ZoneY1, ZoneX2, ZoneY2;     // CoordonnÈes des points d'une lamelle d'un sprite
+// Coordonn√©es de certains points
+int ZoneX1, ZoneY1, ZoneX2, ZoneY2;     // Coordonn√©es des points d'une lamelle d'un sprite
 
 
-// Structure complÈmentaire utilisÈ uniquement par cet Èditeur
+// Structure compl√©mentaire utilis√© uniquement par cet √©diteur
 struct  TrapezeEditor
 	{
-	Trapeze Trap;    	        // vrai trapËze
+	Trapeze Trap;    	        // vrai trap√®ze
         BOOL Principal;			// est-ce le trap principal ?
-        BOOL Selectionne;		// est-il sÈlectionnÈ ?
+        BOOL Selectionne;		// est-il s√©lectionn√© ?
     };
 
-TrapezeEditor **TabTrap;		// Tableau dynamique des trapËzes
+TrapezeEditor **TabTrap;		// Tableau dynamique des trap√®zes
 Trapeze TrapPrincipal;			// Acces direct au trapeze principal
 
 
@@ -115,7 +115,7 @@ __fastcall TForm1::TForm1(TComponent* Owner)
     Height = 630;
     Width = 560;
 
-    // Image de reprÈsentation de la grille
+    // Image de repr√©sentation de la grille
     ImageGrille->Width  = ImageWidth;
     ImageGrille->Height = ImageHeight;
     gScreen.Left = 0; gScreen.Top = 0;
@@ -142,7 +142,7 @@ __fastcall TForm1::TForm1(TComponent* Owner)
 
     ResetAll(Owner);
 
-    // ParamËtres des infos sur les trapËzes
+    // Param√®tres des infos sur les trap√®zes
     ComboBoxSurface->Clear();
     for (int i =0; i<TrapTERRAINNb; i++)
      { ComboBoxSurface->Items->Add(TrapTERRAINText[i]);
@@ -179,22 +179,22 @@ void __fastcall TForm1::DrawRectangle(int x1, int y1, int x2, int y2, int c)
 void __fastcall TForm1::ImageGrilleMouseMove(TObject *Sender, TShiftState Shift,
 	int X, int Y)
 {
-    // Affiche des donnÈes
+    // Affiche des donn√©es
     gCoordX->Text = X;
     gCoordY->Text = Y;
 
-    // On Calcule les CoordonnÈes du trapËze dans lequel la souris se trouve
+    // On Calcule les Coordonn√©es du trap√®ze dans lequel la souris se trouve
     float GrilleU, GrilleV;
     float RealX = X - GrilleX;
     float RealY = Y - GrilleY;
     GrilleU = (RealX * ISO_HEIGHT_HALF + RealY * ISO_WIDTH_HALF) / (2 * ISO_HEIGHT_HALF * ISO_WIDTH_HALF);
     GrilleV = ( - RealX * ISO_HEIGHT_HALF + RealY * ISO_WIDTH_HALF) / (2 * ISO_HEIGHT_HALF * ISO_WIDTH_HALF);
-    // Pour rÈgler le problËme des arrondis des chiffres nÈgatifs
+    // Pour r√©gler le probl√®me des arrondis des chiffres n√©gatifs
 
     gTrapU->Text = floor(GrilleU);
     gTrapV->Text = floor(GrilleV);
 
-    // Raffiche tout les trucs de l'Ècran
+    // Raffiche tout les trucs de l'√©cran
     ImageGrille->Canvas->Brush->Color = ColorFond;
     ImageGrille->Canvas->FillRect(gScreen);
 
@@ -212,7 +212,7 @@ void __fastcall TForm1::ImageGrilleMouseMove(TObject *Sender, TShiftState Shift,
        {  DrawRectangle(ZoneX1, ZoneY1, X, Y, 0x00DDAA00);
        }
     }
-    else  // On doit sÈlectionner un Cercle autour du sprite
+    else  // On doit s√©lectionner un Cercle autour du sprite
     if (Etape == Etape_SELECTZONECERCLE)
     {  if ((circleCenterX!=-1) && (circleCenterY!=-1))
        {  circleRadius = sqrt((X-circleCenterX)*(X-circleCenterX)
@@ -221,7 +221,7 @@ void __fastcall TForm1::ImageGrilleMouseMove(TObject *Sender, TShiftState Shift,
        }
     }
 
-    // Balance tout ds la fenÍtre "Zooming"
+    // Balance tout ds la fen√™tre "Zooming"
     Zooming->ImageGrilleZ->Width = ImageWidth*Zoom;
     Zooming->ImageGrilleZ->Height = ImageHeight*Zoom;
     Zooming->ImageGrilleZ->Canvas->Draw(0,0 , ImageGrille->Picture->Graphic);
@@ -232,7 +232,7 @@ void __fastcall TForm1::AfficheGrille(TObject *Sender)
 {
 
  // Affichage de la grille
-    // DÈtermine le nombre de trapËze tracÈ de chaque cÙtÈ :
+    // D√©termine le nombre de trap√®ze trac√© de chaque c√¥t√© :
     int NbTrap = ImageWidth / ( ISO_WIDTH );
 
     ImageGrille->Canvas->Pen->Color = 0x0000FF00;
@@ -273,14 +273,14 @@ void __fastcall TForm1::AfficheGrille(TObject *Sender)
 
 //    for (int i=0; i <5 ; i++) TabTrap[2][i].Selectionne = TabTrap[2][i].Principal = TRUE;
 
-    // Scrutte toute la mini-map pour afficher les trapËzes
+    // Scrutte toute la mini-map pour afficher les trap√®zes
     for (int u=0 ; u < NbTabTrap + 1 ; u++)
     	for (int v=0 ; v < NbTabTrap + 1 ; v++)
                if (TabTrap[u][v].Selectionne)
-               {   // TrapËze principal ou secondaire
+               {   // Trap√®ze principal ou secondaire
                    if (TabTrap[u][v].Principal) SelectTrapeze2(Sender, 1, u, v);
 		   else SelectTrapeze2(Sender, 2, u, v);
-                   // Zone d'affichage du trapËze
+                   // Zone d'affichage du trap√®ze
                    if (TabTrap[u][v].Trap.DrawTrapezekey)
                    {  DrawRectangle(
                           TabTrap[u][v].Trap.lamX1 + DecorsCornerX,
@@ -328,20 +328,20 @@ void __fastcall TForm1::ImageBtnClick(TObject *Sender)
     ficTravail.Delete(ficTravail.Pos("."),strlen(".bmp"));
     if (nom == "")
       { MessageBoxA(NULL,"Aucun fichier choisi","Warning !",0); return; };
-    nom.Delete(1, CheminDecorsTile.Length());    // Èlimine le chemin
+    nom.Delete(1, CheminDecorsTile.Length());    // √©limine le chemin
     MessageBoxA(NULL,"DEBUGGAGE","DEBUG 1",0);
-    // Afficher l'image sÈlectionnÈ et ses caractÈristques
+    // Afficher l'image s√©lectionn√© et ses caract√©ristques
     // Charge l'image
     MonBitmap=new Graphics::TBitmap;					// Brush de l'image
     MonBitmap->LoadFromFile(nom);
     MonBitmap->Canvas->CopyMode = cmSrcCopy;
-    ImaDec->Picture->LoadFromFile(nom); // Affiche l'image sÈlectionnÈ
+    ImaDec->Picture->LoadFromFile(nom); // Affiche l'image s√©lectionn√©
     DecorsWidth->Text = ImaDec->Picture->Width;
     DecorsHeight->Text = ImaDec->Picture->Height;
     nom.LowerCase();
     nom.Delete(nom.Pos(".bmp"),4);nom.Delete(nom.Pos(".BMP"),4);
     nom.Delete(nom.Pos("Tiles\\"),6);  // Supprime du chemin le rep 'Tiles\'
-    // Supprime tous les autres rÈpertoires du chemin
+    // Supprime tous les autres r√©pertoires du chemin
     bool find = true;
     while (find)
     {  int iter = nom.Pos("\\");
@@ -356,7 +356,7 @@ void __fastcall TForm1::ImageBtnClick(TObject *Sender)
 //== Clic sur la grille ======================================================//
 void __fastcall TForm1::ImageGrilleClick(TObject *Sender)
 {
-	// Si l'on est en "Placer l'objet", on scrute la position de l'objet sur l'Ècran
+	// Si l'on est en "Placer l'objet", on scrute la position de l'objet sur l'√©cran
     if (Etape == Etape_PLACEDECORS)
       {
 	DecorsCornerX =	gCoordX->Text.ToInt() -ImaDec->Width/2;
@@ -367,13 +367,13 @@ void __fastcall TForm1::ImageGrilleClick(TObject *Sender)
     else if (Etape == Etape_TRAPEZEPRINCIPAL)
       {
         Etape = Etape_AUTRESTRAPEZE;
-        Help->Caption ="SÈlectionner les autres trapËzes de l'objet";
-        // CoordonnÈes du coin supÈrieur du triangle principal
+        Help->Caption ="S√©lectionner les autres trap√®zes de l'objet";
+        // Coordonn√©es du coin sup√©rieur du triangle principal
         int PosU = gTrapU->Text.ToInt();
         int PosV =  gTrapV->Text.ToInt();
 
         if ((PosU<0) || (PosU>NbTabTrap) || (PosV<0) || (PosV>NbTabTrap))
-            { MessageBoxA(NULL,"TrapËze sÈlectionnÈ non ds la grille","Warning !",0); return; };
+            { MessageBoxA(NULL,"Trap√®ze s√©lectionn√© non ds la grille","Warning !",0); return; };
 
         TrapSelectU = TrapPrincU = PosU;
         TrapSelectV = TrapPrincV = PosV;
@@ -390,13 +390,13 @@ void __fastcall TForm1::ImageGrilleClick(TObject *Sender)
         NbSelectTrap++;
         gTrapNb->Text = NbSelectTrap;
 
-        // Infos trapËze sÈlectionnÈ
+        // Infos trap√®ze s√©lectionn√©
         EditTrapU->Text = 0;
         EditTrapV->Text = 0;
         NumEdit->Text = NbSelectTrap;
         LabelTypTrap->Caption = "Principal";
 
-        // Remplit les boÓtes de dialogues avec les infos du trapËze sÈlectionnÈ
+        // Remplit les bo√Ætes de dialogues avec les infos du trap√®ze s√©lectionn√©
         EditHauteur->Text = TabTrap[TrapSelectU][TrapSelectV].Trap.Hauteur = 0;
         ComboBoxSurface->ItemIndex = TabTrap[TrapSelectU][TrapSelectV].Trap.Terrain = INCONNU;
         CheckBoxMarcher->Checked = !(TabTrap[TrapSelectU][TrapSelectV].Trap.Accessible = TRUE);
@@ -405,14 +405,14 @@ void __fastcall TForm1::ImageGrilleClick(TObject *Sender)
       }
    else if (Etape == Etape_AUTRESTRAPEZE)
       {
-        // CoordonnÈes du coin supÈrieur du triangle principal
+        // Coordonn√©es du coin sup√©rieur du triangle principal
         int PosU = gTrapU->Text.ToInt();
         int PosV =  gTrapV->Text.ToInt();
 
         if ((PosU<0) || (PosU>NbTabTrap) || (PosV<0) || (PosV>NbTabTrap))
-            { MessageBoxA(NULL,"TrapËze sÈlectionnÈ non ds la grille","Warning !",0); return; };
+            { MessageBoxA(NULL,"Trap√®ze s√©lectionn√© non ds la grille","Warning !",0); return; };
  		if ((PosU == TrapPrincU) && (PosV == TrapPrincV))
-         	{ MessageBoxA(NULL,"Vous ne pouvez remplacer ce trapËze principal","Warning !",0); return; };
+         	{ MessageBoxA(NULL,"Vous ne pouvez remplacer ce trap√®ze principal","Warning !",0); return; };
 
         TrapSelectU = PosU;
         TrapSelectV = PosV;
@@ -428,13 +428,13 @@ void __fastcall TForm1::ImageGrilleClick(TObject *Sender)
             TabTrap[PosU][PosV].Selectionne = TRUE;
             NbSelectTrap++;
             gTrapNb->Text = NbSelectTrap;
-            // Infos trapËze sÈlectionnÈ
+            // Infos trap√®ze s√©lectionn√©
             EditTrapU->Text = TabTrap[PosU][PosV].Trap.TrapU;
             EditTrapV->Text = TabTrap[PosU][PosV].Trap.TrapV;
             NumEdit->Text   = NbSelectTrap;
             LabelTypTrap->Caption = "Secondaire";
 
-            // Remplit les boÓtes de dialogues avec les infos du trapËze sÈlectionnÈ
+            // Remplit les bo√Ætes de dialogues avec les infos du trap√®ze s√©lectionn√©
             EditHauteur->Text = TabTrap[TrapSelectU][TrapSelectV].Trap.Hauteur = 0;
             ComboBoxSurface->ItemIndex = TabTrap[TrapSelectU][TrapSelectV].Trap.Terrain = INCONNU;
             CheckBoxMarcher->Checked = !(TabTrap[TrapSelectU][TrapSelectV].Trap.Accessible = TRUE);
@@ -454,12 +454,12 @@ void __fastcall TForm1::ImageGrilleClick(TObject *Sender)
       }
    else if (Etape == Etape_INFOTRAPEZE)
       {
-        // CoordonnÈes du coin supÈrieur du triangle principal
+        // Coordonn√©es du coin sup√©rieur du triangle principal
         int PosU = gTrapU->Text.ToInt();
         int PosV =  gTrapV->Text.ToInt();
 
         if ((PosU<0) || (PosU>NbTabTrap) || (PosV<0) || (PosV>NbTabTrap))
-            { MessageBoxA(NULL,"TrapËze sÈlectionnÈ non ds la grille","Warning !",0); return; };
+            { MessageBoxA(NULL,"Trap√®ze s√©lectionn√© non ds la grille","Warning !",0); return; };
 
         TrapSelectU = PosU;
         TrapSelectV = PosV;
@@ -469,12 +469,12 @@ void __fastcall TForm1::ImageGrilleClick(TObject *Sender)
         // Remplit la structure des infos si vides
     	if (TabTrap[PosU][PosV].Selectionne)
            {
-            // Infos trapËze sÈlectionnÈ
+            // Infos trap√®ze s√©lectionn√©
             EditTrapU->Text = TabTrap[PosU][PosV].Trap.TrapU;
             EditTrapV->Text = TabTrap[PosU][PosV].Trap.TrapV;
             NumEdit->Text   = NbSelectTrap;
 
-            // Remplit les boÓtes de dialogues avec les infos du trapËze sÈlectionnÈ
+            // Remplit les bo√Ætes de dialogues avec les infos du trap√®ze s√©lectionn√©
             EditHauteur->Text = TabTrap[TrapSelectU][TrapSelectV].Trap.Hauteur;
             ComboBoxSurface->ItemIndex = TabTrap[TrapSelectU][TrapSelectV].Trap.Terrain;
             CheckBoxMarcher->Checked = !(TabTrap[TrapSelectU][TrapSelectV].Trap.Accessible);
@@ -488,12 +488,12 @@ void __fastcall TForm1::ImageGrilleClick(TObject *Sender)
             InfosBtn->Enabled = TRUE;
            }
         else
-              { MessageBoxA(NULL,"Trapeze n'appartenant pas ‡ l'objet","Warning !",0); return; };
+              { MessageBoxA(NULL,"Trapeze n'appartenant pas √† l'objet","Warning !",0); return; };
      }
 }
 //---------------------------------------------------------------------------
 
-//== Lorsque la souris se dÈplace sur la Fiche Principale ====================//
+//== Lorsque la souris se d√©place sur la Fiche Principale ====================//
 void __fastcall TForm1::FormMouseMove(TObject *Sender, TShiftState Shift, int X,
 	int Y)
 {
@@ -503,7 +503,7 @@ void __fastcall TForm1::FormMouseMove(TObject *Sender, TShiftState Shift, int X,
     gTrapU->Text = "";
     gTrapV->Text = "";
 
-    // Raffiche tout les trucs de l'Ècran
+    // Raffiche tout les trucs de l'√©cran
     ImageGrille->Canvas->Brush->Color = ColorFond;
  	ImageGrille->Canvas->FillRect(gScreen);
 
@@ -512,11 +512,11 @@ void __fastcall TForm1::FormMouseMove(TObject *Sender, TShiftState Shift, int X,
 }
 //---------------------------------------------------------------------------
 
-//== SÈlection d'un trapËze ==================================================//
+//== S√©lection d'un trap√®ze ==================================================//
 void __fastcall TForm1::SelectTrapeze(TObject *Sender,int effet)
 {
-	// Trace un trapËze ‡ partir des coordonnÈes de la souris
-    // => cherche le coin supÈrieur ‡ partir de GrilU et GrilV
+	// Trace un trap√®ze √† partir des coordonn√©es de la souris
+    // => cherche le coin sup√©rieur √† partir de GrilU et GrilV
     int CoinX, CoinY;
     int PosU, PosV;
     if ((gTrapU->Text != "") && (gTrapV->Text != ""))
@@ -539,13 +539,13 @@ void __fastcall TForm1::SelectTrapeze(TObject *Sender,int effet)
     p.x+=ISO_WIDTH_HALF;  p.y-=ISO_HEIGHT_HALF;
     ImageGrille->Canvas->LineTo(p.x-ISO_WIDTH_HALF, p.y-ISO_HEIGHT_HALF);
 
-    // retour ‡ la normale
+    // retour √† la normale
     ImageGrille->Canvas->Pen->Mode = pmCopy;
     ImageGrille->Canvas->Pen->Width = 1;
 };
 //----------------------------------------------------------------------------//
 
-//== Autre SÈlection d'un trapËze ============================================//
+//== Autre S√©lection d'un trap√®ze ============================================//
 void __fastcall TForm1::SelectTrapeze2(TObject *Sender,int Coul,int PosU,int PosV )
 {
     int CoinX = (PosU - PosV) * ISO_WIDTH_HALF    + GrilleX;
@@ -572,7 +572,7 @@ void __fastcall TForm1::SelectTrapeze2(TObject *Sender,int Coul,int PosU,int Pos
     p.x+=ISO_WIDTH_HALF;  p.y-=ISO_HEIGHT_HALF;
     ImageGrille->Canvas->LineTo(p.x-ISO_WIDTH_HALF, p.y-ISO_HEIGHT_HALF);
 
-    // retour ‡ la normale
+    // retour √† la normale
     ImageGrille->Canvas->Pen->Mode = pmCopy;
     ImageGrille->Canvas->Pen->Width = 1;
 };
@@ -581,20 +581,20 @@ void __fastcall TForm1::SelectTrapeze2(TObject *Sender,int Coul,int PosU,int Pos
 //== Fiche Principale Over ===================================================//
 void __fastcall TForm1::FormClose(TObject *Sender, TCloseAction &Action)
 {
-	// dÈsalloue la mÈmoire
+	// d√©salloue la m√©moire
 	for (int i=0; i < NbTabTrap; i++) delete[] TabTrap[i];	// lignes
     delete[] TabTrap;										// colonnes
 }
 //----------------------------------------------------------------------------//
 
 
-//== Bouton TrapËze Principal ================================================//
+//== Bouton Trap√®ze Principal ================================================//
 void __fastcall TForm1::TrapBtnClick(TObject *Sender)
 {
     if ((Etape == Etape_NOTHING) || (Etape == Etape_INFOTRAPEZE))
      {
 	    Etape = Etape_TRAPEZEPRINCIPAL;
-        Help->Caption ="SÈlectionner le trapËze principal sur la grille";
+        Help->Caption ="S√©lectionner le trap√®ze principal sur la grille";
         gTrapNb->Text = NbSelectTrap;
      };
 
@@ -605,10 +605,10 @@ void __fastcall TForm1::TrapBtnClick(TObject *Sender)
 void __fastcall TForm1::InfoBtnClick(TObject *Sender)
 {
      Etape = Etape_INFOTRAPEZE;
-     Help->Caption ="SÈlectionner un trapËze sur la grille";
+     Help->Caption ="S√©lectionner un trap√®ze sur la grille";
      gTrapNb->Text = NbSelectTrap;
 
-     // initialise par dÈfaut ‡
+     // initialise par d√©faut √†
      EditHauteur->Text = 0;
      ComboBoxSurface->ItemIndex = 0;
      CheckBoxMarcher->Checked = FALSE;
@@ -647,7 +647,7 @@ void __fastcall TForm1::FondRed1Click(TObject *Sender)
 { ColorFond = clRed; };
 //---------------------------------------------------------------------------
 
-//== Ajoute des infos au dernier TrapËze sÈlectionnÈ =========================//
+//== Ajoute des infos au dernier Trap√®ze s√©lectionn√© =========================//
 void __fastcall TForm1::InfosBtnClick(TObject *Sender)
 {
     // Remplit les conditions
@@ -657,7 +657,7 @@ void __fastcall TForm1::InfosBtnClick(TObject *Sender)
     TabTrap[TrapSelectU][TrapSelectV].Trap.TrapCollide = ComboBoxCollide->ItemIndex;
     TabTrap[TrapSelectU][TrapSelectV].Trap.DrawTrapezekey = CBDrawTrapezeKey->Checked;
 
-    // revient ‡ l'Ètape de choix du trapËze ‡ informer
+    // revient √† l'√©tape de choix du trap√®ze √† informer
     Etape == Etape_INFOTRAPEZE;
     PlaceObjBtn->Enabled = TRUE;
     TrapBtn->Enabled = TRUE;
@@ -667,7 +667,7 @@ void __fastcall TForm1::InfosBtnClick(TObject *Sender)
 }
 //---------------------------------------------------------------------------
 
-//== Action sÈlectionnÈe =====================================================//
+//== Action s√©lectionn√©e =====================================================//
 void __fastcall TForm1::ComboBoxActionChange(TObject *Sender)
 {
 	// exemple :
@@ -679,7 +679,7 @@ void __fastcall TForm1::ComboBoxActionChange(TObject *Sender)
 //== Bouton Choix d'une couleur transparente =================================//
 void __fastcall TForm1::Button1Click(TObject *Sender)
 {
-	Help->Caption = "SÈlectionner la couleur de fond sur le DÈcors";
+	Help->Caption = "S√©lectionner la couleur de fond sur le D√©cors";
     Etape = Etape_COULTRANSPARENTE;
 }
 //---------------------------------------------------------------------------
@@ -698,37 +698,37 @@ void __fastcall TForm1::ImaDecClick(TObject *Sender)
     CompV->Text = (unsigned char) (CoulTransRVB >> 8);
     CompR->Text = (unsigned char) (CoulTransRVB >> 16);
     Etape = Etape_NOTHING;
-    Help->Caption = "Penser ‡ indiquer le n∞ de couleur";
+    Help->Caption = "Penser √† indiquer le n¬∞ de couleur";
    };
 }
 //---------------------------------------------------------------------------
 
-//== Mvt de la souris sur l'image "DÈcors" ===================================//
+//== Mvt de la souris sur l'image "D√©cors" ===================================//
 void __fastcall TForm1::ImaDecMouseMove(TObject *Sender, TShiftState Shift,
 	int X, int Y)
 {   DecorsX = X; DecorsY = Y; };
 //---------------------------------------------------------------------------
 
-//== Sauve l'image DÈcors ====================================================//
+//== Sauve l'image D√©cors ====================================================//
 void __fastcall TForm1::SauverDecors2Click(TObject *Sender)
 {
-    // Faudra vÈrifier les erreurs sur la convertion de chaÓnes
+    // Faudra v√©rifier les erreurs sur la convertion de cha√Ænes
     // ...
-    // VÈrifie si Toutes les boÓtes de dialogue sont convenablement remplies
+    // V√©rifie si Toutes les bo√Ætes de dialogue sont convenablement remplies
     if (Numero->Text=="")
-    	{ MessageBoxA(NULL,"NumÈro d'identification non dÈfini","Sauvegarde Impossible !",0); return; };
+    	{ MessageBoxA(NULL,"Num√©ro d'identification non d√©fini","Sauvegarde Impossible !",0); return; };
     if (ImageName->Text=="")
-    	{ MessageBoxA(NULL,"Image de DÈcors non choisie","Sauvegarde Impossible !",0); return; };
+    	{ MessageBoxA(NULL,"Image de D√©cors non choisie","Sauvegarde Impossible !",0); return; };
     if ( (CompR->Text=="") || (CompV->Text=="") || (CompB->Text==""))
-    	{ MessageBoxA(NULL,"Couleur transparente non identifiÈe ","Sauvegarde Impossible !",0); return; };
+    	{ MessageBoxA(NULL,"Couleur transparente non identifi√©e ","Sauvegarde Impossible !",0); return; };
     if (Numero->Text=="")
-    	{ MessageBoxA(NULL,"Aucun numÈro de rentrÈ","Sauvegarde Impossible !",0); return; };
+    	{ MessageBoxA(NULL,"Aucun num√©ro de rentr√©","Sauvegarde Impossible !",0); return; };
     if (!DecorsPlace)
-    	{ MessageBoxA(NULL,"Placer le dÈcors sur la grille","Sauvegarde Impossible !",0); return; };
+    	{ MessageBoxA(NULL,"Placer le d√©cors sur la grille","Sauvegarde Impossible !",0); return; };
     if (NbSelectTrap == 0)
-    	{ MessageBoxA(NULL,"Aucun trapËze sÈlectionnÈ","Sauvegarde Impossible !",0); return; };
+    	{ MessageBoxA(NULL,"Aucun trap√®ze s√©lectionn√©","Sauvegarde Impossible !",0); return; };
     if (numPal->Text=="")
-    if (MessageBoxA(NULL,"Le numÈro de couleur n'est pas dÈfini,  voulez-vous continuer ?","Attention !",1)==IDNO) return;
+    if (MessageBoxA(NULL,"Le num√©ro de couleur n'est pas d√©fini,  voulez-vous continuer ?","Attention !",1)==IDNO) return;
 
 
     // Remplit les informations de DectTile
@@ -744,7 +744,7 @@ void __fastcall TForm1::SauverDecors2Click(TObject *Sender)
     DecTile.DecorsCornerX = DecorsCornerX;
     DecTile.DecorsCornerY = DecorsCornerY;
     DecTile.TotalDraw = !CBAffichagePartiel->Checked;
-    // s'occupe des trapËzes de la grille
+    // s'occupe des trap√®zes de la grille
     DecTile.TrapezTab = new Trapeze[NbSelectTrap];
     DecTile.TrapezTab[0] = TrapPrincipal;   // Convention : le [0] est le principal
     int Compt = 1;
@@ -801,7 +801,7 @@ void __fastcall TForm1::SauverDecors2Click(TObject *Sender)
     fwrite(&DecTile.reserved, sizeof(DecTile.reserved), 1, f);
     fclose(f);
 
-    MessageBoxA(NULL,fName,"Sauvegarde RÈussie",0);
+    MessageBoxA(NULL,fName,"Sauvegarde R√©ussie",0);
 }
 //---------------------------------------------------------------------------
 
@@ -828,7 +828,7 @@ void __fastcall TForm1::Nou1Click(TObject *Sender)
     DecTile2 = new TileDecors;
     float DecVersion;
     fread(&DecVersion, sizeof(float), 1, f);
-    if (DecVersion < TileDecVersion) { MessageBoxA(NULL,"Version ancienne de sauvegarde","ProblËme de lecture",1); fclose(f); return; };
+    if (DecVersion < TileDecVersion) { MessageBoxA(NULL,"Version ancienne de sauvegarde","Probl√®me de lecture",1); fclose(f); return; };
     fread(&DecTile2->DecorsNum, sizeof(int), 1, f);
     fread(&DecTile2->Nom, sizeof(DecTile2->Nom), 1, f);
     fread(&DecTile2->Width, sizeof(int), 1, f);
@@ -853,8 +853,8 @@ void __fastcall TForm1::Nou1Click(TObject *Sender)
     fread(&DecTile.reserved, sizeof(DecTile.reserved), 1, f);
     fclose(f); // fin de lecture du fichier
 
-    // S'occupe de tout mettre ‡ jour
-    // boÓtes de dialogues
+    // S'occupe de tout mettre √† jour
+    // bo√Ætes de dialogues
     Numero->Text = DecTile2->DecorsNum;
     numPal->Text = DecTile2->NumRVB;
     ImageName->Text = DecTile2->Nom;
@@ -882,9 +882,9 @@ void __fastcall TForm1::Nou1Click(TObject *Sender)
     fic += ".bmp";
     MonBitmap->LoadFromFile(fic);
     MonBitmap->Canvas->CopyMode = cmSrcCopy;
-    ImaDec->Picture->LoadFromFile(fic); // Affiche l'image sÈlectionnÈ
+    ImaDec->Picture->LoadFromFile(fic); // Affiche l'image s√©lectionn√©
 
-    // Tableau dynamique des trapËzes
+    // Tableau dynamique des trap√®zes
     int RealX = TrapPrincX - GrilleX;
     int RealY = TrapPrincY - GrilleY;
     TrapPrincU = (RealX * ISO_HEIGHT_HALF + RealY * ISO_WIDTH_HALF) / (2 * ISO_HEIGHT_HALF * ISO_WIDTH_HALF);
@@ -900,13 +900,13 @@ void __fastcall TForm1::Nou1Click(TObject *Sender)
         TabTrap[tu][tv].Selectionne = TRUE;
       };
 
-    // DerniËre mise ‡ jour
+    // Derni√®re mise √† jour
     DecorsPlace = TRUE;
     Etape = Etape_NOTHING;
     Help->Caption = "";
     CBAffichagePartiel->Checked = !DecTile2->TotalDraw;     
 
-    // libËre the mem
+    // lib√®re the mem
     delete DecTile2->TrapezTab;
     delete DecTile2;
 }
@@ -915,14 +915,14 @@ void __fastcall TForm1::Nou1Click(TObject *Sender)
 //== Efface tout =============================================================//
 void __fastcall TForm1::ResetAll(TObject *Sender)
 {
-    // prÈpare un tableau vierge
+    // pr√©pare un tableau vierge
     for (int u=0 ; u < NbTabTrap + 1 ; u++)
     	for (int v=0 ; v < NbTabTrap + 1 ; v++)
           {  TabTrap[u][v].Selectionne = FALSE;
              TabTrap[u][v].Principal   = FALSE;
           };
 
-    // boÓtes de dialogues vidÈes
+    // bo√Ætes de dialogues vid√©es
     ImageName->Text = ""; Numero->Text = "";
     DecorsWidth->Text =""; DecorsHeight->Text = "";
     numPal->Text = ""; CompR->Text = ""; CompV->Text =""; CompB->Text = "";
@@ -932,7 +932,7 @@ void __fastcall TForm1::ResetAll(TObject *Sender)
     CBZoneCirculaire->Checked = false;
     CBShadow->Checked = false;
 
-    // Variables rÈinitialisÈes
+    // Variables r√©initialis√©es
     DecorsPlace = FALSE;
     NbSelectTrap = 0;
     DecTile.DrawMethode = TILEDECORS_DRAW_OPAQUE;
@@ -950,7 +950,7 @@ void __fastcall TForm1::SauverDecors1Click(TObject *Sender)
 //== Effaces la Grille =======================================================//
 void __fastcall TForm1::TrapBtn2Click(TObject *Sender)
 {
-    // prÈpare un tableau vierge
+    // pr√©pare un tableau vierge
     for (int u=0 ; u < NbTabTrap + 1 ; u++)
     	for (int v=0 ; v < NbTabTrap + 1 ; v++)
           {   TabTrap[u][v].Selectionne = FALSE;
@@ -990,32 +990,32 @@ void __fastcall TForm1::SpdBtnx6Click(TObject *Sender)
 
 
 
-//=== Permet la sÈlection d'une zone du sprite ‡ l'Ècran =====================//
+//=== Permet la s√©lection d'une zone du sprite √† l'√©cran =====================//
 void __fastcall TForm1::SelectZoneBtnClick(TObject *Sender)
-{ // VÈrifie si l' "affichage partiel" a bien ÈtÈ cochÈ
+{ // V√©rifie si l' "affichage partiel" a bien √©t√© coch√©
   if ( (!CBAffichagePartiel->Checked) || (!CBDrawTrapezeKey->Checked))
-  { MessageBoxA(NULL,"Affichage partiel du sprite non activÈ","Warning !",0);
+  { MessageBoxA(NULL,"Affichage partiel du sprite non activ√©","Warning !",0);
     return;
   };
-  // VÈrifie que l'on ne soit pas dans un autre mode d'Ètape
+  // V√©rifie que l'on ne soit pas dans un autre mode d'√©tape
   if ((Etape!=Etape_NOTHING) && (Etape != Etape_INFOTRAPEZE))
-  { MessageBoxA(NULL,"Vous ne pouvez pas faire 36 choses en mÍme temps","Warning !",0);
+  { MessageBoxA(NULL,"Vous ne pouvez pas faire 36 choses en m√™me temps","Warning !",0);
     return;
   };
-  Help->Caption ="SÈlectionner une lamelle verticale de sprite qui sera affichÈe pour ce trapËze ci";
-  Etape = Etape_SELECTZONE;          // Nouvelle Ètape
+  Help->Caption ="S√©lectionner une lamelle verticale de sprite qui sera affich√©e pour ce trap√®ze ci";
+  Etape = Etape_SELECTZONE;          // Nouvelle √©tape
 }
 //----------------------------------------------------------------------------//
 
-//=== On sÈlectionne le 1er point de la lamelle ==============================//
+//=== On s√©lectionne le 1er point de la lamelle ==============================//
 void __fastcall TForm1::ImageGrilleMouseDown(TObject *Sender,
       TMouseButton Button, TShiftState Shift, int X, int Y)
-{  // Si l'on doit sÈlectionner une zone du sprite
+{  // Si l'on doit s√©lectionner une zone du sprite
    if (Etape == Etape_SELECTZONE)
-   { // Capture le point en haut ‡ gauche
+   { // Capture le point en haut √† gauche
      ZoneX1 = X;
      ZoneY1 = Y;
-     // Puis rÈajuste ces coords si dÈbordement
+     // Puis r√©ajuste ces coords si d√©bordement
      if (X < DecorsCornerX)
          {  ZoneX1 = DecorsCornerX; }
      if (X >= DecorsCornerX + DecorsWidth->Text.ToInt())
@@ -1025,7 +1025,7 @@ void __fastcall TForm1::ImageGrilleMouseDown(TObject *Sender,
      if (Y >= DecorsCornerY + DecorsHeight->Text.ToInt())
          {  ZoneY1 = DecorsCornerY + DecorsHeight->Text.ToInt()-1; }
    }
-   else  // On doit sÈlectionner un Cercle autour du sprite
+   else  // On doit s√©lectionner un Cercle autour du sprite
    if (Etape == Etape_SELECTZONECERCLE)
    {  circleCenterX = gCoordX->Text.ToInt();
       circleCenterY = gCoordY->Text.ToInt();
@@ -1034,14 +1034,14 @@ void __fastcall TForm1::ImageGrilleMouseDown(TObject *Sender,
 }
 //----------------------------------------------------------------------------//
 
-//=== On sÈlectionne le 2nd point de la lamelle ==============================//
+//=== On s√©lectionne le 2nd point de la lamelle ==============================//
 void __fastcall TForm1::ImageGrilleMouseUp(TObject *Sender,
       TMouseButton Button, TShiftState Shift, int X, int Y)
 { if (Etape == Etape_SELECTZONE)
-  {  // Capture le point en bas ‡ droite
+  {  // Capture le point en bas √† droite
      ZoneX2 = X;
      ZoneY2 = Y;
-     // Puis rÈajuste ces coords si dÈbordement
+     // Puis r√©ajuste ces coords si d√©bordement
      if (X < DecorsCornerX)
          {  ZoneX2 = DecorsCornerX; }
      if (X >= DecorsCornerX + DecorsWidth->Text.ToInt())
@@ -1050,7 +1050,7 @@ void __fastcall TForm1::ImageGrilleMouseUp(TObject *Sender,
          {  ZoneY2 = DecorsCornerY; }
      if (Y >= DecorsCornerY + DecorsHeight->Text.ToInt())
          {  ZoneY2 = DecorsCornerY + DecorsHeight->Text.ToInt()-1; }
-     // Changement d'Ètape
+     // Changement d'√©tape
      Etape = Etape_NOTHING;
      // Choppe les points de la lamelle verticale
      TabTrap[TrapSelectU][TrapSelectV].Trap.lamX1 = ZoneX1 - DecorsCornerX;
@@ -1060,7 +1060,7 @@ void __fastcall TForm1::ImageGrilleMouseUp(TObject *Sender,
      TabTrap[TrapSelectU][TrapSelectV].Trap.DrawTrapezekey = true;
      ZoneX1 = ZoneY1 = 0;
   }
-  else  // On doit sÈlectionner un Cercle autour du sprite
+  else  // On doit s√©lectionner un Cercle autour du sprite
   if (Etape == Etape_SELECTZONECERCLE)
   {  if ((circleCenterX!=-1) && (circleCenterY!=-1))
      {  circleRadius = sqrt((X-circleCenterX)*(X-circleCenterX)
@@ -1069,14 +1069,14 @@ void __fastcall TForm1::ImageGrilleMouseUp(TObject *Sender,
         DecTile.CircleCenterX = circleCenterX;
         DecTile.CircleCenterY = circleCenterY;
         DecTile.CircleRadius = circleRadius;
-        Etape = Etape_NOTHING;  // Changement d'Ètape
+        Etape = Etape_NOTHING;  // Changement d'√©tape
      }
   }
 }
 //----------------------------------------------------------------------------//
 
 
-//=== RegÈnËre les coords principales du dÈcors ==============================//
+//=== Reg√©n√®re les coords principales du d√©cors ==============================//
 void __fastcall TForm1::BtnReInitClick(TObject *Sender)
 {   TrapPrincX = (TrapPrincU - TrapPrincV) * ISO_WIDTH_HALF    + GrilleX;
     TrapPrincY = (TrapPrincU + TrapPrincV) * ISO_HEIGHT_HALF   + GrilleY;
@@ -1091,7 +1091,7 @@ void __fastcall TForm1::BtnPrendreCercleClick(TObject *Sender)
 }
 //----------------------------------------------------------------------------//
 
-//=== Dessine un cercle sur l'Ècran ==========================================//
+//=== Dessine un cercle sur l'√©cran ==========================================//
 void __fastcall TForm1::DrawCircle(int x, int y, int rayon, int color)
 {   ImageGrille->Canvas->Pen->Color = (TColor) color;
     ImageGrille->Canvas->Pen->Mode = pmCopy;
@@ -1110,7 +1110,7 @@ void __fastcall TForm1::CBZoneCirculaireClick(TObject *Sender)
 }
 //----------------------------------------------------------------------------//
 
-//=== SÈlection/DÈselection de l'ombrage =====================================//
+//=== S√©lection/D√©selection de l'ombrage =====================================//
 void __fastcall TForm1::CBShadowClick(TObject *Sender)
 {	if (CBZoneCirculaire->Checked) DecTile.DrawMethode = TILEDECORS_DRAW_SHADOW;
 	else DecTile.DrawMethode ^= TILEDECORS_DRAW_SHADOW;

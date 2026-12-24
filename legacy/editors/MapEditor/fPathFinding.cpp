@@ -1,6 +1,6 @@
 //----------------------------------------------------------------------------//
-// Rôle : Barre d'outils permettant de tester la recherche de chemin :        //
-//        sélection d'un point de départ, d'arrivée et de divers paramètres   //
+// RÃ´le : Barre d'outils permettant de tester la recherche de chemin :        //
+//        sÃ©lection d'un point de dÃ©part, d'arrivÃ©e et de divers paramÃ¨tres   //
 //----------------------------------------------------------------------------// 
 
 #include <vcl\vcl.h>
@@ -22,7 +22,7 @@ __fastcall TPathFinding::TPathFinding(TComponent* Owner)
 }
 //---------------------------------------------------------------------------
 
-//=== Récupère le point de départ sur la grille ==============================//
+//=== RÃ©cupÃ¨re le point de dÃ©part sur la grille ==============================//
 void __fastcall TPathFinding::DepartBtnClick(TObject *Sender)
 { // Met le curseur de la carte en mode selection de point
   ViewMap->Pointeur = Pointeur_SELECTPOINT;
@@ -30,9 +30,9 @@ void __fastcall TPathFinding::DepartBtnClick(TObject *Sender)
 }
 //----------------------------------------------------------------------------//
 
-//=== Récupère un point sélectionné ==========================================//
+//=== RÃ©cupÃ¨re un point sÃ©lectionnÃ© ==========================================//
 void __fastcall TPathFinding::SendCaseCoord(int cU, int cV)
-{  // Met à jours les coords et les infos de la barre d'outils
+{  // Met Ã  jours les coords et les infos de la barre d'outils
    switch (PFPoint)
    {  case (PF_DEPART) :
       {  depU = cU; depV = cV;
@@ -47,8 +47,8 @@ void __fastcall TPathFinding::SendCaseCoord(int cU, int cV)
     }
     ViewMap->Pointeur = Pointeur_NOTHING;
     if ((pfArr) && (pfDep))
-    { FindPathBtn->Enabled = true;  // Bouton de recherche activé
-      // Calcule la longueur réelle du plus court chemin
+    { FindPathBtn->Enabled = true;  // Bouton de recherche activÃ©
+      // Calcule la longueur rÃ©elle du plus court chemin
       int dx = abs(arrU - depU);
       int dy = abs(arrV - depV);
       int dmin = min(dx,dy);
@@ -59,7 +59,7 @@ void __fastcall TPathFinding::SendCaseCoord(int cU, int cV)
 }
 //----------------------------------------------------------------------------//
 
-//=== Récupère le point d'arrivée sur la grille ==============================//
+//=== RÃ©cupÃ¨re le point d'arrivÃ©e sur la grille ==============================//
 void __fastcall TPathFinding::ArriveeBtnClick(TObject *Sender)
 { ViewMap->Pointeur = Pointeur_SELECTPOINT;
   PFPoint = PF_ARRIVEE;
@@ -67,8 +67,8 @@ void __fastcall TPathFinding::ArriveeBtnClick(TObject *Sender)
 //----------------------------------------------------------------------------//
 
 //=== On initialise l'objet de PathFinding ===================================//
-// -> On doit y faire appel à chaque fois que l'on charge une nouvelle carte
-//    ou que l'on en crée une nouvelle     
+// -> On doit y faire appel Ã  chaque fois que l'on charge une nouvelle carte
+//    ou que l'on en crÃ©e une nouvelle     
 void __fastcall TPathFinding::InitPF()
 {
    TEtage *Etage = MapNiveau->PrincEtage;
@@ -77,11 +77,11 @@ void __fastcall TPathFinding::InitPF()
    MapInitRechercheChemin(*pMap);
 }
 
-//=== Lorsque cette fenêtre devient visible ==================================//
+//=== Lorsque cette fenÃªtre devient visible ==================================//
 void __fastcall TPathFinding::FormShow(TObject *Sender)
 { // On initialise l'objet de PathFinding
-  // Rmq : pour l'instant, on ne considère que l'étage principal d'un niveau
-  if (MapNiveau!=NULL)  // Si un niveau a déjà été chargé
+  // Rmq : pour l'instant, on ne considÃ¨re que l'Ã©tage principal d'un niveau
+  if (MapNiveau!=NULL)  // Si un niveau a dÃ©jÃ  Ã©tÃ© chargÃ©
   {  InitPF();
   }
 }
@@ -89,11 +89,11 @@ void __fastcall TPathFinding::FormShow(TObject *Sender)
 
 //=== Recherche du chemin le plus rapide =====================================//
 void __fastcall TPathFinding::FindPathBtnClick(TObject *Sender)
-{ CheminTrouve.clear();                                    // Réinitialise le chemin
+{ CheminTrouve.clear();                                    // RÃ©initialise le chemin
   TMap *pMap = pMap = MapNiveau->PrincEtage->LayerDecors;  // Recherche du chemin le plus rapide
   PFStats = RechercheChemin(*pMap,GridCoord(depU,depV), GridCoord(arrU,arrV), CheminTrouve, !CBComplet->Checked);
   pfChemTrouve = true;   // Un chemin a ete trouve
-  // Complète les infos s
+  // ComplÃ¨te les infos s
   LongueurLabel->Caption  = PFStats.chem_long;
   CoutLabel->Caption      = PFStats.chem_cout;
   RechercheLabel->Caption = PFStats.nodes_recherches;
@@ -102,15 +102,15 @@ void __fastcall TPathFinding::FindPathBtnClick(TObject *Sender)
 }
 //----------------------------------------------------------------------------//
 
-//=== Lorsque le paramètre 'Chemin Complet' change ===========================//
+//=== Lorsque le paramÃ¨tre 'Chemin Complet' change ===========================//
 void __fastcall TPathFinding::CBCompletClick(TObject *Sender)
-{ // Si les 2 points ont été placés, on recalcule le chemin avec la nouvelle option
-  // de linéarisation
+{ // Si les 2 points ont Ã©tÃ© placÃ©s, on recalcule le chemin avec la nouvelle option
+  // de linÃ©arisation
   if (pfChemTrouve)
-  { CheminTrouve.clear();                                    // Réinitialise le chemin
+  { CheminTrouve.clear();                                    // RÃ©initialise le chemin
     TMap *pMap = pMap = MapNiveau->PrincEtage->LayerDecors;  // Recherche du chemin le plus rapide
     PFStats = RechercheChemin(*pMap,GridCoord(depU,depV), GridCoord(arrU,arrV), CheminTrouve, !CBComplet->Checked);
-    // Complète les infos s
+    // ComplÃ¨te les infos s
     LongueurLabel->Caption  = PFStats.chem_long;
     CoutLabel->Caption      = PFStats.chem_cout;
     RechercheLabel->Caption = PFStats.nodes_recherches;

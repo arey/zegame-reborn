@@ -1,8 +1,8 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "fIDUnits.h" interface de la classe TIDOutils 					  //
+//  UnitÃ© "fIDUnits.h" interface de la classe TIDOutils 					  //
 //                                                                            //
-//	Description  :  fenêtre permettant à l'utilisateur de choisir, créer ou	  //
-//					supprimer un numéro d'ID parmi une liste.				  //
+//	Description  :  fenÃªtre permettant Ã  l'utilisateur de choisir, crÃ©er ou	  //
+//					supprimer un numÃ©ro d'ID parmi une liste.				  //
 //                                                                            //
 //  Copyright (C) 1999 Antoine Rey    arey@insa-lyon.fr                       //
 //                                    antrey@club-internet.fr                 //
@@ -28,10 +28,10 @@ class IDMap;
 // --------------------------------------------------------------------- classes
 class TIDOutils : public TForm
 {
-// -------------------------------------------------- Composants gérés par l'EDI
+// -------------------------------------------------- Composants gÃ©rÃ©s par l'EDI
 __published:
 
-// ------------------------------------------------------------ Attributs privés
+// ------------------------------------------------------------ Attributs privÃ©s
 	TListBox *IDListBox;
 	TLabel *Label1;
 	TEdit *NumIDEdit;
@@ -53,20 +53,20 @@ __published:
 	void __fastcall BitBtn2Click(TObject *Sender);
 	void __fastcall IDListBoxDblClick(TObject *Sender);
 private:
-    std::IDMap*		lpIDMap;		// Librairie d'ID actuellement éditée
-    int			iIDSelect;		// n°ID actuellement sélectionné
+    std::IDMap*		lpIDMap;		// Librairie d'ID actuellement Ã©ditÃ©e
+    int			iIDSelect;		// nÂ°ID actuellement sÃ©lectionnÃ©
     enum { IDMODE_NONE, IDMODE_NEW, IDMODE_RENAME };
     AnsiString	IDRenamed;		// Nom de l'ID en cours de renomage
     int			IDMode;
 
-// ------------------------------------------------------------ Méthodes privées
+// ------------------------------------------------------------ MÃ©thodes privÃ©es
     void RefreshIDList();		// MaJ de la liste des nom d'ID
 
-// ---------------------------------------------------------- Méthodes publiques
+// ---------------------------------------------------------- MÃ©thodes publiques
 public:
 	__fastcall TIDOutils(TComponent* Owner);		// Constructeur
-    inline int GetIDSelect() { return iIDSelect; }  // Retourne le n° dID sélectionné
-    void LetsGo(std::IDMap* map);						// Lance la fenêtre
+    inline int GetIDSelect() { return iIDSelect; }  // Retourne le nÂ° dID sÃ©lectionnÃ©
+    void LetsGo(std::IDMap* map);						// Lance la fenÃªtre
 };
 
 // ---------------------------------------------------------- variables externes

@@ -2,14 +2,14 @@
 //
 
 // --------------------------------------------------------------------- include
-#include "ZeNain.h"				// Fichier commun à tout le projet
+#include "ZeNain.h"				// Fichier commun Ã  tout le projet
 #include "DDLib.h"				// Librairie maison de routines DirectDraw
 #include "consts.h"				// Constantes communes au projet
-#include "ZeGameWnd.h"			// Fenêtre principale de l'appli
+#include "ZeGameWnd.h"			// FenÃªtre principale de l'appli
 #include "ZeGameMain.h"			// Main du jeu
-#include "fBeginDlg.h"			// Boîte de dialogue du démarrage
+#include "fBeginDlg.h"			// BoÃ®te de dialogue du dÃ©marrage
 #include "dxutil.h"				// Acces aux registres windows
-#include <direct.h>				// Manipulations de répertoires
+#include <direct.h>				// Manipulations de rÃ©pertoires
 #include "ZeGame.h"				// Header de la classe
 
 // ---------------------------------------------------------------------- define
@@ -64,7 +64,7 @@ BOOL CZeGameApp::InitInstance()
 	Enable3dControlsStatic();	// Call this when linking to MFC statically
 #endif
 	
-	// On commence par lire de multiples paramètres de config ds ZeGame.ini
+	// On commence par lire de multiples paramÃ¨tres de config ds ZeGame.ini
 	InitPak_Ini();
 
 	// On lit aussi les informations presentes dans le Registre Windows
@@ -80,7 +80,7 @@ BOOL CZeGameApp::InitInstance()
 	g_sPlayerName = temp;
 	DXUtil_ReadBoolRegKey(g_hZegameRegKey, TEXT("Multiplayer"), (int*) &g_bPlayOnline, FALSE);
 	
-	//--- Boîte de dialogue de démarrage du jeu ---
+	//--- BoÃ®te de dialogue de dÃ©marrage du jeu ---
 	fBeginDlg begDlg;
 	if (begDlg.LetsShow())
 	{	begDlg.DoModal();
@@ -90,7 +90,7 @@ BOOL CZeGameApp::InitInstance()
 	DXUtil_WriteStringRegKey( g_hZegameRegKey, TEXT("Player Name"),(char*) (LPCSTR) g_sPlayerName);
 	DXUtil_WriteBoolRegKey( g_hZegameRegKey, TEXT("Multiplayer"), g_bPlayOnline);
 	
-	//--- Création de la fenêtre du jeu ---
+	//--- CrÃ©ation de la fenÃªtre du jeu ---
 	ZeGameWindow = new ZeGameWnd();
 	int sizeX = CFG_SCREEN_WIDTH  + GetSystemMetrics(SM_CXSIZEFRAME)*2;
 	int sizeY = CFG_SCREEN_HEIGHT + GetSystemMetrics(SM_CYSIZEFRAME)*2 + GetSystemMetrics(SM_CYMENU);
@@ -107,7 +107,7 @@ BOOL CZeGameApp::InitInstance()
 	ZeGameWindow->CenterWindow();
 	m_pMainWnd = ZeGameWindow ;
 
-	// Ch'tite tête de nain en icone
+	// Ch'tite tÃªte de nain en icone
 	HICON m_hIcon = LoadIcon(MAKEINTRESOURCE(IDI_ZEGAME));
 	SendMessage(ZeGameWindow->m_hWnd, WM_SETICON, ICON_BIG,   (LPARAM) m_hIcon );  // Set big icon
     SendMessage(ZeGameWindow->m_hWnd, WM_SETICON, ICON_SMALL, (LPARAM) m_hIcon );  // Set small icon
@@ -125,7 +125,7 @@ BOOL CZeGameApp::InitInstance()
 
 //=== Destructeur ============================================================//
 CZeGameApp::~CZeGameApp()
-{	// Supprime la fenêtre de l'appli
+{	// Supprime la fenÃªtre de l'appli
 	delete ZeGameWindow;
 	m_pMainWnd = ZeGameWindow = NULL;
 }
@@ -159,7 +159,7 @@ int CZeGameApp::Run()
 }
 
 
-//=== Executé qd il n'y a plus de messages à lire ============================//
+//=== ExecutÃ© qd il n'y a plus de messages Ã  lire ============================//
 BOOL CZeGameApp::OnIdle(LONG lCount) 
 {
 	if ((ZeGameWindow->bWindowActive) && (bGameActive))

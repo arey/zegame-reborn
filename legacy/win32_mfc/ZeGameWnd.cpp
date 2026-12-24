@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "ZeGameWndH.cpp": Implémentation de la classe gérant la fenêtre	  //
-//							principale du jeu dérivant de la classe MFC CWnd  //
+//  UnitÃ© "ZeGameWndH.cpp": ImplÃ©mentation de la classe gÃ©rant la fenÃªtre	  //
+//							principale du jeu dÃ©rivant de la classe MFC CWnd  //
 //																			  //		
 //  Copyright (C) 1998 Antoine Rey    antoine.rey@insa-lyon.fr                //
 //                                    elric@i-france.com	                  //
@@ -11,8 +11,8 @@
 //
 
 // --------------------------------------------------------------------- include
-#include "ZeNain.h"				// Fichier commun à tout le projet
-#include "consts.h"				// Constantes globales à tout le projet
+#include "ZeNain.h"				// Fichier commun Ã  tout le projet
+#include "consts.h"				// Constantes globales Ã  tout le projet
 #include "ZeGame.h"				// Header du fichier principal du projet
 #include "ZeGameMain.h"			// Fonctions principales d'ouverture/fermeture du jeu
 #include "DDLib.h"				// Librairie maison de routines DirectDraw
@@ -26,7 +26,7 @@ static char THIS_FILE[] = __FILE__;
 #endif
 
 // ------------------------------------------------------------------- variables
-ZeGameWnd *ZeGameWindow = NULL;		// Unique instance de la fenêtre principale du jeu
+ZeGameWnd *ZeGameWindow = NULL;		// Unique instance de la fenÃªtre principale du jeu
 
 
 /////////////////////////////////////////////////////////////////////////////////
@@ -46,12 +46,12 @@ ZeGameWnd::~ZeGameWnd()
 //-----------------------------------------------------------------------------//
 
 
-//=== Fonction callback de traitement des messages de la fenêtre principale ===//
+//=== Fonction callback de traitement des messages de la fenÃªtre principale ===//
 LRESULT ZeGameWnd::WindowProc(UINT message, WPARAM wParam, LPARAM lParam) 
 {
 	switch (message)
 	{
-		// La fenêtre principale du jeu reprends le focus
+		// La fenÃªtre principale du jeu reprends le focus
 		case WM_SETFOCUS :
 			if (!bWindowActive)
 			{	bWindowActive = true;
@@ -73,12 +73,12 @@ LRESULT ZeGameWnd::WindowProc(UINT message, WPARAM wParam, LPARAM lParam)
 		case WM_CLOSE:
 			bGamePause = true;
 			GamePaused();
-			CloseZeGame();	// Désalloue tout			
+			CloseZeGame();	// DÃ©salloue tout			
 			break;
 			
-		// Déplacement de la fenêtre
+		// DÃ©placement de la fenÃªtre
 		case WM_MOVE:
-			// Récupération de la nouvelle position de la fenêtre
+			// RÃ©cupÃ©ration de la nouvelle position de la fenÃªtre
             if ((bWindowActive) && (bGameActive) && (!DS->FullScreen))
             {	DS->UpdateWindowPos();
             }
@@ -91,9 +91,9 @@ LRESULT ZeGameWnd::WindowProc(UINT message, WPARAM wParam, LPARAM lParam)
 			GamePaused();
 			break;
 
-		// Changement de taille de la fenêtre
+		// Changement de taille de la fenÃªtre
 		case WM_SIZE:
-            // Vérifie si l'on a pas perdue la fenêtre
+            // VÃ©rifie si l'on a pas perdue la fenÃªtre
             if ((wParam==SIZE_MAXHIDE) || (wParam==SIZE_MINIMIZED))
 			{	bWindowActive = false;
 				bGamePause = true;
@@ -114,7 +114,7 @@ LRESULT ZeGameWnd::WindowProc(UINT message, WPARAM wParam, LPARAM lParam)
 			}
 			return 0L;
 		
-		// Rafraîchissement de la fenêtre
+		// RafraÃ®chissement de la fenÃªtre
 		case WM_PAINT:        
             if ((DS!=NULL) && (!DS->FullScreen) && (bWindowActive))
             {	while (true)
@@ -131,7 +131,7 @@ LRESULT ZeGameWnd::WindowProc(UINT message, WPARAM wParam, LPARAM lParam)
             }
             break;
 
-		// Met le jeu en pause si la fenêtre est minimisée ou si elle n'est plus au dessus de toutes les autres
+		// Met le jeu en pause si la fenÃªtre est minimisÃ©e ou si elle n'est plus au dessus de toutes les autres
 		case WM_ACTIVATEAPP:
             bWindowActive = (wParam == WA_ACTIVE) || (wParam == WA_CLICKACTIVE);
 			bGamePause = !bWindowActive;

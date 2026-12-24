@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité  "ForceFeedbackEffect.h" - Header de la classe ForceFeedbackEffect  //
+//  UnitÃ©  "ForceFeedbackEffect.h" - Header de la classe ForceFeedbackEffect  //
 //																			  //
 //	Description : Classe permettant de creer un effet a retour de force, a le //
 //				  downloader dans le joystick, a le modifier et a tester si   //
@@ -17,7 +17,7 @@
 #define ForceFeedbackEffectH
 
 // --------------------------------------------------------------------- Include
-#include "DInput.h"			// Bibliothèque Microft DirectInput
+#include "DInput.h"			// BibliothÃ¨que Microft DirectInput
 
 // ---------------------------------------------------------------------- Define
 

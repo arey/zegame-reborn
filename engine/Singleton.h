@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "Singleton.h" : interface et implementation de la classe generique  //
+//  UnitÃ© "Singleton.h" : interface et implementation de la classe generique  //
 //						  Singleton (template)								  //
 //                                                                            //
 //	Description : Patron dont on peut faire deriver chaque classe singleton	  //
@@ -28,11 +28,11 @@
 // Classe SINGLETON															  //
 template <typename S>
 class Singleton
-{ // --------------------------------------------------------- Attributs priivés
+{ // --------------------------------------------------------- Attributs priivÃ©s
   protected:
 	static S* ms_Singleton;			// Ptr sur l'unique instance de la classe singleton
 	
-	// -------------------------------------------------------- Méthodes publiques
+	// -------------------------------------------------------- MÃ©thodes publiques
   public:
   	//--- Constructeurs & Destructeurs ---
 	Singleton();					// Constructeur par defaut

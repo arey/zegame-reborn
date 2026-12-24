@@ -1,34 +1,34 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité : "DIlib.cpp" : librairie de fonctions associées à DirectInput      //
+//  UnitÃ© : "DIlib.cpp" : librairie de fonctions associÃ©es Ã  DirectInput      //
 //	Copyright (C) 1998 Antoine Rey  antoine.rey@insa-lyon.fr				  //
 //    					elric@i-france.com									  //
 //	Version	     :  0.18													  //
-//	Création     :  8/07/98													  //
+//	CrÃ©ation     :  8/07/98													  //
 //  Last Upgrade :  16/04/99												  //
 ////////////////////////////////////////////////////////////////////////////////
 
-#include "ZeNain.h"			// Fichier commun à tout le projet
+#include "ZeNain.h"			// Fichier commun Ã  tout le projet
 #include "DILib.h"			// Header de la classe
 
 TDirectInput *DI = NULL;
-// états des TOUCHES  enfoncées ou relâchées  (enfoncées == TRUE)
-BOOL	Key_UP, Key_DOWN, Key_LEFT, Key_RIGHT,			// 4 flèches
-		// pavé numérique
+// Ã©tats des TOUCHES  enfoncÃ©es ou relÃ¢chÃ©es  (enfoncÃ©es == TRUE)
+BOOL	Key_UP, Key_DOWN, Key_LEFT, Key_RIGHT,			// 4 flÃ¨ches
+		// pavÃ© numÃ©rique
 		Key_npE, Key_npSE, Key_npS, Key_npSO, Key_npO, Key_npNO, Key_npN, Key_npNE,
-        // Espace, Contrôle et Alternative
+        // Espace, ContrÃ´le et Alternative
 		Key_SPACE, Key_LSHIFT, Key_LCTRL, Key_LALT,
         // Escape
         Key_ESCAPE,
-        // Touches caractères
+        // Touches caractÃ¨res
         Key_K,
         // Chiffres
         Key_1, Key_2, Key_3, 
 		// Ponctuation & autres
 		Key_BACKSLASH, 
-        // 6+1 touches utilisés par le GammaControl
+        // 6+1 touches utilisÃ©s par le GammaControl
         Key_INSERT, Key_DELETE, Key_PAGEUP, Key_PAGEDOWN, Key_END, Key_HOME, Key_BACKSPACE;
 
-// états plus affinés des TOUCHES rien=0; appuyée=1; enfoncée=2; relâchée=3;
+// Ã©tats plus affinÃ©s des TOUCHES rien=0; appuyÃ©e=1; enfoncÃ©e=2; relÃ¢chÃ©e=3;
 BYTE Key_ENTER = 0, Key_PLUS =0, Key_MOINS =0, Key_F1, Key_F2, Key_F3, Key_F4, Key_F5, Key_F6, Key_F7,
      Key_F8, Key_F12, Key_GRAVE = 0, Key_PAUSE = 0;
 
@@ -40,8 +40,8 @@ BYTE Key_ENTER = 0, Key_PLUS =0, Key_MOINS =0, Key_F1, Key_F2, Key_F3, Key_F4, K
 ////////////////////////////////////////////////////////////////////////////////
 
 //------------------------------------------------------- Variables & Constantes
-//=== Utilisés pour l'énumération des joys ===
-const int NB_MAX_JOYSTICK = 22;  // Rien que ca pour se faire un pure Fifa à 22 !
+//=== UtilisÃ©s pour l'Ã©numÃ©ration des joys ===
+const int NB_MAX_JOYSTICK = 22;  // Rien que ca pour se faire un pure Fifa Ã  22 !
 static LPDIRECTINPUTDEVICE lpJoyDevices[NB_MAX_JOYSTICK];
 static int nbJoyFind = 0;
 int CALLBACK EnumJoysticks(LPCDIDEVICEINSTANCE pInst, LPVOID lpvContext);  // Voir fonctions annexes
@@ -49,7 +49,7 @@ int CALLBACK EnumJoysticks(LPCDIDEVICEINSTANCE pInst, LPVOID lpvContext);  // Vo
 // Constructeur --------------------------------------------------------------//
 TDirectInput::TDirectInput(HWND Hand)
 {
-    // Initialise les variables à zéro
+    // Initialise les variables Ã  zÃ©ro
 	pDI = NULL;
     pDIKeyBoard = NULL;
     bKeyBoard = false;
@@ -65,7 +65,7 @@ TDirectInput::TDirectInput(HWND Hand)
 	bAnalogic = false;
 	iAnalogicPercent = 100;
 
-    // Crée l'objet DirectInput manageant le tout
+    // CrÃ©e l'objet DirectInput manageant le tout
     HRESULT hr;
 	#ifdef VISUALC
 	//hr = DirectInputCreate(AfxGetInstanceHandle(), DIRECTINPUT_VERSION, &pDI, NULL);
@@ -80,15 +80,15 @@ TDirectInput::TDirectInput(HWND Hand)
 };
 //----------------------------------------------------------------------------//
 
-// Active les différents Devices ---------------------------------------------//
+// Active les diffÃ©rents Devices ---------------------------------------------//
 void TDirectInput::CreateDevice(BOOL bClavier,BOOL bSouris,BOOL bJoy)
 {
     HRESULT hr;
 
-    // si on veut le CLAVIER et si ce n'est déjà fait :
+    // si on veut le CLAVIER et si ce n'est dÃ©jÃ  fait :
     if ((bClavier) && !(bKeyBoard))
     {
-        // création du keyboard device
+        // crÃ©ation du keyboard device
         hr = pDI->CreateDevice(GUID_SysKeyboard, &pDIKeyBoard, NULL);
         if FAILED(hr) TraceErrorDI(hr,99);
 
@@ -100,18 +100,18 @@ void TDirectInput::CreateDevice(BOOL bClavier,BOOL bSouris,BOOL bJoy)
         pDIKeyBoard->SetCooperativeLevel(DIHandle, DISCL_EXCLUSIVE | DISCL_FOREGROUND);
         if FAILED(hr) TraceErrorDI(hr,99);
 
-        // Donne accés au clavier
+        // Donne accÃ©s au clavier
         pDIKeyBoard->Acquire();
         if FAILED(hr) TraceErrorDI(hr,99);
 
         bKeyboardActif = true;
-        bKeyBoard = TRUE;	// accés au clavier
+        bKeyBoard = TRUE;	// accÃ©s au clavier
     }
 
-    // si on veut le JOYPAD et si ce n'est déjà fait :
+    // si on veut le JOYPAD et si ce n'est dÃ©jÃ  fait :
     if ((bJoy) && !(bJoypad))
-    { // Recherche des joysticks connectés à l'ordi
-      nbJoyFind = 0;   // Nb de joys trouvés égal à 0
+    { // Recherche des joysticks connectÃ©s Ã  l'ordi
+      nbJoyFind = 0;   // Nb de joys trouvÃ©s Ã©gal Ã  0
 
 	  // Test tout d'abord si l'on a un joystick a retour de force
 	  pDI->EnumDevices(DI8DEVCLASS_GAMECTRL, EnumJoysticks, pDI, DIEDFL_FORCEFEEDBACK | DIEDFL_ATTACHEDONLY);
@@ -123,8 +123,8 @@ void TDirectInput::CreateDevice(BOOL bClavier,BOOL bSouris,BOOL bJoy)
 		pDI->EnumDevices(DI8DEVCLASS_GAMECTRL, EnumJoysticks, pDI, DIEDFL_ATTACHEDONLY);
 	  }
       
-	  if (nbJoyFind!=0)  // Aucun joystick n'a été trouvé
-      { int joyChoose = 0; // On prends le 1er joystick trouvé
+	  if (nbJoyFind!=0)  // Aucun joystick n'a Ã©tÃ© trouvÃ©
+      { int joyChoose = 0; // On prends le 1er joystick trouvÃ©
         hr = lpJoyDevices[joyChoose]->QueryInterface(IID_IDirectInputDevice2, (LPVOID*) &pDIJoypad);
         if FAILED(hr) 
 		{	TraceErrorDI(hr,99);
@@ -137,7 +137,7 @@ void TDirectInput::CreateDevice(BOOL bClavier,BOOL bSouris,BOOL bJoy)
         lpJoyDevices[joyChoose]->Release();
 		lpJoyDevices[joyChoose] = NULL;
 
-        // On choisit d'utiliser un "simple joystick" et non pas un truc à la ultra sidefreestyle force-feedback pro turbo +
+        // On choisit d'utiliser un "simple joystick" et non pas un truc Ã  la ultra sidefreestyle force-feedback pro turbo +
         hr = pDIJoypad->SetDataFormat(&c_dfDIJoystick);
 		if FAILED(hr) TraceErrorDI(hr,99);
 
@@ -171,7 +171,7 @@ void TDirectInput::CreateDevice(BOOL bClavier,BOOL bSouris,BOOL bJoy)
 		diprg.lMax              = JOYSTICK_RANGE_MAX_X;
 		hr = pDIJoypad->SetProperty(DIPROP_RANGE, &diprg.diph);
 		if FAILED(hr) TraceErrorDI(hr,99);
-		// De même pour l'axe des Y
+		// De mÃªme pour l'axe des Y
 		diprg.diph.dwObj		= DIJOFS_Y;  
 		diprg.lMin              = JOYSTICK_RANGE_MIN_Y;
 		diprg.lMax              = JOYSTICK_RANGE_MAX_Y;
@@ -188,7 +188,7 @@ void TDirectInput::CreateDevice(BOOL bClavier,BOOL bSouris,BOOL bJoy)
 		dipdw.dwData            = JOYSTICK_DEADZONE_X;	// [ACF] avant le forcefeedback, je mettais 2000 ici
 		hr = pDIJoypad->SetProperty(DIPROP_DEADZONE, &dipdw.diph);
 		if FAILED(hr) TraceErrorDI(hr,99);
-		// De même pour les Y
+		// De mÃªme pour les Y
 		dipdw.diph.dwObj        = DIJOFS_Y;
 		dipdw.diph.dwObj		= JOYSTICK_DEADZONE_Y;             
       	hr = pDIJoypad->SetProperty(DIPROP_DEADZONE, &dipdw.diph);
@@ -212,7 +212,7 @@ void TDirectInput::CreateDevice(BOOL bClavier,BOOL bSouris,BOOL bJoy)
 		bAnalogic = (ratio >= JOYSTICK_ANALOGIC_RATIO);
 				
 
-        // On peut utiliser le joy dès maintenant
+        // On peut utiliser le joy dÃ¨s maintenant
         hr = pDIJoypad->Acquire();
         if FAILED(hr) TraceErrorDI(hr,99);
 
@@ -244,21 +244,21 @@ TDirectInput::~TDirectInput(void)
 };
 //----------------------------------------------------------------------------//
 
-// Recoit les données et les analyse -----------------------------------------//
+// Recoit les donnÃ©es et les analyse -----------------------------------------//
 void TDirectInput::AnalyseKeys()
 {  HRESULT hr;
    if ((bKeyBoard) && (bKeyboardActif)) // s'occupe du CLAVIER
    {
-      // Récupère l'état des touches
+      // RÃ©cupÃ¨re l'Ã©tat des touches
       hr = pDIKeyBoard->GetDeviceState(256,(LPVOID) &Keys);
       if (hr==DIERR_INPUTLOST) pDIKeyBoard->Acquire();      // clavier perdu
 
-              // Analyse les touches (renvoie TRUE si enfoncée)
-      Key_UP     = KEYDOWN(DIK_UP,Keys);			// 4 flèches
+              // Analyse les touches (renvoie TRUE si enfoncÃ©e)
+      Key_UP     = KEYDOWN(DIK_UP,Keys);			// 4 flÃ¨ches
       Key_DOWN   = KEYDOWN(DIK_DOWN,Keys);
       Key_LEFT   = KEYDOWN(DIK_LEFT,Keys);
       Key_RIGHT  = KEYDOWN(DIK_RIGHT,Keys);
-      // Pavé numérique  => 8 directions
+      // PavÃ© numÃ©rique  => 8 directions
       Key_npE	   = KEYDOWN(DIK_NUMPAD6,Keys);
       Key_npSE   = KEYDOWN(DIK_NUMPAD3,Keys);
       Key_npS	   = KEYDOWN(DIK_NUMPAD2,Keys);
@@ -267,19 +267,19 @@ void TDirectInput::AnalyseKeys()
       Key_npNO   = KEYDOWN(DIK_NUMPAD7,Keys);
       Key_npN	   = KEYDOWN(DIK_NUMPAD8,Keys);
       Key_npNE   = KEYDOWN(DIK_NUMPAD9,Keys);
-      // touches de contrôles du perso
+      // touches de contrÃ´les du perso
       Key_LCTRL  = KEYDOWN(DIK_LCONTROL,Keys);
       Key_LSHIFT = KEYDOWN(DIK_LSHIFT,Keys);
       Key_SPACE  = KEYDOWN(DIK_SPACE,Keys);
       // Touche Escape
       Key_ESCAPE = KEYDOWN(DIK_ESCAPE,Keys);
-      // Touches caractères
+      // Touches caractÃ¨res
       Key_K      = KEYDOWN(DIK_K,Keys);
       // Touches des chiffres
       Key_1      = KEYDOWN(DIK_1,Keys);
       Key_2      = KEYDOWN(DIK_2,Keys);
 	  Key_3      = KEYDOWN(DIK_3,Keys);
-      // Touches servant au contrôle Gamma
+      // Touches servant au contrÃ´le Gamma
       Key_INSERT    = KEYDOWN(DIK_INSERT,Keys);
       Key_DELETE    = KEYDOWN(DIK_DELETE,Keys);
       Key_PAGEUP    = KEYDOWN(DIK_PRIOR,Keys);
@@ -291,8 +291,8 @@ void TDirectInput::AnalyseKeys()
 	  Key_BACKSLASH = KEYDOWN(DIK_Z ,Keys);
 	  Key_LALT = KEYDOWN(DIK_LALT ,Keys);
 
-      // touches "spéciales"
-      // Touches pour lesquelles ont ne veut savoir que si elles viennent d'être appuyée
+      // touches "spÃ©ciales"
+      // Touches pour lesquelles ont ne veut savoir que si elles viennent d'Ãªtre appuyÃ©e
       Key_ENTER  = TouchesPlus(Key_ENTER,DIK_RETURN);
       Key_PLUS   = TouchesPlus(Key_PLUS,DIK_ADD);
       Key_MOINS  = TouchesPlus(Key_MOINS,DIK_SUBTRACT);
@@ -306,35 +306,35 @@ void TDirectInput::AnalyseKeys()
       Key_F8     = TouchesPlus(Key_F8,DIK_F8);
       Key_F12    = TouchesPlus(Key_F8,DIK_F12);      
       Key_GRAVE  = TouchesPlus(Key_GRAVE,Key_GRAVE);
-	  Key_PAUSE  = TouchesPlus(Key_PAUSE, DIK_P);	// DIK_PAUSE pris en charge qu'à partir de DirectX 7
+	  Key_PAUSE  = TouchesPlus(Key_PAUSE, DIK_P);	// DIK_PAUSE pris en charge qu'Ã  partir de DirectX 7
    }
 
    if ((bJoypad) && (bJoypadActif)) // On s'occupe ensuite du Joystick
    {  DIJOYSTATE joystate;
-      // Comme certain drivers ne préviennent pas DirectInput de l'état du périph, on scrute nous-même son état
+      // Comme certain drivers ne prÃ©viennent pas DirectInput de l'Ã©tat du pÃ©riph, on scrute nous-mÃªme son Ã©tat
       hr = pDIJoypad->Poll();
       if (hr != DI_OK)
-      {  // Si ca échoue, on essaye de réacquérir le joysytick
+      {  // Si ca Ã©choue, on essaye de rÃ©acquÃ©rir le joysytick
          bJoypadActif = false;
          if (hr == DIERR_INPUTLOST) ReActive();
       }
       else
-      {  // Puis on récupère les données du joystick
+      {  // Puis on rÃ©cupÃ¨re les donnÃ©es du joystick
          hr = pDIJoypad->GetDeviceState(sizeof(joystate), &joystate);
          if (hr != DI_OK)
-         {  // Si ca échoue, on essaye de réacquérir le joysytick
+         {  // Si ca Ã©choue, on essaye de rÃ©acquÃ©rir le joysytick
             bJoypadActif = false;
             if (hr == DIERR_INPUTLOST) ReActive();
          }
          else  // Si le Joystick est toujours actif, on continue ...
-         {  // Récupère les paramètres d'état du joy : 3 axes et 32 boutons
+         {  // RÃ©cupÃ¨re les paramÃ¨tres d'Ã©tat du joy : 3 axes et 32 boutons
              axeX = joystate.lX;
              axeY = joystate.lY;
              axeZ = joystate.lZ;
              for (int i=0 ; i < 32 ; i++) joyButtons[i] = joystate.rgbButtons[i];
 
-             // Pour les touches du clavier qui ne sont pas enfoncées,
-             // on regarde si leur équivalent sur le joypad ne sont pas non plus enfoncées
+             // Pour les touches du clavier qui ne sont pas enfoncÃ©es,
+             // on regarde si leur Ã©quivalent sur le joypad ne sont pas non plus enfoncÃ©es
              // - d'abord pour les 4 boutons
              if (!Key_LCTRL)  Key_LCTRL  = KEYDOWN(0, DI->joyButtons);   // Left Ctrl <=> Bouton 0
              if (!Key_SPACE)  Key_SPACE  = KEYDOWN(1, DI->joyButtons);   // Espace <=> Bouton 1
@@ -390,13 +390,13 @@ void TDirectInput::AnalyseKeys()
 };
 //----------------------------------------------------------------------------//
 
-// Réactive les périphériques ------------------------------------------------//
+// RÃ©active les pÃ©riphÃ©riques ------------------------------------------------//
 void TDirectInput::ReActive()
 {  ReActive(true, true, true);
 };
 //----------------------------------------------------------------------------//
 
-//=== Réactive le périph. précisé ============================================//
+//=== RÃ©active le pÃ©riph. prÃ©cisÃ© ============================================//
 void TDirectInput::ReActive(bool bClavier, bool bSouris, bool bJoy)
 {  HRESULT hr;
    if ((bClavier) && (bKeyBoard) && (!bKeyboardActif))
@@ -410,13 +410,13 @@ void TDirectInput::ReActive(bool bClavier, bool bSouris, bool bJoy)
 }
 //----------------------------------------------------------------------------//
 
-// Réactive les périphériques ------------------------------------------------//
+// RÃ©active les pÃ©riphÃ©riques ------------------------------------------------//
 void TDirectInput::UnActive()
 {  UnActive(true, true, true);
 }
 //----------------------------------------------------------------------------//
 
-//=== Désactive le périph. précisé ===========================================//
+//=== DÃ©sactive le pÃ©riph. prÃ©cisÃ© ===========================================//
 void TDirectInput::UnActive(bool bClavier, bool bSouris, bool bJoy)
 {  HRESULT hr;
    if ((bClavier) && (bKeyBoard) && (bKeyboardActif))
@@ -430,7 +430,7 @@ void TDirectInput::UnActive(bool bClavier, bool bSouris, bool bJoy)
 }
 //----------------------------------------------------------------------------//
 
-// Redonne le nouvel état d'une Touche + -------------------------------------//
+// Redonne le nouvel Ã©tat d'une Touche + -------------------------------------//
 BYTE TDirectInput::TouchesPlus(BYTE Touch,BYTE TouchConst)
 {
      switch (Touch)
@@ -443,7 +443,7 @@ BYTE TDirectInput::TouchesPlus(BYTE Touch,BYTE TouchConst)
 };
 //----------------------------------------------------------------------------//
 
-// Redonne le nouvel état d'un Bouton + --------------------------------------//
+// Redonne le nouvel Ã©tat d'un Bouton + --------------------------------------//
 BYTE TDirectInput::JoyBoutonsPlus(BYTE Bouton, BYTE BoutonConst)
 {
      switch (Bouton)
@@ -513,18 +513,18 @@ void TraceErrorDI(HRESULT hErr,int Gravite)    // Gestion des erreurs de DirectI
 //----------------------------------------------------------------------------//
 
 
-//=== Appelée afin d'énumérer les Joysticks présents =========================//
+//=== AppelÃ©e afin d'Ã©numÃ©rer les Joysticks prÃ©sents =========================//
 int CALLBACK EnumJoysticks(LPCDIDEVICEINSTANCE pInst, LPVOID lpvContext)
 {   HRESULT hr;
     LPDIRECTINPUTDEVICE pDevice;
     LPDIRECTINPUT pdi = (LPDIRECTINPUT) lpvContext;
 
-    // Crée une interface
+    // CrÃ©e une interface
     hr = pdi->CreateDevice( pInst->guidInstance, &pDevice, NULL );
-    // Si ca échoue, le joystick doit probablement être mal branché ou défaillant
+    // Si ca Ã©choue, le joystick doit probablement Ãªtre mal branchÃ© ou dÃ©faillant
     if (FAILED(hr)) return DIENUM_STOP;
-    lpJoyDevices[nbJoyFind++] = pDevice;  // Un joystick de plus de trouvé
-    return DIENUM_CONTINUE;               // Et l'on regarde si y'en a pas un autre de branché, par hazard ?
+    lpJoyDevices[nbJoyFind++] = pDevice;  // Un joystick de plus de trouvÃ©
+    return DIENUM_CONTINUE;               // Et l'on regarde si y'en a pas un autre de branchÃ©, par hazard ?
 }
 //----------------------------------------------------------------------------//
 

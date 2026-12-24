@@ -1,8 +1,8 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "ScnGame.cpp" implémentation de la classe TGameScenario			  //
+//  UnitÃ© "ScnGame.cpp" implÃ©mentation de la classe TGameScenario			  //
 //                                                                            //
-//	Description : Regroupe tout un ensemble de fonctions liées au déroulement //
-//                des scénarii du jeu					                      //
+//	Description : Regroupe tout un ensemble de fonctions liÃ©es au dÃ©roulement //
+//                des scÃ©narii du jeu					                      //
 //                                                                            //
 //  Copyright (C) 2000 Antoine Rey    antoine.rey@insa-lyon.fr                //
 //                                    elric@i-france.com	                  //
@@ -14,7 +14,7 @@
 
 //---------------------------------------------------------------------- Include
 #include "ZeNain.h"         //--- Special for Visual C++ 6 MFC ---
-#ifndef MICROSOFT			// Unité principale du projet
+#ifndef MICROSOFT			// UnitÃ© principale du projet
 #ifdef MAPEDITOR
 #include "umapView.h"
 #else   
@@ -37,10 +37,10 @@ TGameScenario*  GameScenario = NULL;	// Instance unique de la classe
 ////////////////////////////////////////////////////////////////////////////////
 
 
-//=== Constructeur par défaut ================================================//
+//=== Constructeur par dÃ©faut ================================================//
 TGameScenario::TGameScenario()
-{	// Ajoute des associations n°Personnage/n°Script afin de pouvoir faire des
-	// associations dynamiques lors de la création de personnages
+{	// Ajoute des associations nÂ°Personnage/nÂ°Script afin de pouvoir faire des
+	// associations dynamiques lors de la crÃ©ation de personnages
 	AddPersoWithScript(100, 8);		// level_New_NAIN_FENANT  / UnWorkerDwarf
 	AddPersoWithScript(101, 9);		// level_New_NAIN_BOSSEUR / FullWorkerDwarf
 }
@@ -48,12 +48,12 @@ TGameScenario::TGameScenario()
 
 //=== Destructeur ============================================================//
 TGameScenario::~TGameScenario()
-{	// Vide le dictionnaire contenant des associations n°Personnage/n°Script
+{	// Vide le dictionnaire contenant des associations nÂ°Personnage/nÂ°Script
 	mPersoScript.clear();
 }
 //----------------------------------------------------------------------------//
 
-//=== Ajoute un couple à mPersoScript ========================================//
+//=== Ajoute un couple Ã  mPersoScript ========================================//
 void TGameScenario::AddPersoWithScript(int perso, int script)
 {	mPersoScript.insert(std::make_pair(perso, script));
 }
@@ -72,14 +72,14 @@ bool TGameScenario::ExistPersoWithScript(int perso)
 }
 //----------------------------------------------------------------------------//
 
-//=== Renvoi le n° de script associé au personnage (ou -1 si y'en a pas) =====//
+//=== Renvoi le nÂ° de script associÃ© au personnage (ou -1 si y'en a pas) =====//
 int TGameScenario::GetNumScriptOfPerso(int perso)
 {	if (!ExistPersoWithScript(perso)) return -1;
 	return mPersoScript[perso];
 }
 //----------------------------------------------------------------------------//
 
-//=== Indique si 'memo' fait parti de la mémoire interne du niveau ===========//
+//=== Indique si 'memo' fait parti de la mÃ©moire interne du niveau ===========//
 bool TGameScenario::isInLevelMemory(int memo)
 {	for (unsigned int i=0; i < vLevelMemory.size() ; i++)
 	{ if (vLevelMemory[i] == memo) return true;
@@ -88,15 +88,15 @@ bool TGameScenario::isInLevelMemory(int memo)
 }
 //----------------------------------------------------------------------------//
 
-//=== Rajoute un élément de mémoire ==========================================//
+//=== Rajoute un Ã©lÃ©ment de mÃ©moire ==========================================//
 void TGameScenario::AddLevelMemory(int memo)
 {	vLevelMemory.push_back(memo);
 }
 //----------------------------------------------------------------------------//
 
-//=== Perte de mémoire =======================================================//
+//=== Perte de mÃ©moire =======================================================//
 void TGameScenario:: DelLevelMemory(int memo)
-{	std::vector<int>::iterator iter;  // itérateur sur le tab. dynamique d'entier
+{	std::vector<int>::iterator iter;  // itÃ©rateur sur le tab. dynamique d'entier
 	for (iter = vLevelMemory.begin() ; iter != vLevelMemory.end() ; iter++)
     {   if (*iter == memo)
     	{	vLevelMemory.erase(iter);

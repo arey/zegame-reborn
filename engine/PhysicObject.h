@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "PhysicObject.h" : interface de la classe PhysicObject              //
+//  UnitÃ© "PhysicObject.h" : interface de la classe PhysicObject              //
 //                                                                            //
 //	Description :  Modelisation d'un objet quelconque, du monde mineral,	  //
 //				   vegetal ou animal.										  //
@@ -19,7 +19,7 @@
 
 //----------------------------------------------------------------- Define & enum
 
-// Types de classes qui pourront directement dériver de la classe PhysicObject : objets vivants ou mineraux
+// Types de classes qui pourront directement dÃ©river de la classe PhysicObject : objets vivants ou mineraux
 enum
 {	PHYSICOBJECT_UNDEFINED	= 0,
 	PHYSICOBJECT_ORGANIC	= 1,
@@ -32,7 +32,7 @@ class Personnage;
 ////////////////////////////////////////////////////////////////////////////////
 // Classe PHYSICOBJECT
 class PhysicObject
-{ // ---------------------------------------------------------- Attributs privés
+{ // ---------------------------------------------------------- Attributs privÃ©s
   protected:
 	int		m_iPhysicID;			// Identificateur unique d'un PhysicObject
 	int		m_iPhysicType;			// Type de cet objet : organic ou inorganic
@@ -48,7 +48,7 @@ class PhysicObject
 	int iLife;					// Points de vie
 	bool bDead;					// vrai si le perso est mort	(-> a mettre ds OrganicObject)
 	
-  // ------------------------------------------------------ Méthodes publiques
+  // ------------------------------------------------------ MÃ©thodes publiques
   public:
 	
 	//--- Constructeurs & Destructeurs ---

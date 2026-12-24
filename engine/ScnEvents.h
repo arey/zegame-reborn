@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "ScnEvents.h" interface de la classe TEvents						  //
+//  UnitÃ© "ScnEvents.h" interface de la classe TEvents						  //
 //                                                                            //
 //	Description :                                                             //
 //                                                                            //
@@ -18,100 +18,100 @@
 #pragma warning(disable : 4100 4663 4018)  
 #endif
 #include <vector>		// librairie STL de gestion de tableaux dynamiques
-#include <map>			// librairie STL de gestion de dictionnaires à clé unique
-#include "ScnConsts.h"	// Constantes & define propres à la gestion du scénario
+#include <map>			// librairie STL de gestion de dictionnaires Ã  clÃ© unique
+#include "ScnConsts.h"	// Constantes & define propres Ã  la gestion du scÃ©nario
 
 
 //----------------------------------------------------------------------- Define
 
-// TEvents : indication sur ce qui a déclenché l'évènement
+// TEvents : indication sur ce qui a dÃ©clenchÃ© l'Ã©vÃ¨nement
 #define	EVENTS_SOURCE_OBJET			1
 #define	EVENTS_SOURCE_SCENARIO		2
 #define	EVENTS_SOURCE_JOUEUR		4
 
-// TEvents : statut de l'évènement auquel on a affaire
-#define EVENTS_STATUS_DIRECT		1		// l'évènement ne s'adresse qu'à un seul destinataire
-#define EVENTS_STATUS_INDIRECT		2		// l'évènement peut affecter plusieurs persos/objets/décors
+// TEvents : statut de l'Ã©vÃ¨nement auquel on a affaire
+#define EVENTS_STATUS_DIRECT		1		// l'Ã©vÃ¨nement ne s'adresse qu'Ã  un seul destinataire
+#define EVENTS_STATUS_INDIRECT		2		// l'Ã©vÃ¨nement peut affecter plusieurs persos/objets/dÃ©cors
 
-// TEvents : type de l'évènement auquel on a affaire -> indication sur ce qui a déclenché l'évènement
-#define EVENTS_TYPE_JOUEUR 			1		// c'est le joueur qui a déclenché cet évènement
-#define EVENTS_TYPE_INTERNE         2		// c'est le prog. qui l'a déclenché
-#define EVENTS_TYPE_SCENARIO        4       // le scénario est à l'origine de cet évènement
+// TEvents : type de l'Ã©vÃ¨nement auquel on a affaire -> indication sur ce qui a dÃ©clenchÃ© l'Ã©vÃ¨nement
+#define EVENTS_TYPE_JOUEUR 			1		// c'est le joueur qui a dÃ©clenchÃ© cet Ã©vÃ¨nement
+#define EVENTS_TYPE_INTERNE         2		// c'est le prog. qui l'a dÃ©clenchÃ©
+#define EVENTS_TYPE_SCENARIO        4       // le scÃ©nario est Ã  l'origine de cet Ã©vÃ¨nement
 
-// TEvents : sous-type auquel on a affaire -> précision sur ce qui a déclenché l'évènement
+// TEvents : sous-type auquel on a affaire -> prÃ©cision sur ce qui a dÃ©clenchÃ© l'Ã©vÃ¨nement
 // Equivalent des SCN_TRIGGER_PLAYER_UTILISER & SCN_TRIGGER_PLAYER_FRAPPER ...
-/*#define EVENTS_TYPEINF_NONE			1		// pas de précision
-#define EVENTS_TYPEINF_UTILISER		2		// le joueur a utiliser un objet ou un décors
-#define EVENTS_TYPEINF_FRAPPER		4		// le joueur a frapper sur un décors*/
+/*#define EVENTS_TYPEINF_NONE			1		// pas de prÃ©cision
+#define EVENTS_TYPEINF_UTILISER		2		// le joueur a utiliser un objet ou un dÃ©cors
+#define EVENTS_TYPEINF_FRAPPER		4		// le joueur a frapper sur un dÃ©cors*/
 
 class GameObject;
 
 // TEVENTS /////////////////////////////////////////////////////////////////////
-// Evènement pouvant être déclenché à n'importe quel moment du jeu :
+// EvÃ¨nement pouvant Ãªtre dÃ©clenchÃ© Ã  n'importe quel moment du jeu :
 //	- par une action du joueur,
-//	- par un script du scénario,
-//  - ou même par un autre évènement.
+//	- par un script du scÃ©nario,
+//  - ou mÃªme par un autre Ã©vÃ¨nement.
 class TEvent
 {   //--------------------------------------------------- Attributs de la classe
-    int iEventID;			// n°ID de l'évènement unique à chaque évènement
-    int iEventStatus;		// Statut de l'évènement auquel on a affaire : direct ou indirect
-    int iEventType;			// Type de l'évènement : indication sur ce qui a déclenché l'évènement
-    int iEventTypeInf;		// Sous-Type : précision sur ce qui a déclenché l'évènement
+    int iEventID;			// nÂ°ID de l'Ã©vÃ¨nement unique Ã  chaque Ã©vÃ¨nement
+    int iEventStatus;		// Statut de l'Ã©vÃ¨nement auquel on a affaire : direct ou indirect
+    int iEventType;			// Type de l'Ã©vÃ¨nement : indication sur ce qui a dÃ©clenchÃ© l'Ã©vÃ¨nement
+    int iEventTypeInf;		// Sous-Type : prÃ©cision sur ce qui a dÃ©clenchÃ© l'Ã©vÃ¨nement
 
-    int iSource;			// Type de provenance de l'évènement : d'un objet, d'un type d'objet, du scénario, du joueur
-    int	iSourceID;			// n° de l'objet/décors/perso ayant déclenché cet évènement
-    GameObject *pSrcGO;		// adresse de l'objet/décors/perso ayant déclenché cet évènement
+    int iSource;			// Type de provenance de l'Ã©vÃ¨nement : d'un objet, d'un type d'objet, du scÃ©nario, du joueur
+    int	iSourceID;			// nÂ° de l'objet/dÃ©cors/perso ayant dÃ©clenchÃ© cet Ã©vÃ¨nement
+    GameObject *pSrcGO;		// adresse de l'objet/dÃ©cors/perso ayant dÃ©clenchÃ© cet Ã©vÃ¨nement
 
-    int iDestination;		// Indication sur le  destinaire de cet évènement
-    int iDestID;			// n° de l'objet/décors/perso à qui l'évènement s'adresse
-    GameObject* pDestGO;	// adresse de l'objet/décors/perso à qui l'évènement s'adresse
+    int iDestination;		// Indication sur le  destinaire de cet Ã©vÃ¨nement
+    int iDestID;			// nÂ° de l'objet/dÃ©cors/perso Ã  qui l'Ã©vÃ¨nement s'adresse
+    GameObject* pDestGO;	// adresse de l'objet/dÃ©cors/perso Ã  qui l'Ã©vÃ¨nement s'adresse
 
-    DWORD dwTimeStart;		// Heure du jeu à laquelle l'évènement à été déclenché
-    DWORD dwTimeDeclench;	// Heure du jeu à laquelle il va falloir déclencher cet évènement
-    DWORD dwTimeLength;		// Durée pendant laquelle l'évènement doit rester dans la file de message
+    DWORD dwTimeStart;		// Heure du jeu Ã  laquelle l'Ã©vÃ¨nement Ã  Ã©tÃ© dÃ©clenchÃ©
+    DWORD dwTimeDeclench;	// Heure du jeu Ã  laquelle il va falloir dÃ©clencher cet Ã©vÃ¨nement
+    DWORD dwTimeLength;		// DurÃ©e pendant laquelle l'Ã©vÃ¨nement doit rester dans la file de message
 
 	friend class TEventsManager;
 	friend class TEventsList;
-	//---------------------------------------------------- Méthodes de la classe
+	//---------------------------------------------------- MÃ©thodes de la classe
   public:
-	 TEvent(int id, int status, int type, int typeInf);	// Constructeur par défaut
+	 TEvent(int id, int status, int type, int typeInf);	// Constructeur par dÃ©faut
     ~TEvent();											// Destructeur
 
-	void SetInfoEvent(GameObject *src, GameObject *dest);	// Précise à l'évènement de qui et à qui il s'adresse
-	void SetInfoEvent(int srcID, int destID);				// Précise légèrement à l'évènement de qui et à qui il s'adresse	
+	void SetInfoEvent(GameObject *src, GameObject *dest);	// PrÃ©cise Ã  l'Ã©vÃ¨nement de qui et Ã  qui il s'adresse
+	void SetInfoEvent(int srcID, int destID);				// PrÃ©cise lÃ©gÃ¨rement Ã  l'Ã©vÃ¨nement de qui et Ã  qui il s'adresse	
 };
 ///////////////////////////////// FIN de TEVENT ////////////////////////////////
 
 
 
 // TEVENTSLIST /////////////////////////////////////////////////////////////////
-// Liste des évènement survenu durant le jeu
+// Liste des Ã©vÃ¨nement survenu durant le jeu
 class TEventsList
 { private:
-	std::vector<TEvent*> vEvent[SCN_TRIGGER_MAX];	// Tableau dynamique d'évènements
-	bool bNewEvents[SCN_TRIGGER_MAX];				// Indique si l'on vient de recevoir de nouveaux évènements
+	std::vector<TEvent*> vEvent[SCN_TRIGGER_MAX];	// Tableau dynamique d'Ã©vÃ¨nements
+	bool bNewEvents[SCN_TRIGGER_MAX];				// Indique si l'on vient de recevoir de nouveaux Ã©vÃ¨nements
   public:
-	TEventsList();		// Constructeur par défaut
+	TEventsList();		// Constructeur par dÃ©faut
 	~TEventsList();		// Destructeur
-	void AddEvent(TEvent* event);		// Rajoute un évènement à la liste
-	void ClearNewEvents();				// Supprime les nouveaux évènements après avoir vérifié si des scripts devaient être lancés
+	void AddEvent(TEvent* event);		// Rajoute un Ã©vÃ¨nement Ã  la liste
+	void ClearNewEvents();				// Supprime les nouveaux Ã©vÃ¨nements aprÃ¨s avoir vÃ©rifiÃ© si des scripts devaient Ãªtre lancÃ©s
 	
 	inline bool isNewEvent(int ind) { return bNewEvents[ind]; }
 };
 /////////////////////////////// FIN de TEVENTSLIST /////////////////////////////
 
 // TEVENTSMANAGER //////////////////////////////////////////////////////////////
-// Regroupe tous les évènements en cours									  //
+// Regroupe tous les Ã©vÃ¨nements en cours									  //
 class TEventsManager
 { private:
-	static int iLastID;						// N°ID à attribuer au prochain évènement
-	std::map<int, TEvent*> mGeneralEvents;	// Bibliothèques d'évènements : ID Events / TEvents*  
+	static int iLastID;						// NÂ°ID Ã  attribuer au prochain Ã©vÃ¨nement
+	std::map<int, TEvent*> mGeneralEvents;	// BibliothÃ¨ques d'Ã©vÃ¨nements : ID Events / TEvents*  
   public:
-	TEventsManager();		// Constructeur par défaut
+	TEventsManager();		// Constructeur par dÃ©faut
 	~TEventsManager();		// Destructeur
 	  
-	static TEvent* EncodeEvent(int status, int type, int typeInf);	// Aide à la création d'un évènement
-	void DispatchEvent(TEvent* event);								// Redirige cet évènement vers l'objet concerné
+	static TEvent* EncodeEvent(int status, int type, int typeInf);	// Aide Ã  la crÃ©ation d'un Ã©vÃ¨nement
+	void DispatchEvent(TEvent* event);								// Redirige cet Ã©vÃ¨nement vers l'objet concernÃ©
 };
 ///////////////////////////// FIN de TEVENTSMANAGER ////////////////////////////
 
@@ -120,7 +120,7 @@ void InitGame_EventsManager();		// Initialisation de l'EventsManager
 void CloseGame_EventsManager();		// Ferme en souplesse l'EventsManager
 
 // ---------------------------------------------------------- variables externes
-extern TEventsManager*  EventsManager;	// Gestionnaire d'évènements
+extern TEventsManager*  EventsManager;	// Gestionnaire d'Ã©vÃ¨nements
 
 
 

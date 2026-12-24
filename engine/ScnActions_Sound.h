@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "ScnActions_SoundH.h"												  //
+//  UnitÃ© "ScnActions_SoundH.h"												  //
 //                                                                            //
 //	Description : Les classes de ce fichier derivent toutes de la classe	  //
 //				  TAction et sont liees a la gestion du son et de la musique. //
@@ -25,8 +25,8 @@
 //------------------------------------------------------------------------- Enum
 
 //---------------------------------------------------------------------- Classes
-class GameObject;		// Classe mère de tous les objets du jeu
-class TRunningScript;	// Structure complétée par l'ExecuteAction de la ScriptLine 
+class GameObject;		// Classe mÃ¨re de tous les objets du jeu
+class TRunningScript;	// Structure complÃ©tÃ©e par l'ExecuteAction de la ScriptLine 
 class RandomFloatType;	// Nombre reel aleatoire
 
 

@@ -1,9 +1,9 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  UnitÈ "MapZone.cpp" : gestion des diverses zones pouvant Ítre tracÈes sur //
+//  Unit√© "MapZone.cpp" : gestion des diverses zones pouvant √™tre trac√©es sur //
 //	 				      la carte d'un niveau								  //
 //                                                                            //
-//	Description :  Classe mËre de tous les objets du jeu, que ce soit les     //
-//				   personnages, les dÈcors ou des objets.					  //
+//	Description :  Classe m√®re de tous les objets du jeu, que ce soit les     //
+//				   personnages, les d√©cors ou des objets.					  //
 //                                                                            //
 //  Copyright (C) 2000 Antoine Rey    antoine.rey@insa-lyon.fr                //
 //                                    elric@i-france.com	                  //
@@ -14,7 +14,7 @@
 
 #include "ZeNain.h"         //--- Special for Visual C++ 6 MFC ---
 #pragma hdrstop
-#include "FileVirtual.h"	// Fichiers virtuels (dans un .pak, en mÈmoire ou tout simplement sur le disk)
+#include "FileVirtual.h"	// Fichiers virtuels (dans un .pak, en m√©moire ou tout simplement sur le disk)
 #include "MapZone.h"		// Header de la classe
 
 
@@ -24,7 +24,7 @@
 
 //=== Constructeur ===========================================================//
 MapZone::MapZone():
-	iType(MAPZONE_TYPE_NONE),	// Type de zone non dÈfinie
+	iType(MAPZONE_TYPE_NONE),	// Type de zone non d√©finie
 	pNumJointObject(NULL),
 	iNbJointObject(0)
 {	memset(szMapName, 0, MAX_CHAR_ZONE);
@@ -37,13 +37,13 @@ MapZone::~MapZone()
 }
 //----------------------------------------------------------------------------//
 
-//=== Sauve les paramËtres d'en-tÍte =========================================//
+//=== Sauve les param√®tres d'en-t√™te =========================================//
 bool MapZone::SaveHeader(ofstream& file)
 {	file.write((char*) &iType, sizeof(iType));
 	file.write((char*) &iMapZoneID, sizeof(iMapZoneID));
 	file.write((char*) szMapName, MAX_CHAR_ZONE*sizeof(char));
 	file.write((char*) &iNbJointObject, sizeof(iNbJointObject));
-	// Sauvegarde la liste des numÈros des objets associÈs ‡ cette zone
+	// Sauvegarde la liste des num√©ros des objets associ√©s √† cette zone
 	if (iNbJointObject>0)
 	{	file.write((char*) pNumJointObject, iNbJointObject*sizeof(int));
 	}
@@ -54,7 +54,7 @@ bool MapZone::SaveHeader(FILE& file)
 	fwrite((char*) &iMapZoneID, sizeof(iMapZoneID), 1, &file);
 	fwrite((char*) szMapName, MAX_CHAR_ZONE*sizeof(char), 1, &file);
 	fwrite((char*) &iNbJointObject, sizeof(iNbJointObject), 1, &file);
-	// Sauvegarde la liste des numÈros des objets associÈs ‡ cette zone
+	// Sauvegarde la liste des num√©ros des objets associ√©s √† cette zone
 	if (iNbJointObject>0)
 	{	fwrite((char*) pNumJointObject, iNbJointObject*sizeof(int), 1, &file);
 	}
@@ -63,13 +63,13 @@ bool MapZone::SaveHeader(FILE& file)
 
 //----------------------------------------------------------------------------//
 
-//=== Charge les paramËtres d'en-tÍte ========================================//
+//=== Charge les param√®tres d'en-t√™te ========================================//
 bool MapZone::LoadHeader(ifstream& file)
 {	// On ne lit pas son type, car il est lu juste avant d'instancier l'objet
 	file.read((char*) &iMapZoneID, sizeof(iMapZoneID));
 	file.read((char*) szMapName, MAX_CHAR_ZONE*sizeof(char));
 	file.read((char*) &iNbJointObject, sizeof(iNbJointObject));
-	// Lit la liste des numÈros des objets associÈs ‡ cette zone
+	// Lit la liste des num√©ros des objets associ√©s √† cette zone
 	if (iNbJointObject>0)
 	{	pNumJointObject = new int [iNbJointObject];
 		file.read((char*) pNumJointObject, iNbJointObject*sizeof(int));
@@ -81,7 +81,7 @@ bool MapZone::LoadHeader(TFileVirtual& file)
 	file.read((char*) &iMapZoneID, sizeof(iMapZoneID));
 	file.read((char*) szMapName, MAX_CHAR_ZONE*sizeof(char));
 	file.read((char*) &iNbJointObject, sizeof(iNbJointObject));
-	// Lit la liste des numÈros des objets associÈs ‡ cette zone
+	// Lit la liste des num√©ros des objets associ√©s √† cette zone
 	if (iNbJointObject>0)
 	{	pNumJointObject = new int [iNbJointObject];
 		file.read((char*) pNumJointObject, iNbJointObject*sizeof(int));
@@ -93,7 +93,7 @@ bool MapZone::LoadHeader(FILE& file)
 	fread((char*) &iMapZoneID, sizeof(iMapZoneID), 1, &file);
 	fread((char*) szMapName, MAX_CHAR_ZONE*sizeof(char), 1, &file);
 	fread((char*) &iNbJointObject, sizeof(iNbJointObject), 1, &file);
-	// Lit la liste des numÈros des objets associÈs ‡ cette zone
+	// Lit la liste des num√©ros des objets associ√©s √† cette zone
 	if (iNbJointObject>0)
 	{	pNumJointObject = new int [iNbJointObject];
 		fread((char*) pNumJointObject, iNbJointObject*sizeof(int), 1, &file);
@@ -102,7 +102,7 @@ bool MapZone::LoadHeader(FILE& file)
 }
 //----------------------------------------------------------------------------//
 
-//=== Attribue un nom ‡ la Zone ==============================================//
+//=== Attribue un nom √† la Zone ==============================================//
 bool MapZone::SetName(char* name)
 {   if (strlen(name) >= MAX_CHAR_ZONE) return false;
 	strcpy(szMapName, name);
@@ -112,11 +112,11 @@ bool MapZone::SetName(char* name)
 
 // Ajoute un objet au tableau
 bool MapZone::AddObject2Zone(int objID)
-{	// VÈrifie si l'objet n'existe dÈj‡ pas
+{	// V√©rifie si l'objet n'existe d√©j√† pas
 	for (int i=0 ; i < iNbJointObject ; i++)
     { if (pNumJointObject[i] == objID) return false;
     }
-    // Sinon, on peut l'ajouter ‡a la suite
+    // Sinon, on peut l'ajouter √†a la suite
     int* newTab = new int[iNbJointObject+1];
     memcpy(newTab, pNumJointObject, iNbJointObject);
 	newTab[iNbJointObject] = objID;
@@ -128,22 +128,22 @@ bool MapZone::AddObject2Zone(int objID)
 //----------------------------------------------------------------------------//
 
 //=== Supprime cet objet du tableau ==========================================//
-// Rmq : pas trËs propre car on ne dÈsalloue pas toute la mÈmoire libÈrÈe
-//		 mais c'est plus efficace comme cel‡
+// Rmq : pas tr√®s propre car on ne d√©salloue pas toute la m√©moire lib√©r√©e
+//		 mais c'est plus efficace comme cel√†
 bool MapZone::DelObject2Zone(int objID)
-{	// VÈrifie si l'objet existe bien
+{	// V√©rifie si l'objet existe bien
 	int index = -1;
 	for (int i=0 ; i < iNbJointObject ; i++)
     {	if (pNumJointObject[i] == objID) index = i;
     }
-    if (index == -1) return false;	// c'est qu'on l'a pas trouvÈ
-    // Reste plus qu'‡ le supprimer
+    if (index == -1) return false;	// c'est qu'on l'a pas trouv√©
+    // Reste plus qu'√† le supprimer
 	if (iNbJointObject == 1)
-    {	// a) Cas particulier du tableau ‡ 1 seule zone
+    {	// a) Cas particulier du tableau √† 1 seule zone
     	delete [] pNumJointObject;
     	pNumJointObject = NULL;
     } else
-    {	// b) on recopie le derbier ‡ l'endroit de celui que l'on veut supprimer
+    {	// b) on recopie le derbier √† l'endroit de celui que l'on veut supprimer
     	pNumJointObject[index] = pNumJointObject[iNbJointObject-1];
     }
     iNbJointObject--;
@@ -166,19 +166,19 @@ MapZoneRect::MapZoneRect()
 
 //=== Destructeur ============================================================//
 MapZoneRect::~MapZoneRect()
-{	//Supprime la liste des objets associÈs ‡ cette zone
+{	//Supprime la liste des objets associ√©s √† cette zone
 	// delete [] pNumJointObject; => parent
 }
 //----------------------------------------------------------------------------//
 
-//=== Attribue les coordonÈes de la zone rectangulaire =======================//
+//=== Attribue les coordon√©es de la zone rectangulaire =======================//
 void MapZoneRect::SetZone(double x, double y, double w, double h)
 {	dDepX = x;	dDepY = y;
 	dWidth = w;	dHeight = h;
 }
 //----------------------------------------------------------------------------//
 
-//=== Renvoi les coordonnÈes du pt (DepX, DepY) ==============================//
+//=== Renvoi les coordonn√©es du pt (DepX, DepY) ==============================//
 void MapZoneRect::GetOrigine(double &x, double &y)
 {	x = dDepX;	y = dDepY; 	
 }
@@ -212,7 +212,7 @@ bool MapZoneRect::SaveIntoFile(FILE& file)
 }
 //----------------------------------------------------------------------------//
 
-//=== Charge ses informations ‡ partir d'un fichier ==========================//
+//=== Charge ses informations √† partir d'un fichier ==========================//
 bool MapZoneRect::LoadFromFile(ifstream& file)
 {   MapZone::LoadHeader(file);
 	file.read((char*) &dDepX, sizeof(dDepX));
@@ -249,7 +249,7 @@ bool MapZoneRect::LoadFromFile(FILE& file)
 //=== Constructeur ===========================================================//
 MapZoneCircle::MapZoneCircle()
 {	iType = MAPZONE_TYPE_CIRCLE;
-	dRadius = -1;		// PErmet de savoir si le cercle a ÈtÈ initialisÈ ou non
+	dRadius = -1;		// PErmet de savoir si le cercle a √©t√© initialis√© ou non
 }
 //----------------------------------------------------------------------------//
 
@@ -259,7 +259,7 @@ MapZoneCircle::~MapZoneCircle()
 }
 //----------------------------------------------------------------------------//
 
-//=== Attribue les coordonÈes de la zone rectangulaire =======================//
+//=== Attribue les coordon√©es de la zone rectangulaire =======================//
 void MapZoneCircle::SetZone(double x, double y, double r)
 {	dCenterX = x;	dCenterY = y;
 	dRadius = r;
@@ -279,7 +279,7 @@ void MapZoneCircle::SetRadius(double &r)
 }
 //----------------------------------------------------------------------------//
 
-//=== Renvoi les coordonnÈes du centre du cercle =============================//
+//=== Renvoi les coordonn√©es du centre du cercle =============================//
 void MapZoneCircle::GetCenter(double &x, double &y)
 {	x = dCenterX; y = dCenterY;
 }
@@ -308,7 +308,7 @@ bool MapZoneCircle::SaveIntoFile(FILE& file)
 }
 //----------------------------------------------------------------------------//
 
-//=== Charge ses informations ‡ partir d'un fichier ==========================//
+//=== Charge ses informations √† partir d'un fichier ==========================//
 bool MapZoneCircle::LoadFromFile(ifstream& file)
 {	MapZone::LoadHeader(file);
 	file.read((char*) &dCenterX, sizeof(dCenterX));
@@ -357,7 +357,7 @@ MapZoneList::~MapZoneList()
 }
 //----------------------------------------------------------------------------//
 
-//=== Rajoute une zone ‡ la liste ============================================//
+//=== Rajoute une zone √† la liste ============================================//
 void MapZoneList::AddZone(MapZone* zone)
 {	mMapZones.insert(std::make_pair(zone->GetID(), zone));
 }
@@ -369,11 +369,11 @@ bool MapZoneList::LoadZonesFromFile(ifstream& file)
 	int type = 0;
 	MapZone* zone = NULL;
 
-	// 1) RÈcupËre le Nb de zones ‡ charger
+	// 1) R√©cup√®re le Nb de zones √† charger
 	file.read((char*) &nbZones, sizeof(nbZones));
 	// 2) Puis, pour chaque zone 
 	for (int i=0 ; i < nbZones ; i++)
-	{	// - on rÈcupËre son type
+	{	// - on r√©cup√®re son type
 		file.read((char*) &type, sizeof(type));
 		// - on alloue l'instance corespondante
 		switch (type)
@@ -385,9 +385,9 @@ bool MapZoneList::LoadZonesFromFile(ifstream& file)
 				break;
 			default: return false;
 		}
-		// - et l'on charge les donnÈes
+		// - et l'on charge les donn√©es
 		if (!zone->LoadFromFile(file)) return false;
-		// - et enfin, on l'ajoute ‡ la liste
+		// - et enfin, on l'ajoute √† la liste
 		AddZone(zone);
 	}
 	return true;
@@ -397,11 +397,11 @@ bool MapZoneList::LoadZonesFromFile(TFileVirtual& file)
 	int type = 0;
 	MapZone* zone = NULL;
 
-	// 1) RÈcupËre le Nb de zones ‡ charger
+	// 1) R√©cup√®re le Nb de zones √† charger
 	file.read((char*) &nbZones, sizeof(nbZones));
 	// 2) Puis, pour chaque zone 
 	for (int i=0 ; i < nbZones ; i++)
-	{	// - on rÈcupËre son type
+	{	// - on r√©cup√®re son type
 		file.read((char*) &type, sizeof(type));
 		// - on alloue l'instance corespondante
 		switch (type)
@@ -413,9 +413,9 @@ bool MapZoneList::LoadZonesFromFile(TFileVirtual& file)
 				break;
 			default: return false;
 		}
-		// - et l'on charge les donnÈes
+		// - et l'on charge les donn√©es
 		if (!zone->LoadFromFile(file)) return false;
-		// - et enfin, on l'ajoute ‡ la liste
+		// - et enfin, on l'ajoute √† la liste
 		AddZone(zone);
 
 	}
@@ -426,11 +426,11 @@ bool MapZoneList::LoadZonesFromFile(FILE& file)
 	int type = 0;
 	MapZone* zone = NULL;
 
-	// 1) RÈcupËre le Nb de zones ‡ charger
+	// 1) R√©cup√®re le Nb de zones √† charger
 	fread((char*) &nbZones, sizeof(nbZones), 1, &file);
 	// 2) Puis, pour chaque zone 
 	for (int i=0 ; i < nbZones ; i++)
-	{	// - on rÈcupËre son type
+	{	// - on r√©cup√®re son type
 		fread((char*) &type, sizeof(type), 1, &file);
 		// - on alloue l'instance corespondante
 		switch (type)
@@ -442,9 +442,9 @@ bool MapZoneList::LoadZonesFromFile(FILE& file)
 				break;
 			default: return false;
 		}
-		// - et l'on charge les donnÈes
+		// - et l'on charge les donn√©es
 		if (!zone->LoadFromFile(file)) return false;
-		// - et enfin, on l'ajoute ‡ la liste
+		// - et enfin, on l'ajoute √† la liste
 		AddZone(zone);
 	}
 	return true;
@@ -453,20 +453,20 @@ bool MapZoneList::LoadZonesFromFile(FILE& file)
 
 //=== Sauve la liste des zones dans un fichier ===============================//
 bool MapZoneList::SaveZonesToFile(ofstream& file)
-{	// 1) Sauvegarde le Nb de zones ‡ sauver
+{	// 1) Sauvegarde le Nb de zones √† sauver
 	int nbZones = mMapZones.size();
 	file.write((char*) &nbZones, sizeof(nbZones));
-	// 2) Puis on sauve chaque zone prÈcÈdÈ par leur type
+	// 2) Puis on sauve chaque zone pr√©c√©d√© par leur type
 	for (iter = mMapZones.begin(); iter != mMapZones.end(); iter++)
     {	(*iter).second->SaveIntoFile(file);
 	}	
 	return true;
 }
 bool MapZoneList::SaveZonesToFile(FILE& file)
-{	// 1) Sauvegarde le Nb de zones ‡ sauver
+{	// 1) Sauvegarde le Nb de zones √† sauver
 	int nbZones = mMapZones.size();
 	fwrite(&nbZones, sizeof(nbZones), 1, &file);
-	// 2) Puis on sauve chaque zone prÈcÈdÈ par leur type
+	// 2) Puis on sauve chaque zone pr√©c√©d√© par leur type
 	for (iter = mMapZones.begin(); iter != mMapZones.end(); iter++)
     {	(*iter).second->SaveIntoFile(file);
 	}
@@ -474,7 +474,7 @@ bool MapZoneList::SaveZonesToFile(FILE& file)
 }
 //----------------------------------------------------------------------------//
 
-//=== Renvoi la 1Ëre zone contenue ds la liste ===============================//
+//=== Renvoi la 1√®re zone contenue ds la liste ===============================//
 MapZone* MapZoneList::GetFirstZone()
 {	iter = mMapZones.begin();
     if (iter == mMapZones.end()) NULL;
@@ -482,7 +482,7 @@ MapZone* MapZoneList::GetFirstZone()
 }
 //----------------------------------------------------------------------------//
 
-//=== Renvoi la zone suivant celle ayant ce n∞ID =============================//
+//=== Renvoi la zone suivant celle ayant ce n¬∞ID =============================//
 MapZone* MapZoneList::GetNextZone(int curID)
 {	for (iter = mMapZones.begin(); iter != mMapZones.end(); iter++)
 	{	if ((*iter).second->GetID() == curID)
@@ -495,7 +495,7 @@ MapZone* MapZoneList::GetNextZone(int curID)
 }
 //----------------------------------------------------------------------------//
 
-//=== Renvoi la zone prÈcÈdent celle ayant ce n∞ID ===========================//
+//=== Renvoi la zone pr√©c√©dent celle ayant ce n¬∞ID ===========================//
 MapZone* MapZoneList::GetPrevZone(int curID)
 {	for (iter = mMapZones.begin(); iter != mMapZones.end(); iter++)
 	{	if ((*iter).second->GetID() == curID)
@@ -508,7 +508,7 @@ MapZone* MapZoneList::GetPrevZone(int curID)
 }
 //----------------------------------------------------------------------------//
 
-//=== Renvoi la 1Ëre zone Ètant sur le point (x,y) ===========================//
+//=== Renvoi la 1√®re zone √©tant sur le point (x,y) ===========================//
 MapZone* MapZoneList::GetFirstZoneOn(double &x, double &y)
 {	for (iter = mMapZones.begin(); iter != mMapZones.end(); iter++)
 	{	if ((*iter).second->isPointInZone(x, y))
@@ -519,13 +519,13 @@ MapZone* MapZoneList::GetFirstZoneOn(double &x, double &y)
 }
 //----------------------------------------------------------------------------//
 
-//=== Renvoi la zone suivante ‡ celle n∞curID se trouvant en (x,y) ===========//
+//=== Renvoi la zone suivante √† celle n¬∞curID se trouvant en (x,y) ===========//
 MapZone* MapZoneList::GetNextZoneOn(double &x, double &y, int curID)
-{   // Parcours du dÈbut de la liste jusqu'au curID
+{   // Parcours du d√©but de la liste jusqu'au curID
 	for (iter = mMapZones.begin(); (iter != mMapZones.end()) && ((*iter).second->GetID() == curID); iter++);
 	// On saute cette zone
     iter++;
-	// Puis de l‡ o˘ l'on en est jusqu'‡ ce qu'on trouve une zone se trouvant sur ce point
+	// Puis de l√† o√π l'on en est jusqu'√† ce qu'on trouve une zone se trouvant sur ce point
 	for (; iter != mMapZones.end(); iter++)
 	{	if ((*iter).second->isPointInZone(x, y))
     	{	return (*iter).second;

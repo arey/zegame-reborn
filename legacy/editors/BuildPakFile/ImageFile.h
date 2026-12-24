@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "ImageFile.h"														  //	                                                                            //
-//	Description : Classes d'images de différents formats				      //
+//  UnitÃ© "ImageFile.h"														  //	                                                                            //
+//	Description : Classes d'images de diffÃ©rents formats				      //
 //                                                                            //
 //  Copyright (C) 1999 Antoine Rey    antoine.rey@insa-lyon.fr                //
 //                                    elric@i-france.com	                  //
@@ -45,24 +45,24 @@ class TStdImage
 {   //--------------------------------------------------- Attributs de la classe
   protected:	
 	int iImageType;			// Format de l'image initial : bmp, tga, jpg ...
-	void *lpData;			// Données binaires de l'image (8,16,24 ou 32 bits)
+	void *lpData;			// DonnÃ©es binaires de l'image (8,16,24 ou 32 bits)
 	void *lpPal;			// Palette de couleur (Images 8bits)
 	int iWidth, iHeight;	// Longeur et Hauteur de l'image
 	int iBitPerPix;			// Nb de bits par pixel
 	int iBpW;				// Nb d'OCTETS par longueur d'image
 
-	friend class TImageLoader;  // Déclaration d'une classe amie
+	friend class TImageLoader;  // DÃ©claration d'une classe amie
 		
- 	//---------------------------------------------------- Méthodes de la classe
+ 	//---------------------------------------------------- MÃ©thodes de la classe
   public:
-	TStdImage();			// Constructeur par défaut
+	TStdImage();			// Constructeur par dÃ©faut
     virtual ~TStdImage();	// Destructeur
-	virtual void InitImage(int w, int h) = 0;	// Alloue l'espace nécessaire aux données de l'image
+	virtual void InitImage(int w, int h) = 0;	// Alloue l'espace nÃ©cessaire aux donnÃ©es de l'image
 	
-	// --- MaJ de paramètres de l'image ---
+	// --- MaJ de paramÃ¨tres de l'image ---
 	inline void SetImageType(int it) { iImageType = it; }
 	
-	// --- Renvoit des paramètres de l'image ---
+	// --- Renvoit des paramÃ¨tres de l'image ---
 	virtual void* GetDataAddr();
 	virtual void* GetPalAddr();
 	inline int GetWidth() { return iWidth; }
@@ -76,12 +76,12 @@ class TStdImage
 class TImage8b : public TStdImage
 {   //--------------------------------------------------- Attributs de la classe
 	
- 	//---------------------------------------------------- Méthodes de la classe
+ 	//---------------------------------------------------- MÃ©thodes de la classe
   public:
-	TImage8b();						// Constructeur par défaut
+	TImage8b();						// Constructeur par dÃ©faut
 	TImage8b(int w, int h);			// 2nd Constructeur
     virtual ~TImage8b();			// Destructeur
-	virtual void InitImage(int w, int h);	// Alloue l'espace nécessaire aux données de l'image
+	virtual void InitImage(int w, int h);	// Alloue l'espace nÃ©cessaire aux donnÃ©es de l'image
 	virtual bool Copy(TImage16b* image);	// Copie cette image dans une surface directX
 };
 /////////////////////////////// FIN de TIMAGE8B ////////////////////////////////
@@ -90,13 +90,13 @@ class TImage8b : public TStdImage
 class TImage16b : public TStdImage
 {   //--------------------------------------------------- Attributs de la classe
 	
- 	//---------------------------------------------------- Méthodes de la classe
+ 	//---------------------------------------------------- MÃ©thodes de la classe
   public:
-	TImage16b();						// Constructeur par défaut
+	TImage16b();						// Constructeur par dÃ©faut
 	TImage16b(int w, int h);			// 2nd Constructeur 
 	TImage16b(TImage8b* image);			// 3ieme Constructeur : copie l'image se trouvant dans l'image 8bits
 	virtual ~TImage16b();				// Destructeur	
-	virtual void InitImage(int w, int h);	// Alloue l'espace nécessaire aux données de l'image    
+	virtual void InitImage(int w, int h);	// Alloue l'espace nÃ©cessaire aux donnÃ©es de l'image    
 };
 ////////////////////////////// FIN de TIMAGE16B ////////////////////////////////
 
@@ -104,16 +104,16 @@ class TImage16b : public TStdImage
 // TIMAGELOADER ////////////////////////////////////////////////////////////////
 class TImageLoader
 {	//--------------------------------------------------- Attributs de la classe
-	int iMaxHeaderSize;		// Taille maximum de l'en-tête à précharger pour déterminier le format de l'image
+	int iMaxHeaderSize;		// Taille maximum de l'en-tÃªte Ã  prÃ©charger pour dÃ©terminier le format de l'image
 
- 	//---------------------------------------------------- Méthodes de la classe
+ 	//---------------------------------------------------- MÃ©thodes de la classe
   public:
-	TImageLoader();				// Constructeur par défaut
+	TImageLoader();				// Constructeur par dÃ©faut
     virtual ~TImageLoader();	// Destructeur
 
 	virtual int GetRecognizeHeader(unsigned char* data);	// Renvoie le type de l'image si il l'a reconnu
-	virtual TStdImage *LoadAnyImage(ifstream *fp);	// Crée et charge une image et renvoie son ptr
-	static TStdImage *LoadImageBmp(ifstream *fp);	// Charge une image Bmp en mémoire
+	virtual TStdImage *LoadAnyImage(ifstream *fp);	// CrÃ©e et charge une image et renvoie son ptr
+	static TStdImage *LoadImageBmp(ifstream *fp);	// Charge une image Bmp en mÃ©moire
 };
 //////////////////////////// FIN de TIMAGELOADER ///////////////////////////////
 

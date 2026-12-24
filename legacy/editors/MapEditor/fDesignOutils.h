@@ -29,7 +29,7 @@ class MapZone;
 //---------------------------------------------------------------------------
 class TFormDesignOutils : public TForm
 {
-__published:	// Composants gérés par l'EDI
+__published:	// Composants gÃ©rÃ©s par l'EDI
 	TLabel *NumeroZone;
 	TLabel *LabelDesignNumber;
 	TPanel *PanelElements;
@@ -100,19 +100,19 @@ __published:	// Composants gérés par l'EDI
 	void __fastcall BtnSelectObjectClick(TObject *Sender);
 	void __fastcall ListBoxObjetsAssociesClick(TObject *Sender);
 	void __fastcall BtnSupprObjectClick(TObject *Sender);
-private:	// Déclarations de l'utilisateur
-public:		// Déclarations de l'utilisateur
+private:	// DÃ©clarations de l'utilisateur
+public:		// DÃ©clarations de l'utilisateur
 	__fastcall TFormDesignOutils(TComponent* Owner);
     void __fastcall UpdateView();		// MaJ de la barre de LevelDesign
-    void __fastcall UpdateZoneInfos();	// Affiche les informations de la zone sélectionnée
-    void __fastcall UpdateControles();	// MaJ des contrôles
-    void __fastcall UpdateListeObjets();// MaJ de la liste des objets associés à la zone
-    void __fastcall AddObjectToZone(DecorsObjet* decors);	// Ajoute cet object à la zone
+    void __fastcall UpdateZoneInfos();	// Affiche les informations de la zone sÃ©lectionnÃ©e
+    void __fastcall UpdateControles();	// MaJ des contrÃ´les
+    void __fastcall UpdateListeObjets();// MaJ de la liste des objets associÃ©s Ã  la zone
+    void __fastcall AddObjectToZone(DecorsObjet* decors);	// Ajoute cet object Ã  la zone
 
     int iModeDesignLevel;				// Mode de fonctionnement
     int iTypeDesignLevel;				// Type d'objets sur lequel on est en train de bosser : chemin, zone, ...
-	int iObjSelected;					// N° de l'objet sélectionné
-    MapZone* pMapZone;					// Ptr sur une zone sélectionnée
+	int iObjSelected;					// NÂ° de l'objet sÃ©lectionnÃ©
+    MapZone* pMapZone;					// Ptr sur une zone sÃ©lectionnÃ©e
 };
 //---------------------------------------------------------------------------
 extern PACKAGE TFormDesignOutils *FormDesignOutils;

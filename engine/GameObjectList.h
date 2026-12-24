@@ -1,8 +1,8 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "GameObject.h" : interface de la classe GameObjectList              //
+//  UnitÃ© "GameObject.h" : interface de la classe GameObjectList              //
 //                                                                            //
 //	Description :  Liste de tous les objets du jeu (GameObject), que ce soit  //
-//				   les personnages, les décors ou des objets.				  //	
+//				   les personnages, les dÃ©cors ou des objets.				  //	
 //                                                                            //
 //  Copyright (C) 1999 Antoine Rey    arey@insa-lyon.fr                       //
 //                                    antrey@club-internet.fr                 //
@@ -20,7 +20,7 @@
 
 // --------------------------------------------------------------------- include
 #include <vector>	   	//	librairie STL de gestion de tableaux dynamiques
-#include <map>          // librairie STL de gestion de dictionnaires à clé unique
+#include <map>          // librairie STL de gestion de dictionnaires Ã  clÃ© unique
 
 class GameObject;
 
@@ -29,24 +29,24 @@ class GameObject;
 class GameObjectList
 { protected:
 	std::map<int, GameObject*>	mGameObjects;	// Dictionnaire contenant tous les objets du jeu
-	std::map<int, GameObject*>::iterator iter;  // Itérateur parourant le dico
-	std::vector<int> vGO2Delete;				// Liste GameObject à effacer
+	std::map<int, GameObject*>::iterator iter;  // ItÃ©rateur parourant le dico
+	std::vector<int> vGO2Delete;				// Liste GameObject Ã  effacer
 
-	int	iUnknowPersosNextID;					// Prochain ID à attribuer à un personnage sans trop d'importance
-	int	iUnknowDecorsNextID;					//		"	 "		"			décors		"			"	
+	int	iUnknowPersosNextID;					// Prochain ID Ã  attribuer Ã  un personnage sans trop d'importance
+	int	iUnknowDecorsNextID;					//		"	 "		"			dÃ©cors		"			"	
 	int iUnknowScenarioNextID;					//		"	 "		"			scenario
 
   public:
-	GameObjectList();				// Constructeur par défaut
+	GameObjectList();				// Constructeur par dÃ©faut
 	virtual ~GameObjectList();		// Destructeur
-	void AddGameObject(GameObject* gameObject);		// Ajout à la liste d'un objet
+	void AddGameObject(GameObject* gameObject);		// Ajout Ã  la liste d'un objet
 	bool IsGameObject(int id);						// Vrai si l'objet existe dans la liste
-	bool DelGameObject(int id);						// Supprime le GameObject n°id
-	GameObject* GetGameObject(int id);				// Renvoie un ptr sur le GameObject ayant ce n° d'ID
-	void PrepareToDelete(int id);					// Rajoute un GameObject à la liste de ceux devant être bientôt effacés
+	bool DelGameObject(int id);						// Supprime le GameObject nÂ°id
+	GameObject* GetGameObject(int id);				// Renvoie un ptr sur le GameObject ayant ce nÂ° d'ID
+	void PrepareToDelete(int id);					// Rajoute un GameObject Ã  la liste de ceux devant Ãªtre bientÃ´t effacÃ©s
 
-	//--- Fonctions de Mise à Jour ---
-	void ScenarioManager();							// Gestion des scripts scénaritiques de chaque GameObject
+	//--- Fonctions de Mise Ã  Jour ---
+	void ScenarioManager();							// Gestion des scripts scÃ©naritiques de chaque GameObject
 };
 //==================== Fin de la classe GAMEOBJECTLIST ========================//
 

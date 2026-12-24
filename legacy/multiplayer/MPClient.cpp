@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "MPClient.cpp" : Client Multi-player sous DirectPlay				  //
+//  UnitÃ© "MPClient.cpp" : Client Multi-player sous DirectPlay				  //
 //                                                                            //
 //	Description :															  //
 //                                                                            //
@@ -11,7 +11,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 #include "ZeNain.h"					//--- Special for Visual C++ 6 MFC ---
-#include "consts.h"					// Constantes globales à tout le projet
+#include "consts.h"					// Constantes globales Ã  tout le projet
 #include <dxerr8.h>
 #pragma hdrstop
 #include "DXUtil.h"					// DXUtil_ConvertGenericStringToWide()
@@ -295,7 +295,7 @@ bool MPClient::removePlayer(ZEGAME_PLAYER_INFO* player)
 }
 //----------------------------------------------------------------------------//
 
-//=== Renvoi une référence sur les infos de tel joueur =======================//
+//=== Renvoi une rÃ©fÃ©rence sur les infos de tel joueur =======================//
 ZEGAME_PLAYER_INFO* MPClient::GetPlayerStruct(int dpnid)
 {	for (int i=0 ; i < m_pPlayerInfo.size() ; i++)
 	{	if (m_pPlayerInfo[i]->dpnidPlayer == dpnid)

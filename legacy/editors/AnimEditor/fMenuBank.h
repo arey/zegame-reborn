@@ -13,7 +13,7 @@
 //---------------------------------------------------------------------------
 class TMenuNewBank : public TForm
 {
-__published:	// Composants gérés par l'EDI
+__published:	// Composants gÃ©rÃ©s par l'EDI
 	TGroupBox *GroupBox1;
 	TRadioButton *Point1;
 	TRadioButton *Point8;
@@ -46,12 +46,12 @@ __published:	// Composants gérés par l'EDI
 	TLabel *Label6;
 	TCheckBox *CBTexture3D;
 	void __fastcall BitBtn1Click(TObject *Sender);
-private:	// Déclarations de l'utilisateur
-public:		// Déclarations de l'utilisateur
+private:	// DÃ©clarations de l'utilisateur
+public:		// DÃ©clarations de l'utilisateur
 	// informations sur la banque
 	FrInfo  FrameInfo;
 
-	// informations relatives à chaque Sprite de la banque
+	// informations relatives Ã  chaque Sprite de la banque
 	SprInfo SpriteInfo;
 
 	__fastcall TMenuNewBank(TComponent* Owner);

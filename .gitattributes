@@ -1,0 +1,14 @@
+* text=auto eol=lf
+
+# Borland binary forms and media/archive files
+*.dfm binary
+*.ico binary
+*.bmp binary
+*.png binary
+*.jpg binary
+*.gif binary
+*.zgp binary
+*.niv binary
+*.[lL][iI][lL] binary
+*.mp3 binary
+*.wav binary

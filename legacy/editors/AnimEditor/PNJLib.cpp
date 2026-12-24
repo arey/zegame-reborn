@@ -1,13 +1,13 @@
 ////////////////////////////////////////////////////////////////////////////////
-// Fichier : PNJLib.cpp  crÈÈ le 01/04/1999                                   //
-// Classe  : PersoPNJ dÈrivÈe de la classe Personnage                         //
-// RÙle    : traite tout ce qui au Personnages Non Joueurs :                  //
-//           IA, Comportements & rÈaction, Combats ...                        //
+// Fichier : PNJLib.cpp  cr√©√© le 01/04/1999                                   //
+// Classe  : PersoPNJ d√©riv√©e de la classe Personnage                         //
+// R√¥le    : traite tout ce qui au Personnages Non Joueurs :                  //
+//           IA, Comportements & r√©action, Combats ...                        //
 ////////////////////////////////////////////////////////////////////////////////
 
-//----------------------------------------------------------- fichiers ‡ inclure
+//----------------------------------------------------------- fichiers √† inclure
 #include <math>
-#include "PNJLib.h"       // fichier d'en-tÍte
+#include "PNJLib.h"       // fichier d'en-t√™te
 #include "WorldSimulation.h"
 
 
@@ -22,30 +22,30 @@ GamePersos LGP;  // Liste Game Persos
 //=== Constructeur ===========================================================//
 PersoPNJ::PersoPNJ(int persoType)
    : Personnage(persoType)   // Appelle le constructeur de sa classe racine
-{  PNJAction = PASSIF;       // Perso inactif au dÈbut
-   PNJDeplac = INACTIF;      // Aucun dÈplacement en cours
+{  PNJAction = PASSIF;       // Perso inactif au d√©but
+   PNJDeplac = INACTIF;      // Aucun d√©placement en cours
    correctdx = correctdy = 0;
 
-   //--- Variables d'Ètat changeant par rapport au personnage joueur ---
-   peAllCollisions = false;  // DÈsactive les collisions !
+   //--- Variables d'√©tat changeant par rapport au personnage joueur ---
+   peAllCollisions = false;  // D√©sactive les collisions !
    randomize();
 }
 //----------------------------------------------------------------------------//
 
-//=== Calcule le chemin ‡ suivre pour aller au point (DestU,DestV) ‡ partir ==//
-//    de la position actuelle du PNJ : renvoie un chemin linearisÈ
+//=== Calcule le chemin √† suivre pour aller au point (DestU,DestV) √† partir ==//
+//    de la position actuelle du PNJ : renvoie un chemin linearis√©
 bool PersoPNJ::LetsGo(int DestU, int DestV)
 {  CheminTrouve.clear();  // Reinitialise le chemin 
    TMap *pMap  = MapNiveau->PrincEtage->LayerDecors;
    PFStats = RechercheChemin(*pMap,GridCoord(peU,peV), GridCoord(DestU,DestV), CheminTrouve, true);
 
-   // Si on n'a pas trouvÈ de chemins
+   // Si on n'a pas trouv√© de chemins
    if (PFStats.chem_long==0) return false;
    return true;
 }
 //----------------------------------------------------------------------------//
 
-//=== GËre PROVISOIREMENT l'IA du PNJ ========================================//
+//=== G√®re PROVISOIREMENT l'IA du PNJ ========================================//
 void PersoPNJ::Update()
 {  // Si le perso est inactif, on essaye de le faire aller quelque part
    if (PNJAction == PASSIF)
@@ -70,8 +70,8 @@ void PersoPNJ::Update()
    static bool Aller = true;
 
    if (PNJAction == PASSIF)
-    if (random(100)==0)  // Une chance sur 100 de se dÈplacer
-    { // On rÈcupËre un point au hazard sur la map
+    if (random(100)==0)  // Une chance sur 100 de se d√©placer
+    { // On r√©cup√®re un point au hazard sur la map
       int ptW = random(MapNiveau->PrincEtage->EtageWidth);
       int ptH = random(MapNiveau->PrincEtage->EtageHeight);
 /*    if (Aller) { ptW = pt1u; ptH = pt1v; }
@@ -90,37 +90,37 @@ void PersoPNJ::Update()
       }
     }
 
-   // Si le perso est en train de se dÈplacer vers un point
+   // Si le perso est en train de se d√©placer vers un point
    if (PNJAction == DEPLACEMENT)
-   { // Selon les sous-Ètats dans lesquels il se trouve
+   { // Selon les sous-√©tats dans lesquels il se trouve
      switch (PNJDeplac)
      { case (CHERCHEPOSITION):  //  Recherche la bonne direction
-       { // RÈcupËre les 2 points de dÈpart et d'arrivÈe et dÈtermine la direction ‡ prendre
+       { // R√©cup√®re les 2 points de d√©part et d'arriv√©e et d√©termine la direction √† prendre
          GridCoord gDep, gArr;
          gDep = CheminTrouve.back();
-         CheminTrouve.pop_back();  // Supprime le point de dÈpart
+         CheminTrouve.pop_back();  // Supprime le point de d√©part
          gArr = CheminTrouve.back();
-         CheminTrouve.push_back(gDep);  // Supprime le point de dÈpart
+         CheminTrouve.push_back(gDep);  // Supprime le point de d√©part
          MapDirection2 dirASuivre;
          SearchDirection(gDep, gArr, dirASuivre);
          // dirASuivre = M_DROITE;
-         // Change de repËre : carte vue du dessus -> vue du jeu
+         // Change de rep√®re : carte vue du dessus -> vue du jeu
          int FutOrient = DirectionMap2Vue(dirASuivre);
          peFutDirection = FutOrient;
          // Rmq: Suivant son orientation actuelle, Fut2PresEtat d"termine si le
-         // perso va devoir tourner ‡ gauche, ‡ droite ou carrÈment se retourner.
+         // perso va devoir tourner √† gauche, √† droite ou carr√©ment se retourner.
 
          PNJDeplac = POSITIONNEMENT;
-       } break; // ** Rmq: peut-Ítre pas indispensable
+       } break; // ** Rmq: peut-√™tre pas indispensable
        case (POSITIONNEMENT):   // En cours de repositionnement
        { // On regarde si le perso est dans la bonne direction
          if (peFutDirection == peDirection)
          {  peFutEtat=MARCHE1;   // On avance
             PNJDeplac = AVANCE;
 
-            // Cible exactement le point d'arrivÈe en ajustement le dÈplcament du perso
+            // Cible exactement le point d'arriv√©e en ajustement le d√©plcament du perso
             GridCoord gDep = CheminTrouve.back();
-            CheminTrouve.pop_back();  // Supprime le point de dÈpart
+            CheminTrouve.pop_back();  // Supprime le point de d√©part
             double diffX = ((double)gDep.x+0.5)*WorldModel.SQR_LENGTH - PersoNivX;
             double diffY = ((double)gDep.y+0.5)*WorldModel.SQR_LENGTH - PersoNivY;
             GridCoord gArr = CheminTrouve.back();
@@ -134,7 +134,7 @@ void PersoPNJ::Update()
          }
        } break;
        case (AVANCE):
-       { // On regarde si l'on est pas arrivÈ proche d'un point de destination
+       { // On regarde si l'on est pas arriv√© proche d'un point de destination
          GridCoord gArr = CheminTrouve.back();
          peFutEtat=MARCHE1;   // On avance
          // Corrige sa trajectoire
@@ -145,7 +145,7 @@ void PersoPNJ::Update()
            PersoNivXYtoPeXY();
            NbCorrect--;
          }
-         // Attention : On fait Á‡ grossiËrement pour l'instant
+         // Attention : On fait √ß√† grossi√®rement pour l'instant
          //if ((peU == gArr.x) && (peV == gArr.y))
          //double longueur = peSpeed * 2 *3/ peNbSprite;
          if (IsHere(gArr,0.2))
@@ -153,10 +153,10 @@ void PersoPNJ::Update()
             peFutEtat = ARRET1;
             peEtat = ARRET1;
 
-            if (CheminTrouve.size()>1)  // Si on est pas encore arrivÈ au bout
+            if (CheminTrouve.size()>1)  // Si on est pas encore arriv√© au bout
             { PNJDeplac = CHERCHEPOSITION;  // Il faut commencer par se trouner dans la bonne direction
             }
-            else // On est arrivÈ au bout du chemin
+            else // On est arriv√© au bout du chemin
             { PNJAction = PASSIF;
               PNJDeplac = INACTIF;
               peFutEtat = ARRET1;
@@ -178,7 +178,7 @@ void PersoPNJ::Keyb2FutEtat(void)
 // Fonctions Annexes                                                          //
 ////////////////////////////////////////////////////////////////////////////////
 
-//--- Change de repËre : carte vue du dessus -> vue du jeu -------------------//
+//--- Change de rep√®re : carte vue du dessus -> vue du jeu -------------------//
 int DirectionMap2Vue(MapDirection2 mp)
 { switch (mp)
   { case (M_GAUCHE)    : return or_NO;
@@ -204,7 +204,7 @@ int DirectionMap2Vue(MapDirection mp)
 //----------------------------------------------------------------------------//
 
 bool PersoPNJ::IsHere(GridCoord gc, double diam)
-{ // Calcule en mËtres les coords du milieu du trapËze situÈ en 'gc'
+{ // Calcule en m√®tres les coords du milieu du trap√®ze situ√© en 'gc'
   double midleNivX = ((double)gc.x+0.5)*WorldModel.SQR_LENGTH;
   double midleNivY = ((double)gc.y+0.5)*WorldModel.SQR_LENGTH;
 
@@ -218,13 +218,13 @@ bool PersoPNJ::IsHere(GridCoord gc, double diam)
 // Classe GamePersos                                                          //
 ////////////////////////////////////////////////////////////////////////////////
 
-//=== Constructeur par dÈfaut ================================================//
+//=== Constructeur par d√©faut ================================================//
 GamePersos::GamePersos()
 {
 }
 //----------------------------------------------------------------------------//
 
-//=== Destructeur par dÈfaut =================================================//
+//=== Destructeur par d√©faut =================================================//
 GamePersos::~GamePersos()
 {  Vide();   // Vide la liste des persos
 }
@@ -250,7 +250,7 @@ void GamePersos::Update()
 }
 //----------------------------------------------------------------------------//
 
-//=== Ajoute un personnage dÈj‡ crÈÈ ‡ la liste ==============================//
+//=== Ajoute un personnage d√©j√† cr√©√© √† la liste ==============================//
 void GamePersos::AddPerso(Personnage* perso)
 { ListePersos.push_back(perso);
 }

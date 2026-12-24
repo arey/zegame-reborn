@@ -11,7 +11,7 @@
 //---------------------------------------------------------------------------
 class TBarOutils : public TForm
 {
-__published:	// Composants gérés par l'EDI
+__published:	// Composants gÃ©rÃ©s par l'EDI
 	TLabel *Title;
 	TLabel *LabelID;
 	TSpeedButton *SpdBtnNO;
@@ -65,11 +65,11 @@ __published:	// Composants gérés par l'EDI
         void __fastcall SpdBtnForwardClick(TObject *Sender);
         void __fastcall ScrollBarStepChange(TObject *Sender);
         
-private:	// Déclarations de l'utilisateur
-public:		// Déclarations de l'utilisateur
+private:	// DÃ©clarations de l'utilisateur
+public:		// DÃ©clarations de l'utilisateur
 	__fastcall TBarOutils(TComponent* Owner);
 
-        // modifie les paramètres du sprite superposable d'aprés les param. de l'anim courante
+        // modifie les paramÃ¨tres du sprite superposable d'aprÃ©s les param. de l'anim courante
         void __fastcall SpriteSuperposeeMoving();
 };
 //---------------------------------------------------------------------------

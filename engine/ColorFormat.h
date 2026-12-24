@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "ColorFormat.h"													  //	                                                                            //
-//	Description : Fonctions de conversion entre les différents types de coul. //
+//  UnitÃ© "ColorFormat.h"													  //	                                                                            //
+//	Description : Fonctions de conversion entre les diffÃ©rents types de coul. //
 //                                                                            //
 //  Copyright (C) 1999 Antoine Rey    antoine.rey@insa-lyon.fr                //
 //                                    elric@i-france.com	                  //

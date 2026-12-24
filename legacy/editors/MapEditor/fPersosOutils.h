@@ -9,7 +9,7 @@
 //---------------------------------------------------------------------------
 class TFormPersosOutils : public TForm
 {
-__published:	// Composants gérés par l'EDI
+__published:	// Composants gÃ©rÃ©s par l'EDI
     TLabel *NumeroPerso;
     TLabel *LabelDesignNumber;
     TLabel *Label1;
@@ -20,8 +20,8 @@ __published:	// Composants gérés par l'EDI
     TLabel *LabelParam2Text;
     TLabel *LabelDesignerNomZone;
     TLabel *NomPerso;
-private:	// Déclarations de l'utilisateur
-public:		// Déclarations de l'utilisateur
+private:	// DÃ©clarations de l'utilisateur
+public:		// DÃ©clarations de l'utilisateur
     __fastcall TFormPersosOutils(TComponent* Owner);
 };
 //---------------------------------------------------------------------------

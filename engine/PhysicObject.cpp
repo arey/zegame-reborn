@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "PhysicObject.h" : implementation de la classe PhysicObject         //
+//  UnitÃ© "PhysicObject.h" : implementation de la classe PhysicObject         //
 //                                                                            //
 //	Description :  Modelisation d'un objet quelconque, du monde mineral,	  //
 //				   vegetal ou animal.										  //

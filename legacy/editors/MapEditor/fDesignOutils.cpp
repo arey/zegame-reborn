@@ -2,13 +2,13 @@
 #include <vcl.h>
 #pragma hdrstop
 
-#include "MapLib.h"				// accès à MapNiveau
+#include "MapLib.h"				// accÃ¨s Ã  MapNiveau
 #include "MapZone.h"			// classes des zones au sol
-#include "fLibOutils.h"			// pour avoir accès au genre de design
-#include "fIDOutils.h"			// fenêtre de sélection/création d'ID
-#include "consts.h"				// ça peut être utile les constantes
-#include "ScnScript.h"			// Gestion des scripts scénarisés
-#include "fDesignOutils.h"  	// son en-tête
+#include "fLibOutils.h"			// pour avoir accÃ¨s au genre de design
+#include "fIDOutils.h"			// fenÃªtre de sÃ©lection/crÃ©ation d'ID
+#include "consts.h"				// Ã§a peut Ãªtre utile les constantes
+#include "ScnScript.h"			// Gestion des scripts scÃ©narisÃ©s
+#include "fDesignOutils.h"  	// son en-tÃªte
 //---------------------------------------------------------------------------
 #pragma package(smart_init)
 #pragma resource "*.dfm"
@@ -19,10 +19,10 @@ __fastcall TFormDesignOutils::TFormDesignOutils(TComponent* Owner)
 	: TForm(Owner)
 {   Top = 211; Left = 664;
     Width = 350; Height = 480;
-    WindowState = wsMinimized; 		// par défaut
+    WindowState = wsMinimized; 		// par dÃ©faut
     iTypeDesignLevel = DESIGN_LEVEL_NONE;
     iModeDesignLevel = DESIGN_LEVEL_MODE_NONE;
-    // Au départ, aucune zone de sélectionnée
+    // Au dÃ©part, aucune zone de sÃ©lectionnÃ©e
     iObjSelected = -1;
    	pMapZone = NULL;
 }
@@ -31,12 +31,12 @@ __fastcall TFormDesignOutils::TFormDesignOutils(TComponent* Owner)
 //=== MaJ de la barre de LevelDesign =========================================//
 void __fastcall TFormDesignOutils::UpdateView()
 {
-    // - Si aucune zone n'est sélectionnée, on sélectionne la 1ère
+    // - Si aucune zone n'est sÃ©lectionnÃ©e, on sÃ©lectionne la 1Ã¨re
     if ((iObjSelected == -1) && (MapNiveau!=NULL) && (MapNiveau->pMapZoneList->GetNbZones() != 0))
-    {	// Recherche de la zone précédente
+    {	// Recherche de la zone prÃ©cÃ©dente
         MapZone* zone = MapNiveau->pMapZoneList->GetFirstZone();
         if (zone == NULL) return;
-        // Nouvelle zone sélectionnée
+        // Nouvelle zone sÃ©lectionnÃ©e
         pMapZone = zone;
         iObjSelected = pMapZone->GetID();
         NameElement->Caption = IDMapZones->CleID(iObjSelected);
@@ -45,7 +45,7 @@ void __fastcall TFormDesignOutils::UpdateView()
 
     // - MaJ des Labels de la fiche
 	if (LibOutils->RBZones->Checked)
-	{	LabelDesignNumber->Caption = "n° de  la zone";
+	{	LabelDesignNumber->Caption = "nÂ° de  la zone";
     	LabelBarreTitle->Caption =  "Zone";
         iTypeDesignLevel = DESIGN_LEVEL_ZONES;
 
@@ -62,33 +62,33 @@ void __fastcall TFormDesignOutils::UpdateView()
         }
 	} else
 	if (LibOutils->RBChemins->Checked)
-    {	LabelDesignNumber->Caption = "n° du chemin";
+    {	LabelDesignNumber->Caption = "nÂ° du chemin";
     	LabelBarreTitle->Caption =  "Chemin";
 	    iTypeDesignLevel = DESIGN_LEVEL_CHEMINS;
     } else
-	{	LabelDesignNumber->Caption = "n°";
+	{	LabelDesignNumber->Caption = "nÂ°";
     	LabelBarreTitle->Caption =  "Element";
         iTypeDesignLevel = DESIGN_LEVEL_NONE;
     }
 
-    // - Complément d'information sur la zone sélectionnée
+    // - ComplÃ©ment d'information sur la zone sÃ©lectionnÃ©e
     UpdateZoneInfos();
-	// - MaJ du panneau des contrôles
+	// - MaJ du panneau des contrÃ´les
     UpdateControles();
     UpdateListeObjets();
 }
 //----------------------------------------------------------------------------//
 
-//=== Création d'une nouvelle zone ===========================================//
+//=== CrÃ©ation d'une nouvelle zone ===========================================//
 void __fastcall TFormDesignOutils::BtnNewZoneClick(TObject *Sender)
 {	if (!Editeur->levelLoaded) return;
 
-	// Si on vient juste d'en créer on se casse
+	// Si on vient juste d'en crÃ©er on se casse
     if ((iModeDesignLevel  & DESIGN_LEVEL_MODE_ZONES_CREATION) == DESIGN_LEVEL_MODE_ZONES_CREATION) return;
 
-	// On crée une zone suivant le type sélectionné
+	// On crÃ©e une zone suivant le type sÃ©lectionnÃ©
 	iModeDesignLevel = DESIGN_LEVEL_MODE_ZONES_CREATION;
-	StatusBarLevelDesign->SimpleText = "Nouvelle zone en cours de création";
+	StatusBarLevelDesign->SimpleText = "Nouvelle zone en cours de crÃ©ation";
     iObjSelected = -1;
 
     // Zone Rectangulaire
@@ -115,7 +115,7 @@ void __fastcall TFormDesignOutils::BitBtnTracerZoneClick(TObject *Sender)
 }
 //----------------------------------------------------------------------------//
 
-//=== Affiche les informations de la zone sélectionnée =======================//
+//=== Affiche les informations de la zone sÃ©lectionnÃ©e =======================//
 void __fastcall TFormDesignOutils::UpdateZoneInfos()
 {	if (pMapZone != NULL)
     {	MapZoneCircle* circle = NULL;
@@ -161,9 +161,9 @@ void __fastcall TFormDesignOutils::UpdateZoneInfos()
 }
 //----------------------------------------------------------------------------//
 
-//=== Annule la création d'une nouvelle Zone =================================//
+//=== Annule la crÃ©ation d'une nouvelle Zone =================================//
 void __fastcall TFormDesignOutils::BtnCreeZoneAnnulerClick(TObject *Sender)
-{	// Vérifie si une zone a bien été crée
+{	// VÃ©rifie si une zone a bien Ã©tÃ© crÃ©e
     if (((iModeDesignLevel & DESIGN_LEVEL_MODE_ZONES_CREATION) != DESIGN_LEVEL_MODE_ZONES_CREATION) || (pMapZone == NULL)) return;
 
     // On supprime la zone
@@ -184,12 +184,12 @@ void __fastcall TFormDesignOutils::BtnCreeZoneAnnulerClick(TObject *Sender)
     CBTracerZone->Checked = false;
     CBChoisirNumero->Checked = false;    
 
-    // Si aucune zone n'est sélectionnée, on sélectionne la 1ère
+    // Si aucune zone n'est sÃ©lectionnÃ©e, on sÃ©lectionne la 1Ã¨re
     if ((iObjSelected == -1) && (MapNiveau!=NULL) && (MapNiveau->pMapZoneList->GetNbZones() != 0))
-    {	// Recherche de la 1ère zone
+    {	// Recherche de la 1Ã¨re zone
         MapZone* zone = MapNiveau->pMapZoneList->GetFirstZone();
         if (zone != NULL)
-        {   // Nouvelle zone sélectionnée
+        {   // Nouvelle zone sÃ©lectionnÃ©e
         	pMapZone = zone;
         	iObjSelected = pMapZone->GetID();
         	NameElement->Caption = IDMapZones->CleID(iObjSelected);
@@ -206,7 +206,7 @@ void __fastcall TFormDesignOutils::BtnCreeZoneAnnulerClick(TObject *Sender)
 }
 //----------------------------------------------------------------------------//
 
-//=== Récupère un ID à associer à la zone ====================================//
+//=== RÃ©cupÃ¨re un ID Ã  associer Ã  la zone ====================================//
 void __fastcall TFormDesignOutils::BitBtnChooseGameObjectIDClick(
       TObject *Sender)
 {   if (!Editeur->levelLoaded) return;
@@ -214,10 +214,10 @@ void __fastcall TFormDesignOutils::BitBtnChooseGameObjectIDClick(
 	IDOutils->LetsGo(IDMapZones);
     int numIDRecup = IDOutils->GetIDSelect();
 
-    // Vérifie si l'on n'a pas déjà utilisé cet ID pour une autre zone
+    // VÃ©rifie si l'on n'a pas dÃ©jÃ  utilisÃ© cet ID pour une autre zone
     if ((numIDRecup != -1) && (MapNiveau->pMapZoneList->IsZone(numIDRecup)))
     {	ViewMap->ObjZoneSelect = FALSE;
-		StatusBarLevelDesign->SimpleText = "N° zone déjà utilisé";
+		StatusBarLevelDesign->SimpleText = "NÂ° zone dÃ©jÃ  utilisÃ©";
         numIDRecup = -1;    	
     }
 
@@ -229,8 +229,8 @@ void __fastcall TFormDesignOutils::BitBtnChooseGameObjectIDClick(
         iObjSelected = numIDRecup;
         pMapZone->SetID(numIDRecup);
         pMapZone->SetName(IDMapZones->CleID(numIDRecup).c_str());
-        StatusBarLevelDesign->SimpleText = "N° de la zone sélectionnée";
-        // Vérifie si l'on ne peut pas enable le btn "Créer" zone
+        StatusBarLevelDesign->SimpleText = "NÂ° de la zone sÃ©lectionnÃ©e";
+        // VÃ©rifie si l'on ne peut pas enable le btn "CrÃ©er" zone
         if (CBTracerZone->Checked && CBChoisirNumero->Checked)
         {	BtnCreerZone->Enabled = true;
         }
@@ -241,11 +241,11 @@ void __fastcall TFormDesignOutils::BitBtnChooseGameObjectIDClick(
 }
 //----------------------------------------------------------------------------//
 
-//=== Zone au sol ajoutée à la liste =========================================//
+//=== Zone au sol ajoutÃ©e Ã  la liste =========================================//
 void __fastcall TFormDesignOutils::BtnCreerZoneClick(TObject *Sender)
-{	// Ajoute la zone nouvellement crée à la liste des zones au sol
+{	// Ajoute la zone nouvellement crÃ©e Ã  la liste des zones au sol
 	MapNiveau->pMapZoneList->AddZone(pMapZone);
-	// MaJ de l'état interne des variables
+	// MaJ de l'Ã©tat interne des variables
     if (ViewMap!=NULL) ViewMap->Pointeur = Pointeur_NOTHING;
     iModeDesignLevel = DESIGN_LEVEL_MODE_NONE;
 	// MaJ de l'IHM
@@ -256,24 +256,24 @@ void __fastcall TFormDesignOutils::BtnCreerZoneClick(TObject *Sender)
     BitBtnChooseGameObjectID->Enabled = false;
     BitBtnTracerZone->Enabled = false;
     BtnNewZone->Enabled = true;
-    // Sélection de cette zone dans la liste
+    // SÃ©lection de cette zone dans la liste
     iModeDesignLevel = DESIGN_LEVEL_MODE_ZONES_SELECTION;
 	NameElement->Caption = IDMapZones->CleID(iObjSelected);
     NumElement->Caption = iObjSelected;
-	// MaJ du panneau des contrôles
+	// MaJ du panneau des contrÃ´les
     UpdateControles();
     UpdateListeObjets();
 }
 //----------------------------------------------------------------------------//
 
-//=== Zone précédente ========================================================//
+//=== Zone prÃ©cÃ©dente ========================================================//
 void __fastcall TFormDesignOutils::BitBtnReculClick(TObject *Sender)
 {   if (iObjSelected==-1) return;
-	// Recherche de la zone précédente
+	// Recherche de la zone prÃ©cÃ©dente
 	MapZone* zone = NULL;
     zone = MapNiveau->pMapZoneList->GetPrevZone(iObjSelected);
     if (zone == NULL) return;
-	// Nouvelle zone sélectionnée
+	// Nouvelle zone sÃ©lectionnÃ©e
 	pMapZone = zone;
 	iObjSelected = pMapZone->GetID();
   	NameElement->Caption = IDMapZones->CleID(iObjSelected);
@@ -286,11 +286,11 @@ void __fastcall TFormDesignOutils::BitBtnReculClick(TObject *Sender)
 //=== Zone suivante ==========================================================//
 void __fastcall TFormDesignOutils::BitBtnAvanceClick(TObject *Sender)
 {   if (iObjSelected==-1) return;
-	// Recherche de la zone précédente
+	// Recherche de la zone prÃ©cÃ©dente
 	MapZone* zone = NULL;
     zone = MapNiveau->pMapZoneList->GetNextZone(iObjSelected);
     if (zone == NULL) return;
-	// Nouvelle zone sélectionnée
+	// Nouvelle zone sÃ©lectionnÃ©e
 	pMapZone = zone;
 	iObjSelected = pMapZone->GetID();
   	NameElement->Caption = IDMapZones->CleID(iObjSelected);
@@ -300,15 +300,15 @@ void __fastcall TFormDesignOutils::BitBtnAvanceClick(TObject *Sender)
 }
 //----------------------------------------------------------------------------//
 
-//=== MaJ des contrôles ======================================================//
+//=== MaJ des contrÃ´les ======================================================//
 void __fastcall TFormDesignOutils::UpdateControles()
 {	if (iObjSelected == -1)
-	{	// On désactive les contôles
+	{	// On dÃ©sactive les contÃ´les
     	PosZoneX->Enabled = false;
         PosZoneY->Enabled = false;
 		BtnSupprimerZone->Enabled = false;
     } else
-    {	// Affichage des contrôles possibles
+    {	// Affichage des contrÃ´les possibles
     	PosZoneX->Enabled = true;
         PosZoneY->Enabled = true;
 		BtnSupprimerZone->Enabled = true;
@@ -316,14 +316,14 @@ void __fastcall TFormDesignOutils::UpdateControles()
 }
 //----------------------------------------------------------------------------//
 
-//=== Déplacement horizontal de la zone ======================================//
+//=== DÃ©placement horizontal de la zone ======================================//
 void __fastcall TFormDesignOutils::PosZoneXClick(TObject *Sender,
       TUDBtnType Button)
 {	static lastSens = 0;
-	// Avance d'un pas vers à gauche ou à droite
+	// Avance d'un pas vers Ã  gauche ou Ã  droite
    	double offset = (double) PosZoneX->Position / 100;
    	pMapZone->MoveX(offset);
-    // Règle l'accélération
+    // RÃ¨gle l'accÃ©lÃ©ration
     int currentSens = (PosZoneX->Position > 0) ? 1 : 2;
     if (lastSens == currentSens)
     {	PosZoneX->Increment++;
@@ -331,19 +331,19 @@ void __fastcall TFormDesignOutils::PosZoneXClick(TObject *Sender,
     {	lastSens = currentSens;
         PosZoneX->Increment = 5;
     }
-    // On réinialise le tout
+    // On rÃ©inialise le tout
     PosZoneX->Position = 0;
 }
 //----------------------------------------------------------------------------//
 
-//=== Déplacement vertical de la zone ========================================//
+//=== DÃ©placement vertical de la zone ========================================//
 void __fastcall TFormDesignOutils::PosZoneYClick(TObject *Sender,
       TUDBtnType Button)
 {	static lastSens = 0;
-	// Avance d'un pas vers à gauche ou à droite
+	// Avance d'un pas vers Ã  gauche ou Ã  droite
    	double offset = (double) PosZoneY->Position / 100;
    	pMapZone->MoveY(offset);
-    // Règle l'accélération
+    // RÃ¨gle l'accÃ©lÃ©ration
     int currentSens = (PosZoneY->Position > 0) ? 1 : 2;
     if (lastSens == currentSens)
     {	PosZoneY->Increment++;
@@ -351,15 +351,15 @@ void __fastcall TFormDesignOutils::PosZoneYClick(TObject *Sender,
     {	lastSens = currentSens;
         PosZoneY->Increment = 5;
     }
-    // On réinialise le tout
+    // On rÃ©inialise le tout
     PosZoneY->Position = 0;
 }
 //----------------------------------------------------------------------------//
 
-//=== Supprime la fosse sélectionnée =========================================//
+//=== Supprime la fosse sÃ©lectionnÃ©e =========================================//
 void __fastcall TFormDesignOutils::BtnSupprimerZoneClick(TObject *Sender)
 {	if (iObjSelected==-1) return;
-    // On déselectionne tout
+    // On dÃ©selectionne tout
 	iObjSelected=-1;
 	ViewMap->ObjZoneSelect = FALSE;
 	// On supprime la zone de la liste
@@ -375,17 +375,17 @@ void __fastcall TFormDesignOutils::BtnSupprimerZoneClick(TObject *Sender)
 }
 //----------------------------------------------------------------------------//
 
-//=== Bouton de Sélection d'une zone =========================================//
+//=== Bouton de SÃ©lection d'une zone =========================================//
 void __fastcall TFormDesignOutils::BtnSelectZoneClick(TObject *Sender)
-{	// Sélection d'une Zone au sol déjà placée sur la carte
+{	// SÃ©lection d'une Zone au sol dÃ©jÃ  placÃ©e sur la carte
     ViewMap->Pointeur = Pointeur_SELECTZONE;
 }
 //----------------------------------------------------------------------------//
 
-//=== MaJ de la liste des objets associés à la zone ==========================//
+//=== MaJ de la liste des objets associÃ©s Ã  la zone ==========================//
 void __fastcall TFormDesignOutils::UpdateListeObjets()
 {	if (iObjSelected==-1)
-	{	// On désactive tout
+	{	// On dÃ©sactive tout
     	BtnSelectObject->Enabled = false;
         BtnSupprObject->Enabled = false;
     }
@@ -408,32 +408,32 @@ void __fastcall TFormDesignOutils::UpdateListeObjets()
 }
 //----------------------------------------------------------------------------//
 
-//=== Sélection d'un objet à associé à la Zone ===============================//
+//=== SÃ©lection d'un objet Ã  associÃ© Ã  la Zone ===============================//
 void __fastcall TFormDesignOutils::BtnSelectObjectClick(TObject *Sender)
 {	ViewMap->Pointeur = Pointeur_SELECTOBJECT;
-	StatusBarLevelDesign->SimpleText = "Double cliqué sur un élément du décors";
+	StatusBarLevelDesign->SimpleText = "Double cliquÃ© sur un Ã©lÃ©ment du dÃ©cors";
 }
 //----------------------------------------------------------------------------//
 
-//=== Ajoute cet object à la zone ============================================//
+//=== Ajoute cet object Ã  la zone ============================================//
 void __fastcall TFormDesignOutils::AddObjectToZone(DecorsObjet* decors)
 {
 	int id = decors->GetID();
     if (id==0)
-    {	StatusBarLevelDesign->SimpleText = "L'objet sélectionné n'a aucun script";
+    {	StatusBarLevelDesign->SimpleText = "L'objet sÃ©lectionnÃ© n'a aucun script";
 		return;
 	}
 	pMapZone->AddObject2Zone(id);
 	ViewMap->Pointeur = Pointeur_NOTHING;
     UpdateListeObjets();
-    StatusBarLevelDesign->SimpleText = "Elément du décors associé à cette zone";
+    StatusBarLevelDesign->SimpleText = "ElÃ©ment du dÃ©cors associÃ© Ã  cette zone";
 }
 //----------------------------------------------------------------------------//
 
-//=== Sélection d'un nom d'object ============================================//
+//=== SÃ©lection d'un nom d'object ============================================//
 void __fastcall TFormDesignOutils::ListBoxObjetsAssociesClick(
       TObject *Sender)
-{	// Si l'on a sélectionné une ligne, on permet de la supprimer
+{	// Si l'on a sÃ©lectionnÃ© une ligne, on permet de la supprimer
 	if (ListBoxObjetsAssocies->ItemIndex != -1)
     {	BtnSupprObject->Enabled = true;
     } else
@@ -442,14 +442,14 @@ void __fastcall TFormDesignOutils::ListBoxObjetsAssociesClick(
 }
 //----------------------------------------------------------------------------//
 
-//=== Supression d'un Object associé à la zone ===============================//
+//=== Supression d'un Object associÃ© Ã  la zone ===============================//
 void __fastcall TFormDesignOutils::BtnSupprObjectClick(TObject *Sender)
 {   if (ListBoxObjetsAssocies->ItemIndex == -1) return;
-	// Récupère le nom de l'objet sélectionné
+	// RÃ©cupÃ¨re le nom de l'objet sÃ©lectionnÃ©
     AnsiString objName = ListBoxObjetsAssocies->Items->Strings[ListBoxObjetsAssocies->ItemIndex];
     if (objName != "UNKNOW")
     {    int objID = IDGameDecors->NumID(objName);
-        // Puis on le supprime de la liste des zones associées à la zone
+        // Puis on le supprime de la liste des zones associÃ©es Ã  la zone
     	pMapZone->DelObject2Zone(objID);
     } else
     {   // Sinon, c'est que l'object est inexistant, et on efface l'object par son index

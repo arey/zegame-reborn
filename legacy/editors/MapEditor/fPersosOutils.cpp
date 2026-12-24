@@ -12,6 +12,6 @@ __fastcall TFormPersosOutils::TFormPersosOutils(TComponent* Owner)
     : TForm(Owner)
 {   Top = 211; Left = 664;
     Width = 350; Height = 480;
-    WindowState = wsMinimized; 		// par défaut
+    WindowState = wsMinimized; 		// par dÃ©faut
 }
 //---------------------------------------------------------------------------

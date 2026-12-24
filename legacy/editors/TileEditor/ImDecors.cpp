@@ -1,9 +1,9 @@
 ////////////////////////////////////////////////////////////////////////////////
-// ImDécors.cpp : rassemble les informations d'un sprite du décors            //
+// ImDÃ©cors.cpp : rassemble les informations d'un sprite du dÃ©cors            //
 ////////////////////////////////////////////////////////////////////////////////
 #include <vcl\vcl.h>
 
-// Données ===================================================================//
+// DonnÃ©es ===================================================================//
 #include "ImDecors.h"
 TileDecors DecTile;
 

@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "PhysicInorganicObject.h" : interface de la classe PhysicObject     //
+//  UnitÃ© "PhysicInorganicObject.h" : interface de la classe PhysicObject     //
 //                                                                            //
 //	Description :  Modelisation physique d'un objet inorganic tel qu'une	  //	 
 //				   pierre, une table (mais si elle est faite en bois), une    //
@@ -20,7 +20,7 @@
 #include "PhysicObject.h"	// Modelisation physique d'un objet quelconque
 
 //----------------------------------------------------------------- Define & enum
-// Types de classes qui pourront directement dériver de la classe PhysicInorganicObject
+// Types de classes qui pourront directement dÃ©river de la classe PhysicInorganicObject
 // -> mineraux, 
 enum
 {	PHYSICINORGANICOBJECT_UNDEFINED		= 0,
@@ -33,11 +33,11 @@ enum
 ////////////////////////////////////////////////////////////////////////////////
 // Classe PHYSICINORGANICOBJECT
 class PhysicInorganicObject : public PhysicObject
-{ // ---------------------------------------------------------- Attributs privés
+{ // ---------------------------------------------------------- Attributs privÃ©s
   protected:
 	int m_iInorganicType;		// Type de cet objet inorganic
 
-  // ------------------------------------------------------ Méthodes publiques
+  // ------------------------------------------------------ MÃ©thodes publiques
   public:
 	
 	//--- Constructeurs & Destructeurs ---

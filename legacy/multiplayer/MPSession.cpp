@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "MPSession.cpp" : Couche session multi-joueur de ZeGame			  //
+//  UnitÃ© "MPSession.cpp" : Couche session multi-joueur de ZeGame			  //
 //                                                                            //
 //	Description : Gere l'etablissement de la connexion multi-joueur en allant //
 //				  chercher sur le serveur web si un serveur existe deja, le	  //
@@ -13,7 +13,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 #include "ZeNain.h"					//--- Special for Visual C++ 6 MFC ---
-#include "consts.h"					// Constantes globales à tout le projet
+#include "consts.h"					// Constantes globales Ã  tout le projet
 #include "MPServer.h"				// Serveur multi-joueur utilisant DirectPlay
 #include "MPClient.h"				// Client multi-joueur utilisant DirectPlay
 #pragma hdrstop
@@ -70,7 +70,7 @@ void MPSession::InitSession()
 {	bool serverExists = false;
 
 	
-	// Si c'est une partie online, on accède tout d'abord au serveur web pour
+	// Si c'est une partie online, on accÃ¨de tout d'abord au serveur web pour
 	// savoir si un serveur multi-joueurs existe ?
 	if (!m_bLocalNetwork)
 	{	
@@ -91,13 +91,13 @@ void MPSession::InitSession()
 		{	
 		}
 	} else if (m_bServer)
-	// Force cet ordinateur à être server
+	// Force cet ordinateur Ã  Ãªtre server
 	{	
 		strcpy(m_szServerIP, "134.214.165.39");
 		serverExists = false;
 
 	} else
-	// On se connecte à un serveur connu
+	// On se connecte Ã  un serveur connu
 	{	
 		//strcpy(m_szServerIP, "134.214.165.60");		// PII 350
 		strcpy(m_szServerIP, "134.214.165.39");	// PIII 650
@@ -197,8 +197,8 @@ bool MPSession::createMPServer()
 	}
 	m_pMPServer = &MPServer::getSingleton();
 
-	// Si c'est une partie online, on informe le serveur web qu'un serveur vient d'être 
-	// créé quelque pqrt sur le Net
+	// Si c'est une partie online, on informe le serveur web qu'un serveur vient d'Ãªtre 
+	// crÃ©Ã© quelque pqrt sur le Net
 	if (!m_bLocalNetwork)
 	{	m_httpSocket.requestServerNew(m_pMPServer->getServerURL(), NULL);	// NULL -> On laisse php s'occuper de prendre l'@IP
 	}
@@ -232,7 +232,7 @@ void MPSession::StopSession(int flag)
 	if ((flag & SERVER_SESSION) == SERVER_SESSION)
 	{	if ((m_pMPServer != NULL) && (m_pMPServer->isServerStarted()))
 		{	
-			// Informe le serveur web que le serveur va s'arrêter
+			// Informe le serveur web que le serveur va s'arrÃªter
 			if (!m_bLocalNetwork)
 			{	// Arrete le serveur
 				char date[32];

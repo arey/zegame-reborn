@@ -10,15 +10,15 @@
 //---------------------------------------------------------------------------
 class TFormIdentifier : public TForm
 {
-__published:	// Composants gérés par l'EDI
+__published:	// Composants gÃ©rÃ©s par l'EDI
 	TLabel *Label;
 	TEdit *EditIDName;
 	TBitBtn *BitBtnOK;
 	TBitBtn *BitBtnAnnuler;
 	void __fastcall BitBtnOKClick(TObject *Sender);
 	void __fastcall BitBtnAnnulerClick(TObject *Sender);
-private:	// Déclarations de l'utilisateur
-public:		// Déclarations de l'utilisateur
+private:	// DÃ©clarations de l'utilisateur
+public:		// DÃ©clarations de l'utilisateur
 	__fastcall TFormIdentifier(TComponent* Owner);
 
     bool sortieOK;

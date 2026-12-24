@@ -1,0 +1,18 @@
+# Build directories
+/build/
+/out/
+/cmake-build-*/
+compile_commands.json
+.cache/
+Testing/
+
+# Downloaded original game assets (fetched via scripts/fetch-assets.sh)
+/assets/
+
+# OS & IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*~

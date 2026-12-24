@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité  "DSWave.cpp":Permet de lire un .wav								  //				
+//  UnitÃ©  "DSWave.cpp":Permet de lire un .wav								  //				
 //						Cette clase derive de la classe abstraite TDSoundFile //  
 //                                                                            //  
 //  Copyright (C) 1998 Antoine Rey    antoine.rey@insa-lyon.fr                //
@@ -29,7 +29,7 @@
 //	Classe TDSWAVE																					//
 ////////////////////////////////////////////////////////////////////////////////
 
-//===	Constructeur par défaut ================================================//
+//===	Constructeur par dÃ©faut ================================================//
 TDSWave::TDSWave():
 	TDSSoundFile()	// Constructeur de la classe parent
 {	pWaveFormat = NULL;
@@ -50,7 +50,7 @@ TDSWave::~TDSWave()
 }
 //----------------------------------------------------------------------------//
 
-//=== Ouvre un fichier wav et se prépare à le lire ===========================//
+//=== Ouvre un fichier wav et se prÃ©pare Ã  le lire ===========================//
 bool TDSWave::Open(char* soundPathName, char* name)
 {	HRESULT hr;
 
@@ -63,19 +63,19 @@ bool TDSWave::Open(char* soundPathName, char* name)
 	WaveCloseReadFile(&hWaveFile, &pWaveFormat);  // Function in Wave.c
 	#endif 
 
-	// Ouvre un fichier .wav, récupère son handle, vérifie si c'est un fichier RIFF 
-	// et obtiens les infos concernant son format et le prépare à être joué
+	// Ouvre un fichier .wav, rÃ©cupÃ¨re son handle, vÃ©rifie si c'est un fichier RIFF 
+	// et obtiens les infos concernant son format et le prÃ©pare Ã  Ãªtre jouÃ©
 	#ifdef NEW_FILE_MANAGER
-	iDataWavSize = WaveOpenFileFV(soundPathName, hSoundFV, &pWaveFormat, &mckInfoData);	// et on se place au début des données
+	iDataWavSize = WaveOpenFileFV(soundPathName, hSoundFV, &pWaveFormat, &mckInfoData);	// et on se place au dÃ©but des donnÃ©es
 	if (hSoundFV == NULL) _asm int 3; 
 	#else
 	hr = WaveOpenFile(WavePathName, &hWaveFile, &pWaveFormat, &mckInfoParent);
 	if FAILED(iDataWavSize) return false;
 	#endif  // NEW_FILE_MANAGER
 
-	// Se place au début du morceau des données, lit les donnée du 'chunk' dans mckInfoData prépare le fichier à être lu en flot de données
+	// Se place au dÃ©but du morceau des donnÃ©es, lit les donnÃ©e du 'chunk' dans mckInfoData prÃ©pare le fichier Ã  Ãªtre lu en flot de donnÃ©es
     #ifndef NEW_FILE_MANAGER
-	// On se place au début des données
+	// On se place au dÃ©but des donnÃ©es
 	hr = WaveStartDataRead(&hWaveFile, &mckInfoData, &mckInfoParent);
 	if FAILED(hr) return false;
 	#endif
@@ -93,7 +93,7 @@ bool TDSWave::Open(char* soundPathName, char* name)
 
 
 //=== Lit une partie du fichier sonore dans le buffer audio =================//
-bool TDSWave::readSoundFile(DWORD dwBytes1,	// Nb d'octets à lire
+bool TDSWave::readSoundFile(DWORD dwBytes1,	// Nb d'octets Ã  lire
 					   BYTE *lpvPtr1,		// Destination data audio memory  
 					   UINT *cbBytesRead)	// Actual bytes read
 {	if (hSoundFV==NULL)
@@ -101,16 +101,16 @@ bool TDSWave::readSoundFile(DWORD dwBytes1,	// Nb d'octets à lire
 		return 0;
 	}
 	
-	// Transfert du .wav dans la mémoire audio
+	// Transfert du .wav dans la mÃ©moire audio
     #ifdef NEW_FILE_MANAGER
 	WaveReadFileFV(hSoundFV,           // Handle du fichier wav
-                 dwBytes1,             // Nb d'octets à lire
+                 dwBytes1,             // Nb d'octets Ã  lire
                  (BYTE *) lpvPtr1,     // Destination   
                  &mckInfoData,         // File chunk info 
                  cbBytesRead);         // Actual bytes read
 	#else
 	WaveReadFile(hWaveFile,            // Handle du fichier wav
-                 dwBytes1,             // Nb d'octets à lire
+                 dwBytes1,             // Nb d'octets Ã  lire
                  (BYTE *) lpvPtr1,     // Destination   
                  &mckInfoData,         // File chunk info 
                  cbBytesRead);         // Actual bytes read

@@ -2,7 +2,7 @@
 //  File		:	ScnConsts.h												  //
 //                                                                            //
 //	Description :  regroupe toutes les constantes et les definitions		  //
-//				   propre à la gestion de scénarios.						  //
+//				   propre Ã  la gestion de scÃ©narios.						  //
 //																			  //
 //  Copyright (C) 1998 Antoine Rey    antoine.rey@insa-lyon.fr                //
 //                                    elric@ifrance.com		                  //
@@ -16,13 +16,13 @@
 #define LANGUAGE_ENGLISH		1
 #define NB_SCRIPT_LANGUAGE		2
 
-#define MAX_LENGTH_KEYWORD	  196		// Nb car. max. pour les mots-clés entre parenthèse (HERO, PORTE_SUD, ...)
-#define MAX_LENGTH_PREFIX	   32		// Nb car. max. d'un préfixe précédent une action ou une cause
+#define MAX_LENGTH_KEYWORD	  196		// Nb car. max. pour les mots-clÃ©s entre parenthÃ¨se (HERO, PORTE_SUD, ...)
+#define MAX_LENGTH_PREFIX	   32		// Nb car. max. d'un prÃ©fixe prÃ©cÃ©dent une action ou une cause
 
 
 //------------------------------------------------------------------------- Enum
 
-//=== Trigger déclenchant une ligne de script ===
+//=== Trigger dÃ©clenchant une ligne de script ===
 enum
 {	SCN_TRIGGER_FIRST = 0,
 	SCN_TRIGGER_UNKNOW = SCN_TRIGGER_FIRST,	
@@ -36,10 +36,10 @@ enum
 	SCN_TRIGGER_SCRIPT_FIRST,
 		SCN_TRIGGER_PLAYER_UTILISER = SCN_TRIGGER_SCRIPT_FIRST,
 		SCN_TRIGGER_PLAYER_FRAPPER,
-		SCN_TRIGGER_PERSO_DSZONE,	// Déclenché à chaque fois qu'un personnage est dans telle zone
-		SCN_TRIGGER_PERSO_ZONEIN,	// Déclenché une seule fois lorsqu'un personnage rentre dans une nouvelle zone
-		SCN_TRIGGER_PERSO_ZONEOUT,	// Déclenché une seule fois lorsqu'un personnage sort d'une zone dans laquelle il se trouvait
-		SCN_TRIGGER_PERSO_DEAD,		// Déclenché des qu'un perso vient de mourir
+		SCN_TRIGGER_PERSO_DSZONE,	// DÃ©clenchÃ© Ã  chaque fois qu'un personnage est dans telle zone
+		SCN_TRIGGER_PERSO_ZONEIN,	// DÃ©clenchÃ© une seule fois lorsqu'un personnage rentre dans une nouvelle zone
+		SCN_TRIGGER_PERSO_ZONEOUT,	// DÃ©clenchÃ© une seule fois lorsqu'un personnage sort d'une zone dans laquelle il se trouvait
+		SCN_TRIGGER_PERSO_DEAD,		// DÃ©clenchÃ© des qu'un perso vient de mourir
 		SCN_TRIGGER_METEO,
 		SCN_TRIGGER_TIME,
 		SCN_TRIGGER_PNJ_DEAD,
@@ -74,28 +74,28 @@ enum
 		ACTION_TYPE_GO_DELMEMORY,
 		ACTION_TYPE_GO_SETSCRIPT,
 		ACTION_TYPE_GO_VISIBLE,
-	// Personnages : héro, pnj, monstres
+	// Personnages : hÃ©ro, pnj, monstres
 		ACTION_TYPE_PERSO_MOVETO,
 		ACTION_TYPE_PERSO_MOVEFROM,
 		ACTION_TYPE_PERSO_CREATE,
 		ACTION_TYPE_PERSO_DELETE,
 	// Objets : arme, outil
 		ACTION_TYPE_OBJET_UTILISER,		
-	// Décors : arbre, grue, table, porte 
+	// DÃ©cors : arbre, grue, table, porte 
 		ACTION_TYPE_DECORS_FRAPPER,
 		ACTION_TYPE_DECORS_UTILISER,
 		ACTION_TYPE_DECORS_PLAYANIM,
 		ACTION_TYPE_DECORS_PLAYSUPANIM, 	  
 		ACTION_TYPE_DECORS_NEWSTATE,
 		ACTION_TYPE_DECORS_FORCENEWSTATE,
-	// Scénario : Niveau, jeu ...
+	// ScÃ©nario : Niveau, jeu ...
 		ACTION_TYPE_SCENARIO_NEWLEVELMEMORY,
 		ACTION_TYPE_SCENARIO_DELLEVELMEMORY,
 	// Son
 		ACTION_TYPE_SOUND_PLAY,
 	// Synchro
 		ACTION_TYPE_SYNCHRO_SLEEP,			// Attends N ms
-		ACTION_TYPE_SYNCHRO_WAITEND,		// Synchronisation sur une action précédente
+		ACTION_TYPE_SYNCHRO_WAITEND,		// Synchronisation sur une action prÃ©cÃ©dente
 	LAST_ACTION_YPE						= ACTION_TYPE_SYNCHRO_WAITEND,
 	MAX_ACTION_TYPE
 };
@@ -126,7 +126,7 @@ const char* const  sActionType[MAX_ACTION_TYPE][NB_SCRIPT_LANGUAGE] =
 };
 
 
-//=== TAction : Préfixe pouvant précédé un nom d'action ====
+//=== TAction : PrÃ©fixe pouvant prÃ©cÃ©dÃ© un nom d'action ====
 enum
 {	
 	FIRST_ACTION_PREFIXE				=   0,
@@ -155,7 +155,7 @@ enum
 		CAUSE_TYPE_LEVEL_MEMORY_IN,	
 		CAUSE_TYPE_LEVEL_MEMORY_NO,
 
-		CAUSE_TYPE_PERSO_ZONE_IN,		// Personnage présent dans telle zone
+		CAUSE_TYPE_PERSO_ZONE_IN,		// Personnage prÃ©sent dans telle zone
 		CAUSE_TYPE_HERO_ZONE_IN,		// Hero			"		"	 "	  "		
 		CAUSE_TYPE_PERSO_ZONE_OUT,		// Personnage hors de telle zone
 		CAUSE_TYPE_HERO_ZONE_OUT,		// Hero			"		"	  "
@@ -212,13 +212,13 @@ const char* const sScripLineOptions[MAX_SCRIPTLINE_OPTION][NB_SCRIPT_LANGUAGE] =
 
 //-------------------------------------------------------------- Fonctions annexes
 
-int GetIndexTrigger(char* triggertype);		// Renvoie le n° correspondant au nom du trigger passé en paramètre
-int GetActionType(char* action);			// Renvoie le n° de l'action correspondant à cette chaîne
-int GetCauseType(char *cause);				// Renvoie le n° de la cause correspondant à cette chaîne
-int GetActionPrefix(char* action);			// Renvoie le n° du prefix d'une action  et renvoie l'action
-int GetScriptLineOption(char* option);		// Renvoie le n° de l'option de la ligne d'un script
-int GetScriptOption(char* option);			// Renvoie le n° de l'option d'un script
-char* GetActionPrefixName(int numPrefix);	// Renvoie le nom du prefix n°numPrefix (en anglais)
+int GetIndexTrigger(char* triggertype);		// Renvoie le nÂ° correspondant au nom du trigger passÃ© en paramÃ¨tre
+int GetActionType(char* action);			// Renvoie le nÂ° de l'action correspondant Ã  cette chaÃ®ne
+int GetCauseType(char *cause);				// Renvoie le nÂ° de la cause correspondant Ã  cette chaÃ®ne
+int GetActionPrefix(char* action);			// Renvoie le nÂ° du prefix d'une action  et renvoie l'action
+int GetScriptLineOption(char* option);		// Renvoie le nÂ° de l'option de la ligne d'un script
+int GetScriptOption(char* option);			// Renvoie le nÂ° de l'option d'un script
+char* GetActionPrefixName(int numPrefix);	// Renvoie le nom du prefix nÂ°numPrefix (en anglais)
 
 
 

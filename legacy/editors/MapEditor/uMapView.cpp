@@ -1,9 +1,9 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  MapView :  fenêtre représentant la vue du jeu							  //
+//  MapView :  fenÃªtre reprÃ©sentant la vue du jeu							  //
 //             ou tout sera visible
 ////////////////////////////////////////////////////////////////////////////////
 
-// paramètres C++ Builder
+// paramÃ¨tres C++ Builder
 #include <vcl\vcl.h>
 #pragma hdrstop
 #include "DDLibEditor.h"
@@ -17,7 +17,7 @@
 #include "fDesignOutils.h"
 #include "MapZone.h"
 #include "WorldSimulation.h"
-#include "GestFile.h"           // Gère les frames (.bmp) requis par le jeu
+#include "GestFile.h"           // GÃ¨re les frames (.bmp) requis par le jeu
 #include "DDLib.h"
 #include "uMapView.h"
 
@@ -29,13 +29,13 @@ int ScrollViewRate = 10;
 
 
 BOOL ViewNormal = TRUE;
-int ScreenViewX = 1024,           // fenêtre représentant la vue de la carte
+int ScreenViewX = 1024,           // fenÃªtre reprÃ©sentant la vue de la carte
     ScreenViewY =  768;
 int ScreenVisibleX = 640,
     ScreenVisibleY = 480;
 
 
-// Affiche le trapèze (U,V) à l'écran
+// Affiche le trapÃ¨ze (U,V) Ã  l'Ã©cran
 void DrawViewTrap(int U, int V, int Col, int Type)
 {
     int dU = U - ViewMap->ScreenU;
@@ -81,7 +81,7 @@ void DrawRectangle(int tab[4][2], int Col)
 __fastcall TMapView::TMapView(TComponent* Owner)
 	: TForm(Owner)
 {
-    // Initialise l'écran DirectDraw
+    // Initialise l'Ã©cran DirectDraw
     DS_VE = new TDirectScreen_Editor(Handle);
     DS_VE->InitDDraw(ScreenViewX, ScreenViewY);
     DS = DS_VE;
@@ -90,7 +90,7 @@ __fastcall TMapView::TMapView(TComponent* Owner)
     ViewMap = new TViewMap;
     ScrollHor = ScrollVert = 0;
     MIDDLE_SCROLLING = FALSE;
-    RefreshFreq = 33;				// fréquence de rafraîchissement de la fenêtre
+    RefreshFreq = 33;				// frÃ©quence de rafraÃ®chissement de la fenÃªtre
     TimerFlip->Interval = 1000 / RefreshFreq;
 
     //--- Charge les Bitmaps du jeu ---
@@ -103,21 +103,21 @@ __fastcall TMapView::TMapView(TComponent* Owner)
 //== Clic sur la grille ======================================================//
 void __fastcall TMapView::FormClick(TObject *Sender)
 {
-    // S'occupe de l'étage principal, pour l'instant; et aprés de l'étage suivant
+    // S'occupe de l'Ã©tage principal, pour l'instant; et aprÃ©s de l'Ã©tage suivant
     if (MapNiveau==NULL) return;
     TEtage *Etage = MapNiveau->PrincEtage;
 
-    // 	Si le pointeur est en mode "Ajout d'éléments du décors"
+    // 	Si le pointeur est en mode "Ajout d'Ã©lÃ©ments du dÃ©cors"
     if ((ViewMap->Pointeur == Pointeur_PLACERDECORS) && (Etage!=NULL))
      if (    (ViewMap->MouseU >= 0) && (ViewMap->MouseV >= 0)	// si le curseur est sur la carte
           && (ViewMap->MouseU < Etage->EtageWidth) && (ViewMap->MouseV < Etage->EtageHeight) )
       {
-       //  Vérifie si tous les trapèzes de l'objet appartiennent à la carte
+       //  VÃ©rifie si tous les trapÃ¨zes de l'objet appartiennent Ã  la carte
        for (int i=1; i < DOSelect->DecTileObj->NbTrapeze;  i++)
         { int U = DOSelect->DecTileObj->TrapezTab[i].TrapU + ViewMap->MouseU;
           int V = DOSelect->DecTileObj->TrapezTab[i].TrapV + ViewMap->MouseV;
           if ((U<0) || (U >= Etage->EtageWidth) || (V<0) || (V >= Etage->EtageHeight) ) // plantage
-             { MessageBoxA(NULL,"L'Objet n'est pas tout à fait positionné sur la grille","Impossible de placer le décors !",0); return; };
+             { MessageBoxA(NULL,"L'Objet n'est pas tout Ã  fait positionnÃ© sur la grille","Impossible de placer le dÃ©cors !",0); return; };
         };
 
           TMap *pMap;
@@ -126,19 +126,19 @@ void __fastcall TMapView::FormClick(TObject *Sender)
             case (Lib_DECORS): pMap = Etage->LayerDecors; break;
             case (Lib_SOLS)  : pMap = Etage->LayerSols;	break;
            };
-        // & vérifie si l'objet ne chevauche pas déjà un objet existant
+        // & vÃ©rifie si l'objet ne chevauche pas dÃ©jÃ  un objet existant
         // Suivant le plan sur lequel on travaille
         if (ViewMap->ObjDecorsPlacerDessus)
          {
-           	// Si c'est le trapèze princpial : impossible à placer, sf si efface l'objet
+           	// Si c'est le trapÃ¨ze princpial : impossible Ã  placer, sf si efface l'objet
         	if (pMap->Carte[ViewMap->MouseU][ViewMap->MouseV].isPrincipal())
-               { MessageBoxA(NULL,"Rmq: vous devez supprimer l'objet auparavant","Impossible d'écraser l'objet",0); return; }
+               { MessageBoxA(NULL,"Rmq: vous devez supprimer l'objet auparavant","Impossible d'Ã©craser l'objet",0); return; }
             else if (MessageBoxA(NULL,"Voulez-vous supperposer ces 2 objets ?","Attention !",2) == IDNO) return;
          };
 
-        // On place l'objet-décors dans la liste
+        // On place l'objet-dÃ©cors dans la liste
         DOLib->AddDecObj(DOSelect);
-        // On remplit quelques nouvelles propriétés de l'objet
+        // On remplit quelques nouvelles propriÃ©tÃ©s de l'objet
         DOSelect->PosU = ViewMap->MouseU;		// Positionnement sur la carte
         DOSelect->PosV = ViewMap->MouseV;
         DOSelect->ObjEtage = Etage_PRINCIPAL;	// Etage sur lequel il se situe
@@ -149,7 +149,7 @@ void __fastcall TMapView::FormClick(TObject *Sender)
            };
 
         // on remplit la Map des indications de l'objet
-          // Trapèze Principal
+          // TrapÃ¨ze Principal
           int PosU = DOSelect->PosU;
           int PosV = DOSelect->PosV;
 
@@ -160,7 +160,7 @@ void __fastcall TMapView::FormClick(TObject *Sender)
           pMap->Carte[PosU][PosV].setAccessible(DOSelect->DecTileObj->TrapezTab[0].Accessible);
           pMap->Carte[PosU][PosV].TrapCollide = DOSelect->DecTileObj->TrapezTab[0].TrapCollide;
 
-          // Trapèze Secondaire
+          // TrapÃ¨ze Secondaire
           for (int i=1;  i < DOSelect->DecTileObj->NbTrapeze;  i++)
             {
               int dU = DOSelect->DecTileObj->TrapezTab[i].TrapU;
@@ -174,13 +174,13 @@ void __fastcall TMapView::FormClick(TObject *Sender)
               pMap->Carte[PosU + dU][PosV + dV].TrapCollide = DOSelect->DecTileObj->TrapezTab[i].TrapCollide;
             };
 
-        // et on renouvelle le pointeur d'objet sélectionné
+        // et on renouvelle le pointeur d'objet sÃ©lectionnÃ©
         DOSelect = new DecorsObjet;
      //   DOSelect->DecorsLibName = DULib->Nom;
         DOSelect->DecTileObj = TDSelect;
       };
 
-   // Si le pointeur est en mode "Sélection d'un élément" et sélectionne qqchose
+   // Si le pointeur est en mode "SÃ©lection d'un Ã©lÃ©ment" et sÃ©lectionne qqchose
    if (((ViewMap->Pointeur == Pointeur_SELECTDECORS) || (ViewMap->Pointeur == Pointeur_GOMMESOLS))
          && (Etage!=NULL) && (ViewMap->ObjDecorsSelectionne))
       {
@@ -199,42 +199,42 @@ void __fastcall TMapView::FormClick(TObject *Sender)
           MapOutils->BitBtnSuppr->Enabled = TRUE;
           MapView->SupprimerObjet->Enabled = TRUE;
       };
-   // Si le pointeur est en mode "Sélection d'un point sur la carte" pour le PathFinding
+   // Si le pointeur est en mode "SÃ©lection d'un point sur la carte" pour le PathFinding
    if ((ViewMap->Pointeur == Pointeur_SELECTPOINT) && (Etage!=NULL))
-   {  // Renvoie à la barre d'outils du PathFinding les coordonnées de cette case
+   {  // Renvoie Ã  la barre d'outils du PathFinding les coordonnÃ©es de cette case
       if (  (Etage->LayerSols->Carte[ViewMap->MouseU][ViewMap->MouseV].isAccessible())
           &&(Etage->LayerDecors->Carte[ViewMap->MouseU][ViewMap->MouseV].isAccessible()) )
       { PathFinding->SendCaseCoord(ViewMap->MouseU, ViewMap->MouseV);
 
 
       } else
-      { MessageBoxA(NULL,"Cette case est déjà occupée par un décors ...","Impossible sélectionner cette case",0); return; };
+      { MessageBoxA(NULL,"Cette case est dÃ©jÃ  occupÃ©e par un dÃ©cors ...","Impossible sÃ©lectionner cette case",0); return; };
    }
 
-   // Si le pointeur est en mode "Sélection d'une Zone au Sol" 
+   // Si le pointeur est en mode "SÃ©lection d'une Zone au Sol" 
    if ((ViewMap->Pointeur == Pointeur_SELECTZONE) && (Etage!=NULL))
-   {	// Récupère le point sur lequel on a cliqué -> conversion en coodonnées map
+   {	// RÃ©cupÃ¨re le point sur lequel on a cliquÃ© -> conversion en coodonnÃ©es map
         double nivX, nivY;
 		ConvPeXYtoNivXY(ViewMap->MouseX, ViewMap->MouseY, nivX, nivY);
         MapZone* zone = NULL;
-        // Regarde si l'on a déjà une zone de sélectionné
+        // Regarde si l'on a dÃ©jÃ  une zone de sÃ©lectionnÃ©
         int numID = FormDesignOutils->iObjSelected;
         if (numID != -1)
         {	zone = MapNiveau->pMapZoneList->GetNextZoneOn(nivX, nivY, numID);
 			if (zone == NULL)
-            { // on réessaye, si ca se trouve elle est au début de la liste
+            { // on rÃ©essaye, si ca se trouve elle est au dÃ©but de la liste
 	          zone = MapNiveau->pMapZoneList->GetFirstZoneOn(nivX, nivY);
             }
         } else
-        { // Sinon, on prends la 1ère venue si elle existe
+        { // Sinon, on prends la 1Ã¨re venue si elle existe
           zone = MapNiveau->pMapZoneList->GetFirstZoneOn(nivX, nivY);
         }
 
         if (zone == NULL)
-        {	// Zone déselectionnée
+        {	// Zone dÃ©selectionnÃ©e
         	FormDesignOutils->iObjSelected = -1;
         } else
-        {	// Zone sélectionnée
+        {	// Zone sÃ©lectionnÃ©e
         	FormDesignOutils->iObjSelected = zone->GetID();
 			FormDesignOutils->pMapZone = zone;
             ViewMap->ObjZoneSelect = TRUE;
@@ -242,19 +242,19 @@ void __fastcall TMapView::FormClick(TObject *Sender)
         FormDesignOutils->UpdateView();
    }
 
-	 // Si le pointeur est en mode "Sélection d'un élément à associer à une zone" et sélectionne qqchose
+	 // Si le pointeur est en mode "SÃ©lection d'un Ã©lÃ©ment Ã  associer Ã  une zone" et sÃ©lectionne qqchose
      if ((ViewMap->Pointeur == Pointeur_SELECTOBJECT) && (Etage!=NULL) && (ViewMap->ObjDecorsSelectionne))
      {    ViewMap->Pointeur = Pointeur_NOTHING;
      	  TMap *pMap = Etage->LayerDecors;
           DecorsObjet* decors = pMap->Carte[ViewMap->MouseU][ViewMap->MouseV].ptrObjet;
-          // Ajoute cet objet à la zone
+          // Ajoute cet objet Ã  la zone
        	  FormDesignOutils->AddObjectToZone(decors);
      }
 
 }
 //---------------------------------------------------------------------------
 
-//== Barre de défilement Horizontale de l'écran activée ======================//
+//== Barre de dÃ©filement Horizontale de l'Ã©cran activÃ©e ======================//
 void __fastcall TMapView::ScrollViewHorScroll(TObject *Sender,
 	TScrollCode ScrollCode, int &ScrollPos)
 {
@@ -262,7 +262,7 @@ void __fastcall TMapView::ScrollViewHorScroll(TObject *Sender,
 }
 //---------------------------------------------------------------------------
 
-//== Barre de défilement Vertiacale de l'écran activée =======================//
+//== Barre de dÃ©filement Vertiacale de l'Ã©cran activÃ©e =======================//
 void __fastcall TMapView::ScrollViewVertScroll(TObject *Sender,
 	TScrollCode ScrollCode, int &ScrollPos)
 {
@@ -270,7 +270,7 @@ void __fastcall TMapView::ScrollViewVertScroll(TObject *Sender,
 }
 //---------------------------------------------------------------------------
 
-//== Affiche l'écran =========================================================//
+//== Affiche l'Ã©cran =========================================================//
 void __fastcall TMapView::UpGradeScreen()
 {
     ScrollViewHor->Position += ScrollHor;
@@ -280,29 +280,29 @@ void __fastcall TMapView::UpGradeScreen()
 };
 //---------------------------------------------------------------------------
 
-//== Affiche l'écran =========================================================//
+//== Affiche l'Ã©cran =========================================================//
 void __fastcall TMapView::TimerFlipTimer(TObject *Sender)
 {
     DS_VE->Fill(65535); 	     // Efface le fond
     UpGradeScreen();		     // Apporte quelques modifs
 
     if (DOLib!=NULL)
-    {   DOLib->Update();                 // S'occupe de mettre à jour tous les objets animés
+    {   DOLib->Update();                 // S'occupe de mettre Ã  jour tous les objets animÃ©s
         ViewMap->Upgrade();              //        "                  la carte du niveau
-        ObjOutils->Update();             // Met à jour la boîte d'outils
+        ObjOutils->Update();             // Met Ã  jour la boÃ®te d'outils
 
         ViewMap->AfficheFastMap();	     // Affiche la grille
-        ViewMap->MouseInfos();	     // Calcule les nouveaux paramètres de la souris
+        ViewMap->MouseInfos();	     // Calcule les nouveaux paramÃ¨tres de la souris
     }
     DS_VE->FlipSurfaces();           // Basculement des surfaces
 }
 //---------------------------------------------------------------------------
 
-//== S'occupe de répertorier les actions de la souris en mvt =================//
+//== S'occupe de rÃ©pertorier les actions de la souris en mvt =================//
 void __fastcall TMapView::FormMouseMove(TObject *Sender, TShiftState Shift,
 	int X, int Y)
 {
-   // Nouvelles coordonnées de la souris
+   // Nouvelles coordonnÃ©es de la souris
    ViewMap->SourisX = X;
    ViewMap->SourisY = Y;
 
@@ -315,7 +315,7 @@ void __fastcall TMapView::FormMouseMove(TObject *Sender, TShiftState Shift,
    }
    else
     {
-     //  Fait défiler l'écran lorsque le pointeur de la souris se trouve
+     //  Fait dÃ©filer l'Ã©cran lorsque le pointeur de la souris se trouve
      //  sur les bords de la fiche.
        if (X > ScreenVisibleX-10) ScrollHor = ScrollViewRate;
        else if (X < 10) ScrollHor = -ScrollViewRate;
@@ -345,7 +345,7 @@ void __fastcall TMapView::FormMouseMove(TObject *Sender, TShiftState Shift,
       if (    (ViewMap->MouseU >= 0) && (ViewMap->MouseV >= 0)	// si le curseur est sur la carte
           && (ViewMap->MouseU < Etage->EtageWidth) && (ViewMap->MouseV < Etage->EtageHeight) )
       {
-        //  Vérifie si tous les trapèzes de l'objet appartiennent à la carte, sinon EXIT ...
+        //  VÃ©rifie si tous les trapÃ¨zes de l'objet appartiennent Ã  la carte, sinon EXIT ...
         for (int i=1; i < DOSelect->DecTileObj->NbTrapeze;  i++)
          { int U = DOSelect->DecTileObj->TrapezTab[i].TrapU + ViewMap->MouseU;
            int V = DOSelect->DecTileObj->TrapezTab[i].TrapV + ViewMap->MouseV;
@@ -359,13 +359,13 @@ void __fastcall TMapView::FormMouseMove(TObject *Sender, TShiftState Shift,
           case (Lib_SOLS)  : pMap = Etage->LayerSols;	break;
          };
 
-        // & vérifie si l'objet ne chevauche pas déjà un objet existant
-		// => EXIT ds ce cas là
+        // & vÃ©rifie si l'objet ne chevauche pas dÃ©jÃ  un objet existant
+		// => EXIT ds ce cas lÃ 
         if (ViewMap->ObjDecorsPlacerDessus) return;
 
-        // On place l'objet-décors dans la liste
+        // On place l'objet-dÃ©cors dans la liste
         DOLib->AddDecObj(DOSelect);
-        // On remplit quelques nouvelles propriétés de l'objet
+        // On remplit quelques nouvelles propriÃ©tÃ©s de l'objet
         DOSelect->PosU = ViewMap->MouseU;		// Positionnement sur la carte
         DOSelect->PosV = ViewMap->MouseV;
         DOSelect->ObjEtage = Etage_PRINCIPAL;
@@ -376,7 +376,7 @@ void __fastcall TMapView::FormMouseMove(TObject *Sender, TShiftState Shift,
            };
 
         // on remplit la Map des indications de l'objet
-        // Trapèze Principal
+        // TrapÃ¨ze Principal
         int PosU = DOSelect->PosU;
         int PosV = DOSelect->PosV;
 
@@ -388,7 +388,7 @@ void __fastcall TMapView::FormMouseMove(TObject *Sender, TShiftState Shift,
         pMap->Carte[PosU][PosV].TrapCollide = DOSelect->DecTileObj->TrapezTab[0].TrapCollide;
 
 
-        // Trapèze Secondaire
+        // TrapÃ¨ze Secondaire
         for (int i=1;  i < DOSelect->DecTileObj->NbTrapeze;  i++)
         {
             int dU = DOSelect->DecTileObj->TrapezTab[i].TrapU;
@@ -401,13 +401,13 @@ void __fastcall TMapView::FormMouseMove(TObject *Sender, TShiftState Shift,
             pMap->Carte[PosU + dU][PosV + dV].setAccessible(DOSelect->DecTileObj->TrapezTab[0].Accessible);
             pMap->Carte[PosU + dU][PosV + dV].TrapCollide = DOSelect->DecTileObj->TrapezTab[0].TrapCollide;
         };
-        // et on renouvelle le pointeur d'objet sélectionné
+        // et on renouvelle le pointeur d'objet sÃ©lectionnÃ©
         DOSelect = new DecorsObjet;
     //    DOSelect->DecorsLibName = DULib->Nom;
         DOSelect->DecTileObj = TDSelect;
       };
 
-   // Si le pointeur est en mode GOMMAGE et sélectionne qqchose
+   // Si le pointeur est en mode GOMMAGE et sÃ©lectionne qqchose
    // BUG : whyyyyyyyyyy ????
    if ((ViewMap->Pointeur == Pointeur_GOMMESOLS) && (ViewMap->ObjGomme) && (ViewMap->ObjDecorsSelectionne) && (Etage!=NULL))
     {
@@ -429,7 +429,7 @@ void __fastcall TMapView::SupprimerObjetClick(TObject *Sender)
 { MapOutils->BitBtnSupprClick(Sender); }
 //----------------------------------------------------------------------------//
 
-//== Change de résolution ====================================================//
+//== Change de rÃ©solution ====================================================//
 void __fastcall TMapView::ChangeViewScreen()
 {
   if (ViewNormal)
@@ -437,7 +437,7 @@ void __fastcall TMapView::ChangeViewScreen()
     MapView->Height+=176;     MapView->Width +=350;
     ScrollViewHor->Top+=176;  ScrollViewVert->Left+=350;
     ScreenVisibleY+=176;      ScreenVisibleX+=350;
-    Editeur->VueCarte->Caption = "Ch'tite Fenêtre";
+    Editeur->VueCarte->Caption = "Ch'tite FenÃªtre";
     ScrollViewVert->Height += 176;  ScrollViewHor->Width += 350;
    }
   else
@@ -452,13 +452,13 @@ void __fastcall TMapView::ChangeViewScreen()
 };
 //----------------------------------------------------------------------------//
 
-//== Change de résolution ====================================================//
+//== Change de rÃ©solution ====================================================//
 void __fastcall TMapView::FormDblClick(TObject *Sender)
 {	ChangeViewScreen();
 }
 //---------------------------------------------------------------------------
 
-//== Scrolling : DEBUT du déplacement sur la carte ===========================//
+//== Scrolling : DEBUT du dÃ©placement sur la carte ===========================//
 void __fastcall TMapView::FormMouseDown(TObject *Sender, TMouseButton Button,
 	TShiftState Shift, int X, int Y)
 {
@@ -510,7 +510,7 @@ void __fastcall TMapView::FormMouseDown(TObject *Sender, TMouseButton Button,
 }
 //---------------------------------------------------------------------------
 
-//== Scrolling : FIN du déplacement sur la carte =============================//
+//== Scrolling : FIN du dÃ©placement sur la carte =============================//
 void __fastcall TMapView::FormMouseUp(TObject *Sender, TMouseButton Button,
 	TShiftState Shift, int X, int Y)
 {
@@ -542,8 +542,8 @@ void __fastcall TMapView::FormMouseUp(TObject *Sender, TMouseButton Button,
               circle->SetRadius(radius);
               FormDesignOutils->UpdateView();
               FormDesignOutils->CBTracerZone->Checked = true;
-              FormDesignOutils->StatusBarLevelDesign->SimpleText = "Zone au sol traçée";
-               // Vérifie si l'on ne peut pas enable le btn "Créer" zone
+              FormDesignOutils->StatusBarLevelDesign->SimpleText = "Zone au sol traÃ§Ã©e";
+               // VÃ©rifie si l'on ne peut pas enable le btn "CrÃ©er" zone
 		      if (FormDesignOutils->CBTracerZone->Checked && FormDesignOutils->CBChoisirNumero->Checked)
         	  {	  FormDesignOutils->BtnCreerZone->Enabled = true;
 	          }
@@ -558,8 +558,8 @@ void __fastcall TMapView::FormMouseUp(TObject *Sender, TMouseButton Button,
               rect->SetZone(centX, centY, nivX-centX, nivY-centY);
               FormDesignOutils->UpdateView();
               FormDesignOutils->CBTracerZone->Checked = true;
-              FormDesignOutils->StatusBarLevelDesign->SimpleText = "Zone au sol traçée";
-               // Vérifie si l'on ne peut pas enable le btn "Créer" zone
+              FormDesignOutils->StatusBarLevelDesign->SimpleText = "Zone au sol traÃ§Ã©e";
+               // VÃ©rifie si l'on ne peut pas enable le btn "CrÃ©er" zone
 		      if (FormDesignOutils->CBTracerZone->Checked && FormDesignOutils->CBChoisirNumero->Checked)
         	  {	  FormDesignOutils->BtnCreerZone->Enabled = true;
 	          }
@@ -573,8 +573,8 @@ void __fastcall TMapView::FormMouseUp(TObject *Sender, TMouseButton Button,
 }
 //---------------------------------------------------------------------------
 
-//--- Outils de convertion des divers coordonnées du perso -------------------//
-//--- et fonctions suplémentaires de convertion ------------------------------//
+//--- Outils de convertion des divers coordonnÃ©es du perso -------------------//
+//--- et fonctions suplÃ©mentaires de convertion ------------------------------//
 //=== Convertion des PersoNiv(X,Y) en PersoNiv(U,V) ==========================//
 void ConvNivXY2UV(double X, double Y, double &U, double &V)
 {	 U = X / WorldModel.SQR_LENGTH;
@@ -624,7 +624,7 @@ void ConvNivUVtoAll(int pex, int pey, double &U, double &V, double &X, double &Y
 }
 //----------------------------------------------------------------------------//
 
-// -> Implantées spécialement depuis les Zones au sol
+// -> ImplantÃ©es spÃ©cialement depuis les Zones au sol
 void ConvPeXYtoNivXY(int pex, int pey, double &x, double &y)
 {   double u, v;
 	ConvNivPeXYtoUV(pex, pey, u, v);

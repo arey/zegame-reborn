@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité  "DSMp3.cpp" : Permet de lire des .mp3							  //				
+//  UnitÃ©  "DSMp3.cpp" : Permet de lire des .mp3							  //				
 //					     Cette clase derive de la classe abstraite TDSoundFile//  
 //                                                                            // 
 //	Pour decoder du mpeg layer 3, j'utilise la tres fameuse mpg123 mpglib	  //
@@ -35,7 +35,7 @@ const int TDSMp3::bitrates[15] = { 0,32,40,48, 56, 64, 80, 96,112,128,160,192,22
 const int TDSMp3::IN_BUF_SIZE = 8192;		// Lecture du fichier mp3 par increment de IN_BUF_SIZE octets
 const int TDSMp3::OUT_BUF_SIZE = 8192;
 
-//===	Constructeur par défaut ================================================//
+//===	Constructeur par dÃ©faut ================================================//
 TDSMp3::TDSMp3():
 	TDSSoundFile()	// Constructeur de la classe parent
 {	pWaveFormat = new WAVEFORMATEX();
@@ -56,7 +56,7 @@ TDSMp3::~TDSMp3()
 //----------------------------------------------------------------------------//
 
 
-//=== Ouvre un fichier wav et se prépare à le lire ===========================//
+//=== Ouvre un fichier wav et se prÃ©pare Ã  le lire ===========================//
 bool TDSMp3::Open(char* soundPathName, char* name)
 {	TDSSoundFile::Open(soundPathName, name);
 
@@ -70,10 +70,10 @@ bool TDSMp3::Open(char* soundPathName, char* name)
 	// Initialize the MP3 decoder
 	InitMP3(&mp3Infos);
 
-	// Ouvre le fichier mp3 pouvant être inclu dans un .pak ou être en mémoire
+	// Ouvre le fichier mp3 pouvant Ãªtre inclu dans un .pak ou Ãªtre en mÃ©moire
  	if (hSoundFV!=NULL) delete hSoundFV;
 	hSoundFV = fopenFV(soundPathName);
-	if (hSoundFV == NULL) return false;	// Erreur à l'ouverture du fichier
+	if (hSoundFV == NULL) return false;	// Erreur Ã  l'ouverture du fichier
 	
 	// Lit la 1ere frame du mp3 afin de recuperer ses caracteristiques
 	// et de decoder un 1er buffer
@@ -103,7 +103,7 @@ bool TDSMp3::Open(char* soundPathName, char* name)
 //----------------------------------------------------------------------------//
 
 //=== Lit une partie du fichier sonore dans le buffer audio =================//
-bool TDSMp3::readSoundFile(DWORD dwBytes1,	// Nb d'octets à lire
+bool TDSMp3::readSoundFile(DWORD dwBytes1,	// Nb d'octets Ã  lire
 					   BYTE *lpvPtr1,		// Destination data audio memory  
 					   UINT *cbBytesRead)	// Actual bytes read
 {	if (dwBytes1 < 0) return false;
