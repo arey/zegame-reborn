@@ -52,6 +52,18 @@ Size windowFrameSize();
 void draw(SoftwareSurface& frame);
 void present(SoftwareSurface& frame);
 
+// draw() in two steps, for the program's loop which shows the same frame several times.
+void upload(SoftwareSurface& frame);
+void compose(); // the last frame, ready for the overlay and SDL_RenderPresent
+// While deferred, present() only uploads: the program's loop shows the frame.
+void setDeferred(bool deferred);
+
+SDL_Window* window(); // null when no window is open
+void setRatio(Ratio ratio);
+void setFrameHeight(int frameHeight);
+bool isFullscreen();
+void setFullscreen(bool fullscreen);
+
 // The GammaControl of DirectDraw: one table per channel, applied to the next frames.
 void setGamma(const uint16_t (&red)[256], const uint16_t (&green)[256],
               const uint16_t (&blue)[256]);

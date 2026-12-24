@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // ZeGame executable: what ZeGame.cpp and ZeGameWnd.cpp did with MFC, on SDL3's main callbacks.
-// S4 state: the game is shown, but it does not read the keyboard or the gamepad yet (S5).
+// The game runs at a fixed rate (33 frames per second unless the player changes it), whatever
+// the display: each refresh shows the last frame, with the menu and texts drawn over it.
 #define SDL_MAIN_USE_CALLBACKS
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
@@ -10,16 +11,18 @@
 
 #include "Consts.h"
 #include "D3DLib.h"
-#include "INILib.h"
+#include "FixedStep.h"
+#include "Input.h"
 #include "MapLib.h"
+#include "Overlay.h"
 #include "ScreenResize.h"
+#include "Settings.h"
 #include "SoftwareSurface.h"
 #include "Video.h"
 #include "ZeGameMain.h"
 #include "game_files.h"
 
 #include <charconv>
-#include <cstring>
 #include <string>
 #include <string_view>
 
@@ -38,13 +41,19 @@ struct Options {
     int frames = 0; // quit after that many frames; 0: run until the player leaves
 };
 
+// The window is not refreshed more often, when the display does not set the pace itself.
+constexpr uint64_t kShortestRefresh = 4'000'000; // ns
+
 struct App {
     Options options;
+    zg::Settings settings;
+    zg::Settings saved; // what ZeGame.ini says
+    zg::FixedStep step;
+    uint64_t lastRefresh = 0;
     int framesDone = 0;
     bool started = false;
-    bool resized = false;
     bool inactive = false; // the window lost the focus
-    bool pausedByWindow = false;
+    bool paused = false;   // by the window or by the menu
 };
 
 App app;
@@ -58,7 +67,7 @@ void printUsage() {
             "  --demo                    the hero walks around on their own\n"
             "  --data DIR                folder of the .zgp files\n"
             "  --frames N                quit after N frames\n"
-            "  --screenshot FILE.bmp     save the last frame");
+            "  --screenshot FILE.bmp     save what the window shows at the end");
 }
 
 bool parseNumber(std::string_view text, int& value) {
@@ -113,46 +122,60 @@ SDL_AppResult fail(const std::string& message) {
     return SDL_APP_FAILURE;
 }
 
-// The window settings that ZeGame.ini did not have: [Options] Ratio=4:3 and Height=540.
 zg::video::WindowOptions windowOptions() {
-    TINILib ini(const_cast<char*>(cIniZeGame));
-    char value[512] = "";
     zg::video::WindowOptions window;
     window.title = kTitle;
-    ini.GetStringProfile("Options", "Ratio", value);
-    if (app.options.classic || std::strcmp(value, "4:3") == 0) {
-        window.ratio = zg::video::Ratio::Classic;
-    }
-    value[0] = '\0';
-    ini.GetStringProfile("Options", "Height", value);
-    window.frameHeight = std::strcmp(value, "540") == 0 ? 540 : 480;
-    if (app.options.frameHeight != 0) {
-        window.frameHeight = app.options.frameHeight;
-    }
-    window.fullscreen = app.options.windowed < 0 ? SCREEN_FULLSCREEN : app.options.windowed == 0;
+    window.ratio = app.settings.classic ? zg::video::Ratio::Classic : zg::video::Ratio::Auto;
+    window.frameHeight = app.settings.frameHeight;
+    window.fullscreen = app.settings.fullscreen;
     return window;
 }
 
-// Silences the game and stops its clock while the window is in the background, as the original
-// did by no longer running its main loop.
-void pauseForWindow(bool inactive) {
-    app.inactive = inactive;
-    if (inactive && !bGamePause) {
+// What the command line says, for this run only.
+void applyArguments(zg::Settings& settings) {
+    if (app.options.windowed >= 0) {
+        settings.fullscreen = app.options.windowed == 0;
+    }
+    if (app.options.classic) {
+        settings.classic = true;
+    }
+    if (app.options.frameHeight != 0) {
+        settings.frameHeight = app.options.frameHeight;
+    }
+}
+
+// Silences the game and stops its clock while the window is in the background or the menu is
+// open, without undoing a pause of the player.
+void updatePause() {
+    const bool wanted = app.inactive || zg::overlay::menuOpen();
+    if (wanted && !bGamePause) {
         bGamePause = true;
-        app.pausedByWindow = true;
+        app.paused = true;
         GamePaused();
-    } else if (!inactive && app.pausedByWindow) {
+    } else if (!wanted && app.paused) {
         bGamePause = false;
-        app.pausedByWindow = false;
+        app.paused = false;
         GamePaused();
     }
 }
 
+// A failure is reported once: the next change tries again.
+void save() {
+    if (!zg::saveSettings(app.settings, app.saved)) {
+        SDL_Log("ZeGame: could not save the settings");
+    }
+    app.saved = app.settings;
+}
+
+// The window, from the last frame of the game and what is drawn over it.
+void composeWindow() {
+    zg::video::compose();
+    zg::overlay::render(DS->Screen_Width, DS->Screen_Height);
+}
+
 bool saveScreenshot(const std::string& path) {
-    zg::SoftwareSurface& frame = *zg::surfaceOf(DS->pDDSBack);
-    SDL_Surface* picture =
-        SDL_CreateSurfaceFrom(frame.width(), frame.height(), SDL_PIXELFORMAT_XRGB8888, frame.row(0),
-                              static_cast<int>(frame.width() * sizeof(uint32_t)));
+    composeWindow();
+    SDL_Surface* picture = SDL_RenderReadPixels(zg::video::renderer(), nullptr);
     const bool saved = picture != nullptr && SDL_SaveBMP(picture, path.c_str());
     SDL_DestroySurface(picture);
     return saved;
@@ -172,6 +195,9 @@ SDL_AppResult SDL_AppInit(void**, int argc, char** argv) {
     }
     if (!SDL_Init(SDL_INIT_VIDEO)) {
         return fail(std::string("No display: ") + SDL_GetError());
+    }
+    if (!SDL_InitSubSystem(SDL_INIT_GAMEPAD)) {
+        SDL_Log("ZeGame: no gamepad support: %s", SDL_GetError());
     }
     if (!app.options.data.empty()) {
         zg::setDataFolder(app.options.data);
@@ -194,6 +220,10 @@ SDL_AppResult SDL_AppInit(void**, int argc, char** argv) {
         return fail("Unknown level: " + level);
     }
 
+    app.settings = zg::loadSettings();
+    applyArguments(app.settings);
+    app.saved = app.settings;
+    SCREEN_FULLSCREEN = app.settings.fullscreen;
     if (!zg::video::open(windowOptions())) {
         return fail(std::string("No window: ") + SDL_GetError());
     }
@@ -203,62 +233,99 @@ SDL_AppResult SDL_AppInit(void**, int argc, char** argv) {
 
     MainZeGame();
     app.started = true;
-    // SDL calls SDL_AppIterate at the game's speed, instead of the engine waiting in a busy loop.
-    // S5 separates the fixed 33 Hz logic from the display.
-    FlipRefresh->RefreshFixed = FALSE;
-    SDL_SetHint(SDL_HINT_MAIN_CALLBACK_RATE, std::to_string(REFRESH_FPS).c_str());
+    if (!zg::overlay::init(app.settings)) {
+        return fail("The menu could not be started.");
+    }
+    zg::applySettings(app.settings);
+    zg::video::setDeferred(true);
+    SDL_SetRenderVSync(zg::video::renderer(), 1); // not available everywhere: see SDL_AppIterate
     return SDL_APP_CONTINUE;
 }
 
 SDL_AppResult SDL_AppEvent(void*, SDL_Event* event) {
+    if (event->type == SDL_EVENT_KEY_DOWN && !event->key.repeat &&
+        (event->key.scancode == SDL_SCANCODE_F11 ||
+         (event->key.scancode == SDL_SCANCODE_RETURN && (event->key.mod & SDL_KMOD_ALT)))) {
+        zg::video::toggleFullscreen();
+        app.settings.fullscreen = zg::video::isFullscreen();
+        return SDL_APP_CONTINUE;
+    }
+    if (zg::overlay::handleEvent(*event)) {
+        return SDL_APP_CONTINUE;
+    }
     switch (event->type) {
     case SDL_EVENT_QUIT:
         return SDL_APP_SUCCESS;
-    case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
-        app.resized = true;
-        break;
     case SDL_EVENT_WINDOW_FOCUS_LOST:
     case SDL_EVENT_WINDOW_MINIMIZED:
-        pauseForWindow(true);
+        app.inactive = true;
+        zg::input::releaseAll();
+        updatePause();
         break;
     case SDL_EVENT_WINDOW_FOCUS_GAINED:
-        pauseForWindow(false);
-        break;
-    case SDL_EVENT_KEY_DOWN:
-        if (!event->key.repeat &&
-            (event->key.scancode == SDL_SCANCODE_F11 ||
-             (event->key.scancode == SDL_SCANCODE_RETURN && (event->key.mod & SDL_KMOD_ALT)))) {
-            DS->ToggleFullScreenMode();
-        }
+        app.inactive = false;
+        updatePause();
         break;
     default:
+        zg::input::handleEvent(*event);
         break;
     }
     return SDL_APP_CONTINUE;
 }
 
 SDL_AppResult SDL_AppIterate(void*) {
-    if (app.resized) {
-        app.resized = false;
-        const zg::video::Size frame = zg::video::windowFrameSize();
-        if (frame.width != DS->Screen_Width || frame.height != DS->Screen_Height) {
-            zg::resizeScreen(frame.width, frame.height);
-            if (app.inactive || bGamePause) {
-                ViewMap->AfficheViewCamera(); // the paused game does not draw
+    if (zg::overlay::quitRequested()) {
+        return SDL_APP_SUCCESS;
+    }
+    updatePause();
+    // Saved once the menu is closed, however it was.
+    if (!zg::overlay::menuOpen() && !(app.settings == app.saved)) {
+        save();
+    }
+    // The window or the menu may ask for another size of picture.
+    const zg::video::Size size = zg::video::windowFrameSize();
+    if (size.width != DS->Screen_Width || size.height != DS->Screen_Height) {
+        zg::resizeScreen(size.width, size.height);
+        if (bGamePause) {
+            ViewMap->AfficheViewCamera(); // the paused game does not draw
+        }
+    }
+
+    int frames = 0;
+    if (app.inactive || zg::overlay::menuOpen()) {
+        app.step.reset();
+        frames = app.options.frames > 0 ? 1 : 0; // an automated run must end
+    } else {
+        // F3 lets the game run as fast as the display.
+        frames = REFRESH_MODE == REFRESH_MAX ? 1 : app.step.advance(SDL_GetTicksNS(), REFRESH_FPS);
+        for (int i = 0; i < frames; ++i) {
+            MainLoop();
+            if (!bGameActive) {
+                return SDL_APP_SUCCESS;
             }
         }
     }
-    if (app.inactive || bGamePause) {
-        DS->FlipSurfaces(); // keeps the window drawn while it is resized or uncovered
-    } else {
-        MainLoop();
-        if (!bGameActive) {
+    if (bGamePause) {
+        // Follows the brightness chosen in the menu.
+        zg::video::upload(*zg::surfaceOf(DS->pDDSBack));
+    }
+
+    composeWindow();
+    SDL_RenderPresent(zg::video::renderer());
+
+    if (app.options.frames > 0) {
+        app.framesDone += frames;
+        if (app.framesDone >= app.options.frames) {
             return SDL_APP_SUCCESS;
         }
     }
-    if (app.options.frames > 0 && ++app.framesDone >= app.options.frames) {
-        return SDL_APP_SUCCESS;
+    const uint64_t elapsed = SDL_GetTicksNS() - app.lastRefresh;
+    if (app.inactive) {
+        SDL_Delay(50);
+    } else if (elapsed < kShortestRefresh) {
+        SDL_DelayNS(kShortestRefresh - elapsed);
     }
+    app.lastRefresh = SDL_GetTicksNS();
     return SDL_APP_CONTINUE;
 }
 
@@ -268,7 +335,10 @@ void SDL_AppQuit(void*, SDL_AppResult result) {
             !saveScreenshot(app.options.screenshot)) {
             SDL_Log("ZeGame: could not save %s", app.options.screenshot.c_str());
         }
+        save();
+        zg::overlay::shutdown();
         CloseZeGame();
     }
+    zg::input::closeGamepads();
     zg::video::close();
 }

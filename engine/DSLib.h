@@ -108,6 +108,7 @@ class TDSMuzikLib
 
 	void MuzikManage();						// Enchaîne les musiques
 	void SetPause(bool pause = true);		// Stoppe toutes les musiques
+	void setVolume(double percent);			// Volume des musiques, de 0 (muet) à 100
 	static TDSSoundFile* AllocateSoundFile(char* filename); // Renvoi une instance d'un fichier sonore suivant son extension
 
 	inline int getCurrentMuzik() { return iCurrentMuzik; }	// -1 avant la 1ère musique

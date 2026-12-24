@@ -20,6 +20,8 @@ struct Window {
     Size textureSize;
     Ratio ratio = Ratio::Auto;
     int frameHeight = 480;
+    bool deferred = false;
+    bool fullscreen = false;
 };
 
 Window screen;
@@ -78,6 +80,7 @@ bool open(const WindowOptions& options) {
     close();
     screen.ratio = options.ratio;
     screen.frameHeight = options.frameHeight;
+    screen.fullscreen = options.fullscreen;
     const int width =
         options.ratio == Ratio::Classic ? kWindowHeight * 4 / 3 : kWindowHeight * 16 / 9;
     SDL_WindowFlags flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY;
@@ -128,7 +131,7 @@ Size windowFrameSize() {
     return frameSize(width, height, screen.frameHeight, screen.ratio);
 }
 
-void draw(SoftwareSurface& frame) {
+void upload(SoftwareSurface& frame) {
     if (screen.renderer == nullptr || frame.width() == 0 || frame.height() == 0) {
         return;
     }
@@ -150,21 +153,54 @@ void draw(SoftwareSurface& frame) {
     const uint32_t* pixels = gammaActive ? gammaCorrected(frame) : frame.row(0);
     SDL_UpdateTexture(screen.texture, nullptr, pixels,
                       static_cast<int>(size.width * sizeof(uint32_t)));
+}
 
-    int width = 0;
-    int height = 0;
-    SDL_GetRenderOutputSize(screen.renderer, &width, &height);
-    const SDL_FRect target = presentationRect(width, height, size);
+void compose() {
+    if (screen.renderer == nullptr) {
+        return;
+    }
     SDL_SetRenderDrawColor(screen.renderer, 0, 0, 0, SDL_ALPHA_OPAQUE);
     SDL_RenderClear(screen.renderer);
-    SDL_RenderTexture(screen.renderer, screen.texture, nullptr, &target);
+    if (screen.texture != nullptr) {
+        int width = 0;
+        int height = 0;
+        SDL_GetRenderOutputSize(screen.renderer, &width, &height);
+        const SDL_FRect target = presentationRect(width, height, screen.textureSize);
+        SDL_RenderTexture(screen.renderer, screen.texture, nullptr, &target);
+    }
+}
+
+void draw(SoftwareSurface& frame) {
+    upload(frame);
+    compose();
 }
 
 void present(SoftwareSurface& frame) {
-    if (screen.renderer != nullptr) {
+    if (screen.renderer == nullptr) {
+        return;
+    }
+    if (screen.deferred) {
+        upload(frame);
+    } else {
         draw(frame);
         SDL_RenderPresent(screen.renderer);
     }
+}
+
+void setDeferred(bool deferred) {
+    screen.deferred = deferred;
+}
+
+SDL_Window* window() {
+    return screen.window;
+}
+
+void setRatio(Ratio ratio) {
+    screen.ratio = ratio;
+}
+
+void setFrameHeight(int frameHeight) {
+    screen.frameHeight = frameHeight;
 }
 
 void setGamma(const uint16_t (&red)[256], const uint16_t (&green)[256],
@@ -179,17 +215,26 @@ void setGamma(const uint16_t (&red)[256], const uint16_t (&green)[256],
     }
 }
 
-void toggleFullscreen() {
-    if (screen.window == nullptr) {
+// The flags of the window only change once the desktop has done it: keep our own.
+bool isFullscreen() {
+    return screen.fullscreen;
+}
+
+void setFullscreen(bool fullscreen) {
+    if (screen.window == nullptr || screen.fullscreen == fullscreen) {
         return;
     }
-    const bool fullscreen = (SDL_GetWindowFlags(screen.window) & SDL_WINDOW_FULLSCREEN) == 0;
+    screen.fullscreen = fullscreen;
     SDL_SetWindowFullscreen(screen.window, fullscreen);
     if (fullscreen) {
         SDL_HideCursor();
     } else {
         SDL_ShowCursor();
     }
+}
+
+void toggleFullscreen() {
+    setFullscreen(!screen.fullscreen);
 }
 
 } // namespace zg::video

@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // SDL3 side of engine/DDlib.h: surfaces and drawing in software, on XRGB8888 pixels.
-// The window is in Video.cpp. The text (S5) is still to be done.
+// The window is in Video.cpp, and the texts are drawn over it by Overlay.cpp.
 // Reference: legacy/win32_directx/DDlib.cpp.
 #include "DDlib.h"
 
 #include "ImageUtil.h"
 #include "SoftwareSurface.h"
+#include "TextOverlay.h"
 #include "Video.h"
 
 #include <algorithm>
@@ -197,8 +198,12 @@ int DDSurface::getPixelFormat(LPDDPIXELFORMAT format) {
     return DD_OK;
 }
 
-// S5: text.
-void DDSurface::TextSurf(int, int, COLORREF, LPCTSTR) {}
+// Only used on the back buffer. The one font is the overlay's.
+void DDSurface::TextSurf(int X, int Y, COLORREF Col, LPCTSTR Texte) {
+    if (Texte != nullptr) {
+        zg::text::add({X, Y, Col, Texte});
+    }
+}
 void DDSurface::ChangeFont(const char*, int, int, int) {}
 
 // ---------------------------------------------------------------- TDirectScreen
@@ -285,6 +290,7 @@ void TDirectScreen::BackISOTrapeze(int X, int Y, int Col, int Type) {
 
 // Without a window (tests), the frame stays in the back buffer.
 HRESULT TDirectScreen::FlipSurfaces() {
+    zg::text::endFrame();
     if (auto* back = zg::surfaceOf(pDDSBack)) {
         zg::video::present(*back);
     }
