@@ -481,6 +481,10 @@ void SpriteTile::DrawFast(int ScrX,int ScrY,DDSurface* pSurface)
 SpriteTilePerso::SpriteTilePerso()    // Constructeur
 {   GSprInf = new CGeneralSpriteInfos();   // Alloue la place requise
 } 
+
+SpriteTilePerso::~SpriteTilePerso()    // Destructeur
+{   delete GSprInf;
+}
 ////////////////////////////////////////////////////////////////////////////////
 
 
@@ -500,6 +504,7 @@ SpriteTileLib::SpriteTileLib(void)      // Constructeur
 //=== Destructeur ============================================================//
 SpriteTileLib::~SpriteTileLib()
 {	// Vide toute la liste de sprites
+	free(SprIndex);
 	SpriteTile *sprite;
 	while (SL_List!=NULL)
 	{	sprite = SL_List;

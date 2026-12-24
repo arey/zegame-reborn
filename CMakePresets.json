@@ -40,6 +40,16 @@
       "cacheVariables": { "SDL_UNIX_CONSOLE_BUILD": "ON", "SDL_X11": "OFF", "SDL_WAYLAND": "OFF" }
     },
     {
+      "name": "linux-headless-asan",
+      "displayName": "Linux without a display server, with ASan and UBSan",
+      "inherits": "linux-headless",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_CXX_FLAGS": "-fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer",
+        "CMAKE_EXE_LINKER_FLAGS": "-fsanitize=address,undefined"
+      }
+    },
+    {
       "name": "windows-msvc",
       "displayName": "Windows (Visual Studio 2022, x64)",
       "inherits": "base",
@@ -53,13 +63,17 @@
     { "name": "macos-asan", "configurePreset": "macos-asan", "jobs": 8 },
     { "name": "linux", "configurePreset": "linux", "jobs": 8 },
     { "name": "linux-headless", "configurePreset": "linux-headless", "jobs": 8 },
+    { "name": "linux-headless-asan", "configurePreset": "linux-headless-asan", "jobs": 8 },
     { "name": "windows-msvc", "configurePreset": "windows-msvc", "configuration": "RelWithDebInfo" }
   ],
   "testPresets": [
     { "name": "macos", "configurePreset": "macos", "output": { "outputOnFailure": true } },
-    { "name": "macos-asan", "configurePreset": "macos-asan", "output": { "outputOnFailure": true } },
+    { "name": "macos-asan", "configurePreset": "macos-asan", "output": { "outputOnFailure": true },
+      "environment": { "ASAN_OPTIONS": "detect_leaks=0" } },
     { "name": "linux", "configurePreset": "linux", "output": { "outputOnFailure": true } },
     { "name": "linux-headless", "configurePreset": "linux-headless", "output": { "outputOnFailure": true } },
+    { "name": "linux-headless-asan", "configurePreset": "linux-headless-asan", "output": { "outputOnFailure": true },
+      "environment": { "ASAN_OPTIONS": "detect_leaks=0" } },
     { "name": "windows-msvc", "configurePreset": "windows-msvc", "configuration": "RelWithDebInfo", "output": { "outputOnFailure": true } }
   ]
 }

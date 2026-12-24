@@ -1241,6 +1241,15 @@ void TSolScroll::Tab2Screen(int PosX, int PosY)
 	// Définit le bloc sur lequel débuter
     int  DiffX = PosX - TabScreenX;
     int  DiffY = PosY - TabScreenY;
+    // La camera peut sauter loin d'un coup (resurrection du heros, teleportation par un
+    // script) alors que les blocs ne suivent que d'un cran par frame : on les redessine.
+    // L'original s'arretait ici sur un point d'arret, ou lisait hors du tableau.
+    if (DiffX < 0 || DiffX >= 2*BlocWidth || DiffY < 0 || DiffY >= 2*BlocHeight)
+    {	DrawTabBloc(PosX - BlocWidth, PosY - BlocHeight);
+    	DiffX = PosX - TabScreenX;
+    	DiffY = PosY - TabScreenY;
+    }
+
     int TabU = DiffX / BlocWidth;
     int TabV = DiffY / BlocHeight;
 

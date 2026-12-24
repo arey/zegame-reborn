@@ -44,6 +44,7 @@ class GameObject;
 class ScenarioManager  : public Singleton <ScenarioManager>
 { // ---------------------------------------------------------- Attributs privés
   protected:
+	bool bFirstTime = true;	// Vrai jusqu'à la première MaJ du niveau
 	std::map<int, ScenarioObject*> mScenarioObject;	// Liste de ScenarioObject repertorie par ID
 	
 	// -------------------------------------------------------- Méthodes publiques
