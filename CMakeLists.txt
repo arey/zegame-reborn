@@ -36,6 +36,7 @@ add_executable(zegame game/main.cpp)
 # Whole archive: a missing engine or platform function fails the build, even if unused so far.
 target_link_libraries(zegame PRIVATE $<LINK_LIBRARY:WHOLE_ARCHIVE,zegame_engine>)
 target_compile_definitions(zegame PRIVATE ZG_VERSION="${PROJECT_VERSION}")
+target_include_directories(zegame PRIVATE platform/sdl3)
 zg_strict_warnings(game/main.cpp)
 set_target_properties(zegame PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/game)
 
