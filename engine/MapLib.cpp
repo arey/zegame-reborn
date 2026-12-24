@@ -1368,7 +1368,7 @@ void TSolScroll::Tab2Top()
     for (int i= 0 ; i < NbSizeBloc+2; i++)
       { // Sauvegarde du dernier élément => premier à la fin
         DDSurface  *Temp = TabBloc[i][NbSizeBloc+1];
-	   	for (int j= NbSizeBloc+2 ; j >= 0; j--)
+	   	for (int j= NbSizeBloc+1 ; j >= 0; j--)	// commençait une case après la fin
            {  if ( j == 0) TabBloc[i][j] = Temp;
               else          TabBloc[i][j] = TabBloc[i][j-1];
            };

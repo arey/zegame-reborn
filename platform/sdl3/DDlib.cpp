@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // SDL3 side of engine/DDlib.h: surfaces and drawing in software, on XRGB8888 pixels.
-// The window (S4) and the text (S5) are still to be done.
+// The window is in Video.cpp. The text (S5) is still to be done.
 // Reference: legacy/win32_directx/DDlib.cpp.
 #include "DDlib.h"
 
 #include "ImageUtil.h"
 #include "SoftwareSurface.h"
+#include "Video.h"
 
 #include <algorithm>
 #include <cstdlib>
@@ -223,7 +224,8 @@ void TDirectScreen::InitDDraw() {
     pDDSBack = new DDSurface(this, Screen_Width, Screen_Height);
 }
 
-// Full screen picture, stretched to the back buffer (the loading screen).
+// Full screen picture (the loading screen): as large as the back buffer allows, between black
+// bands when the screen is wider than the picture.
 BOOL TDirectScreen::LoadBitmap(const char* BitmapName) {
     auto* back = zg::surfaceOf(pDDSBack);
     if (back == nullptr || BitmapName == nullptr) {
@@ -234,7 +236,13 @@ BOOL TDirectScreen::LoadBitmap(const char* BitmapName) {
     if (picture == nullptr) {
         return FALSE;
     }
-    back->Blt(nullptr, picture, nullptr, 0, nullptr);
+    const auto& pixels = *static_cast<zg::SoftwareSurface*>(picture);
+    const SDL_FRect fitted = zg::video::presentationRect(back->width(), back->height(),
+                                                         {pixels.width(), pixels.height()});
+    RECT target{static_cast<LONG>(fitted.x), static_cast<LONG>(fitted.y),
+                static_cast<LONG>(fitted.x + fitted.w), static_cast<LONG>(fitted.y + fitted.h)};
+    back->fill(0);
+    back->Blt(&target, picture, nullptr, 0, nullptr);
     picture->Release();
     return TRUE;
 }
@@ -275,15 +283,22 @@ void TDirectScreen::BackISOTrapeze(int X, int Y, int Col, int Type) {
     }
 }
 
-// S4: window.
+// Without a window (tests), the frame stays in the back buffer.
 HRESULT TDirectScreen::FlipSurfaces() {
+    if (auto* back = zg::surfaceOf(pDDSBack)) {
+        zg::video::present(*back);
+    }
     return DD_OK;
 }
+// The window moves and resizes on its own: see game/main.cpp.
 void TDirectScreen::UpdateWindowPos() {}
 void TDirectScreen::ToggleFullScreenMode() {
     FullScreen = !FullScreen;
+    zg::video::toggleFullscreen();
 }
-void TDirectScreen::ChangeGammaRamp() {}
+void TDirectScreen::ChangeGammaRamp() {
+    zg::video::setGamma(lpGammaRamp.red, lpGammaRamp.green, lpGammaRamp.blue);
+}
 
 void TDirectScreen::SetGammaRamp(double& Rcoeff, double& Vcoeff, double& Bcoeff) {
     RedCoeff = Rcoeff;
