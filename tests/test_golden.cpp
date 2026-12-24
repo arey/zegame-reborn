@@ -21,7 +21,7 @@ struct Reference {
 };
 
 constexpr Reference kReferences[] = {
-    {"New.niv", "new", false, 0x08f4307912580d11},
+    {"New.niv", "new", false, 0x7b929457bf76116e},
     {"Milia.niv", "milia", false, 0x12cc9fab2f4b5d22},
     {"big.niv", "big", false, 0xfeda9bd84a3e024d},
     {"big.niv", "big_night", true, 0xb49d2dd965f2df7e},
@@ -52,8 +52,9 @@ TEST_CASE("The three levels still look the same", "[golden][assets]") {
     ZG_NEED_GAME_DATA();
     for (const Reference& reference : kReferences) {
         CAPTURE(reference.name);
-        // Without the two walking characters: their random moves differ from a system to another.
-        Session session(reference.level, 1, false);
+        // rand() differs from a system to another. Without the two ogres, and with a seed for which
+        // nothing moves by chance in these five frames (with 1, the hero fidgets on Linux).
+        Session session(reference.level, 2, false);
         if (reference.night) {
             PERIODE_MODE = PERIODE_JOUR_NUIT;
             D3D_SE->SetState(TD3DSpecialEffect::HOUR_NIGHT);
