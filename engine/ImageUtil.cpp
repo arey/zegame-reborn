@@ -30,6 +30,7 @@ IDirectDrawSurface4*  DDLoadAnyBitmapFromFile(IDirectDraw4 * pdd, TFileVirtual* 
 
 	// On essaye de charger un fichier en mémoire
 	TImageLoader load;
+	if (file == NULL) return NULL;
 	image = load.LoadAnyImage(file);
 	if (image == NULL) return NULL;	
 		
@@ -82,8 +83,14 @@ HRESULT DDReLoadAnyBitmapFromFile(IDirectDrawSurface4 *pdds, TFileVirtual* file)
 	
 	// On essaye de recharger le fichier en mémoire
 	TImageLoader load;
+	if (file == NULL) return -1;
 	image = load.LoadAnyImage(file);
 	if (image == NULL) return -1;	
+	// Aucun pixel à remplir tant que le rendu (S3) ne crée pas les surfaces
+	if (pdds == NULL)
+	{	delete image;
+		return 0;
+	}
 
 	// On copie l'image chargée dans la surface DirectDraw	
 	switch (DS->Screen_Bits)

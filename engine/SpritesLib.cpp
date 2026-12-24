@@ -200,7 +200,7 @@ void SpriteTileGameLib::LoadFileSpriteIna(const char* InaNameTresShort)
               // 1) Récupère le nom du bitmap et du spi qui sont identiques
               if ((BufLine[0]=='F') && (BufLine[1]==':'))
                 while ((BufLine[i]!=' ') && (BufLine[i]!='\t')) texte[c++]=BufLine[i++];
-              else MessageBoxA(NULL,"Erreur ds le fichier à la ligne n°"+ComptLine,InaName,1);
+              else MessageBoxA(NULL,LPCSTR(CString("Erreur ds le fichier à la ligne n°") + std::to_string(ComptLine).c_str()),InaName,1);
               texte[c]='\0';
               TRACEDBG("Nom de la frame : %s\n",texte);
               // l'affecte à AS et traîte qq infos
@@ -443,8 +443,11 @@ void  SpriteTileGameLib::AddFrameSprites(char *SpiFileName, SpriteFrame *pFr, in
     fread(&Spi,sizeof(Spi),1,f);
 	#else
 	file = fopenFV(SpiFileName);
-	if (file == NULL) MessageError("SpritesLib::AddSprites","N'arrive pas à ouvrir le fichier",99);
-	file->read(&Spi, sizeof(Spi));
+	if (file == NULL)
+	{	MessageError("SpritesLib::AddSprites","N'arrive pas à ouvrir le fichier",99);
+		return;
+	}
+	ReadFrInfo(*file, Spi);
 	#endif // NEW_FILE_MANAGER
 
 	// S'occupe de répartir les sprites ds leur librairie
@@ -455,7 +458,7 @@ void  SpriteTileGameLib::AddFrameSprites(char *SpiFileName, SpriteFrame *pFr, in
 		#ifndef NEW_FILE_MANAGER
 		fread(&SI,sizeof(SprInfo),1,f);
 		#else
-		file->read(&SI, sizeof(SprInfo));
+		ReadSprInfo(*file, SI);
 		#endif // NEW_FILE_MANAGER
 		AddOneSprite(SI,Spi.CoulFond, Spi.CoulOmbr, Spi.cfRGB, Spi.coRGB, cColor, cSpecular, pFr, index);
 		index++;

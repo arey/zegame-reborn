@@ -40,7 +40,10 @@ void IDMap::LireFileID(CString IDfichier)
 	}      
 	#else
 	TFileVirtual *f = fopenFV((char*) LPCSTR(IDfichier));
-	if (f == NULL) MessageBoxA(NULL,"FICHIER MANQUANT :",LPCSTR(IDfichier),1);
+	if (f == NULL)
+	{	MessageBoxA(NULL,"FICHIER MANQUANT :",LPCSTR(IDfichier),1);
+		return;
+	}
 	#endif // NEW_FILE_MANAGER
 
     // Scrute le fichier ligne par ligne

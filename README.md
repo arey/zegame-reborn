@@ -15,8 +15,8 @@ Renaissance multiplateforme (macOS, Windows, Linux) de **ZeGame v1.75**, un jeu 
 | `scripts/` | Récupération des données du jeu | À jour |
 | `compat/` | Compatibilité Win32 et `CString` | En place |
 | `platform/sdl3/` | Vidéo, audio, contrôles et fichiers avec SDL3 | Commencé |
-| `tools/zgpak/` | Outil en ligne de commande pour les archives `.zgp` | Prévu en S2 |
-| `tests/` | Tests Catch2 | Commencé |
+| `tools/zgpak/` | Outil en ligne de commande pour les archives `.zgp` | En place |
+| `tests/` | Tests Catch2, dont le chargement de toutes les données | En place |
 
 ## Données du jeu
 
@@ -24,7 +24,14 @@ Renaissance multiplateforme (macOS, Windows, Linux) de **ZeGame v1.75**, un jeu 
 ./scripts/fetch-assets.sh
 ```
 
-Le script télécharge les données de la v1.75 dans `assets/`, qui n'est pas versionné.
+Le script télécharge les données de la v1.75 dans `assets/`, qui n'est pas versionné. Les tests sur ces données sont ignorés tant qu'elles manquent.
+
+L'outil `zgpak`, compilé avec le jeu, liste ou extrait le contenu des archives :
+
+```bash
+build/macos/tools/zgpak/zgpak list assets/PakWorld.zgp
+build/macos/tools/zgpak/zgpak extract assets/PakWorld.zgp /tmp/PakWorld
+```
 
 ## Compiler
 

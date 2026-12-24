@@ -38,6 +38,9 @@ public:
 	int	 GetStringValue(int offset, char* resultname);	// Renvoie la chaîne de caractère suivant le '='
 	void TrimRight(char* str);							// Supprime espaces et tabulations de fin de chaîne
 
+private:
+	void SetText(const char* text, int size);			// Conserve ce texte CP1252, converti en UTF-8
+
 public:
 	TINILib(char* filename, bool useFileManager = false);		// Constructeur à utiliser pour charger un .ini a partir d'un fichier
 	TINILib(char* buffer, int size);							//		"											"	   "  buffer en memoire

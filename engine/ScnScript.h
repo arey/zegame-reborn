@@ -191,6 +191,8 @@ class TScript
 	int setOptions(char* options);		// Parse les options
 	
 	inline ScriptLine* GetScriptLine(int trig, int line) { return vScript[trig][line]; }
+	inline int GetNbScriptLines(int trig) { return (int) vScript[trig].size(); }	// Nb de lignes encodées pour ce déclencheur
+	inline const char* GetName() { return Name; }
 
   private:
 	bool AddScriptLine(TINILib &script, char* scriptLine);	// Ajoute une ligne de script
@@ -212,7 +214,7 @@ class GameScriptList
   public:
 	GameScriptList();							// Constructeur par défaut
 	~GameScriptList();	 						// Destructeur
-    inline std::IDMap*  GetScriptMap();			// Récupère le dico des ID des scripts du jeu
+    std::IDMap*  GetScriptMap();			// Récupère le dico des ID des scripts du jeu
     TScript*	GetScript(int iID);				// Renvoie un pointeur vers le script n°iID
 };
 ////////////////////////// Fin de GAMESCRIPTLIST ///////////////////////////////

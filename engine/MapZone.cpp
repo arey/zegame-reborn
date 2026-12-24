@@ -66,37 +66,37 @@ bool MapZone::SaveHeader(FILE& file)
 //=== Charge les paramètres d'en-tête ========================================//
 bool MapZone::LoadHeader(ifstream& file)
 {	// On ne lit pas son type, car il est lu juste avant d'instancier l'objet
-	file.read((char*) &iMapZoneID, sizeof(iMapZoneID));
-	file.read((char*) szMapName, MAX_CHAR_ZONE*sizeof(char));
-	file.read((char*) &iNbJointObject, sizeof(iNbJointObject));
+	zg::readLE(file, iMapZoneID);
+	zg::readText(file, szMapName);
+	zg::readLE(file, iNbJointObject);
 	// Lit la liste des numéros des objets associés à cette zone
 	if (iNbJointObject>0)
 	{	pNumJointObject = new int [iNbJointObject];
-		file.read((char*) pNumJointObject, iNbJointObject*sizeof(int));
+		for (int i=0 ; i < iNbJointObject ; i++) zg::readLE(file, pNumJointObject[i]);
 	}
 	return true;
 }
 bool MapZone::LoadHeader(TFileVirtual& file)
 {	// On ne lit pas son type, car il est lu juste avant d'instancier l'objet
-	file.read((char*) &iMapZoneID, sizeof(iMapZoneID));
-	file.read((char*) szMapName, MAX_CHAR_ZONE*sizeof(char));
-	file.read((char*) &iNbJointObject, sizeof(iNbJointObject));
+	zg::readLE(file, iMapZoneID);
+	zg::readText(file, szMapName);
+	zg::readLE(file, iNbJointObject);
 	// Lit la liste des numéros des objets associés à cette zone
 	if (iNbJointObject>0)
 	{	pNumJointObject = new int [iNbJointObject];
-		file.read((char*) pNumJointObject, iNbJointObject*sizeof(int));
+		for (int i=0 ; i < iNbJointObject ; i++) zg::readLE(file, pNumJointObject[i]);
 	}
 	return true;
 }
 bool MapZone::LoadHeader(FILE& file)
 {	// On ne lit pas son type, car il est lu juste avant d'instancier l'objet
-	fread((char*) &iMapZoneID, sizeof(iMapZoneID), 1, &file);
-	fread((char*) szMapName, MAX_CHAR_ZONE*sizeof(char), 1, &file);
-	fread((char*) &iNbJointObject, sizeof(iNbJointObject), 1, &file);
+	zg::readLE(file, iMapZoneID);
+	zg::readText(file, szMapName);
+	zg::readLE(file, iNbJointObject);
 	// Lit la liste des numéros des objets associés à cette zone
 	if (iNbJointObject>0)
 	{	pNumJointObject = new int [iNbJointObject];
-		fread((char*) pNumJointObject, iNbJointObject*sizeof(int), 1, &file);
+		for (int i=0 ; i < iNbJointObject ; i++) zg::readLE(file, pNumJointObject[i]);
 	}
 	return true;
 }
@@ -118,7 +118,7 @@ bool MapZone::AddObject2Zone(int objID)
     }
     // Sinon, on peut l'ajouter àa la suite
     int* newTab = new int[iNbJointObject+1];
-    memcpy(newTab, pNumJointObject, iNbJointObject);
+    memcpy(newTab, pNumJointObject, iNbJointObject*sizeof(int));
 	newTab[iNbJointObject] = objID;
     delete [] pNumJointObject;
     pNumJointObject = newTab;
@@ -215,26 +215,26 @@ bool MapZoneRect::SaveIntoFile(FILE& file)
 //=== Charge ses informations à partir d'un fichier ==========================//
 bool MapZoneRect::LoadFromFile(ifstream& file)
 {   MapZone::LoadHeader(file);
-	file.read((char*) &dDepX, sizeof(dDepX));
-	file.read((char*) &dDepY, sizeof(dDepY));
-	file.read((char*) &dWidth, sizeof(dWidth));
-	file.read((char*) &dHeight, sizeof(dHeight));
+	zg::readLE(file, dDepX);
+	zg::readLE(file, dDepY);
+	zg::readLE(file, dWidth);
+	zg::readLE(file, dHeight);
 	return true;
 }
 bool MapZoneRect::LoadFromFile(TFileVirtual& file)
 {	MapZone::LoadHeader(file);
-	file.read((char*) &dDepX, sizeof(dDepX));
-	file.read((char*) &dDepY, sizeof(dDepY));
-	file.read((char*) &dWidth, sizeof(dWidth));
-	file.read((char*) &dHeight, sizeof(dHeight));
+	zg::readLE(file, dDepX);
+	zg::readLE(file, dDepY);
+	zg::readLE(file, dWidth);
+	zg::readLE(file, dHeight);
 	return true;
 }
 bool MapZoneRect::LoadFromFile(FILE& file)
 {	MapZone::LoadHeader(file);
-	fread((char*) &dDepX, sizeof(dDepX), 1, &file);
-	fread((char*) &dDepY, sizeof(dDepY), 1, &file);
-	fread((char*) &dWidth, sizeof(dWidth), 1, &file);
-	fread((char*) &dHeight, sizeof(dHeight), 1, &file);
+	zg::readLE(file, dDepX);
+	zg::readLE(file, dDepY);
+	zg::readLE(file, dWidth);
+	zg::readLE(file, dHeight);
 	return true;
 }
 //----------------------------------------------------------------------------//
@@ -311,25 +311,25 @@ bool MapZoneCircle::SaveIntoFile(FILE& file)
 //=== Charge ses informations à partir d'un fichier ==========================//
 bool MapZoneCircle::LoadFromFile(ifstream& file)
 {	MapZone::LoadHeader(file);
-	file.read((char*) &dCenterX, sizeof(dCenterX));
-	file.read((char*) &dCenterY, sizeof(dCenterY));
-	file.read((char*) &dRadius, sizeof(dRadius));
+	zg::readLE(file, dCenterX);
+	zg::readLE(file, dCenterY);
+	zg::readLE(file, dRadius);
 	dSqrRadius = dRadius*dRadius;
 	return true;
 }
 bool MapZoneCircle::LoadFromFile(TFileVirtual& file)
 {	MapZone::LoadHeader(file);
-	file.read((char*) &dCenterX, sizeof(dCenterX));
-	file.read((char*) &dCenterY, sizeof(dCenterY));
-	file.read((char*) &dRadius, sizeof(dRadius));
+	zg::readLE(file, dCenterX);
+	zg::readLE(file, dCenterY);
+	zg::readLE(file, dRadius);
 	dSqrRadius = dRadius*dRadius;
 	return true;
 }
 bool MapZoneCircle::LoadFromFile(FILE& file)
 {	MapZone::LoadHeader(file);
-	fread((char*) &dCenterX, sizeof(dCenterX), 1, &file);
-	fread((char*) &dCenterY, sizeof(dCenterY), 1, &file);
-	fread((char*) &dRadius, sizeof(dRadius), 1, &file);
+	zg::readLE(file, dCenterX);
+	zg::readLE(file, dCenterY);
+	zg::readLE(file, dRadius);
 	dSqrRadius = dRadius*dRadius;
 	return true;
 }
@@ -370,11 +370,11 @@ bool MapZoneList::LoadZonesFromFile(ifstream& file)
 	MapZone* zone = NULL;
 
 	// 1) Récupère le Nb de zones à charger
-	file.read((char*) &nbZones, sizeof(nbZones));
+	zg::readLE(file, nbZones);
 	// 2) Puis, pour chaque zone 
 	for (int i=0 ; i < nbZones ; i++)
 	{	// - on récupère son type
-		file.read((char*) &type, sizeof(type));
+		zg::readLE(file, type);
 		// - on alloue l'instance corespondante
 		switch (type)
 		{	case (MAPZONE_TYPE_RECT):
@@ -398,11 +398,11 @@ bool MapZoneList::LoadZonesFromFile(TFileVirtual& file)
 	MapZone* zone = NULL;
 
 	// 1) Récupère le Nb de zones à charger
-	file.read((char*) &nbZones, sizeof(nbZones));
+	zg::readLE(file, nbZones);
 	// 2) Puis, pour chaque zone 
 	for (int i=0 ; i < nbZones ; i++)
 	{	// - on récupère son type
-		file.read((char*) &type, sizeof(type));
+		zg::readLE(file, type);
 		// - on alloue l'instance corespondante
 		switch (type)
 		{	case (MAPZONE_TYPE_RECT):
@@ -427,11 +427,11 @@ bool MapZoneList::LoadZonesFromFile(FILE& file)
 	MapZone* zone = NULL;
 
 	// 1) Récupère le Nb de zones à charger
-	fread((char*) &nbZones, sizeof(nbZones), 1, &file);
+	zg::readLE(file, nbZones);
 	// 2) Puis, pour chaque zone 
 	for (int i=0 ; i < nbZones ; i++)
 	{	// - on récupère son type
-		fread((char*) &type, sizeof(type), 1, &file);
+		zg::readLE(file, type);
 		// - on alloue l'instance corespondante
 		switch (type)
 		{	case (MAPZONE_TYPE_RECT):

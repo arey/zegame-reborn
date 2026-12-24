@@ -18,6 +18,7 @@
 #include "ImageUtil.h"
 #include "Animall.h"
 #include "PersoLib.h"
+#include "game_files.h"			// Recherche des fichiers du jeu
 #include "MemLib.h"				// Lib. regroupant divers canaux de communication entre modules
 #include "FileVirtual.h"		// Fichiers virtuels (dans un .pak, en mémoire ou tout simplement sur le disk)
 #include "ImageUtil.h"			// Lib. de chargements d'images dans des surfaces DirectDraw
@@ -64,8 +65,10 @@ void LoadTileDecors(TileDecors *TileLoading, char Name[30])
 
 	char FileToLoadCommon[512];
 	unsigned char terrain;
+	#ifndef NEW_FILE_MANAGER
 	char temp2[2];
 	char temp1[3];
+	#endif	// NEW_FILE_MANAGER
 
 	#ifndef NEW_FILE_MANAGER
 	AnsiString FileToLoad = Name;
@@ -89,6 +92,7 @@ void LoadTileDecors(TileDecors *TileLoading, char Name[30])
 	if (file == NULL) 
 	{	MessageError("ImDecors2.cpp","LoadTileDecors - Impossible de lire le .dec",99); 
 		ZG_BREAK();
+		return;
 	}
 	#endif	// NEW_FILE_MANAGER
 	
@@ -107,17 +111,17 @@ void LoadTileDecors(TileDecors *TileLoading, char Name[30])
     fread(&TileLoading->TrapPrincX, sizeof(int), 1, f);
     fread(&TileLoading->TrapPrincY, sizeof(int), 1, f);
 	#else
-	freadFV(&DecVersion, sizeof(float), file);
+	zg::readLE(*file, DecVersion);
     if (DecVersion < TileDecVersion) { MessageBoxA(NULL,"Version ancienne de sauvegarde","Problème de lecture",1); fcloseFV(file); return; };
-    freadFV(&TileLoading->DecorsNum, sizeof(int), file);
-	freadFV(&TileLoading->Nom, sizeof(TileLoading->Nom), file);
-    freadFV(&TileLoading->Width, sizeof(int), file);
-    freadFV(&TileLoading->Height, sizeof(int), file);
-    freadFV(&TileLoading->RVB, sizeof(unsigned int), file);
-    freadFV(&TileLoading->NumRVB, sizeof(unsigned char), file);
-    freadFV(&TileLoading->NbTrapeze, sizeof(int), file);
-    freadFV(&TileLoading->TrapPrincX, sizeof(int), file);
-    freadFV(&TileLoading->TrapPrincY, sizeof(int), file);
+    zg::readLE(*file, TileLoading->DecorsNum);
+	zg::readText(*file, TileLoading->Nom);
+    zg::readLE(*file, TileLoading->Width);
+    zg::readLE(*file, TileLoading->Height);
+    zg::readLE(*file, TileLoading->RVB);
+    zg::readLE(*file, TileLoading->NumRVB);
+    zg::readLE(*file, TileLoading->NbTrapeze);
+    zg::readLE(*file, TileLoading->TrapPrincX);
+    zg::readLE(*file, TileLoading->TrapPrincY);
 	#endif // NEW_FILE_MANAGER
     
 	
@@ -133,6 +137,7 @@ void LoadTileDecors(TileDecors *TileLoading, char Name[30])
 		#endif	// NEW_FILE_MANAGER
 		#else	// alignement sur 8 octets
 		// Chez Microsoft, elle a une taille de 76 octets
+		// Les .dec sont au format Borland (72 octets) : on lit champ par champ
 		#ifndef NEW_FILE_MANAGER
 		fread(&TileLoading->TrapezTab[i].TrapU, sizeof(int), 1, f);
 		fread(&TileLoading->TrapezTab[i].TrapV, sizeof(int), 1, f);
@@ -151,22 +156,22 @@ void LoadTileDecors(TileDecors *TileLoading, char Name[30])
 		fread(&TileLoading->TrapezTab[i].lamY2, sizeof(int), 1, f);
 		fread(&TileLoading->TrapezTab[i].reserved, sizeof(int)*8, 1, f);
 		#else
-		freadFV(&TileLoading->TrapezTab[i].TrapU, sizeof(int), file);
-		freadFV(&TileLoading->TrapezTab[i].TrapV, sizeof(int), file);
-		freadFV(&TileLoading->TrapezTab[i].Hauteur, sizeof(int), file);
-		freadFV(&terrain, sizeof(unsigned char), file);
-		freadFV(&temp1, sizeof(temp1), file);
+		zg::readLE(*file, TileLoading->TrapezTab[i].TrapU);
+		zg::readLE(*file, TileLoading->TrapezTab[i].TrapV);
+		zg::readLE(*file, TileLoading->TrapezTab[i].Hauteur);
+		zg::readLE(*file, terrain);
+		zg::skipBytes(*file, 3);	// alignement de Borland
 		TileLoading->TrapezTab[i].Terrain = (TrapTERRAIN) terrain;
-		freadFV(&TileLoading->TrapezTab[i].Accessible, sizeof(BOOL), file);
-		freadFV(&terrain, sizeof(unsigned char), file);
+		zg::readLE(*file, TileLoading->TrapezTab[i].Accessible);
+		zg::readLE(*file, terrain);
 		TileLoading->TrapezTab[i].TrapCollide = (eTrapCOLLIDE) terrain;		
-		freadFV(&temp2, sizeof(temp2), file);
-		freadFV(&TileLoading->TrapezTab[i].DrawTrapezekey, sizeof(bool), file);
-		freadFV(&TileLoading->TrapezTab[i].lamX1, sizeof(int), file);
-		freadFV(&TileLoading->TrapezTab[i].lamY1, sizeof(int), file);
-		freadFV(&TileLoading->TrapezTab[i].lamX2, sizeof(int), file);
-		freadFV(&TileLoading->TrapezTab[i].lamY2, sizeof(int), file);
-		freadFV(&TileLoading->TrapezTab[i].reserved, sizeof(int)*8, file);
+		zg::skipBytes(*file, 2);	// alignement de Borland
+		zg::readLE(*file, TileLoading->TrapezTab[i].DrawTrapezekey);
+		zg::readLE(*file, TileLoading->TrapezTab[i].lamX1);
+		zg::readLE(*file, TileLoading->TrapezTab[i].lamY1);
+		zg::readLE(*file, TileLoading->TrapezTab[i].lamX2);
+		zg::readLE(*file, TileLoading->TrapezTab[i].lamY2);
+		zg::readLE(*file, TileLoading->TrapezTab[i].reserved);
 		#endif	// NEW_FILE_MANAGER
 		#endif	// VISUALC
 	}
@@ -183,16 +188,16 @@ void LoadTileDecors(TileDecors *TileLoading, char Name[30])
     fread(&TileLoading->reserved, sizeof(TileLoading->reserved), 1, f);
     fclose(f); // fin de lecture du fichier
 	#else
-	freadFV(&TileLoading->DecorsCornerX, sizeof(int), file);
-    freadFV(&TileLoading->DecorsCornerY, sizeof(int), file);
-    freadFV(&TileLoading->TotalDraw, sizeof(bool), file);
+	zg::readLE(*file, TileLoading->DecorsCornerX);
+    zg::readLE(*file, TileLoading->DecorsCornerY);
+    zg::readLE(*file, TileLoading->TotalDraw);
     //--- Nouveau depuis la version 0.98 ---
-    freadFV(&TileLoading->CircleCollision, sizeof(TileLoading->CircleCollision), file);
-    freadFV(&TileLoading->CircleCenterX, sizeof(TileLoading->CircleCenterX), file);
-    freadFV(&TileLoading->CircleCenterY, sizeof(TileLoading->CircleCenterY), file);
-    freadFV(&TileLoading->CircleRadius, sizeof(TileLoading->CircleRadius), file);
-	freadFV(&TileLoading->DrawMethode, sizeof(TileLoading->DrawMethode), file);
-    freadFV(&TileLoading->reserved, sizeof(TileLoading->reserved), file);
+    zg::readLE(*file, TileLoading->CircleCollision);
+    zg::readLE(*file, TileLoading->CircleCenterX);
+    zg::readLE(*file, TileLoading->CircleCenterY);
+    zg::readLE(*file, TileLoading->CircleRadius);
+	zg::readLE(*file, TileLoading->DrawMethode);
+    zg::readLE(*file, TileLoading->reserved);
     fcloseFV(file); // fin de lecture du fichier
 	#endif	// NEW_FILE_MANAGER
 };
@@ -340,8 +345,8 @@ void DecorsTileLib::LoadFile(AnsiString FileToLoad)
 	fread(n, 15, 1, f); Nom = n;
     fread(&NbTile, sizeof(int), 1, f);
 	#else
-	freadFV(n, 15, file); Nom = n;
-    freadFV(&NbTile, sizeof(int), file);
+	zg::readText(*file, n); Nom = n;
+    zg::readLE(*file, NbTile);
 	#endif	// NEW_FILE_MANAGER
 
     int NbTile2 = 0;
@@ -359,7 +364,7 @@ void DecorsTileLib::LoadFile(AnsiString FileToLoad)
            #ifndef NEW_FILE_MANAGER
 		   fread(NewTile->Nom, sizeof(NewTile->Nom), 1 ,f);
 		   #else
-		   freadFV(NewTile->Nom, sizeof(NewTile->Nom), file);
+		   zg::readText(*file, NewTile->Nom);
 		   #endif	// NEW_FILE_MANAGER	
 		   
            char n[512];
@@ -659,8 +664,9 @@ void TLevelTileLib::DeleteAllLevelLib()
     for (int i=0; i < cNbTypeTiles; i++) EffaceOneLevelLib(i);
 
     // Redémare à zéro quelques trucs
-	delete NbTilesPerType; NbTilesPerType = NULL;
-	delete TypeTileLib; TypeTileLib = NULL;
+	delete [] NbTilesPerType; NbTilesPerType = NULL;
+	delete [] TypeTileLib; TypeTileLib = NULL;
+	delete [] TileMiniLibList; TileMiniLibList = NULL;
     Nom = "";
     NbTypeTiles = 0;
     NbTotalTiles = 0;
@@ -749,23 +755,23 @@ void TLevelTileLib::LoadFile(AnsiString FileName)
       {	MessageBoxA(NULL,FileName.c_str(),"Impossible de charger le fichier :",1);
         return; };
 	#else
-	if ((f = fopen(LPCSTR(FileName),"rb"))==NULL)
+	if ((f = zg::openDataFile(LPCSTR(FileName)))==NULL)
       {	MessageBoxA(NULL,LPCSTR(FileName),"Impossible de charger le fichier :",1);
         return; };
 	#endif
 
     char n[15];
-    fread(n, 15, 1, f); Nom = n;
-    fread(&NbTypeTiles, sizeof(int), 1, f);
-    fread(&NbTotalTiles, sizeof(int), 1, f);
+    zg::readText(*f, n); Nom = n;
+    zg::readLE(*f, NbTypeTiles);
+    zg::readLE(*f, NbTotalTiles);
 
     // Puis charge chaque mini-lib une part une
     TileDecors *NewTile;
     for (int i=0; i < NbTypeTiles ; i++)
       {
         // Charge les infos de la Mini-Lib
-        fread(&NbTilesPerType[i], sizeof(int), 1, f);
-        fread(&TypeTileLib[i], sizeof(int), 1, f);
+        zg::readLE(*f, NbTilesPerType[i]);
+        zg::readLE(*f, TypeTileLib[i]);
 
         int NbTile2 = 0;
         for (int u=0 ; u < NbTilesPerType[i] ; u++)
@@ -778,7 +784,7 @@ void TLevelTileLib::LoadFile(AnsiString FileName)
 
            // ini des chaines
            memset(NewTile->Nom,' ',MaxChar);
-           fread(NewTile->Nom, sizeof(NewTile->Nom), 1 ,f);
+           zg::readText(*f, NewTile->Nom);
            AnsiString n;
            switch (TypeTileLib[i])
              {
@@ -1270,7 +1276,7 @@ void TAnimTileDecors::LoadIna(AnsiString InaName)
 void TAnimTileDecors::LoadMdl(const char* MdlName)
 {  // 1) Charge les informations reliant les anims des objets animés entre elles 
    // Alloue la mémoire
-   if (AnimInfos!=NULL) delete AnimInfos;
+   if (AnimInfos!=NULL) delete [] AnimInfos;
    AnimInfos = new SAnimInfos[peNbAnim];
    // On complète cette structure en l'initialisant à vide
    for (int i=0 ; i < peNbAnim ; i++)
@@ -1288,6 +1294,10 @@ void TAnimTileDecors::LoadMdl(const char* MdlName)
    if ((f = fopenFV((char*) MdlName))==NULL)
    #endif
    { // Si l'ouverture du fichier à échouée -> on suppose que le fichier n'a pas encore été créé
+     #ifndef CBUILDER
+     // Le jeu ne modifie jamais ses données : seul l'éditeur crée le fichier manquant
+     MessageBoxA(NULL,"Impossible de lire le fichier",MdlName,1);
+     #else
      MessageBoxA(NULL,"Impossible de lire le fichier : Création d'un nouveau fichier vide",MdlName,1);
      FILE *f;
 	 if ((f = fopen(MdlName,"wb"))==NULL)
@@ -1300,13 +1310,14 @@ void TAnimTileDecors::LoadMdl(const char* MdlName)
        SaveToFileAnimInfos(*f);
        fclose(f);
      }
+     #endif	// CBUILDER
    } else
    { // On charge le fichier
      float Version;
 	 #ifndef NEW_FILE_MANAGER
      fread(&Version,sizeof(Version), 1, f);
  	 #else
-	 freadFV(&Version,sizeof(Version), f);
+	 zg::readLE(*f, Version);
 	 #endif
      if (Version < MdlVersion)
      {  char v[512];
@@ -1350,7 +1361,7 @@ void TAnimTileDecors::SaveToFileAnimInfos(FILE &fichier)
 void TAnimTileDecors::LoadFromFileAnimInfos(FILE &fichier)
 {   // a) Version de la structure AnimInfos
     float Version;
-    fread(&Version,sizeof(Version), 1, &fichier);
+    zg::readLE(fichier, Version);
     if (Version < AnimInfosVersion)
     {  
 		char v[512];
@@ -1367,18 +1378,20 @@ void TAnimTileDecors::LoadFromFileAnimInfos(FILE &fichier)
 
     // b) Nombre de structures d'infos <=> nb d'anims actuelles
     int nbInfos = 0; // peut-être différent de 'peNbAnim' courant si l'on a rajouté des anims au décors
-    fread(&nbInfos,sizeof(nbInfos), 1, &fichier);
+    zg::readLE(fichier, nbInfos);
     // c) Liste des structures d'infos
     for (int num = 0; num < nbInfos ; num++)
-    {  fread(&AnimInfos[num].numTileDecorsAssoc,sizeof(AnimInfos[num].numTileDecorsAssoc), 1, &fichier);
-       fread(&AnimInfos[num].dX,sizeof(AnimInfos[num].dX), 1, &fichier);
-       fread(&AnimInfos[num].dY,sizeof(AnimInfos[num].dY), 1, &fichier);
+    {	SAnimInfos infos;
+		zg::readLE(fichier, infos.numTileDecorsAssoc);
+		zg::readLE(fichier, infos.dX);
+		zg::readLE(fichier, infos.dY);
+		if (num < peNbAnim) AnimInfos[num] = infos;	// le .mdl peut décrire plus d'anims que le .ina
     }
 }
 void TAnimTileDecors::LoadFromFileAnimInfos(TFileVirtual &fichier)
 {   // a) Version de la structure AnimInfos
     float Version;
-	fichier.read(&Version, sizeof(Version));
+	zg::readLE(fichier, Version);
     if (Version < AnimInfosVersion)
     {  	char v[512];
 		char vers[64];
@@ -1394,12 +1407,14 @@ void TAnimTileDecors::LoadFromFileAnimInfos(TFileVirtual &fichier)
 
     // b) Nombre de structures d'infos <=> nb d'anims actuelles
     int nbInfos = 0; // peut-être différent de 'peNbAnim' courant si l'on a rajouté des anims au décors
-    fichier.read(&nbInfos, sizeof(nbInfos));
+    zg::readLE(fichier, nbInfos);
     // c) Liste des structures d'infos
     for (int num = 0; num < nbInfos ; num++)
-    {	fichier.read(&AnimInfos[num].numTileDecorsAssoc, sizeof(AnimInfos[num].numTileDecorsAssoc));
-		fichier.read(&AnimInfos[num].dX, sizeof(AnimInfos[num].dX));
-		fichier.read(&AnimInfos[num].dY, sizeof(AnimInfos[num].dY));
+    {	SAnimInfos infos;
+		zg::readLE(fichier, infos.numTileDecorsAssoc);
+		zg::readLE(fichier, infos.dX);
+		zg::readLE(fichier, infos.dY);
+		if (num < peNbAnim) AnimInfos[num] = infos;	// le .mdl peut décrire plus d'anims que le .ina
     }
 }
 //----------------------------------------------------------------------------//
@@ -1433,16 +1448,16 @@ bool TAnimTileDecors::LoadFromFileAnimClassik(FILE &fichier)
 {	// Nb d'anims classiques sauvegardées
 	int nbClassikAnim;
     int nbOctets;
-	nbOctets = fread(&nbClassikAnim, sizeof(nbClassikAnim), 1 ,&fichier);
+	nbOctets = zg::readLE(fichier, nbClassikAnim);
     if (nbOctets == 0) return false;
     // Puis lit tous les ClassikAnimInfos et regarde si l'on en a besoin
     SClassikAnimInfos infos;
     for (int i=0; i < nbClassikAnim ; i++)
-    {	fread(&infos.iAnimID, sizeof(infos.iAnimID), 1, &fichier);
-        fread(&infos.dX, sizeof(infos.dX), 1, &fichier);
-        fread(&infos.dY, sizeof(infos.dY), 1, &fichier);
-        fread(&infos.iMainAnimID, sizeof(infos.iMainAnimID), 1, &fichier);
-        fread(&infos.reserved, sizeof(infos.reserved), 1, &fichier);
+    {	zg::readLE(fichier, infos.iAnimID);
+        zg::readLE(fichier, infos.dX);
+        zg::readLE(fichier, infos.dY);
+        zg::readLE(fichier, infos.iMainAnimID);
+        zg::readLE(fichier, infos.reserved);
 
         // Regarde si l'on a besoin de ces infos
         for (int j=0 ; j < peNbClassikAnim ; j++)
@@ -1461,15 +1476,15 @@ bool TAnimTileDecors::LoadFromFileAnimClassik(TFileVirtual &fichier)
 	// On vérifie si le fichier a été complété
 	if (fichier.eof()) return false;
     
-	fichier.read(&nbClassikAnim, sizeof(nbClassikAnim));
+	zg::readLE(fichier, nbClassikAnim);
 	// Puis lit tous les ClassikAnimInfos et regarde si l'on en a besoin
     SClassikAnimInfos infos;
     for (int i=0; i < nbClassikAnim ; i++)
-    {	fichier.read(&infos.iAnimID, sizeof(infos.iAnimID));
-		fichier.read(&infos.dX, sizeof(infos.dX));
-		fichier.read(&infos.dY, sizeof(infos.dY));
-		fichier.read(&infos.iMainAnimID, sizeof(infos.iMainAnimID));
-		fichier.read(&infos.reserved, sizeof(infos.reserved));
+    {	zg::readLE(fichier, infos.iAnimID);
+		zg::readLE(fichier, infos.dX);
+		zg::readLE(fichier, infos.dY);
+		zg::readLE(fichier, infos.iMainAnimID);
+		zg::readLE(fichier, infos.reserved);
         // Regarde si l'on a besoin de ces infos
         for (int j=0 ; j < peNbClassikAnim ; j++)
         {	if (ClassikAnimInfos[j].iAnimID == infos.iAnimID)

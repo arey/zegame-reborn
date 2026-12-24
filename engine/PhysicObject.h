@@ -57,7 +57,7 @@ class PhysicObject
 	virtual ~PhysicObject();			// Destructeur
 
 	// Appele quand cet objet a ete frappe par un personnage : calcul, puis deduit les degats
-	virtual void hitBy(Personnage* opponent) { };
+	virtual void hitBy(Personnage* /*opponent*/) { };
 
 	//--- Accessor sur les attributs de l'objet ---
 	inline void setPhysicID(int id) { m_iPhysicID = id; }					// PhysicID

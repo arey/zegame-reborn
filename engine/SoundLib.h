@@ -24,7 +24,7 @@
 #include <list>			// STL Library to handle linked list
 
 // ---------------------------------------------------------------------- Define
-#define	SOUND_MAX_CHAR	32
+#define	SOUND_MAX_CHAR	128
 
 // ----------------------------------------------------------------------- Class
 class TFileVirtual;		// Gestionnaire de fichiers "virtuels"

@@ -10,6 +10,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 //---------------------------------------------------------------------- Include
+#include <algorithm>		// pour std::min
 #include <memory.h>			// pour le 'memset'
 #include "FileFormat.h"		// Regroupe les formats de différents fichiers
 #include "ColorFormat.h"	// Gestion des couleurs
@@ -75,7 +76,7 @@ void TImage8b::InitImage(int w, int h)
 	iBpW = w;
 	iHeight = h;
 	lpPal = new DWORD[256];
-	lpData = new BYTE[w*h];
+	lpData = new BYTE[w*h]();	// noir : une image RLE ne décrit pas forcément tous ses pixels
 }
 //----------------------------------------------------------------------------//
 
@@ -269,9 +270,23 @@ TStdImage* TImageLoader::LoadImageBmp(TFileVirtual *fp)
 	// Lecture des en-têtes du Bmp
 	FFBitmapFileHeader file;
 	FFBitmapInfoHeader info;
-	fp->read((char*) &file.bfType, 14);
-	fp->read((char*) &info, sizeof(info));
-	if (fp->bad()) return NULL;
+	zg::readLE(*fp, file.bfType);
+	zg::readLE(*fp, file.bfSize);
+	zg::readLE(*fp, file.bfReserved1);
+	zg::readLE(*fp, file.bfReserved2);
+	zg::readLE(*fp, file.bfOffBits);
+	zg::readLE(*fp, info.biSize);
+	zg::readLE(*fp, info.biWidth);
+	zg::readLE(*fp, info.biHeight);
+	zg::readLE(*fp, info.biPlanes);
+	zg::readLE(*fp, info.biBitCount);
+	zg::readLE(*fp, info.biCompression);
+	zg::readLE(*fp, info.biSizeImage);
+	zg::readLE(*fp, info.biXPelsPerMeter);
+	zg::readLE(*fp, info.biYPelsPerMeter);
+	zg::readLE(*fp, info.biClrUsed);
+	if (!zg::readLE(*fp, info.biClrImportant)) return NULL;
+	if (info.biWidth<=0 || info.biHeight<=0 || info.biWidth>16384 || info.biHeight>16384) return NULL;
 
 	// Image 256 couleurs
 	if ((info.biBitCount==8) && (info.biPlanes==1))
@@ -280,7 +295,8 @@ TStdImage* TImageLoader::LoadImageBmp(TFileVirtual *fp)
 
 		// Lecture de la palette
 		info.biClrUsed =  (info.biClrUsed>0) ? info.biClrUsed : 256;
-		fp->read((char*) image->lpPal, info.biClrUsed*sizeof(DWORD));
+		if (info.biClrUsed > 256) info.biClrUsed = 256;
+		for (DWORD i=0 ; i<info.biClrUsed ; i++) zg::readLE(*fp, ((DWORD*) image->lpPal)[i]);
 
 		// Image non compressée
 		if (info.biCompression==0)
@@ -289,12 +305,12 @@ TStdImage* TImageLoader::LoadImageBmp(TFileVirtual *fp)
 			
 			// Chaque ligne est allignée sur 4 octets -> calcul du padding
 			BYTE paddBuf[4];
-			int padding = (file.bfSize-54-info.biClrUsed*4) / info.biHeight - info.biWidth;
+			int padding = (4 - info.biWidth%4) % 4;
 			
 			// On lit chaque ligne une à une
 			for (int i=0 ; i<info.biHeight ; i++)  
 			{	fp->read((char*) image->lpData + (info.biHeight-i-1)*info.biWidth, info.biWidth);
-				if (fp->fail()) return NULL;
+				if (fp->fail()) { delete image; return NULL; }
 				// On lit les données qui ne servent à rien
 				if (padding)
 				{	fp->read(paddBuf, padding);
@@ -310,11 +326,15 @@ TStdImage* TImageLoader::LoadImageBmp(TFileVirtual *fp)
 			int passCompt = 0;
 			BYTE *data = (BYTE*) image->lpData;
 			int x=0, y= image->iHeight-1;
+			BYTE ligne[256];
+			// Nb de pixels que l'on peut encore écrire sur la ligne courante
+			auto place = [&]() { return ((x<image->iWidth) && (y>=0)) ? image->iWidth-x : 0; };
 
 			while (!done)
 			{
 			  BYTE pair[2];
 			  fp->read(pair, 2);
+			  if (fp->fail()) { delete image; return NULL; }	// fichier tronqué
 			  iDataCompt+=2;
 			  passCompt++;
 			  if (*pair==0)				// Car. spécial
@@ -337,7 +357,8 @@ TStdImage* TImageLoader::LoadImageBmp(TFileVirtual *fp)
 				  data = (BYTE*) image->lpData + y*image->iWidth + x;                   
 				} else					// On continue sur des données
 				{             
-				  fp->read(data, pair[1]);
+				  fp->read(ligne, pair[1]);
+				  if (place()>0) memcpy(data, ligne, std::min<int>(pair[1], place()));
 				  iDataCompt+=pair[1];
      
 				  if (pair[1] & 1) { fp->read(pair,1); iDataCompt++; }
@@ -346,7 +367,7 @@ TStdImage* TImageLoader::LoadImageBmp(TFileVirtual *fp)
 				}
 			  } else					// Même couleur
 			  {	
-				memset(data, pair[1], pair[0]);
+				if (place()>0) memset(data, pair[1], std::min<int>(pair[0], place()));
 				data += pair[0];
 				x += pair[0];
 			  }
@@ -368,12 +389,12 @@ TStdImage* TImageLoader::LoadImageBmp(TFileVirtual *fp)
 		
 		// Chaque ligne est allignée sur 4 octets -> calcul du padding
 		BYTE paddBuf[4];
-		int padding = (file.bfSize-54-info.biClrUsed*4) / info.biHeight - info.biWidth*3;
+		int padding = (4 - (info.biWidth*3)%4) % 4;
 		
 		// On lit chaque ligne une à une
 		for (int i=0 ; i < info.biHeight ; i++)  
 		{	fp->read((char*) image->lpData + (info.biHeight-i-1)*info.biWidth*3, info.biWidth*3);
-			if (fp->fail()) return NULL;
+			if (fp->fail()) { delete image; return NULL; }
 			// On lit les données qui ne servent à rien
 			if (padding)
 			{	fp->read(paddBuf, padding);
