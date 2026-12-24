@@ -103,14 +103,14 @@ void Character::LoadFromFileInfoSprites(FILE &fichier)
 {  // Remplissage de l'en-tête du bloc du fichier
    // Version du fichier
     float Version;
-    fread(&Version,sizeof(Version), 1, &fichier);
+    zg::readLE(fichier, Version);
     // ATTENTION : Avant le 05/03/99 je mettais directement cette valeur dans STLPersonnage->NbSprites.
     //             Or, lorsque l'on rajoute des frames au fichier *.ina -> on rajoute des sprites
     int NbMdlSprites = 0;
-    fread(&NbMdlSprites,sizeof(NbMdlSprites), 1, &fichier);
+    zg::readLE(fichier, NbMdlSprites);
     SpriteTilePerso *Sprite;
     // Parcours toute la liste des sprites du perso
-    for (int num = 0; num < NbMdlSprites ; num++)
+    for (int num = 0; (num < NbMdlSprites) && (num < STLPersonnage->NbSprites) ; num++)
 	{	Sprite = (SpriteTilePerso*) STLPersonnage->SprIndex[num];      // se place sur le bon sprite
 		Sprite->GSprInf->LoadFromFile(fichier);
 	}
@@ -119,14 +119,14 @@ void Character::LoadFromFileInfoSprites(TFileVirtual &fichier)
 {  // Remplissage de l'en-tête du bloc du fichier
    // Version du fichier
     float Version;
-    fichier.read(&Version, sizeof(Version));
+    zg::readLE(fichier, Version);
     // ATTENTION : Avant le 05/03/99 je mettais directement cette valeur dans STLPersonnage->NbSprites.
     //             Or, lorsque l'on rajoute des frames au fichier *.ina -> on rajoute des sprites
     int NbMdlSprites = 0;
-	fichier.read(&NbMdlSprites, sizeof(NbMdlSprites));
+	zg::readLE(fichier, NbMdlSprites);
     SpriteTilePerso *Sprite = NULL;
     // Parcours toute la liste des sprites du perso
-    for (int num = 0; num < NbMdlSprites ; num++)
+    for (int num = 0; (num < NbMdlSprites) && (num < STLPersonnage->NbSprites) ; num++)
 	{	Sprite = (SpriteTilePerso*) STLPersonnage->SprIndex[num];      // se place sur le bon sprite
 		Sprite->GSprInf->LoadFromFile(fichier);
 	}
@@ -152,7 +152,10 @@ void Character::LoadMdl(const char* MdlName)
   TFileVirtual *file = NULL;
   // Ouvre le fichier binaire en lecture
   file = fopenFV((char*) MdlName);
-  if (file == NULL) MessageBoxA(NULL,"Impossible de lire le fichier",MdlName,1);
+  if (file == NULL)
+  { MessageBoxA(NULL,"Impossible de lire le fichier",MdlName,1);
+    return;
+  }
   LoadFromFileInfoSprites(*file);
   fcloseFV(file);		
   #endif // NEW_FILE_MANAGER	

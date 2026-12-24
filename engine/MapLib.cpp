@@ -20,6 +20,8 @@
 #include "GameDebug.h"
 #include "GameObjectList.h"		// Liste de tous les GameObject du jeu
 #include "MapZone.h"			// Zone sur la carte
+#include "binary_reader.h"		// Lecture des valeurs binaires, champ par champ
+#include "game_files.h"			// Recherche des fichiers du jeu
 #pragma hdrstop
 #include "MapLib.h"				// Son header
 
@@ -108,7 +110,7 @@ void TMap::AlloueCarte(int Width, int Height)
 void TMap::DessaloueCarte()
 {
     for (int i=0; i < MapWidth; i++) 
-	{	// delete[] Carte[i];	    // lignes [BUG] ??????
+	{	delete[] Carte[i];	    // lignes
 	}
     delete[] Carte;				// colonnes
 	Carte = NULL;
@@ -913,13 +915,13 @@ void LoadMapNiveau(TMapNiveau *MapNiv, AnsiString NivName)
 		if ((f = fopen(NivName.c_str(),"rb"))==NULL)
     		{ MessageBoxA(NULL,"Impossible de charger la carte :",NivName.c_str(),0); return; };
 		#else
-		if ((f = fopen(LPCSTR(NivName),"rb"))==NULL)
+		if ((f = zg::openDataFile(LPCSTR(NivName)))==NULL)
     		{ MessageBoxA(NULL,"Impossible de charger la carte :",LPCSTR(NivName),0); return; };
 		#endif
 
 	    // Version d'un niveau
         float Version;
-		fread(&Version, sizeof(float), 1, f);
+		zg::readLE(*f, Version);
         if (Version > VersLiL) 
 		{	
 			#ifdef CBUILDER
@@ -927,6 +929,7 @@ void LoadMapNiveau(TMapNiveau *MapNiv, AnsiString NivName)
 			#else
 			MessageBoxA(NULL,LPCSTR(NivName),"Version trop ancienne !",0); 
 			#endif
+			fclose(f);
 			return; 
 		};
 
@@ -935,12 +938,12 @@ void LoadMapNiveau(TMapNiveau *MapNiv, AnsiString NivName)
         MapNiv = new TMapNiveau;
 
         // Infos sur la carte
-        fread(MapNiv->Name, sizeof(MapNiv->Name), 1, f);
-	    fread(&MapNiv->MapNum, sizeof(int), 1, f);
-    	fread(&MapNiv->NivWidth, sizeof(int), 1, f);
-    	fread(&MapNiv->NivHeight, sizeof(int), 1, f);
-    	fread(MapNiv->DTLibName, sizeof(MapNiv->DTLibName), 1, f);
-        fread(&MapNiv->NbEtage, sizeof(int), 1, f);		// Nb d'étage du niveau
+        zg::readText(*f, MapNiv->Name);
+	    zg::readLE(*f, MapNiv->MapNum);
+    	zg::readLE(*f, MapNiv->NivWidth);
+    	zg::readLE(*f, MapNiv->NivHeight);
+    	zg::readText(*f, MapNiv->DTLibName);
+        zg::readLE(*f, MapNiv->NbEtage);		// Nb d'étage du niveau
 
         // Prepare UNIQUEMENT l'étage PRINCIPAL
 		MapNiv->PrepareLevel(MapNiv->NivWidth, MapNiv->NivHeight);
@@ -979,17 +982,17 @@ void LoadMapNiveau(TMapNiveau *MapNiv, AnsiString NivName)
 
      //===================== CHARGEMENT DES DECORS =============================
      	int NbObjLib;
-        fread(&NbObjLib, sizeof(int), 1, f);		       // nb d'objet
+        zg::readLE(*f, NbObjLib);		       // nb d'objet
         DecorsObjet	*ptr;
         for (int n=0; n < NbObjLib ; n++)
         {
            ptr = new DecorsObjet;
            int NumObjDecors;
-           fread(&NumObjDecors, sizeof(int), 1, f);	       // n° de l'objet
-           fread(&ptr->PosU, sizeof(int), 1, f);            // position de l'objet
-           fread(&ptr->PosV, sizeof(int), 1, f);
-           fread(&ptr->ObjEtage, sizeof(int), 1, f);	       // Etage auquel il appartient
-           fread(&ptr->ObjLayer, sizeof(int), 1, f);	       // Layer    "    "    "
+           zg::readLE(*f, NumObjDecors);	       // n° de l'objet
+           zg::readLE(*f, ptr->PosU);            // position de l'objet
+           zg::readLE(*f, ptr->PosV);
+           zg::readLE(*f, ptr->ObjEtage);	       // Etage auquel il appartient
+           zg::readLE(*f, ptr->ObjLayer);	       // Layer    "    "    "
 
 			//--- Charge les informations concernant le GameObject ---
 			// Rmq : rajouté depuis la version 2.1 le 13/09/99
@@ -1053,11 +1056,15 @@ void LoadMapNiveau(TMapNiveau *MapNiv, AnsiString NivName)
                  // Trapèze Principal
                  int PosU = ptr->PosU;
                  int PosV = ptr->PosV;
+                 // Milia.niv et new.niv ont 4 objets en dehors de la carte : le jeu d'origine écrivait hors du tableau
+                 if ((PosU>=0) && (PosU<MapNiv->NivWidth) && (PosV>=0) && (PosV<MapNiv->NivHeight))
+                 {
                  pMap->Carte[PosU][PosV].resetInfos();   // init
                  pMap->Carte[PosU][PosV].setPrincipal(TRUE);
                  pMap->Carte[PosU][PosV].ptrObjet = ptr;
                  pMap->Carte[PosU][PosV].setAccessible(ptr->DecTileObj->TrapezTab[0].Accessible==TRUE);
                  pMap->Carte[PosU][PosV].TrapCollide = ptr->DecTileObj->TrapezTab[0].TrapCollide;
+                 }
                  // Trapèze Secondaire
                  for (int i=1;  i < ptr->DecTileObj->NbTrapeze;  i++)
                    {
@@ -1076,6 +1083,7 @@ void LoadMapNiveau(TMapNiveau *MapNiv, AnsiString NivName)
                else // pas trouvé
               {
                 delete ptr;
+                continue;
               }
 
            //*** Nouveau depuis le 11/05/1999 ***
@@ -1114,6 +1122,7 @@ void UnLoadMapNiveau(TMapNiveau *MapNiv)
 	delete ViewMap; ViewMap = NULL;
 	
 	//--- Libère le niveau courant ---
+	if (MapNiveau == MapNiv) MapNiveau = NULL;	// sinon le niveau suivant le libérerait une 2nde fois
 	delete MapNiv; MapNiv = NULL;
 }
 //----------------------------------------------------------------------------//

@@ -57,6 +57,9 @@ struct sZgfFile
     int	 iZgfOffset;						// Offset du début de ce fichier dans le .zgp
 	int	 iFileType;							// Type du fichier : sur disk ou en mémoire
 };
+// Tailles sur le disque
+static_assert(sizeof(sZgpHeader) == 24);
+static_assert(sizeof(sZgfFile) == 140);
 
 // === Fichiers virtuels contenus dans la bibliothèque ===
 struct sVirtualFile : public sZgfFile
@@ -79,7 +82,6 @@ class TPakFile
 	int iDataSize;						// Taille des data du .zgp
 	bool bInMemory;						// Vrai si le fichier est chargé en mémoire
 
-	char ZgpName[ZGP_FILE_MAX_CHAR];	// Chemin + nom du fichier .pak
 	ifstream	*ZgpFile;				// Fichier ouvert
 
 	friend class TFileManager;			// Déclaration d'une classe amie
@@ -98,6 +100,8 @@ class TPakFile
     void PakWrite(char* name);		// Sauve le fichier .zgp
 	void CreateZgp(char* iniName);	// Crée le big fichier
 	bool OpenPakFile(char* name);	// Ouvre un .zgp
+	const std::vector<sZgfFile>& GetZgfFiles() const { return vZgfFiles; }	// Fichiers contenus dans le .zgp
+	bool ReadZgfFile(const sZgfFile &zgf, std::vector<char> &data);			// Lit le contenu de l'un d'eux
 	void LoadPakInMemory();			// Charge les data du .pak en mémoire
 	void UnLoadPakFromMemory();		// Libère les données chargées en mémoire
     void Clear();					// Vide le .pak

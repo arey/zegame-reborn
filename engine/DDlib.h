@@ -174,6 +174,10 @@ typedef struct  // 1 structure pour chaque sprite de la frame
             GravX,GravY;        // Position du centre de gravité (X,Y)
     } SprInfo;
 
+// Lecture de ces 2 structures dans un .spi (32 et 28 octets)
+bool ReadFrInfo(TFileVirtual &file, FrInfo &info);
+bool ReadSprInfo(TFileVirtual &file, SprInfo &info);
+
 //============================= Définition des Classes =======================//
 
 // Déclaration d'une classe que l'on utilise dans SpriteTile mais qui est
@@ -232,6 +236,7 @@ class SpriteFrame : public DDSurface
 class  SpriteTile
 {   public:
       SpriteTile(void);
+      virtual ~SpriteTile() {}				// détruit aussi les Sprite3DTile et SpriteTilePerso
       void DrawFast(int ScrX,int ScrY,DDSurface* pSurface); // Affiche le sprite
 
     public:

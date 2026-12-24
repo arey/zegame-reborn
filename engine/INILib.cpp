@@ -14,10 +14,13 @@
 #include "StdAfx.h"         //--- Special for Visual C++ 6 MFC ---
 #endif
 #include "fstream_compat.h"		// Flux de données de la STL
+#include <iterator>
+#include <string>
 
 #ifdef NEW_FILE_MANAGER
 #include "FileVirtual.h"	// Fichiers virtuels (dans un .pak, en mémoire ou tout simplement sur le disk)
 #endif // NEW_FILE_MANAGER
+#include "game_files.h"		// Recherche des fichiers du jeu
 #include "INILib.h"         // son Header
 
 
@@ -53,6 +56,8 @@ TINILib::TINILib(char* filename, bool useFileManager)
 TINILib::TINILib(char* buffer, int size)
 {	pMem = NULL;
 	iSize = 0;
+	iCurseur=0;
+	iNumSection=0;
 	// Copie le tampon passe en entree
 	LoadFileFromMem(buffer, size);
 }
@@ -72,20 +77,15 @@ bool TINILib::LoadFile(char* filename, bool useFileManager)
 {	// Ouvre en lecture le fichier
 	
 	if (!useFileManager)
-	{	ifstream	fichier(filename, ifstream::in);
+	{	// Fichier de configuration : celui du joueur, sinon celui d'origine
+		std::filesystem::path path = zg::findConfigFile(filename);
+		if (path.empty()) return false;
+		ifstream	fichier(path, ifstream::in | ifstream::binary);
 		if (fichier.fail()) return false;
 		
-		// Récupère la taille du fichier et alloue la mémoire nécessaire à son chargement
-		fichier.seekg(0 ,ifstream::end);
-		iSize = fichier.tellg();
-		
 		// Charge le fichier en ram
-		pMem = new char[iSize];	
-		fichier.seekg(0 ,ifstream::beg);
-		fichier.read(pMem, iSize);
-		
-		// Referme le fichier et sort
-		fichier.close();
+		std::string text((std::istreambuf_iterator<char>(fichier)), std::istreambuf_iterator<char>());
+		SetText(text.data(), (int) text.size());
 	} 
 
 #ifdef NEW_FILE_MANAGER
@@ -93,10 +93,9 @@ bool TINILib::LoadFile(char* filename, bool useFileManager)
 	{	// On utilise le FileManager
 		TFileVirtual *fichier = fopenFV(filename);
 		if (fichier == NULL) return false;
-		// Récupère la taille du fichier et alloue la mémoire nécessaire à son chargement
-		iSize = fichier->size();
-		pMem = new char[iSize];	
-		fichier->read(pMem, iSize);
+		std::string text(fichier->size(), '\0');
+		fichier->read(text.data(), (int) text.size());
+		SetText(text.data(), (int) text.size());
 		// Referme le fichier et sort
 		fcloseFV(fichier);
 	}
@@ -108,10 +107,22 @@ bool TINILib::LoadFile(char* filename, bool useFileManager)
 
 //=== Charge un .ini en memoire directement a partir d'un buffer en memoire ==//
 bool TINILib::LoadFileFromMem(char* buffer, int size)
-{	iSize = size;
-	pMem = new char[iSize];	
-	strcpy(pMem, buffer);
+{	SetText(buffer, size);
 	return true;
+}
+//----------------------------------------------------------------------------//
+
+//=== Conserve le texte d'un .ini ============================================//
+// Les fichiers sont en CP1252 avec des lignes finissant par CR+LF. En mémoire, le
+// texte est en UTF-8 et chaque ligne finit par LF, y compris la dernière
+void TINILib::SetText(const char* text, int size)
+{	std::string utf8 = zg::cp1252ToUtf8(std::string_view(text, size));
+	std::erase(utf8, '\r');
+	if (utf8.empty() || (utf8.back() != '\n')) utf8 += '\n';
+	delete [] pMem;
+	iSize = (int) utf8.size();
+	pMem = new char[iSize];
+	memcpy(pMem, utf8.data(), iSize);
 }
 //----------------------------------------------------------------------------//
 
@@ -183,7 +194,7 @@ int	TINILib::getNewSectionFrom(int offset)
 void TINILib::getSectionName(int offset, char* name)
 {		// Recupere le nom de la section
 	int i=1;
-	while ((pMem[offset+i]!=']') && (offset+i<iSize))
+	while ((offset+i<iSize) && (pMem[offset+i]!=']') && (i<MAX_SECTION_NAME))
 	{	name[i-1] = pMem[offset+i];
 		i++;
 	}
@@ -247,7 +258,7 @@ int TINILib::SearchProfile(char *profilename, int offset)
 		}
 		else
 		// Récupère les caractères du profilename pottentiel
-		{	profile[i++]=car;
+		{	if (i < MAX_PROFILE_NAME-1) profile[i++]=car;
 			offset++;
 		}
 	}
@@ -281,7 +292,7 @@ int	TINILib::GetStringValue(int offset, char* resultname)
 	resultname[nbOctets-1] = '\0';
 
 	// Rajouter au cas où l'on est ouvert le fichier .ini en mode binaire
-	if (resultname[nbOctets-2] == 13) resultname[nbOctets-2] = '\0';
+	if ((nbOctets > 1) && (resultname[nbOctets-2] == 13)) resultname[nbOctets-2] = '\0';
 
 	// Suppression des espaces en fin de ligne
 	TrimRight(resultname);

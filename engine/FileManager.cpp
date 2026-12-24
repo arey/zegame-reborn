@@ -11,6 +11,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 //---------------------------------------------------------------------- Include
+#include "game_files.h"		// Recherche des fichiers du jeu
 #include "INILib.h"			// Gestion des fichiers .ini
 #include "FileManager.h"	// Header du fichier
 
@@ -47,19 +48,22 @@ bool TFileManager::AddPakFile(char* name)
 {	// Ouvre un .pak et l'ajoute à la liste
 	TPakFile *pakFile = new TPakFile(); 
 	vPakFiles.push_back(pakFile);
-	bool crdu = pakFile->OpenPakFile(name);
-	if (!crdu) return false;
+	bool crdu = (strlen(name) < ZGP_FILE_MAX_CHAR) && pakFile->OpenPakFile(name);
+	if (!crdu)
+	{	MessageBoxA(NULL,"Impossible de lire l'archive :",name,1);
+		return false;
+	}
 
 	// Ajoute les infos contenues dans ce .pak à la liste
 	AnsiString sName; 
 	sVirtualFile virtualFile;
 	int indice = vPakFiles.size() - 1;
 	for (int i=0 ; i < pakFile->iNbZgfFile ; i++)
-	{	sName = (LPCSTR) pakFile->vZgfFiles[i].sZgfName;		
+	{	sName = zg::pakKey(pakFile->vZgfFiles[i].sZgfName).c_str();		
 		virtualFile.iZgfOffset = pakFile->vZgfFiles[i].iZgfOffset;
 		virtualFile.iZgfSize = pakFile->vZgfFiles[i].iZgfSize;
 		strcpy(virtualFile.sZgfName, pakFile->vZgfFiles[i].sZgfName);
-		strcpy(virtualFile.sZgpName, name);
+		snprintf(virtualFile.sZgpName, sizeof(virtualFile.sZgpName), "%s", name);
 		virtualFile.iZgpIndex = indice;		
 		if (pakFile->bInMemory)
 		{	virtualFile.iFileType = 2;
@@ -70,7 +74,6 @@ bool TFileManager::AddPakFile(char* name)
 		{	virtualFile.iFileType = 1;
 			virtualFile.pData = NULL;
 		}
-		sName.MakeLower();
 		mVirtualFiles.insert(std::make_pair(sName, virtualFile));		
 	}
 
@@ -117,8 +120,7 @@ int TFileManager::InitManager(char *iniName)
 
 //=== Renvoi la destruction du fichier que l'on recherche ====================//
 sVirtualFile* TFileManager::GetFile(char* name)
-{	AnsiString minName = name;
-	minName.MakeLower();
+{	AnsiString minName = zg::pakKey(name).c_str();
 	return &mVirtualFiles[minName];
 }
 //----------------------------------------------------------------------------//
@@ -133,8 +135,7 @@ int TFileManager::GetLookPreference()
 // Renvoi 0 si il n'y est pas, 1 si il est sur disk et 2 si il est en mémoire
 int TFileManager::IsInPakFiles(char* name)
 {	std::map<AnsiString, sVirtualFile>::iterator iter;
-	AnsiString minName = name;
-	minName.MakeLower();
+	AnsiString minName = zg::pakKey(name).c_str();
 	iter = mVirtualFiles.find(minName);
 	if (iter == mVirtualFiles.end()) return 0;	// Pas trouvé
 	return (*iter).second.iFileType;
