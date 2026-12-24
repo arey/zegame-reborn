@@ -44,8 +44,8 @@ inline HRESULT DDReLoadBitmap(IDirectDrawSurface4 *pdds, const char* name)
 }
 
 
-void CopyImage2Surface16b(TImage8b* image, IDirectDrawSurface4 *surface);
-void CopyImage2Surface16b(TImage24b* image, IDirectDrawSurface4 *surface);
+void CopyImage2Surface32b(TImage8b* image, IDirectDrawSurface4 *surface);
+void CopyImage2Surface32b(TImage24b* image, IDirectDrawSurface4 *surface);
 
 
 

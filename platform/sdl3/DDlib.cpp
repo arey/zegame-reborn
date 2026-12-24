@@ -1,16 +1,40 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// SDL3 side of engine/DDlib.h.
-// S1 state: the engine links, but surfaces have no pixels yet and drawing does nothing.
-// The 32-bit software renderer (S3) and the window (S4) fill in the empty bodies.
+// SDL3 side of engine/DDlib.h: surfaces and drawing in software, on XRGB8888 pixels.
+// The window (S4) and the text (S5) are still to be done.
 // Reference: legacy/win32_directx/DDlib.cpp.
 #include "DDlib.h"
 
+#include "ImageUtil.h"
+#include "SoftwareSurface.h"
+
 #include <algorithm>
+#include <cstdlib>
+#include <utility>
 
 TDirectScreen* DS = nullptr;
-int SCREEN_WIDTH = 0, SCREEN_HEIGHT = 0, SCREEN_BITS = 16;
+int SCREEN_WIDTH = 0, SCREEN_HEIGHT = 0, SCREEN_BITS = 32;
 bool SCREEN_FULLSCREEN = false;
+
+namespace {
+
+// What remains of the DirectDraw object: engine/ImageUtil.cpp asks it for surfaces.
+class SoftwareDirectDraw final : public IDirectDraw4 {
+  public:
+    void Release() override {}
+    HRESULT CreateSurface(DDSURFACEDESC2* desc, IDirectDrawSurface4** surface, void*) override {
+        if ((desc->dwFlags & DDSD_LPSURFACE) != 0) {
+            return E_FAIL; // Only the unused TImageDirectX brings its own pixels.
+        }
+        *surface = new zg::SoftwareSurface(static_cast<int>(desc->dwWidth),
+                                           static_cast<int>(desc->dwHeight));
+        return DD_OK;
+    }
+};
+
+SoftwareDirectDraw directDraw;
+
+} // namespace
 
 // -------------------------------------------------------------------- DDSurface
 DDSurface::DDSurface() : DDSurface(0, 0) {}
@@ -37,7 +61,10 @@ void DDSurface::AllocateMemory(TDirectScreen* pScreen, SURFACEMEM surfMem) {
 
 void DDSurface::AllocateMemory(LPDIRECTDRAW4*, SURFACEMEM surfMem) {
     isTextureDirect3D = surfMem == TEXTURE_MEMORY;
-    // S3: allocate the XRGB8888 pixels.
+    if (pDDSurf != nullptr) {
+        pDDSurf->Release();
+    }
+    pDDSurf = new zg::SoftwareSurface(PixWidth, PixHeight);
 }
 
 // Surfaces in main memory are never lost.
@@ -51,27 +78,122 @@ bool DDSurface::Restaure() {
 void DDSurface::ColorKey(DWORD c1, DWORD c2) {
     ColKey1 = c1;
     ColKey2 = c2;
+    // The game only uses ranges of one colour.
+    if (auto* surface = zg::surfaceOf(this)) {
+        surface->colorKey = c1;
+    }
 }
 
-// S3: pixels.
-void DDSurface::Draw(DDSurface*) {}
-void DDSurface::DrawNoKey(DDSurface*) {}
-void DDSurface::DrawNoKeyXY(DDSurface*, int, int) {}
-void DDSurface::DrawFast(DDSurface*, int, int) {}
-void DDSurface::DrawFastCK(DDSurface*, int, int) {}
-void DDSurface::Lock() {}
-void DDSurface::Lock2() {}
+void DDSurface::Draw(DDSurface* destination) {
+    if (auto* target = zg::surfaceOf(destination)) {
+        target->Blt(&DestRect, pDDSurf, &SrcRect, DDBLT_KEYSRC, nullptr);
+    }
+}
+
+void DDSurface::DrawNoKey(DDSurface* destination) {
+    if (auto* target = zg::surfaceOf(destination)) {
+        target->Blt(&DestRect, pDDSurf, &SrcRect, 0, nullptr);
+    }
+}
+
+void DDSurface::DrawNoKeyXY(DDSurface* destination, int X, int Y) {
+    if (auto* target = zg::surfaceOf(destination)) {
+        RECT moved{DestRect.left + X, DestRect.top + Y, DestRect.right + X, DestRect.bottom + Y};
+        target->Blt(&moved, pDDSurf, &SrcRect, 0, nullptr);
+    }
+}
+
+void DDSurface::DrawFast(DDSurface* destination, int PosX, int PosY) {
+    if (auto* target = zg::surfaceOf(destination)) {
+        target->BltFast(PosX, PosY, pDDSurf, &SrcRect, 0);
+    }
+}
+
+void DDSurface::DrawFastCK(DDSurface* destination, int PosX, int PosY) {
+    if (auto* target = zg::surfaceOf(destination)) {
+        target->BltFast(PosX, PosY, pDDSurf, &SrcRect, DDBLTFAST_SRCCOLORKEY);
+    }
+}
+
+// The pixels stay in main memory: locking only describes them in DDSurfDesc.
+void DDSurface::Lock() {
+    Lock2();
+}
+void DDSurface::Lock2() {
+    if (pDDSurf != nullptr) {
+        pDDSurf->Lock(nullptr, &DDSurfDesc, 0, nullptr);
+    }
+}
 void DDSurface::UnLock() {}
-void DDSurface::PutPixel(int, int, unsigned int) {}
-unsigned int DDSurface::GetPixel(int, int) {
+
+void DDSurface::PutPixel(int X, int Y, unsigned int Col) {
+    auto* surface = zg::surfaceOf(this);
+    if (surface != nullptr && X >= 0 && Y >= 0 && X < surface->width() && Y < surface->height()) {
+        surface->row(Y)[X] = Col;
+    }
+}
+
+unsigned int DDSurface::GetPixel(int X, int Y) {
+    auto* surface = zg::surfaceOf(this);
+    if (surface != nullptr && X >= 0 && Y >= 0 && X < surface->width() && Y < surface->height()) {
+        return surface->row(Y)[X];
+    }
     return 0;
 }
-void DDSurface::LoadBitmap2Surf(const char*) {}
-void DDSurface::Fill(DWORD) {}
-void DDSurface::Line(int, int, int, int, int) {}
-void DDSurface::PutCroix(int, int, int, int, int) {}
-int DDSurface::getPixelFormat(LPDDPIXELFORMAT) {
-    return E_FAIL;
+
+void DDSurface::LoadBitmap2Surf(const char* BitmapName) {
+    if (BitmapName != nullptr) {
+        DDReLoadBitmap(pDDSurf, BitmapName);
+    }
+}
+
+void DDSurface::Fill(DWORD colFill) {
+    if (auto* surface = zg::surfaceOf(this)) {
+        surface->fill(colFill);
+    }
+}
+
+// The original line algorithm, which skips the first row and column of the surface.
+void DDSurface::Line(int X1, int Y1, int X2, int Y2, int Col) {
+    const auto plot = [this, Col](double x, double y) {
+        if (x > 0 && x < PixWidth && y > 0 && y < PixHeight) {
+            PutPixel(static_cast<int>(x), static_cast<int>(y), static_cast<unsigned int>(Col));
+        }
+    };
+    if (std::abs(X2 - X1) > std::abs(Y2 - Y1)) {
+        if (X1 > X2) {
+            std::swap(X1, X2);
+            std::swap(Y1, Y2);
+        }
+        const double step = static_cast<double>(Y2 - Y1) / (X2 - X1);
+        double y = Y1;
+        for (int x = X1; x <= X2; ++x, y += step) {
+            plot(x, y);
+        }
+    } else {
+        if (Y1 > Y2) {
+            std::swap(X1, X2);
+            std::swap(Y1, Y2);
+        }
+        // A line of one point has no slope.
+        const double step = Y2 == Y1 ? 0.0 : static_cast<double>(X2 - X1) / (Y2 - Y1);
+        double x = X1;
+        for (int y = Y1; y <= Y2; ++y, x += step) {
+            plot(x, y);
+        }
+    }
+}
+
+void DDSurface::PutCroix(int X1, int Y1, int largeur, int longueur, int Col) {
+    for (int i = -largeur / 2; i <= largeur / 2; ++i) {
+        Line(X1 + i, Y1 - longueur / 2, X1 + i, Y1 + longueur / 2, Col);
+        Line(X1 - longueur / 2, Y1 - i, X1 + longueur / 2, Y1 + i, Col);
+    }
+}
+
+int DDSurface::getPixelFormat(LPDDPIXELFORMAT format) {
+    *format = {sizeof(DDPIXELFORMAT), DDPF_RGB, 32, 0x00FF0000, 0x0000FF00, 0x000000FF};
+    return DD_OK;
 }
 
 // S5: text.
@@ -93,17 +215,65 @@ TDirectScreen::~TDirectScreen() {
     delete pDDSPrimary;
 }
 
-// S3: surfaces and drawing.
-void TDirectScreen::InitDDraw() {}
-BOOL TDirectScreen::LoadBitmap(const char*) {
-    return FALSE;
+void TDirectScreen::InitDDraw() {
+    pDD = &directDraw;
+    delete pDDSPrimary;
+    delete pDDSBack;
+    pDDSPrimary = new DDSurface(this, Screen_Width, Screen_Height);
+    pDDSBack = new DDSurface(this, Screen_Width, Screen_Height);
 }
+
+// Full screen picture, stretched to the back buffer (the loading screen).
+BOOL TDirectScreen::LoadBitmap(const char* BitmapName) {
+    auto* back = zg::surfaceOf(pDDSBack);
+    if (back == nullptr || BitmapName == nullptr) {
+        return FALSE;
+    }
+    IDirectDrawSurface4* picture =
+        DDLoadAnyBitmapFromFile(pDD, const_cast<char*>(BitmapName), -1, -1);
+    if (picture == nullptr) {
+        return FALSE;
+    }
+    back->Blt(nullptr, picture, nullptr, 0, nullptr);
+    picture->Release();
+    return TRUE;
+}
+
+// The surfaces have no palette: the colours are converted when the bitmaps are loaded.
 BOOL TDirectScreen::LoadPalette(const char*) {
     return FALSE;
 }
-void TDirectScreen::Fill(DWORD) {}
-void TDirectScreen::BackLine(int, int, int, int, int) {}
-void TDirectScreen::BackISOTrapeze(int, int, int, int) {}
+
+void TDirectScreen::Fill(DWORD ColFill) {
+    if (pDDSBack != nullptr) {
+        pDDSBack->Fill(ColFill);
+    }
+}
+
+void TDirectScreen::BackLine(int X1, int Y1, int X2, int Y2, int Col) {
+    if (pDDSBack != nullptr) {
+        pDDSBack->Line(X1, Y1, X2, Y2, Col);
+    }
+}
+
+// Outline of an isometric tile, whose top corner is (X, Y). Type 1 draws thick lines.
+void TDirectScreen::BackISOTrapeze(int X, int Y, int Col, int Type) {
+    constexpr int kHalfWidth = 19;
+    constexpr int kHalfHeight = 10;
+    const int corners[][2] = {{X, Y},
+                              {X - kHalfWidth, Y + kHalfHeight},
+                              {X, Y + 2 * kHalfHeight},
+                              {X + kHalfWidth, Y + kHalfHeight},
+                              {X, Y}};
+    for (int i = 0; i < 4; ++i) {
+        const auto [x1, y1] = corners[i];
+        const auto [x2, y2] = corners[i + 1];
+        BackLine(x1, y1, x2, y2, Col);
+        if (Type == 1) {
+            BackLine(x1, y1 + 1, x2, y2 + 1, Col);
+        }
+    }
+}
 
 // S4: window.
 HRESULT TDirectScreen::FlipSurfaces() {

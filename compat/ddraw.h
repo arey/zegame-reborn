@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // The few DirectDraw names used by the interfaces of engine/DDlib.h.
-// This is not a DirectDraw emulation: surfaces are created by platform/sdl3/ and the
-// software renderer replaces these calls in S3.
+// This is not a DirectDraw emulation: platform/sdl3/ implements these interfaces with software
+// surfaces in main memory.
 #pragma once
 
 #include "win32_compat.h"

@@ -6,7 +6,7 @@ Renaissance multiplateforme (macOS, Windows, Linux) de **ZeGame v1.75**, un jeu 
 - Référence visuelle : [vidéo du jeu d'origine](https://www.youtube.com/watch?v=GshG8zWdSPc)
 - Avancement : [docs/ROADMAP.md](docs/ROADMAP.md)
 
-> **État : S2 terminée.** Le moteur compile en C++20 et charge toutes les données d'origine, mais le jeu n'est pas encore jouable : l'affichage arrive avec S3 et S4.
+> **État : S3 terminée.** Le moteur compile en C++20, charge toutes les données d'origine et dessine ses images en mémoire, mais le jeu n'est pas encore jouable : la fenêtre arrive avec S4.
 
 ## Organisation du dépôt
 

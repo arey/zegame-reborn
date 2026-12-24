@@ -114,7 +114,7 @@ void InitPack_StartGame()
 	// à partir de la boîte de dialogue du démarrage
     SCREEN_WIDTH   = CFG_SCREEN_WIDTH;
     SCREEN_HEIGHT  = CFG_SCREEN_HEIGHT;
-    SCREEN_BITS    = CFG_SCREEN_BITS;
+    SCREEN_BITS    = 32;	// framebuffer XRGB8888, quoi que demande le .ini
     AJOUT_PNJ      = CFG_AJOUT_PNJ;
     PERIODE_MODE   = CFG_PERIODE_MODE;
     DEMO_TOURNANTE = CFG_DEMO_TOURNANTE;

@@ -14,7 +14,10 @@
   - `compat/binary_reader.h` lit chaque valeur en little-endian et `compat/game_files.h` trouve les fichiers (`findDataFile`, `openDataFile`) : ne plus appeler `fopen` ni `fread` directement. `CheminApplication` est vide, tous les chemins partent du dossier des données. Les `.ini` et `.zfs` sont convertis en UTF-8 avec des fins de ligne LF dans `TINILib`.
   - Pour S3 : les tests chargent les 3 niveaux avec `InitPack_StartGame` et `InitPack_StartLevel`, sans surface. `DDReLoadAnyBitmapFromFile` rend la main quand `pDDSurf` est nul, et c'est là que les pixels doivent être copiés. 8 tuiles n'ont pas la taille de leur image (`kResizedTiles` dans `tests/test_assets.cpp`) : la copie doit être bornée aux deux tailles.
   - Pour S6 et S7, défauts des données d'origine, conservés : 2 bruitages mal nommés dans `SoundFiles.ini`, 16 sprites absents à la fin de `HeroJmpEpe1.spi`, une ligne de `VaseKiSeBrise.zfs` sans accolade fermante, 4 objets placés hors des cartes. UBSan signale encore `Singleton.h:58`.
-- [ ] **S3** : rendu logiciel 32 bits, assembleur et effets Direct3D réécrits en C++
+- [x] **S3** : rendu logiciel 32 bits, assembleur et effets Direct3D réécrits en C++
+  - `platform/sdl3/SoftwareSurface` porte les pixels XRGB8888 derrière `DDSurface`, et `PixelOps.h` les calculs de couleur. La clé de transparence est comparée à la précision 5:6:5 d'origine, et les ombres gardent la bizarrerie d'origine (dernière ligne visible non dessinée). Les tests écrivent des images de `New.niv` dans `build/<preset>/tests/render/`.
+  - Pour S4 : présenter `DS->pDDSBack` (`FlipSurfaces` est encore vide). La taille vient toujours de `SCREEN_WIDTH`/`SCREEN_HEIGHT`, lus dans `ZeGame.ini`. La correction gamma reste à faire.
+  - Pour S5 : `TextSurf` est encore vide, et `GameDebug.cpp` passe des couleurs 5:6:5 (`RGBto16`) là où un `COLORREF` est attendu.
 - [ ] **S4** : fenêtre SDL3, 16:9, HiDPI
 - [ ] **S5** : boucle à 33 Hz, contrôles, Dear ImGui
 - [x] **S6** : audio miniaudio (possible en parallèle dès la fin de S2)
