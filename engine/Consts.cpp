@@ -133,6 +133,6 @@ bool g_bPlayOnline;				   // Vrai lorsque le joueur souhaite se connecter a une 
 AnsiString g_sPlayerName;		   // Pseudo du joueur (utilise lors d'une partie online)
 
 // -------------------------------------------- Params lies aux registres windows
-HKEY g_hZegameRegKey;
+//HKEY g_hZegameRegKey;
 
 

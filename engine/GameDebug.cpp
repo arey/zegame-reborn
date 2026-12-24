@@ -44,7 +44,7 @@ void GameDebug::TRACER(char* fstring, ...)
                    fout << flottant;
                    break;
               case 'b' : 			// Booléen
-              	   boolean = va_arg(pParam,bool);
+              	   boolean = (va_arg(pParam,int) != 0);
                    if (boolean) fout << "vrai";
                    else         fout << "faux";
                    break;
@@ -124,7 +124,7 @@ void GameDebug::STRINGF(int posX, int posY, unsigned int color, char* fstring, .
                    indice = strlen(Texte);
                    break;
               case 'b' : 			//  Booléen
-              	   boolean = va_arg(pParam,bool);
+              	   boolean = (va_arg(pParam,int) != 0);
                    Texte[indice] = '\0';
                    if (boolean)
                    { strcat(Texte,"vrai");

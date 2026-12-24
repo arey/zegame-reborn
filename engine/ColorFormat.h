@@ -16,9 +16,7 @@
 //#include "windef.h"
 
 //----------------------------------------------------------------------- Define
-#define BYTE	unsigned char
-#define WORD	unsigned short int
-#define DWORD   unsigned long
+#include "win32_compat.h"	// BYTE, WORD, DWORD, LONG
 
 
 inline WORD ColorConv32to16(DWORD color)
@@ -68,7 +66,4 @@ inline WORD ColorConv24to16(BYTE r, BYTE g, BYTE b)
 	return (WORD) (r<<11 | g<<5 | b);	
 }
 
-#undef BYTE
-#undef WORD
-#undef DWORD
 #endif	// ColorFormatH

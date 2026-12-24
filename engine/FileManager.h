@@ -18,7 +18,7 @@
 #ifdef VISUALC
 #pragma warning(disable : 4100 4663 4018 4786 4512)  
 #endif
-#include <fstream.h>    // Gestionnaire de fichiers du C++
+#include "fstream_compat.h"    // Gestionnaire de fichiers du C++
 #include <map>			// Bibliothèque de la STL
 #include "ZeNain.h"		// Commun au projet
 #include "PakFile.h"	// Gestion des fichiers zgp

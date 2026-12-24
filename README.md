@@ -6,21 +6,21 @@ Renaissance multiplateforme (macOS, Windows, Linux) de **ZeGame v1.75**, un jeu 
 - Référence visuelle : [vidéo du jeu d'origine](https://www.youtube.com/watch?v=GshG8zWdSPc)
 - Avancement : [docs/ROADMAP.md](docs/ROADMAP.md)
 
-> **État : S0 terminée.** Les sources sont importées, mais rien ne compile encore. Le build CMake arrive avec S1.
+> **État : S1 terminée.** Le moteur compile en C++20, mais le jeu n'est pas encore jouable : le chargement des données arrive avec S2, l'affichage avec S3 et S4.
 
 ## Organisation du dépôt
 
 | Dossier | Contenu | État |
 |---|---|---|
-| `engine/` | Moteur et logique de jeu d'origine | Importé |
-| `game/` | Exécutable ZeGame et icônes | Icônes seulement |
+| `engine/` | Moteur et logique de jeu d'origine | Compile |
+| `game/` | Exécutable ZeGame et icônes | Exécutable minimal |
 | `legacy/` | DirectX, MFC, assembleur, multijoueur et éditeurs d'origine, jamais compilés | Archivé |
 | `docs/` | Feuille de route, décisions, découpage en sessions | À jour |
 | `scripts/` | Récupération des données du jeu | À jour |
-| `compat/` | Compatibilité Win32 et `CString` | Prévu en S1 |
-| `platform/sdl3/` | Vidéo, audio, contrôles et fichiers avec SDL3 | Prévu à partir de S1 |
+| `compat/` | Compatibilité Win32 et `CString` | En place |
+| `platform/sdl3/` | Vidéo, audio, contrôles et fichiers avec SDL3 | Commencé |
 | `tools/zgpak/` | Outil en ligne de commande pour les archives `.zgp` | Prévu en S2 |
-| `tests/` | Tests Catch2 | Prévu à partir de S1 |
+| `tests/` | Tests Catch2 | Commencé |
 
 ## Données du jeu
 
@@ -30,7 +30,7 @@ Renaissance multiplateforme (macOS, Windows, Linux) de **ZeGame v1.75**, un jeu 
 
 Le script télécharge les données de la v1.75 dans `assets/`, qui n'est pas versionné.
 
-## Compiler (à partir de S1)
+## Compiler
 
 ```bash
 cmake --preset macos

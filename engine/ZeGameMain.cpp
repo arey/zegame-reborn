@@ -6,11 +6,11 @@
 
 // --------------------------------------------------------------------- include
 #include "ZeNain.h"				// Fichier commun à tout le projet
-#include "consts.h"				// Constantes globales au projet
-#include "DDLib.h"              // Fonctions DirectDraw
+#include "Consts.h"				// Constantes globales au projet
+#include "DDlib.h"              // Fonctions DirectDraw
 #include "D3DLib.h"             // Fonctions Direct3D
 #include "DDLibAsm.h"           // Fonctions DirectDraw écrites en assembleur
-#include "DILib.h"              // Librairie maison DirectInput
+#include "DIlib.h"              // Librairie maison DirectInput
 #include "DSLib.h"				// Librairie maison DirectSound	
 #include "GestFile.h"           // Vérifie et Charge les fichiers nécessaires
 #include "Animall.h"            // Relit les *.ina
@@ -36,15 +36,10 @@
 #include "SoundLib.h"			// Manager des bruitages du jeu
 #include "SoundEffect.h"		// Designe le bruitage approprie suivant la situation
 #include "ScenarioManager.h"	// Gere les GameObjects lies au Scenario proprement dit du jeu
-#include "fBeginDlg.h"			// Boîte de dialogue du démarrage	
 #include "PhysicObjectManager.h"// Manage les differents objets du jeu et leurs proprietes physiques
 #include "ForceFeedbackEffectManager.h"	// Rassemble tous les effets pour joystick a retour de force
-#include "MPSession.h"			// Couche multi-joueur (serveur+joueur) de ZeGame
 #include "MPMonitor.h"			// Affichage des informations liees au jeu multi-joueurs
-#pragma hdrstop
-#include <direct.h>				// Manipulations de répertoires
-#include "ZeGameWnd.h"			// Classe de la fenêtre du jeu
-#include "ZeGame.h"				// Header du fichier principal du projet
+#include <filesystem>			// Manipulations de répertoires
 #include "ZeGameMain.h"			// Header du fichier
 
 // ----------------------------------------------------------------------- define
@@ -55,7 +50,6 @@ static char THIS_FILE[]=__FILE__;
 #endif
 
 #define MAX_CHAR		   256				// Nb max de car. ds une chaîne
-#define TIMER_FRAMERATE		51				// ID du timer calculant le nb d'images/sec.
 
 // -------------------------------------------------------------------- variables
 LPVOID pMemApplication = NULL;				// Adresse mémoire réservée
@@ -73,7 +67,7 @@ int		FrameDelay = 2000;					// temps (en ms) entre 2 prises de Frame Rate
 
 
 // --------------------------------------------- fonctions implémentées plus loin
-void CALLBACK FrameRateTimerProc(HWND hwnd, UINT uMsg, UINT idEvent, DWORD dwTime);
+void UpdateFrameRate();
 
 
 /////////////////////////////////////////////////////////////////////////////////
@@ -111,21 +105,11 @@ void InitPack_StartGame()
 {	
 	// Mode Pause
 	Animating = FALSE;
-	// Récupère le Handle de la fenêtre principale de l'appli
-	#ifdef CBUILDER
-	hWndApplication = WindowGame->Handle;
-	#elif VISUALC
-	hWndApplication = AfxGetMainWnd()->GetSafeHwnd();
-	#endif
-	
 	// Ouverture du fichier global au jeu
 	InitGame_FileManager();
 	
 	// Récupère le chemin où se trouve l'exécutable du jeu
-	char pathExec[MAX_CHAR];
-	_getcwd(pathExec, MAX_CHAR);
-	strcat(pathExec, "\\");
-	CheminApplication = pathExec;
+	CheminApplication = std::filesystem::current_path().string() + "/";
 
 	// Tiens compte des paramètres souhaités par le joueur et obtenus
 	// à partir de la boîte de dialogue du démarrage
@@ -142,8 +126,6 @@ void InitPack_StartGame()
 	// Mise en route le Debugger maison
 	ZeGameDebug = new GameDebug("debug.log");
 
-	// Init COM so we can use CoCreateInstance
-    CoInitializeEx( NULL, COINIT_MULTITHREADED );
 	
 	//--- Chargement des bibliothèques d'ID ---
 	#ifdef NEW_FILE_MANAGER
@@ -217,11 +199,7 @@ void InitPack_StartGame()
 
 	InitGame_ForceFeedbackEffectManager();	// Initialise le manager des effets du joystick a retour de force
 
-	InitGame_MPSession();			// Intialise le module massivement multi-joueur
 	InitGame_MPMonitor();			// Initialise le Moniteur multi-joueurs
-
-	//--- Création d'une horloge calculant toutes les FrameDelay ms le nb d'images/sec ---
-	SetTimer(hWndApplication, NULL, FrameDelay, FrameRateTimerProc);
 }
 //-----------------------------------------------------------------------------//
 
@@ -309,12 +287,8 @@ void InitPack_StartLevel()
 //=== Désallocations avant de quitter l'application ===========================//
 void ClosePack_EndGame()
 {	
-	//--- Libération de l'horloge calculant le nb d'images/sec ---
-	KillTimer(hWndApplication, TIMER_FRAMERATE);
-
 	
 	CloseGame_MPMonitor();			// Referme proprement le monitor multi-joueurs
-	CloseGame_MPSession();			// Ferme le module massivement multi-joueur
 
 	
 	CloseGame_ForceFeedbackEffectManager();	// Referme proprement le manager
@@ -472,6 +446,7 @@ void MainLoop()
     }
     
 	FrameCount++;	// une frame de plus affichée
+	UpdateFrameRate();
 
     //--- Aide graphique ---
 	if (FONCTION_HELP) AfficheHelp();                     // Affichage de l'aide si activée
@@ -511,12 +486,7 @@ void SpecialKeys()
 {
     if (Key_ESCAPE) 
 	{ 
-		#ifdef CBUILDER
-		WindowGame->Close(); Application->Terminate(); 
-		#else
-		bGameActive = false;
-		SendMessage(hWndApplication, WM_CLOSE, 0, 0);		
-		#endif
+		bGameActive = false;	// La boucle principale ferme alors le jeu
 		return;
 	} 
 
@@ -528,10 +498,8 @@ void SpecialKeys()
 
 	if ((Key_LALT) && (Key_ENTER==1))
 	{	// Permutation de mode écran : FullScreen <-> Windowed-mode
-		#ifdef VISUALC
-		PostMessage(hWndApplication, WM_TOGGLEFULLSCREEN, 0, 0);
+		ToggleFullScreenMode();
 		return;
-		#endif
 	}
 	else
 	if (Key_ENTER==1)
@@ -696,8 +664,13 @@ void AfficheHelp()
 //----------------------------------------------------------------------------//
 
 //=== Appelée ttes les FrameDelay ms afin de calculer le frame rate ==========//
-void CALLBACK FrameRateTimerProc(HWND hwnd, UINT uMsg, UINT idEvent, DWORD dwTime)
+void UpdateFrameRate()
 {
+	static DWORD lastUpdate = GetTickCount();
+	DWORD now = GetTickCount();
+	if (now - lastUpdate < (DWORD) FrameDelay) return;
+	lastUpdate = now;
+
 	 // Calcule le nombre de frames par seconde
     double FrRate = ((double) (FrameCount*1000)) / (double)FrameDelay;
     FrameCount = 0;
@@ -795,11 +768,7 @@ void InitPak_Ini()
 		CFG_SCREEN_WIDTH  =  640; CFG_SCREEN_HEIGHT =  480; CFG_SCREEN_BITS = 16;
 	}
 	
-	// 5) Regarde si il faut afficher la boite de dialogue de setup ou directement lancer le jeu
-	ini.GetStringProfile("Options", "Setup", options);
-	fBeginDlg::setShow(strcmp(options, "Yes") == 0);
-	
-	// 6) Niveau par défaut a charger au demarrage
+	// 5) Niveau par défaut a charger au demarrage
 	options[0] = '\0';
 	ini.GetStringProfile("Game", "DefaultLevel", options);
 	LevelName = options;

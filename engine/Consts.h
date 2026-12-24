@@ -220,7 +220,7 @@ extern bool g_bPlayOnline;				  // Vrai lorsque le joueur souhaite se connecter 
 extern AnsiString g_sPlayerName;		  // Pseudo du joueur (utilise lors d'une partie online)
 
 // -------------------------------------------- Params lies aux registres windows
-extern HKEY g_hZegameRegKey;
+//extern HKEY g_hZegameRegKey;
 
 
 #endif

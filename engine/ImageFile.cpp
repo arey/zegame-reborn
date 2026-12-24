@@ -18,10 +18,7 @@
 #include "ImageFile.h"		// Header du fichier - Classes d'Images de tout format
 
 
-#define BYTE	unsigned char
-#define LONG	int
-#define WORD	unsigned short int
-#define DWORD   unsigned long
+#include "win32_compat.h"	// BYTE, WORD, DWORD, LONG
 
 ////////////////////////////////////////////////////////////////////////////////
 // Classe TSTDIMAGE                                                           //
@@ -84,8 +81,8 @@ void TImage8b::InitImage(int w, int h)
 
 //=== Destructeur ============================================================//
 TImage8b::~TImage8b()
-{	delete lpData;	lpData = NULL;
-	delete lpPal;	lpPal = NULL;
+{	delete [] (BYTE*) lpData;	lpData = NULL;
+	delete [] (DWORD*) lpPal;	lpPal = NULL;
 }
 //----------------------------------------------------------------------------//
 
@@ -153,7 +150,7 @@ void TImage16b::InitImage(int w, int h)
 
 //=== Destructeur ============================================================//
 TImage16b::~TImage16b()
-{	delete lpData;	lpData = NULL;
+{	delete [] (BYTE*) lpData;	lpData = NULL;
 }
 //----------------------------------------------------------------------------//
 ////////////////////// Fin de la classe TIMAGE16B //////////////////////////////
@@ -191,7 +188,7 @@ void TImage24b::InitImage(int w, int h)
 
 //=== Destructeur ============================================================//
 TImage24b::~TImage24b()
-{	delete lpData;	lpData = NULL;
+{	delete [] (BYTE*) lpData;	lpData = NULL;
 }
 //----------------------------------------------------------------------------//
 

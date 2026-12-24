@@ -9,9 +9,9 @@
 #include <stdio.h>
 #include "DirectLib.h"
 #endif
-#include <Math.h>
+#include <math.h>
 #include "ZeNain.h"
-#include "animall.h"
+#include "Animall.h"
 #include "ImDecors2.h"
 #include "PNJLib.h"
 #include "PersoLib.h"
@@ -187,30 +187,6 @@ TViewMap::TViewMap():
     // Alloue l'objet TScrollFond
     SolScroll = new TSolScroll(2,SCREEN_WIDTH,SCREEN_HEIGHT);
 
-    HRESULT hr;
-    // S'occupe du clipping Hardware de la surface complexe si voulu
-    if (DS->HardwareClipping)
-     {
-        // Crée le cadre de clipping
-    	hr = DS->pDD->CreateClipper(0,&DS->pDDClipper,NULL);
-        if (FAILED(hr)) DS->pDDClipper->Release(); // on abandonne le clipping !
-
-    	// Assigne le clipper à la fenêtre
-    	hr = DS->pDDClipper->SetHWnd(0, DS->DDHandle);
-    	if (FAILED(hr))  // on abandonne le clipping !
-        	DS->pDDClipper->Release();
-
-    	// zone de clipping de la surface pDDSBackFond1
-    	hr = pDDSBackFond1->pDDSurf->SetClipper(DS->pDDClipper);
-    	if (FAILED(hr))  DS->pDDClipper->Release();
-
- 		// zone de clipping de la surface pDDSBackFond2
-    	hr = pDDSBackFond2->pDDSurf->SetClipper(DS->pDDClipper);
-    	if (FAILED(hr)) DS->pDDClipper->Release();
-
-    	// plus besoin du clipper
-		DS->pDDClipper->Release();
-     };  // fin du clipping harware
 
     NewCamera = TRUE;	// toute nouvelle position
     BlitMode = BLIT_MODE;
@@ -584,7 +560,7 @@ void TViewMap::AfficheObjDecors(DecorsObjet *DecObj, DDSurface *pScreen,int ScrX
 		texte+="  // peNumAnim = ";texte+=DecObj->peNumAnim;
 		MessageBoxA(NULL,texte.c_str(),"Warning !",0);
 		#elif VISUALC
-		_asm int 3;
+		ZG_BREAK();
 		#endif
     }
 	#endif	// DEBUG
@@ -908,7 +884,7 @@ void TMapNiveau::SetInfos(int num,char nom[15])
 {
     // de l'étage
     MapNum = num;
-    strcpy(Name, nom);
+    if (nom != Name) strcpy(Name, nom);
 }
 //----------------------------------------------------------------------------//
 
@@ -1058,7 +1034,7 @@ void LoadMapNiveau(TMapNiveau *MapNiv, AnsiString NivName)
 							#ifdef CBUILDER
 							Application->Terminate();
 							#else
-							_asm int 3;
+							ZG_BREAK();
 							#endif
                    };
                    TMap *pMap;			// puis le Layer
@@ -1070,7 +1046,7 @@ void LoadMapNiveau(TMapNiveau *MapNiv, AnsiString NivName)
 						#ifdef CBUILDER
 						Application->Terminate();
 						#else
-						_asm int 3;
+						ZG_BREAK();
 						#endif
                    };
 
@@ -1155,10 +1131,7 @@ TRefresh::TRefresh()
   RefreshFixed = FALSE;
   FramePerSecond = 0;
   FrameInterval = 0;
-  BestFreqAvail = 0;
 
-  // Vérifie si l'on peut utiliser QueryPerformanceFrequency()
-  BestFreqAvail=QueryPerformanceFrequency( &BestFreq );
   LastFrameTiming = GetTime();	// au départ
 }
 //----------------------------------------------------------------------------//
@@ -1166,15 +1139,7 @@ TRefresh::TRefresh()
 //== Renvoie le temps écoulé depuis le démarage de l'ordi ====================//
 DWORD TRefresh::GetTime()
 {
-	DWORD MilliSec;
-	LARGE_INTEGER qpcTicks;
-
-	if(BestFreqAvail)
-	{   QueryPerformanceCounter( &qpcTicks );
-		MilliSec=(DWORD) (1000.0 * ((double)(qpcTicks.QuadPart)) /  ((double)(BestFreq.QuadPart)));
-	}
-	else MilliSec=GetTickCount();
-	return MilliSec;
+	return GetTickCount();
 }
 //----------------------------------------------------------------------------//
 
@@ -1280,7 +1245,7 @@ void TSolScroll::Tab2Screen(int PosX, int PosY)
 		#ifdef CBUILDER
 		Application->Terminate();
 		#else
-		_asm int 3;
+		ZG_BREAK();
 		#endif
 	 }     
 
@@ -1517,7 +1482,7 @@ void TYBuffer::Affiche(DDSurface *pScreen)
           #ifdef CBUILDER
 		  Application->Terminate();
 		  #else
-		  _asm int 3;
+		  ZG_BREAK();
 		  #endif
           #endif
           break;

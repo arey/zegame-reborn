@@ -18,7 +18,7 @@
 //---------------------------------------------------------------------- Include
 #include "Singleton.h"	// Template de toutes les classes singletons
 #include <map>			// STL Library to handle xtree
-#include "DILib.h"		// Home-made DirectInput librairy
+#include "DIlib.h"		// Home-made DirectInput librairy
 
 
 //----------------------------------------------------------------------- Define

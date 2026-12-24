@@ -13,7 +13,7 @@
 #define WorldSimulationH
 
 //=== Données modélisant les paramètres du monde réel ========================//
-const struct sWorldModel
+struct sWorldModel
 {     // Largeur en mètres d'un carré d'une case de la grille de la carte en vue de dessus
       static const double SQR_LENGTH;
 

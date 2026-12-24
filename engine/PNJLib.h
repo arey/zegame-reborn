@@ -33,7 +33,7 @@ class PersoPNJ : public Personnage
 	 bool LetsGo(int DestU, int DestV);   // Calcule le chemin à suivre pour se rendre en telle case (si possible)
      ePNJAction   PNJAction;              // Action en cours
      ePNJDeplac   PNJDeplac;              // Utilisé lors d'un déplacament
-     bool PersoPNJ::IsHere(GridCoord gc, double diam);
+     bool IsHere(GridCoord gc, double diam);
 
      PathVector   CheminTrouve;           // Chemin trouver par l'algo de recherche de chemin
      PFStatistics PFStats;                // Statistiques résultantes de ce chemin

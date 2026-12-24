@@ -9,7 +9,7 @@
 #ifndef hDILib
 #define hDILib
 
-#include "DInput.h"			// Bibliothèque Microft Direct Input
+#include "dinput.h"			// Bibliothèque Microft Direct Input
 //[ACF VISUAL]#include "DDLib.h"
 
 // Supers marcos
