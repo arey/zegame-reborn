@@ -340,6 +340,13 @@ TDSSoundFile* TDSMuzikLib::AllocateSoundFile(char* filename) {
     return new TDSSoundFile();
 }
 
+void TDSMuzikLib::setVolume(double percent) {
+    iMusikVolume = percent <= 0.0 ? -10000 : static_cast<int>(-50.0 * (100.0 - percent));
+    for (TDSSoundFile* music : vSoundMuzik) {
+        music->setVolume(iMusikVolume);
+    }
+}
+
 // Plays the musics one after the other, then starts again.
 void TDSMuzikLib::MuzikManage() {
     if (!bMusikGame || vSoundMuzik.empty()) {

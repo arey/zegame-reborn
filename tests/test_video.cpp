@@ -152,11 +152,11 @@ TEST_CASE("A wider screen shows more of the map around the same picture", "[vide
         MainLoop();
 
         const Size classic{640, 480};
-        const auto exactBefore = cameraView(DOUBLE_BUFFERING_SM);
-        const auto before = cameraView(BLIT_MODE);
-
         for (const Size wide : {Size{854, 480}, Size{960, 540}, Size{1152, 480}}) {
             CAPTURE(wide.width, wide.height);
+            // Taken again each time: the scene moves with the game.
+            const auto exactBefore = cameraView(DOUBLE_BUFFERING_SM);
+            const auto before = cameraView(BLIT_MODE);
             zg::resizeScreen(wide.width, wide.height);
             REQUIRE(DS->pDDSBack->PixWidth == wide.width);
             const auto exact = cameraView(DOUBLE_BUFFERING_SM);
