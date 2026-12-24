@@ -14,6 +14,7 @@
 
 // --------------------------------------------------------------------- include
 #include <math.h>				// Librairie de fonctions mathematiques
+#include <cmath>				// std::isfinite
 #include "ZeNain.h"				// Parametrages du projet
 #include "Consts.h"				// Constantes globales du jeu
 #include "SoundLib.h"			// Librairie interfacant DirectSound et la gestion des bruitages
@@ -22,6 +23,13 @@
 #include "SoundEffectID.h"		// ID de tous les effets sonores disponibles
 #include "SoundEffect.h"		// Header
 
+
+// -------------------------------------------------------------------- fonctions
+// Les calculs ci-dessous prennent parfois le log d'un nombre nul ou negatif. La
+// conversion de MSVC6 donnait alors 0 : le meme resultat sur tous les processeurs.
+static int toInt(double value)
+{	return std::isfinite(value) ? (int) value : 0;
+}
 
 // ------------------------------------------------------------------- variables
 
@@ -119,6 +127,8 @@ void SoundEffectManager::playSoundFrom(int soundID, double posX, double posY)
 
 	SoundEffect* soundEffect = lpSoundManager->getSoundEffect(soundID);
 
+	if (soundEffect == NULL) return;
+
 	// Calcul du volume sonore d'apres la distance entre la source sonore et le Hero
 	double sqrDst = getSqrDistanceFromHero(posX, posY);
 	// Pas la peine de jouer ce son si l'on est trop loin
@@ -162,7 +172,7 @@ int	SoundEffectManager::getVolumeFromDistance(double sqrDst, double minDistance)
 	} else
 	{	volume = fadingVolume + -5000*(sqrDst-fadingSqrDist)/(20*20);
 	}
-	return (int) volume;
+	return toInt(volume);
 
 	/*// A 30m, on considere qu'on entends plus rien (-5000dB)
 	return (int) (-5000*sqrDst/(30*30));*/
@@ -173,7 +183,7 @@ int	SoundEffectManager::getVolumeFromDistance(double sqrDst, double minDistance)
 int	SoundEffectManager::getPanFromDistance(double horDst)
 {	static const double Log2 = 0.693147180559945309417232121458177;
 	double volume = ((log(horDst) / (Log2)) + 1) * WorldModel.SOUND_DEFAULTDBDECREASE;
-	return (int) volume;
+	return toInt(volume);
 //	return (int) (-10000*horDst/30);
 }
 //----------------------------------------------------------------------------//

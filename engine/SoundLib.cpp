@@ -88,8 +88,12 @@ SoundManager::SoundManager(bool sound)
 
 //=== Destructeur ============================================================//
 SoundManager::~SoundManager()
-{	for (int i=0; i < vSounds.size() ; i++)
-	{	delete vSounds[i];
+{	for (TDSSoundFile* playing : vSoundsPlaying)
+	{	delete playing;
+	}
+	vSoundsPlaying.clear();
+	for (auto& sound : vSounds)
+	{	delete sound.second;
 	}
 	vSounds.clear();
 }
@@ -134,7 +138,7 @@ bool SoundManager::playSound(int id, int volume, int pan)
 
 	// Et l'ajoute a la liste des bruitages en cours de lecture
 	bool res = pSoundFile->Open(soundEffect->sSoundName, soundEffect->sSoundName);
-	if (!res) return false;
+	if (!res) { delete pSoundFile; return false; }
 	vSoundsPlaying.push_back(pSoundFile);
 
 	// Puis on commence enfin a le jouer
@@ -188,7 +192,8 @@ void SoundManager::SoundEffectManage()
 
 //=== Renvoie une reference sur les informations du son num ID ===============//
 SoundEffect* SoundManager::getSoundEffect(int id)
-{	return vSounds[id];
+{	std::map<int, SoundEffect*>::iterator t = vSounds.find(id);
+	return (t == vSounds.end()) ? NULL : t->second;
 }
 //----------------------------------------------------------------------------//
 
