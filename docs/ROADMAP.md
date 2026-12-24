@@ -20,7 +20,10 @@
   - Pour S5 : `TextSurf` est encore vide, et `GameDebug.cpp` passe des couleurs 5:6:5 (`RGBto16`) là où un `COLORREF` est attendu.
 - [ ] **S4** : fenêtre SDL3, 16:9, HiDPI
 - [ ] **S5** : boucle à 33 Hz, contrôles, Dear ImGui
-- [ ] **S6** : audio miniaudio (possible en parallèle dès la fin de S2)
+- [x] **S6** : audio miniaudio (possible en parallèle dès la fin de S2)
+  - `platform/sdl3/DSLib.cpp` remplace DirectSound et mpglib ; `compat/audio_output.h` choisit la sortie (`Output::Manual` mixe en mémoire pour les tests). Le son s'entendra quand le jeu démarrera : `InitPack_StartGame` et `MainLoop` l'appellent déjà. Pas encore écouté sur un vrai périphérique.
+  - `Muzic` et `MusicVolume` de `ZeGame.ini`, ignorés par l'original, sont pris en compte. Comme dans l'original, seules les sources à gauche du héros sont déportées en stéréo, et 2 bruitages mal nommés restent muets. `Sound\Sword Clashes 1.mp3` (du MP3 dans un en-tête RIFF, jamais chargé par le jeu) n'est pas lisible.
+  - Pour S7 : ASan ne signale aucune fuite dans l'audio, mais le chargement d'un niveau fuit déjà (surtout `DDSprites.cpp` et `ImDecors2.cpp`).
 - [ ] **S7** : ASan/UBSan, validation iso-fonctionnelle, images de référence
 - [ ] **S8** : CI sur 3 systèmes, paquets et releases
 

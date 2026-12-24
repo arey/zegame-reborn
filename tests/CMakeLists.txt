@@ -2,6 +2,7 @@ include(Catch)
 
 add_executable(zegame_tests
     test_assets.cpp
+    test_audio.cpp
     test_compat.cpp
     test_engine.cpp
     test_files.cpp
@@ -13,7 +14,7 @@ target_include_directories(zegame_tests PRIVATE ${PROJECT_SOURCE_DIR}/platform/s
 # The tests on the real data are skipped when assets/ is empty: see scripts/fetch-assets.sh.
 target_compile_definitions(zegame_tests PRIVATE ZG_ASSETS_DIR="${PROJECT_SOURCE_DIR}/assets"
                                                 ZG_RENDER_DIR="${CMAKE_CURRENT_BINARY_DIR}/render")
-zg_strict_warnings(test_assets.cpp test_compat.cpp test_engine.cpp test_files.cpp
+zg_strict_warnings(test_assets.cpp test_audio.cpp test_compat.cpp test_engine.cpp test_files.cpp
                    test_render.cpp)
 catch_discover_tests(zegame_tests)
 
