@@ -1,7 +1,7 @@
 #ifndef Animall
 #define Animall
 
-#include "DDLib.h"
+#include "DDlib.h"
 
 // Définitions des états
 #define MARCHE1		0

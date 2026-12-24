@@ -21,6 +21,7 @@
 #define SingletonH
 
 //---------------------------------------------------------------------- Include
+#include <cstddef>		// NULL
 
 //----------------------------------------------------------------- Define & enum
 
@@ -52,12 +53,9 @@ template <typename S> S* Singleton <S>::ms_Singleton = NULL;
 
 //=== Constructeur par defaut =================================================//
 template <typename S> Singleton <S>::Singleton()
-{	// Calcul de l'adresse relative de la classe derivee de Singleton qui peut
-	// deriver d'autres classe (par heritage multiple) et dont le ptr this serait
-	// dans ce cas different du this de Singleton :
-	// calcul de la difference entre les 2 this de Singleton<S> et de S
-	int offset = (int) (S*)1 - (int)(Singleton <S>*)(S*)1;
-	ms_Singleton = (S*)((int)this + offset);
+{	// La classe derivee de Singleton peut deriver d'autres classes (heritage multiple) :
+	// static_cast corrige alors l'ecart entre le this de Singleton<S> et celui de S
+	ms_Singleton = static_cast<S*>(this);
 }
 //-----------------------------------------------------------------------------//
 

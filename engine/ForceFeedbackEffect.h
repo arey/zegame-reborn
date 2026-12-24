@@ -17,7 +17,7 @@
 #define ForceFeedbackEffectH
 
 // --------------------------------------------------------------------- Include
-#include "DInput.h"			// Bibliothèque Microft DirectInput
+#include "dinput.h"			// Bibliothèque Microft DirectInput
 
 // ---------------------------------------------------------------------- Define
 

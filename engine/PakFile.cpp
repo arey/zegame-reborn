@@ -10,15 +10,16 @@
 //  Last upgrade : <none>	                                                  //
 ////////////////////////////////////////////////////////////////////////////////
 //---------------------------------------------------------------------- Include
+#include <algorithm>
+#include <filesystem>
+#include <string>
+#include <system_error>
 #include "ZeNain.h"		// Pour utiliser les manipulations de fichiers de windows
-#include "IniLib.h"		// Gestion des fichiers .ini
+#include "INILib.h"		// Gestion des fichiers .ini
 #include "PakFile.h"	// Header de la classe
 
 //----------------------------------------------------------------------- Define
-#define BYTE	unsigned char
-#define LONG	int
-#define WORD	unsigned short int
-#define DWORD   unsigned long
+#include "win32_compat.h"	// BYTE, WORD, DWORD, LONG
 
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -50,7 +51,7 @@ TPakFile::~TPakFile()
 
 //=== Vide le .pak ===========================================================//
 void TPakFile::Clear()
-{	delete ZgpData; ZgpData = NULL;
+{	delete [] ZgpData; ZgpData = NULL;
 	if (ZgpFile!=NULL) ZgpFile->close();
 	delete ZgpFile; ZgpFile = NULL;
 	vZgfFiles.clear();
@@ -90,7 +91,7 @@ void TPakFile::PakWrite(char* name)
 	        file.write((char*) buffer, sizeof(sZgfFile));
         }
     }
-    delete buffer; buffer = NULL;
+    delete [] buffer; buffer = NULL;
 
     // 3) Ecriture des données
     for (i=0; i < ZgpHeader.iNbFile ; i++)
@@ -101,7 +102,7 @@ void TPakFile::PakWrite(char* name)
 		fileIn.read(buffer, vZgfFiles[i].iZgfSize);
 		// Et copie ce buffer à la suite du .pak
 		file.write(buffer, vZgfFiles[i].iZgfSize);
-		delete buffer;
+		delete [] buffer;
     }
 
 	file.close();	// Referme le .pak
@@ -112,7 +113,7 @@ void TPakFile::PakWrite(char* name)
 bool TPakFile::AddZgfFile(char* name)
 {	// Vérifie si le fichier existe
 	#ifdef VISUALC
-	ifstream file(name, ofstream::binary | ofstream::in | ios::nocreate);
+	ifstream file(name, ofstream::binary | ofstream::in);
     #else
     ifstream file(name, ofstream::binary | ofstream::in);
     #endif
@@ -228,64 +229,31 @@ int TPakFile::GetExtensions(char* temp, sZgpSearchFolder &search, bool bIn)
 //=== Ajoute le contenu d'un répertoire au .zgp =============================//
 // Fonction récursive pouvant parcourir toute l'arborescence du rep. de départ
 void TPakFile::AddFolders(char* path, sZgpSearchFolder &search, bool recurs)
-{	WIN32_FIND_DATA data ;
-	BOOL res;
-	HANDLE handle;
+{	// Récupère les sous-répertoires et les fichiers, triés pour un résultat reproductible
+	std::vector<std::string> folders, files;
+	std::error_code error;
+	for (const auto& entry : std::filesystem::directory_iterator(path, error))
+	{	if (entry.is_directory()) folders.push_back(entry.path().filename().string());
+		else files.push_back(entry.path().filename().string());
+	}
+	std::sort(folders.begin(), folders.end());
+	std::sort(files.begin(), files.end());
 
-	// Récupère localement le chemin dee travail
-	char chemCourant[512];
-	strcpy(chemCourant, path);
-
-	// Recherche tous les sous-répertoires de ce chemin (si on est en recursif)
+	// Parcourt d'abord les sous-répertoires de ce chemin (si on est en recursif)
 	if (recurs)
-	{
-		char searchRep[512];
-		strcpy(searchRep, chemCourant);
-		strcat(searchRep, "*.");
-		handle = FindFirstFile(searchRep, &data);
-		if (handle != INVALID_HANDLE_VALUE)
-		{	do
-			{	// Vérifie si c'est bien un répertoire
-				if ((strcmp(data.cFileName,".")!=0) && (strcmp(data.cFileName,"..")!=0))
-				{	char chemComplete[512];
-					strcpy(chemComplete, chemCourant);
-					strcat(chemComplete, data.cFileName);
-					int rep = GetFileAttributes(chemComplete);
-					if (rep==FILE_ATTRIBUTE_DIRECTORY)
-					{  // sous-répertoire trouvé que l'on va de nouveau inspecter
-						strcat(chemComplete, "\\");
-						AddFolders(chemComplete, search, true);
-					}
-				}
-				res = FindNextFile(handle,&data); 
-			}
-			while (res);
+	{	for (const std::string& folder : folders)
+		{	std::string sub = path + folder + "/";
+			AddFolders(sub.data(), search, true);
 		}
 	}
 
-	// Charge ensuite tous les fichiers de ce répertoire
-	char searchAll[512];
-	char fileName[512];
-	strcpy(searchAll, chemCourant);
-	strcat(searchAll, "*.*");
-	handle = FindFirstFile(searchAll, &data);
-	if (handle != INVALID_HANDLE_VALUE)
-	{	do
-		{	if ((strcmp(data.cFileName,".")!=0) && (strcmp(data.cFileName,"..")!=0))
-			{	if (IsGoodFile(data.cFileName, search))
-				{	// Initialise le chemin + nom du fichier et l'ajoute au .zgp
-					strcpy(fileName, chemCourant);
-					strcat(fileName,data.cFileName) ;
-					AddZgfFile(fileName);
-				}
-			}
-						
-			res = FindNextFile(handle,&data) ;
+	// Ajoute ensuite les fichiers de ce répertoire
+	for (std::string& file : files)
+	{	if (IsGoodFile(file.data(), search))
+		{	std::string fileName = path + file;
+			AddZgfFile(fileName.data());
 		}
-		while (res == TRUE) ;
-		FindClose(handle) ;
 	}
-
 }
 //----------------------------------------------------------------------------//
 
@@ -345,7 +313,7 @@ bool TPakFile::OpenPakFile(char* name)
 	strcpy(ZgpName, name);
 	// - son Handle
     #ifdef VISUALC
-	ZgpFile = new ifstream(name, ifstream::binary | ifstream::in | ios::nocreate, filebuf::sh_read);
+	ZgpFile = new ifstream(name, ifstream::binary | ifstream::in);
     #else
    	ZgpFile = new ifstream(name, ifstream::binary | ifstream::in);
     #endif
@@ -373,7 +341,7 @@ bool TPakFile::OpenPakFile(char* name)
         }
 		iDataSize += vZgfFiles[i].iZgfSize;
     }
-    delete buffer; buffer = NULL;
+    delete [] buffer; buffer = NULL;
 
 	ZgpFile->seekg(0);	// On se replace au début du fichier
 //	LoadPakInMemory();
@@ -384,12 +352,12 @@ bool TPakFile::OpenPakFile(char* name)
 //=== Charge les data du .pak en mémoire =====================================//
 void TPakFile::LoadPakInMemory()
 {	// Désalloue les données si y'en avait de chargées
-	if (ZgpData!=NULL) delete ZgpData;
+	if (ZgpData!=NULL) delete [] ZgpData;
 	// Puis on alloue la taille nécessaire au chargement des fichiers
 	ZgpData = new unsigned char[iDataSize];
 	// Et l'on charge les données
 	ZgpFile->seekg(ZgpHeader.iDataOffset);
-	ZgpFile->read(ZgpData, iDataSize);
+	ZgpFile->read((char*) ZgpData, iDataSize);
 	bInMemory = true;
 }
 //----------------------------------------------------------------------------//
@@ -397,7 +365,7 @@ void TPakFile::LoadPakInMemory()
 //=== Libère les données chargées en mémoire =================================//
 void TPakFile::UnLoadPakFromMemory()
 {	// Désalloue les données si y'en avait de chargées
-	if (ZgpData!=NULL) delete ZgpData;
+	if (ZgpData!=NULL) delete [] ZgpData;
 	bInMemory = false;
 }
 //----------------------------------------------------------------------------//

@@ -17,7 +17,7 @@
 #ifdef VISUALC
 #pragma warning(disable : 4100 4663 4018)
 #endif
-#include <fstream.h>    // Gestionnaire de fichiers du C++
+#include "fstream_compat.h"    // Gestionnaire de fichiers du C++
 #include <vector>		// Tableaux dynamiques de la STL 
 
 //----------------------------------------------------------------------- Define

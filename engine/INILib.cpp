@@ -13,7 +13,7 @@
 #ifdef VISUALC
 #include "StdAfx.h"         //--- Special for Visual C++ 6 MFC ---
 #endif
-#include <fstream.h>		// Flux de données de la STL
+#include "fstream_compat.h"		// Flux de données de la STL
 
 #ifdef NEW_FILE_MANAGER
 #include "FileVirtual.h"	// Fichiers virtuels (dans un .pak, en mémoire ou tout simplement sur le disk)

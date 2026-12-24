@@ -16,10 +16,7 @@
 #include "FileVirtual.h"	// Header du fichier
 
 //----------------------------------------------------------------------- Define
-#define BYTE	unsigned char
-#define LONG	int
-#define WORD	unsigned short int
-#define DWORD   unsigned long
+#include "win32_compat.h"	// BYTE, WORD, DWORD, LONG
 
 
 
@@ -57,7 +54,7 @@ TDiskFileVirtual::TDiskFileVirtual(char *file, int start, int s):
 	iSize = s;
 	strcpy(ioFileName, file);
     #ifndef CBUILDER
-	diskFile = new ifstream(file, ifstream::binary | ifstream::in | ios::nocreate, filebuf::sh_read);
+	diskFile = new ifstream(file, ifstream::binary | ifstream::in);
     #else
 	diskFile = new ifstream(file, ifstream::binary | ifstream::in);    
     #endif
@@ -307,7 +304,7 @@ TFileVirtual* fopenFV(char* name)
 			}
 		} else
 		{	// Il faut regarder si il est pas quand même sur le disk
-			ifstream existFile(name, ifstream::in | ios::nocreate);
+			ifstream existFile(name, ifstream::in);
 			if (existFile.is_open())
 			{	existFile.seekg(0 ,ifstream::end);
 				int size = existFile.tellg();
@@ -318,7 +315,7 @@ TFileVirtual* fopenFV(char* name)
 	} else 
 	if (FileManager->GetLookPreference() == FILEMANAGER_SEARCH_FILES)
 	{	// On commence d'abord par le chercher sur le disk
-		ifstream existFile(name, ifstream::in | ios::nocreate);
+		ifstream existFile(name, ifstream::in);
 		if (existFile.is_open())
 		{	// Fichier présent sur le disque
 			existFile.seekg(0 ,ifstream::end);

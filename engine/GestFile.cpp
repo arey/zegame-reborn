@@ -11,14 +11,14 @@
 
 //---------------------------------------------------------------------- include
 #ifdef CBUILDER
-#include <Stdio.h>
+#include <stdio.h>
 #include <vcl\vcl.h>
 #include "DirectLib.h"
 #endif
 #include "ZeNain.h"
-#include "consts.h"
+#include "Consts.h"
 #include "Animall.h"
-#include "DDLib.h"
+#include "DDlib.h"
 #include "GameDebug.h"
 #include "ImDecors2.h"
 #include "GestFile.h"

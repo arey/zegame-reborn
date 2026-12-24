@@ -419,7 +419,7 @@ bool ScriptLine::AddAction(int typeAction, ...)
 	}
 	
 	// Vérifie si l'on n'aura pas besoin de se synchroniser sur la fin de cette action par la suite
-	endSynchro = va_arg(pParam, bool);
+	endSynchro = (va_arg(pParam,int) != 0);
 	action->SetEndSynchro(endSynchro);
 	
 	// On ajoute cette action à la suite de la liste
