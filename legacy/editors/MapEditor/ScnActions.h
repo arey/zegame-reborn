@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "ScnActions.h"  : interface de la classe TAction et de ses dérivées //
+//  UnitÃ© "ScnActions.h"  : interface de la classe TAction et de ses dÃ©rivÃ©es //
 //                                                                            //
 //	Description :                                                             //
 //                                                                            //
@@ -25,25 +25,25 @@ enum
 };
 
 //---------------------------------------------------------------------- Classes
-class GameObject;		// Classe mère de toues les objets du jeu
+class GameObject;		// Classe mÃ¨re de toues les objets du jeu
 class TScriptManager;	// Structure de suivit des scripts
-class TRunningScript;	// Structure complétée par l'ExecuteAction de la ScriptLine 
+class TRunningScript;	// Structure complÃ©tÃ©e par l'ExecuteAction de la ScriptLine 
 
 namespace ZG
 {
 // TACTION /////////////////////////////////////////////////////////////////////
-// Action à accomplir sur un objet, un personnage, un décors mais encore sur
+// Action Ã  accomplir sur un objet, un personnage, un dÃ©cors mais encore sur
 // l'historique du jeu, les bruitages, les dialogues, ...
 class TAction
 { protected:
-	int iActionID;			// N° de l'action unique
-	int iActionType;		// Type de l'action : utiliser un objet, joueur un son, lancer un évènement, ...
+	int iActionID;			// NÂ° de l'action unique
+	int iActionType;		// Type de l'action : utiliser un objet, joueur un son, lancer un Ã©vÃ¨nement, ...
 	bool bEndSynchro;		// Indique si l'on va devoir se synchroniser sur la fin de cette action
 
-	static int iLastID;		// N°ID à attribuer à la prochaine action
+	static int iLastID;		// NÂ°ID Ã  attribuer Ã  la prochaine action
   public:
-    TAction();						// Constructeur par défaut
-    virtual ~TAction();				// Destructeur par défaut
+    TAction();						// Constructeur par dÃ©faut
+    virtual ~TAction();				// Destructeur par dÃ©faut
   	// Effectue l'action, quel que soit son type
 	virtual void PlayAction(TRunningScript &RunningAction, GameObject *pGO = NULL);
 	inline void SetEndSynchro(bool sync) { bEndSynchro = sync; }
@@ -56,33 +56,33 @@ class TAction
 ////////////////////////////////////////////////////////////////////////////////
 
 // TACTION_GO_NEWMEMORY ////////////////////////////////////////////////////////
-// Ajoute un élément de mémoire au GameObject
-//  - iGoID = 0  : celui possédant ce script
-//  - iGoID = -1 : celui ayant déclenché le script
+// Ajoute un Ã©lÃ©ment de mÃ©moire au GameObject
+//  - iGoID = 0  : celui possÃ©dant ce script
+//  - iGoID = -1 : celui ayant dÃ©clenchÃ© le script
 class TAction_GONewMemory : public ZG::TAction
-{ 	int iMemoryID;		// ID de la mémoire que l'on va rajouter
-	int iGoID;			// ID du GameObject auquel il va falloir rajouter cette mémoire
+{ 	int iMemoryID;		// ID de la mÃ©moire que l'on va rajouter
+	int iGoID;			// ID du GameObject auquel il va falloir rajouter cette mÃ©moire
 	
   public:
   	TAction_GONewMemory(int memID, int goID = 0); // Constructeur
     ~TAction_GONewMemory();						  // Destructeur
-    // Joue une animation superposée "classique" au décors
+    // Joue une animation superposÃ©e "classique" au dÃ©cors
 	void PlayAction(TRunningScript &RunningAction, GameObject *pGO = NULL);	
 };
 //////////////////////// Fin de TACTION_GO_NEWMEMORY ///////////////////////////
 
 // TACTION_GO_DELMEMORY ////////////////////////////////////////////////////////
 // Supprime un memory au GameObject
-//  - iGoID = 0  : celui possédant ce script
-//  - iGoID = -1 : celui ayant déclenché le script
+//  - iGoID = 0  : celui possÃ©dant ce script
+//  - iGoID = -1 : celui ayant dÃ©clenchÃ© le script
 class TAction_GODelMemory : public ZG::TAction
-{ 	int iMemoryID;		// ID de la mémoire que l'on va rajouter
-	int iGoID;			// ID du GameObject auquel il va falloir effacer cette mémoire
+{ 	int iMemoryID;		// ID de la mÃ©moire que l'on va rajouter
+	int iGoID;			// ID du GameObject auquel il va falloir effacer cette mÃ©moire
 	
   public:
   	TAction_GODelMemory(int memID, int goID = 0); // Constructeur
     ~TAction_GODelMemory();						  // Destructeur
-    // Joue une animation superposée "classique" au décors
+    // Joue une animation superposÃ©e "classique" au dÃ©cors
 	void PlayAction(TRunningScript &RunningAction, GameObject *pGO = NULL);	
 };
 //////////////////////// Fin de TACTION_GO_DELMEMORY ///////////////////////////
@@ -96,13 +96,13 @@ class TAction_GODelMemory : public ZG::TAction
 
 // TACTION_DECORS_PLAY_SUPANIM /////////////////////////////////////////////////
 class TAction_DecorsPlaySupAnim : public ZG::TAction
-{ 	int iDecorsID;			// ID du décors dont on va jouer une anim
-	int iAnimID;			// ID de l'anim superposable "classique" à jouer par dessus le décors 
+{ 	int iDecorsID;			// ID du dÃ©cors dont on va jouer une anim
+	int iAnimID;			// ID de l'anim superposable "classique" Ã  jouer par dessus le dÃ©cors 
 
   public:
   	TAction_DecorsPlaySupAnim(int decID, int anmID);	// Constructeur
     ~TAction_DecorsPlaySupAnim();						// Destructeur
-    // Joue une animation superposée "classique" au décors
+    // Joue une animation superposÃ©e "classique" au dÃ©cors
 	void PlayAction(TRunningScript &RunningAction, GameObject *pGO = NULL);	
 };
 ///////////////////// Fin de TACTION_DECORS_PLAY_SUPANIM ///////////////////////
@@ -110,13 +110,13 @@ class TAction_DecorsPlaySupAnim : public ZG::TAction
 
 // TACTION_DECORS_PLAY_NEWSTATE ////////////////////////////////////////////////
 class TAction_DecorsNewState : public ZG::TAction
-{ 	int iDecorsID;			// ID du décors dont on va jouer une anim
-	int iFutState;			// ID du nouvel état de l'objet  
+{ 	int iDecorsID;			// ID du dÃ©cors dont on va jouer une anim
+	int iFutState;			// ID du nouvel Ã©tat de l'objet  
 
   public:
   	TAction_DecorsNewState(int decID, int futStateID);	// Constructeur
     ~TAction_DecorsNewState();							// Destructeur
-    // Change l'état d'animation du décors 
+    // Change l'Ã©tat d'animation du dÃ©cors 
 	void PlayAction(TRunningScript &RunningAction, GameObject *pGO = NULL);
 };
 ///////////////////// Fin de TACTION_DECORS_NEWSTATE ///////////////////////////
@@ -128,16 +128,16 @@ class TAction_DecorsNewState : public ZG::TAction
 ////////////////////////////////////////////////////////////////////////////////
 
 // TACTION_PERSOS_CREATE ///////////////////////////////////////////////////////
-// Fait apparaître un personnage non joueur à tel endroit					  //
+// Fait apparaÃ®tre un personnage non joueur Ã  tel endroit					  //
 //	- soit en une position (fPosX,fPosY) sur la map
-//	- soit à l'endroit de l'objet ayant déclenché l'action
+//	- soit Ã  l'endroit de l'objet ayant dÃ©clenchÃ© l'action
 class TAction_PersosCreate : public ZG::TAction
 { 	int iPersoType;			// Type de personnage
 	double fPosX, fPosY;
-	// Position où ce PNJ doit apparaître
+	// Position oÃ¹ ce PNJ doit apparaÃ®tre
 	bool bPosGameObject;
 	int iApparition;		// Type d'apparition (en un point, en coord relatives, ...)
-	int iPersoID;			// N°de perso déjà connu
+	int iPersoID;			// NÂ°de perso dÃ©jÃ  connu
 
   public:
 	enum { PERSOCREATE_POINT=0, PERSOCREATE_OFFSET };
@@ -146,7 +146,7 @@ class TAction_PersosCreate : public ZG::TAction
 	// 2nd Constructeur
 	TAction_PersosCreate(int persoType, int idPerso=0);										
     ~TAction_PersosCreate();													// Destructeur
-    // Change l'état d'animation du décors 
+    // Change l'Ã©tat d'animation du dÃ©cors 
 	void PlayAction(TRunningScript &RunningAction, GameObject *pGO = NULL);
 };
 ///////////////////// Fin de TACTION_PERSOS_CREATE /////////////////////////////
@@ -154,12 +154,12 @@ class TAction_PersosCreate : public ZG::TAction
 // TACTION_PERSOS_DELETE ///////////////////////////////////////////////////////
 // Fait disparaitre un personnage non joueur								  //
 class TAction_PersosDelete : public ZG::TAction
-{   int iPersoID;	// N° du personnage à killer
+{   int iPersoID;	// NÂ° du personnage Ã  killer
 
   public:
 	TAction_PersosDelete(int id);
     ~TAction_PersosDelete();													// Destructeur
-    // Change l'état d'animation du décors 
+    // Change l'Ã©tat d'animation du dÃ©cors 
 	void PlayAction(TRunningScript &RunningAction, GameObject *pGO = NULL);
 };
 ///////////////////// Fin de TACTION_PERSOS_DELETE /////////////////////////////
@@ -168,24 +168,24 @@ class TAction_PersosDelete : public ZG::TAction
 // TACTION_PERSOS_MOVE /////////////////////////////////////////////////////////
 // Fait avancer un personnage en											  //	
 //  - soit au point (fPosX,fPosY) de la map,								  //
-//	- soit d'un déplacement de (fDepX,fDepY) à partir de sa position courante //
+//	- soit d'un dÃ©placement de (fDepX,fDepY) Ã  partir de sa position courante //
 
 class TAction_PersosMove : public ZG::TAction
-{	int iPersoID;			// N° du perso à déplacer (0 indique que c'est celui qui a exécuté le script et -1 que c'est celui du RunningScript)
-	int	iMoveType;			// Type de déplacement
+{	int iPersoID;			// NÂ° du perso Ã  dÃ©placer (0 indique que c'est celui qui a exÃ©cutÃ© le script et -1 que c'est celui du RunningScript)
+	int	iMoveType;			// Type de dÃ©placement
 	union
-	{	double fPosX;		// Coordonnée X où le Perso doit se déplacer
-		double fDepX;		// Offset de déplacement en X
+	{	double fPosX;		// CoordonnÃ©e X oÃ¹ le Perso doit se dÃ©placer
+		double fDepX;		// Offset de dÃ©placement en X
 	};
 	union
-	{	double fPosY;		// Coordonnée Y où le Perso doit se déplacer
-		double fDepY;		// Offset de déplacement en Y
+	{	double fPosY;		// CoordonnÃ©e Y oÃ¹ le Perso doit se dÃ©placer
+		double fDepY;		// Offset de dÃ©placement en Y
 	};	
 
   public:
   	TAction_PersosMove(int moveType, double posX, double posY, int persoID = 0); // 1er Constructeur
     ~TAction_PersosMove();											// Destructeur
-    // Change l'état d'animation du décors 
+    // Change l'Ã©tat d'animation du dÃ©cors 
 	void PlayAction(TRunningScript &RunningAction, GameObject *pGO = NULL);
 };
 ///////////////////// Fin de TACTION_PERSOS_MOVE ///////////////////////////////
@@ -197,14 +197,14 @@ class TAction_PersosMove : public ZG::TAction
 ////////////////////////////////////////////////////////////////////////////////
 
 // TACTION_SYNCHRO_WAITEND /////////////////////////////////////////////////////
-// Attends la fin d'une action précédente
+// Attends la fin d'une action prÃ©cÃ©dente
 class TAction_WaitEnd : public ZG::TAction
 { 	int iPosAction;		// Indice ds la ScriptLine de l'action sur laquelle il va falloir se synchroniser
 
   public:
   	TAction_WaitEnd(int posAction);		// Constructeur
     ~TAction_WaitEnd();					// Destructeur
-	// Vérifie si l'action est finie 
+	// VÃ©rifie si l'action est finie 
 	void PlayAction(TRunningScript &RunningAction, GameObject *pGO = NULL);
 };
 ///////////////////// Fin de TACTION_SYNCHRO_WAITEND ///////////////////////////
@@ -212,12 +212,12 @@ class TAction_WaitEnd : public ZG::TAction
 // TACTION_SYNCHRO_SLEEP ///////////////////////////////////////////////////////
 // Attends un certain temps avant de continuer
 class TAction_Sleep : public ZG::TAction
-{ 	int iNbSleepTime;	// Temps (en ms) à attendre avant de continuer 
+{ 	int iNbSleepTime;	// Temps (en ms) Ã  attendre avant de continuer 
 
   public:
   	TAction_Sleep(int nbMs);			// Constructeur
     ~TAction_Sleep();					// Destructeur
-	// Vérifie si l'action est finie 
+	// VÃ©rifie si l'action est finie 
 	void PlayAction(TRunningScript &RunningAction, GameObject *pGO = NULL);
 };
 /////////////////////// Fin de TACTION_SYNCHRO_SLEEP ///////////////////////////

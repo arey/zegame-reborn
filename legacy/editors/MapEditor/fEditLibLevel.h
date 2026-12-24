@@ -14,7 +14,7 @@
 //---------------------------------------------------------------------------
 class TLevelLibEditor : public TForm
 {
-__published:	// Composants gérés par l'EDI
+__published:	// Composants gÃ©rÃ©s par l'EDI
 	TListBox *UniversList;
 	TTabControl *TabControlUnivers;
 	TTabControl *TabControlSolTile;
@@ -78,8 +78,8 @@ __published:	// Composants gérés par l'EDI
 	void __fastcall Quitter1Click(TObject *Sender);
 	void __fastcall FormClose(TObject *Sender, TCloseAction &Action);
 	
-private:	// Déclarations de l'utilisateur
-public:		// Déclarations de l'utilisateur
+private:	// DÃ©clarations de l'utilisateur
+public:		// DÃ©clarations de l'utilisateur
 	__fastcall TLevelLibEditor(TComponent* Owner);
 
     // Change la liste

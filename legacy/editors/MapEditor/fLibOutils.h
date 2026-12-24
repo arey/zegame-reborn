@@ -13,7 +13,7 @@
 //---------------------------------------------------------------------------
 class TLibOutils : public TForm
 {
-__published:	// Composants gérés par l'EDI
+__published:	// Composants gÃ©rÃ©s par l'EDI
 	TBevel *Bevel1;
 	TSpeedButton *SpeedButtonFonds;
 	TSpeedButton *SpeedButtonPersos;
@@ -75,14 +75,14 @@ __published:	// Composants gérés par l'EDI
 	void __fastcall SpdBtnEventsVisClick(TObject *Sender);
 	void __fastcall TabControlDecorsTileChange(TObject *Sender);
 	void __fastcall TabControlSolTileChange(TObject *Sender);
-private:	// Déclarations de l'utilisateur
-public:		// Déclarations de l'utilisateur
+private:	// DÃ©clarations de l'utilisateur
+public:		// DÃ©clarations de l'utilisateur
 	__fastcall TLibOutils(TComponent* Owner);
-    int TypeLibSelect;		// Type de Librairie sélectionnée :  Lib_DECORS, Lib_FONDS, Lib_PERSOS, Lib_EVENTS
-    BOOL DecorsShow, FondShow, PersosShow, EventsShow;	// Vue des différents niveaux à l'écran
+    int TypeLibSelect;		// Type de Librairie sÃ©lectionnÃ©e :  Lib_DECORS, Lib_FONDS, Lib_PERSOS, Lib_EVENTS
+    BOOL DecorsShow, FondShow, PersosShow, EventsShow;	// Vue des diffÃ©rents niveaux Ã  l'Ã©cran
 };
 //---------------------------------------------------------------------------
 extern TLibOutils *LibOutils;
-extern int NumDecorsSelect;	// n° ds la lib du décors sélectionné
+extern int NumDecorsSelect;	// nÂ° ds la lib du dÃ©cors sÃ©lectionnÃ©
 //---------------------------------------------------------------------------
 #endif

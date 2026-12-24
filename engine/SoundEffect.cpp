@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité  "SoundEffect.cpp" (implemente le header du meme nom)				  //
+//  UnitÃ©  "SoundEffect.cpp" (implemente le header du meme nom)				  //
 //                                                                            //
 //	Manage all the sound effects during the game according to the actions	  //	
 //	done by the characters, the objects, the weather, ...					  //
@@ -17,8 +17,8 @@
 #include "ZeNain.h"				// Parametrages du projet
 #include "Consts.h"				// Constantes globales du jeu
 #include "SoundLib.h"			// Librairie interfacant DirectSound et la gestion des bruitages
-#include "PersoLib.h"			// Personnages et modèles de persos du jeu
-#include "WorldSimulation.h"	// Paramètrages des lois physiques du monde
+#include "PersoLib.h"			// Personnages et modÃ¨les de persos du jeu
+#include "WorldSimulation.h"	// ParamÃ¨trages des lois physiques du monde
 #include "SoundEffectID.h"		// ID de tous les effets sonores disponibles
 #include "SoundEffect.h"		// Header
 

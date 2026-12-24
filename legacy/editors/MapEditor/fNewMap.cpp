@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-// Fiche de création d'une nouvelle carte									  //
+// Fiche de crÃ©ation d'une nouvelle carte									  //
 ////////////////////////////////////////////////////////////////////////////////
 
 //---------------------------------------------------------------------------
@@ -24,14 +24,14 @@ __fastcall TNewCarte::TNewCarte(TComponent* Owner)
 }
 //---------------------------------------------------------------------------
 
-//-- Nouvelle Carte de crée --------------------------------------------------//
+//-- Nouvelle Carte de crÃ©e --------------------------------------------------//
 void __fastcall TNewCarte::NewMapBtnClick(TObject *Sender)
 {
 	// Test si tout est bien remplie
-	if (MapName->Text=="")  { MessageBoxA(NULL,"Nom de la carte non définie","Création impossible",0); return; };
-    if (MapNumber->Text=="")  { MessageBoxA(NULL,"Numéro de la carte non définie","Création impossible",0); return; };
+	if (MapName->Text=="")  { MessageBoxA(NULL,"Nom de la carte non dÃ©finie","CrÃ©ation impossible",0); return; };
+    if (MapNumber->Text=="")  { MessageBoxA(NULL,"NumÃ©ro de la carte non dÃ©finie","CrÃ©ation impossible",0); return; };
     if ((MapWidth->Text=="") || (MapHeight->Text==""))
-       { MessageBoxA(NULL,"Dimensions non définies","Création impossible",0); return; };
+       { MessageBoxA(NULL,"Dimensions non dÃ©finies","CrÃ©ation impossible",0); return; };
 
     // Alloue la place
     // *** Nouveau : MapNiveau ***
@@ -50,7 +50,7 @@ void __fastcall TNewCarte::NewMapBtnClick(TObject *Sender)
     ViewMap->ScreenX = - ScreenViewX/2;
     ViewMap->ScreenY = 0;
 
-    // Donne les Map-infos à la barre d'Outils
+    // Donne les Map-infos Ã  la barre d'Outils
     MapOutils->MapName->Text   = MapName->Text;
     MapOutils->MapNumber->Text = MapNumber->Text;
     MapOutils->MapWidth->Text  = MapWidth->Text;
@@ -61,7 +61,7 @@ void __fastcall TNewCarte::NewMapBtnClick(TObject *Sender)
 };
 //---------------------------------------------------------------------------
 
-//== Ajuste les paramètres de la fiche : couleurs, polices ... ===============//
+//== Ajuste les paramÃ¨tres de la fiche : couleurs, polices ... ===============//
 void __fastcall TNewCarte::FormShow(TObject *Sender)
 {
 	MapName->Color   = ConfigBoxColor2;

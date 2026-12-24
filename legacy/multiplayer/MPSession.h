@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "MPSession.h" : Couche session multi-joueur de ZeGame				  //
+//  UnitÃ© "MPSession.h" : Couche session multi-joueur de ZeGame				  //
 //                                                                            //
 //	Description : Gere l'etablissement de la connexion multi-joueur en allant //
 //				  chercher sur le serveur web si un serveur existe deja, le	  //
@@ -34,7 +34,7 @@ struct IDirectPlay8Address;
 ////////////////////////////////////////////////////////////////////////////////
 // Classe MPSESSION															  //
 class MPSession : public Singleton <MPSession>
-{ // ---------------------------------------------------------- Attributs privés
+{ // ---------------------------------------------------------- Attributs privÃ©s
   protected:
 	  ZGHTTPSocket	m_httpSocket;		// Acces au socket HTPP via WinSocket
 	  bool m_bMultiPlayerActivate;		// Vrai lorsque le mode multi-joueur est active
@@ -42,7 +42,7 @@ class MPSession : public Singleton <MPSession>
 
 	  bool m_bLocalNetwork;				// Reseau local sans passer par Internet (et donc par le serveur web)
 	  char m_szServerIP[IP_MAX_CHAR];	// Adresse IP du serveur
-	  bool m_bServer;					// Force cet ordinateur à être serveur
+	  bool m_bServer;					// Force cet ordinateur Ã  Ãªtre serveur
 
 	  MPServer	*m_pMPServer;			// Serveur multi-joueur
 	  MPClient	*m_pMPClient;			// Client ZeGame
@@ -67,7 +67,7 @@ class MPSession : public Singleton <MPSession>
 	  static int CLIENT_SESSION;		//	 "		"		"		"			"	 le client
 	  static int DUAL_SESSION;			// or des 2 flags precedents
 
-  // ------------------------------------------------------ Méthodes publiques
+  // ------------------------------------------------------ MÃ©thodes publiques
   public:
 	
 	//--- Constructeurs & Destructeurs ---
@@ -93,7 +93,7 @@ class MPSession : public Singleton <MPSession>
 	static int LaunchSession(MPSession *session);   // Lance la session multi-joueur
 	
 
-	// -------------------------------------------------------- Méthodes privees
+	// -------------------------------------------------------- MÃ©thodes privees
   protected:
 	bool createMPServer();			// Cree le serveur multi-joueur
 	bool createMPClient();			// Cree le client du cote du joueur

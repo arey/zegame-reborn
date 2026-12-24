@@ -1,15 +1,15 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité  "INILib.cpp"  : Librarie permettant de charger un .ini crypté ou   //
-//			 non et de travailler dessus directement en mémoire				  //
+//  UnitÃ©  "INILib.cpp"  : Librarie permettant de charger un .ini cryptÃ© ou   //
+//			 non et de travailler dessus directement en mÃ©moire				  //
 //                                                                            //
 ////////////////////////////////////////////////////////////////////////////////
 
 
 //-------------------------------------------------------------- fichiers inclus
 #include "INILib.h"         // son Header
-#include <fstream>			// Flux de données de la STL
+#include <fstream>			// Flux de donnÃ©es de la STL
 
-//------------------------------------------------------------------ définitions
+//------------------------------------------------------------------ dÃ©finitions
 #define TRACEDBG	TRACE
 #define MAX_SECTION_NAME	128
 #define MAX_PROFILE_NAME	128
@@ -23,7 +23,7 @@
 // Classe TINILIB															  //                                            
 ////////////////////////////////////////////////////////////////////////////////
 
-//=== Constructeur par défaut ================================================//
+//=== Constructeur par dÃ©faut ================================================//
 TINILib::TINILib()
 {	pMem = NULL;
 	iSize = 0;
@@ -35,10 +35,10 @@ TINILib::TINILib(char* filename)
 {	pMem = NULL;
 	iSize = 0;
 
-	// Charge le .ini en mémoire
+	// Charge le .ini en mÃ©moire
 	LoadFile(filename);
 
-	// Décrypte le fichier si il est crypté
+	// DÃ©crypte le fichier si il est cryptÃ©
 }
 //----------------------------------------------------------------------------//
 
@@ -51,13 +51,13 @@ TINILib::~TINILib()
 }
 //----------------------------------------------------------------------------//
 
-//=== Charge un .ini en mémoire ==============================================//
+//=== Charge un .ini en mÃ©moire ==============================================//
 bool TINILib::LoadFile(char* filename)
 {	// Ouvre en lecture le fichier
 	std::ifstream	fichier(filename, std::ifstream::in);
 	if (fichier.fail()) return false;
     
-	// Récupère la taille du fichier et alloue la mémoire nécessaire à son chargement
+	// RÃ©cupÃ¨re la taille du fichier et alloue la mÃ©moire nÃ©cessaire Ã  son chargement
 	fichier.seekg(0 ,std::ifstream::end);
 	iSize = fichier.tellg();
 	pMem = new char[iSize];	
@@ -73,18 +73,18 @@ bool TINILib::LoadFile(char* filename)
 //----------------------------------------------------------------------------//
 
 
-//=== Renvoie un pointeur sur le n° de la prochaine ligne rencontrée =========//
-// -> recherche à partir d'offset et renvoie le nb de caractère la composant
+//=== Renvoie un pointeur sur le nÂ° de la prochaine ligne rencontrÃ©e =========//
+// -> recherche Ã  partir d'offset et renvoie le nb de caractÃ¨re la composant
 int	 TINILib::GetNextLine(int &index,int offset)
 {		
-	if (offset >= iSize) return -1;		// Sort si l'offset > à la taille
+	if (offset >= iSize) return -1;		// Sort si l'offset > Ã  la taille
 
-	// Si ce n'est pas le 1er caractère d'une ligne
+	// Si ce n'est pas le 1er caractÃ¨re d'une ligne
 	if ((offset != 0) && (pMem[offset-1] != '\n'))
 	{	// on recherche de la prochaine ligne
 		while ((pMem[offset]!='\n') && (offset < iSize)) offset++;
 	
-		// Saute le caractère de fin de ligne
+		// Saute le caractÃ¨re de fin de ligne
 		offset++;
 		if (offset >= iSize) return -1;
 	}
@@ -114,41 +114,41 @@ int TINILib::GetNextLine(int offset)
 }
 //----------------------------------------------------------------------------//
 
-//=== Renvoie l'offset de la ligne suivant le nom de la section recherchée ===//
+//=== Renvoie l'offset de la ligne suivant le nom de la section recherchÃ©e ===//
 int  TINILib::SearchSection(char* sectionname)
 {	
-	int offset = 0;		// On part du début du fichier
+	int offset = 0;		// On part du dÃ©but du fichier
 	int newoffset =0;	// 
 	int nboctets = 0;
 	char section[MAX_SECTION_NAME];
 
 	while ((offset < iSize) && (nboctets!=-1))
 	{	nboctets = GetNextLine(newoffset, offset);
-		offset = newoffset;				// début d'une ligne
+		offset = newoffset;				// dÃ©but d'une ligne
 		
-		if (pMem[offset] == '[')		// début de section
+		if (pMem[offset] == '[')		// dÃ©but de section
 		{	int i=1;
 			while (pMem[offset + i]!=']') 
 			{	section[i-1] = pMem[offset + i];	i++;
 			}
 			section[i-1] = '\0';
 
-			// Vérifie si c'est la section que l'on recherchait
+			// VÃ©rifie si c'est la section que l'on recherchait
 			if (strcmp(sectionname, section)==0)	
 			{	GetNextLine(newoffset, offset+1);
 				return newoffset;
 			}
 		}
-		offset++;	// Saute le 1er caractère de début de ligne	
+		offset++;	// Saute le 1er caractÃ¨re de dÃ©but de ligne	
 	}
 
 	return -1;
 }
 //----------------------------------------------------------------------------//
 
-//=== Indique si la ligne située à l'offset 'offset' correspond au profile recherché 
-// ->  -1  : début d'une nouvelle section ou fin du fichier
-//	    1  : profilename trouvé
+//=== Indique si la ligne situÃ©e Ã  l'offset 'offset' correspond au profile recherchÃ© 
+// ->  -1  : dÃ©but d'une nouvelle section ou fin du fichier
+//	    1  : profilename trouvÃ©
 //      0  : pas cette ligne
 int TINILib::SearchProfile(char *profilename, int offset)
 {	
@@ -156,10 +156,10 @@ int TINILib::SearchProfile(char *profilename, int offset)
 	int i = 0;
 	char profile[MAX_PROFILE_NAME];
 
-	// Parcours la ligne à partir d'offset et recherche le profilename voulu
+	// Parcours la ligne Ã  partir d'offset et recherche le profilename voulu
 	do
 	{	car = pMem[offset];
-		// Saute les espaces et les tabs de début et de fin de ligne
+		// Saute les espaces et les tabs de dÃ©but et de fin de ligne
 		if ((car == ' ') || (car == '\t')) offset++;
 		else 
 		// Saute les commentaires
@@ -168,14 +168,14 @@ int TINILib::SearchProfile(char *profilename, int offset)
 		// Nouvelle section
 		if (car == '[') return -1;	
 		else
-		// Si c'est un égal, on vérifie si c'est le profilname que l'on recherche, sinon on cherche la fin de la ligne
+		// Si c'est un Ã©gal, on vÃ©rifie si c'est le profilname que l'on recherche, sinon on cherche la fin de la ligne
 		if (car == '=')
 		{	if (i==0) return false;
 			profile[i] = '\0';
 			return (int) (strcmp(profile, profilename) == 0);
 		}
 		else
-		// Récupère les caractères du profilename pottentiel
+		// RÃ©cupÃ¨re les caractÃ¨res du profilename pottentiel
 		{	profile[i++]=car;
 			offset++;
 		}
@@ -187,7 +187,7 @@ int TINILib::SearchProfile(char *profilename, int offset)
 }
 //----------------------------------------------------------------------------//
 
-//=== Renvoie la chaîne de caractère suivant le '=' ==========================//
+//=== Renvoie la chaÃ®ne de caractÃ¨re suivant le '=' ==========================//
 int	TINILib::GetStringValue(int offset, char* resultname)
 {	int nbOctets = 0;
 	char car;
@@ -195,13 +195,13 @@ int	TINILib::GetStringValue(int offset, char* resultname)
 	// Parcours la ligne jusqu'au signe '='
 	while (pMem[offset++]!='=');
 
-	// Se positionne au début de la chaîne de caratcères suivant le '='
+	// Se positionne au dÃ©but de la chaÃ®ne de caratcÃ¨res suivant le '='
 	do 
 	{	car = pMem[offset++];
 	} while ((car==' ') || (car=='\t'));
 	offset--;
 
-	// Copie de la chaîne trouvée jusqu'au caract. de fin de ligne
+	// Copie de la chaÃ®ne trouvÃ©e jusqu'au caract. de fin de ligne
 	do
 	{	car = pMem[offset++];
 		resultname[nbOctets++] = car;
@@ -217,19 +217,19 @@ int	TINILib::GetStringValue(int offset, char* resultname)
 //----------------------------------------------------------------------------//
 
 
-//=== Renvoie une chaîne suivant le "profilename = " =========================//
-// ->  -1 : si pas trouvé
+//=== Renvoie une chaÃ®ne suivant le "profilename = " =========================//
+// ->  -1 : si pas trouvÃ©
 //      n : nb de car. contenus dans resultname
 int TINILib::GetStringProfile(char* sectionname, char* profilename, char* resultname)
-{	int nbcar = 0;	// Nb de caractères présents ds la string renvoyée
+{	int nbcar = 0;	// Nb de caractÃ¨res prÃ©sents ds la string renvoyÃ©e
 	int offset;
 	
 	
-	// Recheche tout d'abord la ligne suivant la section recherchée
+	// Recheche tout d'abord la ligne suivant la section recherchÃ©e
 	offset = SearchSection(sectionname);
 	if (offset==-1) return -1;		// Section introuvable
 
-	// Puis recherche pour chaque ligne suivante le profilename recherché
+	// Puis recherche pour chaque ligne suivante le profilename recherchÃ©
 	int res = 0;
 	while ((offset < iSize) && (res == 0) && (offset != -1))
 	{	res = SearchProfile(profilename, offset);
@@ -239,7 +239,7 @@ int TINILib::GetStringProfile(char* sectionname, char* profilename, char* result
 		{	return GetStringValue(offset, resultname);
 		}
 		
-		// Sinon on passe à la ligne suivante
+		// Sinon on passe Ã  la ligne suivante
 		offset = GetNextLine(offset);
 	}
 	
@@ -247,14 +247,14 @@ int TINILib::GetStringProfile(char* sectionname, char* profilename, char* result
 }
 //----------------------------------------------------------------------------//
 
-//=== Supprime espaces et tabulations de fin de chaîne =======================//
+//=== Supprime espaces et tabulations de fin de chaÃ®ne =======================//
 void TINILib::TrimRight(char* str)
-{	// Recherche le caractère de fin de chaîne
+{	// Recherche le caractÃ¨re de fin de chaÃ®ne
 	int end = 0;
 	while (str[end]!='\0') end++;
 	end--;
 
-	// Puis remonte la chaîne en supprimant espaces et tabulations
+	// Puis remonte la chaÃ®ne en supprimant espaces et tabulations
 	while ((end>=0) && ((str[end]==' ') || (str[end]=='\t'))) end--;
 	str[++end] = '\0';
 }
@@ -263,12 +263,12 @@ void TINILib::TrimRight(char* str)
 
 //=== Renvoie l'entier suivant le "profilename = " ===========================//
 int TINILib::GetIntProfile(char* sectionname, char* profilename, int idefault)
-{	// Récupère la chaîne de caractère suivant le sous-nom de section
+{	// RÃ©cupÃ¨re la chaÃ®ne de caractÃ¨re suivant le sous-nom de section
 	char str[128];
 	int hr = GetStringProfile(sectionname, profilename, str);
 	if (hr==-1) return idefault;
 
-	// Convertion de la chaîne en entier
+	// Convertion de la chaÃ®ne en entier
 	int res = atoi(str);
 	return res;
 }
@@ -276,12 +276,12 @@ int TINILib::GetIntProfile(char* sectionname, char* profilename, int idefault)
 
 //=== Renvoie le nb flottant suivant le "profilename = " =====================//
 double TINILib::GetFloatProfile(char* sectionname, char* profilename, double fdefault)
-{	// Récupère la chaîne de caractère suivant le sous-nom de section
+{	// RÃ©cupÃ¨re la chaÃ®ne de caractÃ¨re suivant le sous-nom de section
 	char str[128];
 	int hr = GetStringProfile(sectionname, profilename, str);
 	if (hr==-1) return fdefault;
 
-	// Convertion de la chaîne en entier
+	// Convertion de la chaÃ®ne en entier
 	double res = atof(str);
 	return res;
 }

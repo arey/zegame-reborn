@@ -19,7 +19,7 @@ __fastcall TPakBuilderForm::TPakBuilderForm(TComponent* Owner)
 
 //=== Ouvre un fichier TryPak.ini ============================================//
 void __fastcall TPakBuilderForm::Ouvrir1Click(TObject *Sender)
-{   // RÈcupËre le nom du .ini ‡ ouvrir
+{   // R√©cup√®re le nom du .ini √† ouvrir
 //	PakFileOpen->InitialDir = "ZeGame\\";
     PakFileOpen->Execute();
 	iniFileName = PakFileOpen->FileName;
@@ -42,13 +42,13 @@ void __fastcall TPakBuilderForm::Ouvrir1Click(TObject *Sender)
 
 //=== Sauve le fichier TryPak.ini ============================================//
 void __fastcall TPakBuilderForm::SauverIniClick(TObject *Sender)
-{	// Sauve le contenu du mÈmo dans le .ini
+{	// Sauve le contenu du m√©mo dans le .ini
     PakFileMemo->Lines->SaveToFile(iniFileName);
     bIniChanged = false;
 }
 //----------------------------------------------------------------------------//
 
-//=== .ini modifiÈ ===========================================================//
+//=== .ini modifi√© ===========================================================//
 void __fastcall TPakBuilderForm::PakFileMemoChange(TObject *Sender)
 {   bIniChanged = true;
 }
@@ -56,14 +56,14 @@ void __fastcall TPakBuilderForm::PakFileMemoChange(TObject *Sender)
 
 //=== Construit le .zgs correspondant ========================================//
 void __fastcall TPakBuilderForm::Build1Click(TObject *Sender)
-{   // VÈrifie si un fichier a dÈj‡ ÈtÈ ouvert
+{   // V√©rifie si un fichier a d√©j√† √©t√© ouvert
 	if (iniFileName=="")
 	{	Application->MessageBox("Aucun fichier d'ouvert", "Erreur ...", 0);
     	return;
     }
-	// VÈrifie si le fichier n'a pas ÈtÈ modifiÈ depuis son ouverture
+	// V√©rifie si le fichier n'a pas √©t√© modifi√© depuis son ouverture
 	if (bIniChanged)
-    {	int cdru = Application->MessageBox("Voulez-vous le sauver avant de crÈer le .zgs", "Ce fichier a ÈtÈ modifiÈ !", 3);
+    {	int cdru = Application->MessageBox("Voulez-vous le sauver avant de cr√©er le .zgs", "Ce fichier a √©t√© modifi√© !", 3);
     	if (cdru == IDYES)
         {	PakFileMemo->Lines->SaveToFile(iniFileName);
 		    bIniChanged = false;
@@ -71,13 +71,13 @@ void __fastcall TPakBuilderForm::Build1Click(TObject *Sender)
         if (cdru == IDCANCEL) return;
     }
 
-    PakStatusBar->SimpleText = "Fichier pak en cours de crÈation ...";
+    PakStatusBar->SimpleText = "Fichier pak en cours de cr√©ation ...";
     PakFile.CreateZgp(iniFileName.c_str());
     AnsiString pakFileName = iniFileName;
     pakFileName.SetLength(pakFileName.Length()-4);
     pakFileName += ".zgp";
     PakFile.PakWrite(pakFileName.c_str());
-    PakStatusBar->SimpleText = "Le fichier " + pakFileName + " a ÈtÈ crÈÈ";
+    PakStatusBar->SimpleText = "Le fichier " + pakFileName + " a √©t√© cr√©√©";
 }
 //----------------------------------------------------------------------------//
 

@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-// Convertion des fichiers *.dec de la version 0.80 à la version 0.90         //
+// Convertion des fichiers *.dec de la version 0.80 Ã  la version 0.90         //
 ////////////////////////////////////////////////////////////////////////////////
 
 
@@ -26,15 +26,15 @@ __fastcall TForm1::TForm1(TComponent* Owner)
 }
 //---------------------------------------------------------------------------
 
-//== Convertion automatique des fichiers *.dec du répertoire courant =========//
+//== Convertion automatique des fichiers *.dec du rÃ©pertoire courant =========//
 void __fastcall TForm1::Convertion()
 {
    if (DecListBox->Items->Count==0)
-    { MessageBoxA(NULL,"Aucun fichier *.dec dans ce répertoire ...","Aucune convertion possible",0);
+    { MessageBoxA(NULL,"Aucun fichier *.dec dans ce rÃ©pertoire ...","Aucune convertion possible",0);
       return;
     }
 
-   // Parcours de tous les fichiers du répertoire spécifié
+   // Parcours de tous les fichiers du rÃ©pertoire spÃ©cifiÃ©
    for (int NumFichier = 0; NumFichier <  DecListBox->Items->Count; NumFichier++)
    {
       NumLabel->Caption = NumFichier+1;
@@ -50,9 +50,9 @@ void __fastcall TForm1::Convertion()
       if ((f = fopen(BackupName.c_str(),"rb"))==NULL)
          MessageBoxA(NULL,"Impossible de lire le fichier :",BackupName.c_str(),1);
       if ((fnew = fopen(FileName.c_str(),"wb"))==NULL)
-         MessageBoxA(NULL,"Impossible de créer le fichier :",FileName.c_str(),1);
+         MessageBoxA(NULL,"Impossible de crÃ©er le fichier :",FileName.c_str(),1);
 
-      // Lecture du fichier à convertir
+      // Lecture du fichier Ã  convertir
       TileDecors *DecTile2;
       DecTile2 = new TileDecors;
       float DecVersion;
@@ -82,7 +82,7 @@ void __fastcall TForm1::Convertion()
       fwrite(&DecTile2->TrapPrincX, sizeof(int), 1, fnew);
       fwrite(&DecTile2->TrapPrincY, sizeof(int), 1, fnew);
 
-      // Lecture du fichier à convertir : STRUCTURE TRAPEZE
+      // Lecture du fichier Ã  convertir : STRUCTURE TRAPEZE
       DecTile2->TrapezTab = new Trapeze[DecTile2->NbTrapeze];
       OldTrapeze TrapOld;
       for (int i=0; i < DecTile2->NbTrapeze; i++)
@@ -96,11 +96,11 @@ void __fastcall TForm1::Convertion()
           DecTile2->TrapezTab[i].Terrain = TrapOld.Terrain;
           DecTile2->TrapezTab[i].Accessible = TrapOld.Accessible;
 
-          //*** Changements à partir de la version 0.95 ***
-          DecTile2->TrapezTab[i].TrapCollide = PARTIELLE;        // par défaut
+          //*** Changements Ã  partir de la version 0.95 ***
+          DecTile2->TrapezTab[i].TrapCollide = PARTIELLE;        // par dÃ©faut
 
-          //*** Changements à partir de la version 0.97 ***
-          DecTile2->TrapezTab[i].DrawTrapezekey = false;         // par défaut
+          //*** Changements Ã  partir de la version 0.97 ***
+          DecTile2->TrapezTab[i].DrawTrapezekey = false;         // par dÃ©faut
           DecTile2->TrapezTab[i].lamX1 = 0;
           DecTile2->TrapezTab[i].lamY1 = 0;
           DecTile2->TrapezTab[i].lamX2 = 0;
@@ -110,12 +110,12 @@ void __fastcall TForm1::Convertion()
       for (int i=0; i < DecTile2->NbTrapeze; i++)
          fwrite(&DecTile2->TrapezTab[i], sizeof(Trapeze), 1, fnew);
 
-      // Lecture du fichier de fichier à convertir
+      // Lecture du fichier de fichier Ã  convertir
       fread(&DecTile2->DecorsCornerX, sizeof(int), 1, f);
       fread(&DecTile2->DecorsCornerY, sizeof(int), 1, f);
 
-      //*** Changements à partir de la version 0.97 ***
-      DecTile2->TotalDraw = true;   // par défaut
+      //*** Changements Ã  partir de la version 0.97 ***
+      DecTile2->TotalDraw = true;   // par dÃ©faut
 
       // Sauvegarde de ces 2 attributs
       fwrite(&DecTile2->DecorsCornerX, sizeof(int), 1, fnew);
@@ -123,15 +123,15 @@ void __fastcall TForm1::Convertion()
       fwrite(&DecTile2->TotalDraw, sizeof(bool), 1, fnew);
 
       fclose(f);   // efface le fichier
-      fclose(fnew); // fin d'écriture du fichier
+      fclose(fnew); // fin d'Ã©criture du fichier
 
-      // libère the mem
+      // libÃ¨re the mem
       delete DecTile2->TrapezTab;
       delete DecTile2;
       }
    };
 
-   MessageBoxA(NULL,"Convertion réussie","YES !",0);
+   MessageBoxA(NULL,"Convertion rÃ©ussie","YES !",0);
 };
 
 void __fastcall TForm1::UpgradeBtnClick(TObject *Sender)

@@ -15,7 +15,7 @@ __fastcall TFormImageGrille::TFormImageGrille(TComponent* Owner)
 //---------------------------------------------------------------------------//---------------------------------------------------------------------------?
 void __fastcall TFormImageGrille::BitBtn1Click(TObject *Sender)
 {
-	// Ouvre la boîte de défilement des anims pour attribuer le centre de gravité
+	// Ouvre la boÃ®te de dÃ©filement des anims pour attribuer le centre de gravitÃ©
     Hide();
     FormGrilleGrav->ShowModal();
 }

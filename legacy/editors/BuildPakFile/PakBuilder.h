@@ -15,7 +15,7 @@
 //---------------------------------------------------------------------------
 class TPakBuilderForm : public TForm
 {
-__published:	// Composants gérés par l'EDI
+__published:	// Composants gÃ©rÃ©s par l'EDI
 	TMainMenu *PakBuilderMenu;
 	TMenuItem *File1;
 	TMenuItem *Nouveau1;
@@ -32,14 +32,14 @@ __published:	// Composants gérés par l'EDI
 	void __fastcall SauverIniClick(TObject *Sender);
 	void __fastcall PakFileMemoChange(TObject *Sender);
 	void __fastcall Build1Click(TObject *Sender);
-private:	// Déclarations de l'utilisateur
-public:		// Déclarations de l'utilisateur
+private:	// DÃ©clarations de l'utilisateur
+public:		// DÃ©clarations de l'utilisateur
     __fastcall TPakBuilderForm(TComponent* Owner);
 
 	TPakFile PakFile;		// Instance de la classe PakFile
-    TINILib  IniFile;		// Fichier .ini écrivant le .pak
+    TINILib  IniFile;		// Fichier .ini Ã©crivant le .pak
   	AnsiString iniFileName; // Nom de ce .ini
-    bool bIniChanged;		// Indique si le .ini a été modifié
+    bool bIniChanged;		// Indique si le .ini a Ã©tÃ© modifiÃ©
 };
 //---------------------------------------------------------------------------
 extern PACKAGE TPakBuilderForm *PakBuilderForm;

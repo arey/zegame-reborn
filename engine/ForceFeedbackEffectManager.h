@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "ForceFeedbackEffectManager.h" : interface de la classe du meme nom //
+//  UnitÃ© "ForceFeedbackEffectManager.h" : interface de la classe du meme nom //
 //                                                                            //
 //	Description :  Cette classe est un singleton qui manage les differents    //
 //				   effets pre-programmes ds ZeGame pour un joystick a retour  //
@@ -35,12 +35,12 @@ class DecorsObjet;			//   "		   "  d'un decors (mur, table, ...)
 ////////////////////////////////////////////////////////////////////////////////
 // Classe FORCEFEEDBACKEFFECTMANAGER										  //
 class ForceFeedbackEffectManager : public Singleton <ForceFeedbackEffectManager>
-{ // ---------------------------------------------------------- Attributs privés
+{ // ---------------------------------------------------------- Attributs privÃ©s
   protected:
 	std::map<int, ForceFeedbackEffect*> mForceFeedbackEffects;	// Librairie des effets a retour de force instancie
 	LPDIRECTINPUTDEVICE2 lpDevice;								// interface vers le joystick
 	
-  // ------------------------------------------------------ Méthodes publiques
+  // ------------------------------------------------------ MÃ©thodes publiques
   public:
 	
 	//--- Constructeurs & Destructeurs ---
@@ -57,7 +57,7 @@ class ForceFeedbackEffectManager : public Singleton <ForceFeedbackEffectManager>
 	//--- Fonctions inline ---
 	inline int getNbEffects() { return mForceFeedbackEffects.size(); }		// Nombre d'effets pouvant etre utilises
 
-	// -------------------------------------------------------- Méthodes privees
+	// -------------------------------------------------------- MÃ©thodes privees
   protected:
 	int getAngleFromDirection(int direction);	// Renvoi l'angle (en degre) de la direction correspondante
 	

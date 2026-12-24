@@ -1,15 +1,15 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité	 : fBeginDlg.cpp												  //
-//	Rôle	 : fiche de configuration lancée au démarrage du jeu			  //	
-//	Remarque : même rôle que l'unité fBegin sous C++Builder					  //	
+//  UnitÃ©	 : fBeginDlg.cpp												  //
+//	RÃ´le	 : fiche de configuration lancÃ©e au dÃ©marrage du jeu			  //	
+//	Remarque : mÃªme rÃ´le que l'unitÃ© fBegin sous C++Builder					  //	
 ////////////////////////////////////////////////////////////////////////////////
 
 // --------------------------------------------------------------------- include
-#include "ZeNain.h"				// Fichier commun à tout le projet
-#include "consts.h"				// Variables globales au projet à remplir à partir de cette fiche
+#include "ZeNain.h"				// Fichier commun Ã  tout le projet
+#include "consts.h"				// Variables globales au projet Ã  remplir Ã  partir de cette fiche
 #include "ZeGame.h"				// Header du fichier principal du projet
 #include "INILib.h"				// Lib. de gestion des fichiers .ini 
-#include <direct.h>				// Manipulations de répertoires
+#include <direct.h>				// Manipulations de rÃ©pertoires
 #include "fBeginDlg.h"			// Header de la classe
 
 // ---------------------------------------------------------------------- define
@@ -55,12 +55,12 @@ void fBeginDlg::DoDataExchange(CDataExchange* pDX)
 
 	SetIcon(m_hIcon, TRUE);			// Set big icon
 
-	//--- Initialisations des paramètres de jeu par défaut ---
+	//--- Initialisations des paramÃ¨tres de jeu par dÃ©faut ---
 
-	// Récupère quand même quelques paramètres de configuration dans ZeGame.ini
+	// RÃ©cupÃ¨re quand mÃªme quelques paramÃ¨tres de configuration dans ZeGame.ini
 	char options[512];
 	TINILib	ini((char*) cIniZeGame);
-	// a) résolution du jeu (résolution du jeu par défaut 640x480x16)
+	// a) rÃ©solution du jeu (rÃ©solution du jeu par dÃ©faut 640x480x16)
 	ini.GetStringProfile("Options", "Resolution", options);
 	resolution = GetResolution(options);
 	m_ResolutionCB.SetCurSel(resolution);
@@ -71,7 +71,7 @@ void fBeginDlg::DoDataExchange(CDataExchange* pDX)
 	// Nom du default level a charger
 	m_LevelNameEdit.SetWindowText(LevelName);
 
-    // Récupère le chemin de l'exécutable
+    // RÃ©cupÃ¨re le chemin de l'exÃ©cutable
 	char pathExec[128];
 	_getcwd(pathExec, 128);
 	strcat(pathExec, "\\");
@@ -104,13 +104,13 @@ END_MESSAGE_MAP()
 //=== Lancement du jeu ====================================================//
 void fBeginDlg::OnLetsgo() 
 {	
-	// Vérifie si un nom de fichier est bien rentré en paramètre
-    if ( LevelName == "")	// Prévention ...
+	// VÃ©rifie si un nom de fichier est bien rentrÃ© en paramÃ¨tre
+    if ( LevelName == "")	// PrÃ©vention ...
     {	MessageBox("Aucun fichier choisi","Warning !",0); 
 		return; 
 	}
 	
-    // Passe les paramètres de configuration de résolution au jeu
+    // Passe les paramÃ¨tres de configuration de rÃ©solution au jeu
     switch (m_ResolutionCB.GetCurSel())
     {
         case (0) : // 640x480x16
@@ -126,7 +126,7 @@ void fBeginDlg::OnLetsgo()
     }
 
 
-    // Etat du ComboBox du passage du jour à la nuit
+    // Etat du ComboBox du passage du jour Ã  la nuit
     if (m_CBPeriodeMode.GetCheck()) CFG_PERIODE_MODE = PERIODE_JOUR_NUIT;
     else							CFG_PERIODE_MODE = PERIODE_JOUR;
 
@@ -134,7 +134,7 @@ void fBeginDlg::OnLetsgo()
     if (m_CBPnj.GetCheck()) CFG_AJOUT_PNJ = true;
     else					CFG_AJOUT_PNJ = false;
 
-    // Etat du ComboBox de la démo tournante où le héro se déplace tout seul 
+    // Etat du ComboBox de la dÃ©mo tournante oÃ¹ le hÃ©ro se dÃ©place tout seul 
     CFG_DEMO_TOURNANTE = m_CBDemoTournante.GetCheck() == 1;
 	//   "		  "		Mode Plein-Ecran ou fenetre
 	SCREEN_FULLSCREEN = m_FullScreenBtn.GetCheck() == 1;
@@ -147,7 +147,7 @@ void fBeginDlg::OnLetsgo()
 		}
 	}
 
-	// Ferme la boîte de dialogue
+	// Ferme la boÃ®te de dialogue
 	bLetsGo = true;	// on peut lancer le jeu
 	EndDialog(0);
 }
@@ -160,23 +160,23 @@ void fBeginDlg::OnButtonCharger()
 	CFileDialog fileDlg(TRUE, "*.niv","" , OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT,
 						"Level files (*.niv)| *.niv | All files (*.*)|*.*||");
 	fileDlg.m_ofn.lpstrInitialDir = pathNiv;
-	fileDlg.m_ofn.lpstrTitle = "Niveau à charger";
+	fileDlg.m_ofn.lpstrTitle = "Niveau Ã  charger";
 	fileDlg.DoModal();
 	LevelName = fileDlg.GetFileName();
 	m_LevelNameEdit.SetWindowText(LevelName);
-	// Revient au chemin de l'exécutable
+	// Revient au chemin de l'exÃ©cutable
 	_chdir(LPCSTR(CheminApplication_deb));
 }
 //-------------------------------------------------------------------------//
 
-//=== Renvoi la résolution ================================================//
+//=== Renvoi la rÃ©solution ================================================//
 int fBeginDlg::GetResolution(char* res)
 {	if (strcmp(res, "640x480x16") == 0 ) return 0;
 	else if (strcmp(res, "800x600x16") == 0 ) return 1;
 	else if (strcmp(res, "1024x768x16") == 0 ) return 2;
 	else if (strcmp(res, "1280x1024x16") == 0 ) return 3;
 	else if (strcmp(res, "1600x1200x16") == 0 ) return 4;
-	return 0;	// résolution par défaut 640x480x16
+	return 0;	// rÃ©solution par dÃ©faut 640x480x16
 }
 //-------------------------------------------------------------------------//
 

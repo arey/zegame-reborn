@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "SoundUtil.cpp"													  //	                                                                            //
+//  UnitÃ© "SoundUtil.cpp"													  //	                                                                            //
 //	Description : Librairie regroupant diverses fonctions de manipulations	  //
 //				  des fichiers sonores (.wav)								  //
 //                                                                            //
@@ -21,7 +21,7 @@
 #include <windows.h>
 #include <mmsystem.h>
 #include "wave.h"			// fonctions windows de manipulations de .wav
-#include "FileVirtual.h"	// Fichiers virtuels (dans un .pak, en mémoire ou tout simplement sur le disk)
+#include "FileVirtual.h"	// Fichiers virtuels (dans un .pak, en mÃ©moire ou tout simplement sur le disk)
 #include "SoundUtil.h"		// Header du fichier
 #include "debug.h"
 #include "windowsx.h"
@@ -32,11 +32,11 @@
 #endif
 
 ////////////////////////////////////////////////////////////////////////////////
-// Fonctions basées sur wave.c de microsoft intégrant la gestion de fichiers  //
+// Fonctions basÃ©es sur wave.c de microsoft intÃ©grant la gestion de fichiers  //
 // virtuels.																  //
 ////////////////////////////////////////////////////////////////////////////////
 
-//=== Convertit une signature de 4 caractères en entier 32bits ===============//
+//=== Convertit une signature de 4 caractÃ¨res en entier 32bits ===============//
 inline int ChunktoID(char a, char b, char c, char d)
 {  return  ((((int)d)<<24) | (((int)c)<<16) | (((int)b)<<8) | ((int)a) );
 }
@@ -44,7 +44,7 @@ inline int ChunktoID(char a, char b, char c, char d)
 
 //=== Ouvre un fichier wav potentiellement inclu dans un fichier virtuel =====//
 int WaveOpenFileFV(
-	char *szFileName,                               // (IN)	  - nom du fichier .wav à jouer
+	char *szFileName,                               // (IN)	  - nom du fichier .wav Ã  jouer
 	TFileVirtual* &fileFV,							// (OUT)  - handle du fichier .wav ouvert
 	WAVEFORMATEX **ppwfxInfo,                       // (OUT)  - pointeur sur la structure WaveFormatEx
 	MMCKINFO *pckInRIFF                             // (OUT)  - informations sur le wav actuellement lu
@@ -62,19 +62,19 @@ int WaveOpenFileFV(
 	hmmioIn = NULL;
 
 	delete fileFV; fileFV=NULL;
-	// Ouvre le fichier .wav pouvant être inclu dans un .pak ou être en mémoire
+	// Ouvre le fichier .wav pouvant Ãªtre inclu dans un .pak ou Ãªtre en mÃ©moire
 	fileFV = fopenFV(szFileName);
 	if (fileFV == NULL) _asm int 3;
-	if (fileFV == NULL) return -1;	// Erreur à l'ouverture du fichier
+	if (fileFV == NULL) return -1;	// Erreur Ã  l'ouverture du fichier
 	
 
-	// Recherche de la signature 'RIFF' (Format windows de fichiers multi-média)
+	// Recherche de la signature 'RIFF' (Format windows de fichiers multi-mÃ©dia)
 	if (fileFV->read32() != ChunktoID('R','I','F','F')) return -2;	// Erreur de signature
 
-	// Récupère la longueur des données restantes à lire après ce fichier
+	// RÃ©cupÃ¨re la longueur des donnÃ©es restantes Ã  lire aprÃ¨s ce fichier
 	int lgBeforeEnd = fileFV->read32();
 
-	// Regarde si l'on est bien arrivé à la signature WAVE
+	// Regarde si l'on est bien arrivÃ© Ã  la signature WAVE
 	if (fileFV->read32() != ChunktoID('W','A','V','E')) return -2;
 
 	// Lit Le Format Chunk et sort
@@ -94,7 +94,7 @@ int WaveOpenFileFV(
 	memcpy(*ppwfxInfo, &pcmWaveFormat, sizeof(pcmWaveFormat));
 	(*ppwfxInfo)->cbSize = 0;
 
-	// On se place au début des données, après la signature data
+	// On se place au dÃ©but des donnÃ©es, aprÃ¨s la signature data
 	fileFV->seek(data);
 	if (fileFV->read32() != ChunktoID('d','a','t','a')) return -2;		// Erreur de signature
 	lgBeforeEnd = fileFV->read32();
@@ -103,13 +103,13 @@ int WaveOpenFileFV(
 }
 //---------------------------------------------------------------------------//
 
-//=== Lit les données d'un fichier wav ======================================//
+//=== Lit les donnÃ©es d'un fichier wav ======================================//
 int WaveReadFileFV(
 		TFileVirtual *fileFV,                   // IN   - handle du fichier wav TVirtualFile*
-		UINT cbRead,                            // IN   - nb. octets à lire
+		UINT cbRead,                            // IN   - nb. octets Ã  lire
 		BYTE *pbDest,                           // IN   - buffer de destination (DirectSoundBuffer)
 		MMCKINFO *pckIn,                        // IN.  - informations sur le wav actuellement lu
-		UINT *cbActualRead                      // OUT. - nb réel d'octets lus
+		UINT *cbActualRead                      // OUT. - nb rÃ©el d'octets lus
 		
 		)
 {	if (fileFV==NULL)
@@ -117,7 +117,7 @@ int WaveReadFileFV(
 		return 0;
 	}
 
-	// Regarde si l'on est pas arrivé au bout du fichier .wav
+	// Regarde si l'on est pas arrivÃ© au bout du fichier .wav
 	UINT cbDataIn = cbRead;
 	if (cbDataIn > pckIn->cksize) cbDataIn = pckIn->cksize;       
 	pckIn->cksize -= cbDataIn;
@@ -134,7 +134,7 @@ int WaveCloseReadFileFV(
 			TFileVirtual *&fileFV,         // IN   - handle du fichier wav TVirtualFile*
 			WAVEFORMATEX **ppwfxSrc        // IN   - pointeur sur la structure WaveFormatEx
 			)
-{	// Libère le buffer contenant les infos sur le wav
+{	// LibÃ¨re le buffer contenant les infos sur le wav
 	if (*ppwfxSrc != NULL)
 	{	GlobalFree(*ppwfxSrc);
 		*ppwfxSrc = NULL;

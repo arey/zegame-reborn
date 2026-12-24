@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "MPClient.h" : Client Multi-player sous DirectPlay				  //
+//  UnitÃ© "MPClient.h" : Client Multi-player sous DirectPlay				  //
 //                                                                            //
 //	Description :															  //
 //                                                                            //
@@ -31,7 +31,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 // Classe MPCLIENT															  //
 class MPClient : public Singleton <MPClient>
-{ // ---------------------------------------------------------- Attributs privés
+{ // ---------------------------------------------------------- Attributs privÃ©s
   protected:
 	IDirectPlay8Client* m_pDPClient;                // DirectPlay server object
 
@@ -78,7 +78,7 @@ class MPClient : public Singleton <MPClient>
 	static HANDLE hHostServerFounded;		// Evenement envoye lorsque le serveur a ete trouve
 	static HANDLE m_hConnectCompleteEvent;	//							le client s'est connecte a la session
 
-  // ------------------------------------------------------ Méthodes publiques
+  // ------------------------------------------------------ MÃ©thodes publiques
   public:
 	
 	//--- Constructeurs & Destructeurs ---
@@ -118,10 +118,10 @@ class MPClient : public Singleton <MPClient>
 
 	bool addPlayer(ZEGAME_PLAYER_INFO* player);		// Ajoute un joueur a la liste des joueurs deja connectes a la session multi-joueur
 	bool removePlayer(ZEGAME_PLAYER_INFO* player);	// Supprime tel joueur de la liste des joueurs online
-	ZEGAME_PLAYER_INFO* GetPlayerStruct(int dpnid);	// Renvoi une référence sur les infos de tel joueur
+	ZEGAME_PLAYER_INFO* GetPlayerStruct(int dpnid);	// Renvoi une rÃ©fÃ©rence sur les infos de tel joueur
 				
 
-	// -------------------------------------------------------- Méthodes privees
+	// -------------------------------------------------------- MÃ©thodes privees
   protected:
 	
 

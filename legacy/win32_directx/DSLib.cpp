@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité  "DSLib.cpp" : Librarie regroupant diverses fonctions de gestion	  //
+//  UnitÃ©  "DSLib.cpp" : Librarie regroupant diverses fonctions de gestion	  //
 //							  	 sonore et musicale sous DirectSound.		  //				
 //                                                                            //  
 //  Copyright (C) 1998 Antoine Rey    antoine.rey@insa-lyon.fr                //
@@ -37,7 +37,7 @@ TDSMuzikLib	*DSMuzikLib = NULL;  // Seul instance du jeu de la classe TDSMuzikLi
 //	Classe TDIRECTSOUND														  //
 ////////////////////////////////////////////////////////////////////////////////
 
-//=== Constructeur par défaut ================================================//
+//=== Constructeur par dÃ©faut ================================================//
 TDirectSound::TDirectSound()
 {	pDS = NULL;
 	pPrimaryBuffer = NULL;
@@ -58,15 +58,15 @@ bool TDirectSound::InitDSound(HWND hWnd)
 {	HRESULT hr;
 	DSBUFFERDESC desc;
 
-	hr = DirectSoundCreate(NULL, &pDS, NULL);							// Créée l'objet COM DirectSound
+	hr = DirectSoundCreate(NULL, &pDS, NULL);							// CrÃ©Ã©e l'objet COM DirectSound
 	if FAILED(hr) return false;
 	
-	// [DEBUG] hr = pDS->SetCooperativeLevel(hWnd, DSSCL_EXCLUSIVE);	// Met en place le mode de coopération avec windows : les applications en arrière-plan sont muettes
+	// [DEBUG] hr = pDS->SetCooperativeLevel(hWnd, DSSCL_EXCLUSIVE);	// Met en place le mode de coopÃ©ration avec windows : les applications en arriÃ¨re-plan sont muettes
     hr = pDS->SetCooperativeLevel(hWnd, DSSCL_PRIORITY);
 	if FAILED(hr) return false;
 
 	
-	// Crée le buffer sonore principal
+	// CrÃ©e le buffer sonore principal
 	ZeroMemory(&desc, sizeof(DSBUFFERDESC));
 	desc.dwSize = sizeof(DSBUFFERDESC);
 	// [DEBUG] desc.dwFlags = DSBCAPS_CTRL3D | DSBCAPS_PRIMARYBUFFER;
@@ -75,14 +75,14 @@ bool TDirectSound::InitDSound(HWND hWnd)
 	if FAILED(hr)	return false;
 
 	
-	// Défini par défaut le format du buffer principal :
-	//	44100Hz, 16bits, stéréo
+	// DÃ©fini par dÃ©faut le format du buffer principal :
+	//	44100Hz, 16bits, stÃ©rÃ©o
 	WAVEFORMATEX wfx;
 	memset(&wfx, 0, sizeof(WAVEFORMATEX)); 
 	wfx.wFormatTag = WAVE_FORMAT_PCM;		// Etiquette de format
 	wfx.nChannels = 2;						// Nb de canaux
-	wfx.nSamplesPerSec = 44100;				// Taux d'échantillonage
-	wfx.wBitsPerSample = 16;				// Nb de bits / échantillon
+	wfx.nSamplesPerSec = 44100;				// Taux d'Ã©chantillonage
+	wfx.wBitsPerSample = 16;				// Nb de bits / Ã©chantillon
 	wfx.nBlockAlign = (unsigned short) (wfx.wBitsPerSample / 8 * wfx.nChannels);
 	wfx.nAvgBytesPerSec = wfx.nSamplesPerSec * wfx.nBlockAlign; 
 	hr = pPrimaryBuffer->SetFormat(&wfx); 
@@ -108,7 +108,7 @@ bool TDirectSound::IsPaused()
 //	Classe TDSSoundFile 													  //
 ////////////////////////////////////////////////////////////////////////////////
 
-//=== Constructeur par défaut ================================================//
+//=== Constructeur par dÃ©faut ================================================//
 TDSSoundFile::TDSSoundFile()
 {	hSoundFV = NULL;
     pSoundNotify = NULL;
@@ -123,7 +123,7 @@ TDSSoundFile::TDSSoundFile()
 
 //=== Arrete de jouer ce son =================================================//
 void TDSSoundFile::stop()
-{	// disable le gestionnaire d'évènements 
+{	// disable le gestionnaire d'Ã©vÃ¨nements 
 	if (pSoundNotify) pSoundNotify->Release();	
 	// ferme le sound buffer
 	if (pSoundBuffer)
@@ -143,23 +143,23 @@ TDSSoundFile::~TDSSoundFile()
 //=== Ventile les evenements windows concernant le son =======================//
 void TDSSoundFile::DSWinMain()
 {	
-	// Supension de l'éxécution du programme jusqu'à ce qu'il se produise :
-	//  - soit l'un des évènements  de hEvents est déclenché,
-	//  - soit un message est placé dans la file
+	// Supension de l'Ã©xÃ©cution du programme jusqu'Ã  ce qu'il se produise :
+	//  - soit l'un des Ã©vÃ¨nements  de hEvents est dÃ©clenchÃ©,
+	//  - soit un message est placÃ© dans la file
 	DWORD dwEvt = MsgWaitForMultipleObjects(
-						NUMEVENTS,				// Nb d'évènements
+						NUMEVENTS,				// Nb d'Ã©vÃ¨nements
 						hEvent,					// Emplacement des handles
 						FALSE,					// Ne les attends pas tous
-						0,						// Durée d'attente (INFINITE plante)
-						QS_ALLINPUT);			// Chaque message est un évènement
+						0,						// DurÃ©e d'attente (INFINITE plante)
+						QS_ALLINPUT);			// Chaque message est un Ã©vÃ¨nement
 
-	//   => renvoie ds 'dwEvt' un indice du tableau des évènements en sachant
-	//   que WAIT_OBJET_0 désigne le 1er élément
+	//   => renvoie ds 'dwEvt' un indice du tableau des Ã©vÃ¨nements en sachant
+	//   que WAIT_OBJET_0 dÃ©signe le 1er Ã©lÃ©ment
 	dwEvt -= WAIT_OBJECT_0;
 
-	// Si l'évènement a été défini par le tampon de capture sonore, on doit le traiter
+	// Si l'Ã©vÃ¨nement a Ã©tÃ© dÃ©fini par le tampon de capture sonore, on doit le traiter
 	if ( dwEvt < NUMEVENTS)
-	{	StreamToBuffer(dwEvt);		// Copie des données wav vers le buffer audio
+	{	StreamToBuffer(dwEvt);		// Copie des donnÃ©es wav vers le buffer audio
 	} 
 }
 //----------------------------------------------------------------------------//
@@ -171,7 +171,7 @@ bool TDSSoundFile::isPlaying()
 }
 //----------------------------------------------------------------------------//
 
-//=== Revient au début de la musique =========================================//
+//=== Revient au dÃ©but de la musique =========================================//
 void TDSSoundFile::Beginning()
 {	// [A REVOIR] Pas au point dut tout -> Milia2000
 	// => on rouvre le fichier et on perd donc du temps
@@ -201,7 +201,7 @@ void TDSSoundFile::Play()
 }
 //----------------------------------------------------------------------------//
 
-//=== Ouvre un fichier sonore et se prépare à le lire ========================//
+//=== Ouvre un fichier sonore et se prÃ©pare Ã  le lire ========================//
 bool TDSSoundFile::Open(char* soundPathName, char* name)
 {	if (name!=NULL)
 	{	strcpy(soundName, name);
@@ -231,35 +231,35 @@ bool TDSSoundFile::Open(char* soundPathName, char* name)
 //=== Cree un DirectSound buffer de @length octets ===========================//
 // Et prepare les call back functions
 HRESULT TDSSoundFile::createSoundBuffer(int length)
-{	// On crée un buffer secondaire au même format que le fichier .wav que l'on veut lire
-	// -> c'est un streaming buffer qui évolue en permance
+{	// On crÃ©e un buffer secondaire au mÃªme format que le fichier .wav que l'on veut lire
+	// -> c'est un streaming buffer qui Ã©volue en permance
 	memset(&desc, 0, sizeof(DSBUFFERDESC)); 	
 	desc.dwSize = sizeof(DSBUFFERDESC);     
 	desc.dwFlags = 
-            DSBCAPS_GETCURRENTPOSITION2		// Toujours une bonne idée
+            DSBCAPS_GETCURRENTPOSITION2		// Toujours une bonne idÃ©e
             | DSBCAPS_GLOBALFOCUS			// Permet le background playing
             | DSBCAPS_CTRLPOSITIONNOTIFY	// Needed for notification 
 			| DSBCAPS_CTRLDEFAULT;			// Default control options : DSBCAPS_CTRLPAN, DSBCAPS_CTRLVOLUME, and DSBCAPS_CTRLFREQUENCY flags
-	// La taille  du buffer est arbitraire mais doit être au moins de 2 secondes pour que l'on puisse écrire des données dedans pdt qu'il est lu
+	// La taille  du buffer est arbitraire mais doit Ãªtre au moins de 2 secondes pour que l'on puisse Ã©crire des donnÃ©es dedans pdt qu'il est lu
 	desc.dwBufferBytes = length;  
 	desc.lpwfxFormat = pWaveFormat;
 	HRESULT hr = DSGame->pDS->CreateSoundBuffer(&desc, &pSoundBuffer, NULL);
 	if FAILED(hr) return hr;
 
-	// Etant donné que l'on a affaire à un streaming-buffer, on va devoir être averti lorsque la 
+	// Etant donnÃ© que l'on a affaire Ã  un streaming-buffer, on va devoir Ãªtre averti lorsque la 
 	// position courante du player audio aura atteint certaines positions : ce sera temps de
-	// remplir le flux audio avec les prochaines données audio. 
-	// Ici, on va être averti au début et au milieu du buffer; sinon, on sera averti à intervalle 
-	// régulier du buffer.
+	// remplir le flux audio avec les prochaines donnÃ©es audio. 
+	// Ici, on va Ãªtre averti au dÃ©but et au milieu du buffer; sinon, on sera averti Ã  intervalle 
+	// rÃ©gulier du buffer.
 	
 	
-	// Création des NUMEVENTS évènements ds 'hEvent'
+	// CrÃ©ation des NUMEVENTS Ã©vÃ¨nements ds 'hEvent'
 	for (int i = 0; i < NUMEVENTS; i++)
 	{	hEvent[i] = CreateEvent(NULL, FALSE, FALSE, NULL);
 		if (NULL == hEvent[i]) return -1;
 	}
 
-	// Associe une certaine position du buffer à un handler
+	// Associe une certaine position du buffer Ã  un handler
 	int offset = 0;
 	for (i = 0; i < NUMEVENTS; i++)
 	{	EventPos[i].dwOffset = offset;
@@ -267,11 +267,11 @@ HRESULT TDSSoundFile::createSoundBuffer(int length)
 		offset += desc.dwBufferBytes / NUMEVENTS;
     }
 
-	// Interface le buffer secondaire avec le gestionnaire d'évènement
+	// Interface le buffer secondaire avec le gestionnaire d'Ã©vÃ¨nement
 	hr = IDirectSoundBuffer_QueryInterface(pSoundBuffer, IID_IDirectSoundNotify, (VOID **)&pSoundNotify);
     if FAILED(hr) return hr; 
  
-    // Lui confie les évènements souhaités	
+    // Lui confie les Ã©vÃ¨nements souhaitÃ©s	
 	hr = IDirectSoundNotify_SetNotificationPositions(pSoundNotify, NUMEVENTS, EventPos);
     if FAILED(hr)
 	{	IDirectSoundNotify_Release(pSoundNotify);
@@ -289,11 +289,11 @@ bool TDSSoundFile::StreamToBuffer(DWORD dwPos)
 	UINT    cbBytesRead;
 	LONG lNumToWrite;
 
-	// dwStopNextTime est un flag indiquant si la fin du fichier a été atteint
-	//   - si <> 0  : il n'y a plus de données à transférer
-	//   - si == index : la play-position courante est revenue où elle était qd la fin du fichier a été joué
+	// dwStopNextTime est un flag indiquant si la fin du fichier a Ã©tÃ© atteint
+	//   - si <> 0  : il n'y a plus de donnÃ©es Ã  transfÃ©rer
+	//   - si == index : la play-position courante est revenue oÃ¹ elle Ã©tait qd la fin du fichier a Ã©tÃ© jouÃ©
 
-	// Si tout le .wav a été joué, on stop le DirectSoundBuffer
+	// Si tout le .wav a Ã©tÃ© jouÃ©, on stop le DirectSoundBuffer
 	if (dwStopNextTime == dwPos)
 	{	pSoundBuffer->Stop();
 		dwStopNextTime = 0xFFFF;
@@ -308,7 +308,7 @@ bool TDSSoundFile::StreamToBuffer(DWORD dwPos)
 	}
 
 	
-	// On détermine l'offset à partir duquel on va copier les datas
+	// On dÃ©termine l'offset Ã  partir duquel on va copier les datas
 	if (dwPos == 0)        
 	{	dwStartOfs = EventPos[NUMEVENTS - 1].dwOffset;   
 	} else
@@ -316,22 +316,22 @@ bool TDSSoundFile::StreamToBuffer(DWORD dwPos)
 	}
 
 	
-	// Calcul de la taille du buffer à copier
+	// Calcul de la taille du buffer Ã  copier
 	lNumToWrite = (LONG) EventPos[dwPos].dwOffset - dwStartOfs;
     if (lNumToWrite < 0) lNumToWrite += desc.dwBufferBytes;
 
 
-	// On va locker la portion de buffer où les datas seront écrites
+	// On va locker la portion de buffer oÃ¹ les datas seront Ã©crites
 	IDirectSoundBuffer_Lock(pSoundBuffer,
-                     dwStartOfs,       // Offset à partir duquel commence le lock
-                     lNumToWrite,      // Nb d'octets à locker
+                     dwStartOfs,       // Offset Ã  partir duquel commence le lock
+                     lNumToWrite,      // Nb d'octets Ã  locker
                      &lpvPtr1,         // Address of lock start
                      &dwBytes1,        // Count of bytes locked
                      &lpvPtr2,         // Address of wrap around
                      &dwBytes2,        // Count of wrap around bytes
                      0);               // Flags
 	
-	// Il n'y a plus rien n'a chargé ds le SoundBuffer mais on le laisse joué jusqu'à la fin du .wav
+	// Il n'y a plus rien n'a chargÃ© ds le SoundBuffer mais on le laisse jouÃ© jusqu'Ã  la fin du .wav
 	if (dwStopNextTime != 0xFFFF)
 	{	// On peut quand meme rajouter un peu de blanc, car sinon, si le prochain
 		// evenement est en retard d'une micro seconde, on peut entendre un petit "pet"
@@ -341,12 +341,12 @@ bool TDSSoundFile::StreamToBuffer(DWORD dwPos)
 	} else
 	{	
 		// Transfert du fichier dans la memoire audio
-		readSoundFile(dwBytes1,            // Nb d'octets à lire
+		readSoundFile(dwBytes1,            // Nb d'octets Ã  lire
 					 (BYTE *) lpvPtr1,     // Destination   
 					 &cbBytesRead);        // Actual bytes read
 
-		// Now, on détermine si la fin du fichier sonore a été atteint 
-		// -> si oui, on le ferme et on écrit du silence ds le reste du segment audio
+		// Now, on dÃ©termine si la fin du fichier sonore a Ã©tÃ© atteint 
+		// -> si oui, on le ferme et on Ã©crit du silence ds le reste du segment audio
 		if (cbBytesRead < dwBytes1)        
 		{
 			closeSoundFile();
@@ -357,7 +357,7 @@ bool TDSSoundFile::StreamToBuffer(DWORD dwPos)
 		}
 	}
 
-	// Pour finir, on dévérouille le buffer et l'on revient à la boucle de messages
+	// Pour finir, on dÃ©vÃ©rouille le buffer et l'on revient Ã  la boucle de messages
     IDirectSoundBuffer_Unlock(pSoundBuffer, lpvPtr1, dwBytes1, lpvPtr2, dwBytes2);
 
 	return true;
@@ -425,7 +425,7 @@ extern const char cPathSounds[];
 extern const char cPathMuzik[];
 extern const char cIniZeGame[];
 
-//=== Constructeur par défaut ================================================//
+//=== Constructeur par dÃ©faut ================================================//
 TDSMuzikLib::TDSMuzikLib(bool musik)
 {	int		nbMuzik;
 	char	Zikpath[512]; 
@@ -439,13 +439,13 @@ TDSMuzikLib::TDSMuzikLib(bool musik)
 	
 	if (!bMusikGame) return;
 
-	// Récupère les fichiers wav d'ambiance musicale
+	// RÃ©cupÃ¨re les fichiers wav d'ambiance musicale
 	TINILib	ini((char*) cIniZeGame);
 	nbMuzik = ini.GetIntProfile("Audio", "NbMusic", 0);
 	if (nbMuzik>0)
 	{	strcpy(Zikpath, LPCSTR(CheminApplication));
 		for (int i=1 ; i <= nbMuzik ; i++)
-		{	// Récupère le nom du .wav suivant
+		{	// RÃ©cupÃ¨re le nom du .wav suivant
 			strcpy(ZikName, "MusicFile");
 			itoa(i, ZikNumber, 10);
 			strcat(ZikName, ZikNumber);		
@@ -457,7 +457,7 @@ TDSMuzikLib::TDSMuzikLib(bool musik)
 			strcpy(ZikpathName, cPathMuzik);
 			#endif // NEW_FILE_MANAGER
 			strcat(ZikpathName, ZikName);
-			// Prépare le fichier à être joué et l'ajoute à la liste des musiques
+			// PrÃ©pare le fichier Ã  Ãªtre jouÃ© et l'ajoute Ã  la liste des musiques
 			pSoundFile = AllocateSoundFile(ZikName);
 			if (pSoundFile != NULL)
 			{	pSoundFile->Open(ZikpathName, ZikName);
@@ -503,7 +503,7 @@ TDSSoundFile* TDSMuzikLib::AllocateSoundFile(char* filename)
 	return NULL;
 }
 
-//=== S'occupe de mettre à jour le SoundBuffer ===============================//
+//=== S'occupe de mettre Ã  jour le SoundBuffer ===============================//
 void TDSMuzikLib::MuzikManage()
 {	// on sort si on est pas en train de jouer les musiques d'ambiance
 	if (!bMusikGame) return;
@@ -520,7 +520,7 @@ void TDSMuzikLib::MuzikManage()
 			vSoundMuzik[iCurrentMuzik]->Play();
 		}
 	} else if (vSoundMuzik.size()!=0)
-	{	// On joue la 1ère Musique
+	{	// On joue la 1Ã¨re Musique
 		iCurrentMuzik = 0;
 		vSoundMuzik[iCurrentMuzik]->Play();	
 	}
@@ -530,7 +530,7 @@ void TDSMuzikLib::MuzikManage()
 //=== Stoppe toutes les musiques =============================================//
 void TDSMuzikLib::SetPause(bool pause)
 {	if (DSGame == NULL) return;
-	// Vérifie si l'on n'est pas déjà ds l'état souhaité
+	// VÃ©rifie si l'on n'est pas dÃ©jÃ  ds l'Ã©tat souhaitÃ©
 	if (DSGame->IsPaused() == pause) return;
 
 	if (iCurrentMuzik != -1)

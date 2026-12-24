@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "SoundUtil.h"														  //	                                                                            //
+//  UnitÃ© "SoundUtil.h"														  //	                                                                            //
 //                                                                            //
 //	Description : Librairie regroupant diverses fonctions de manipulations	  //
 //				  des fichiers sonores (.wav)								  //
@@ -25,7 +25,7 @@
 class TFileVirtual;
 
 
-// Fonctions basées sur wave.c de microsoft intégrant la gestion de fichiers virtuels.	
+// Fonctions basÃ©es sur wave.c de microsoft intÃ©grant la gestion de fichiers virtuels.	
 int WaveOpenFileFV(char *szFileName, TFileVirtual* &fileFV, WAVEFORMATEX **ppwfxInfo, MMCKINFO *pckInRIFF); 
 int WaveReadFileFV(TFileVirtual *fileFV, UINT cbRead, BYTE *pbDest,	MMCKINFO *pckIn, UINT *cbActualRead);
 int WaveCloseReadFileFV(TFileVirtual *&fileFV, WAVEFORMATEX **);

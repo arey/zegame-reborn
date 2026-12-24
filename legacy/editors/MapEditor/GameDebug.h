@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité  "GameDebug.h"  : classe GameDebug utilisé pour débugger en mode    //
-//							plein écran.									  //
+//  UnitÃ©  "GameDebug.h"  : classe GameDebug utilisÃ© pour dÃ©bugger en mode    //
+//							plein Ã©cran.									  //
 //  Copyright (C) 1999 Antoine Rey    antoine.rey@insa-lyon.fr				  //
 //                                                                            //
 //  Version      : 1.00                                                  	  //
@@ -14,10 +14,10 @@
 
 //---------------------------------------------------------------------- Include
 #include <fstream.h>          // Debuggage dans des fichiers
-#include "DDLib.h"            // Debuggage à l'écran
+#include "DDLib.h"            // Debuggage Ã  l'Ã©cran
 
-//------------------------------------------------------------ Classes utilisées
-class Personnage;			 // Infos sur les persos à debugger venant de "PersoLib.h"
+//------------------------------------------------------------ Classes utilisÃ©es
+class Personnage;			 // Infos sur les persos Ã  debugger venant de "PersoLib.h"
 
 
 //##ModelId=38A488B8026C
@@ -30,27 +30,27 @@ private:
       char*     filename;                    // nom du fichier ds lequel on va tracer
 
 	//##ModelId=38A488B802BA
-      GameDebug();                           // Constructeur par défaut interdit
+      GameDebug();                           // Constructeur par dÃ©faut interdit
 public:
 	//##ModelId=38A488B802BB
       GameDebug(char* fichier);              // Constructeur obligatoire
 	//##ModelId=38A488B802B9
       ~GameDebug();                          // Destructeur
 	//##ModelId=38A488B802B6
-      void TRACER(char* fstring, ...);       // Permet d'écrire une chaîne de caractère formatée ds le fichier
+      void TRACER(char* fstring, ...);       // Permet d'Ã©crire une chaÃ®ne de caractÃ¨re formatÃ©e ds le fichier
 
-      // Partie utilisée pour le debuggage à l'écran
+      // Partie utilisÃ©e pour le debuggage Ã  l'Ã©cran
 	//##ModelId=38A488B802B0
-      void STRINGF(int posX, int posY, unsigned int color, char* fstring, ...);    // Affiche une chaîne formatée à l'écran en (posX,posY)
+      void STRINGF(int posX, int posY, unsigned int color, char* fstring, ...);    // Affiche une chaÃ®ne formatÃ©e Ã  l'Ã©cran en (posX,posY)
 	//##ModelId=38A488B802AE
       void TRACE_Perso(Personnage* perso);                                         // Affiche les principales infos d'un perso
 
 };
 
-//--- Instance de cette classe utilisée ds le jeu ---
+//--- Instance de cette classe utilisÃ©e ds le jeu ---
 extern GameDebug *ZeGameDebug;
 
-//--- Macros utilisées lors du debuggage ---
+//--- Macros utilisÃ©es lors du debuggage ---
 #define TRACEDBG  ZeGameDebug->TRACER
 #define TRACESCR  ZeGameDebug->STRINGF
 #define DEBUGPANEL_PERSO(value)       ZeGameDebug->TRACE_Perso(value)

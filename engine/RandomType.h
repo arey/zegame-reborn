@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "RandomType.h" : interface de la classe RandomType	              //
+//  UnitÃ© "RandomType.h" : interface de la classe RandomType	              //
 //                                                                            //
 //	Description : random class that is a sort of type						  //
 //                                                                            //
@@ -21,13 +21,13 @@
 ////////////////////////////////////////////////////////////////////////////////
 // Classe RANDOMTYPE
 class RandomType
-{ // ---------------------------------------------------------- Attributs privés
+{ // ---------------------------------------------------------- Attributs privÃ©s
   protected:
 	int m_iMinNumber;		// Borne minimale de l'intervalle dans lequel sera tire un nombre aleatoire
 	int m_iMaxNumber;		// Borne maximale de ce meme intervalle (inclus)
 	int m_iInterval;		// Nombre de positions dans l'intervalle
 	
-	// ------------------------------------------------------ Méthodes publiques
+	// ------------------------------------------------------ MÃ©thodes publiques
   public:
 	//--- Constructeurs & Destructeurs ---
 	RandomType(int value):
@@ -46,14 +46,14 @@ class RandomType
 ////////////////////////////////////////////////////////////////////////////////
 // Classe RANDOMFLOATTYPE
 class RandomFloatType
-{ // --------------------------------------------------------- Attributs priivés
+{ // --------------------------------------------------------- Attributs priivÃ©s
   protected:
 	float m_fMinNumber;		// Borne minimale de l'intervalle dans lequel sera tire un nombre aleatoire
 	float m_fMaxNumber;		// Borne maximale de ce meme intervalle (inclus)
 	int	  m_iInterval;		// Largeur de l'intervalle
 	float m_fStep;			// Longeur d'un increment
 	
-	// -------------------------------------------------------- Méthodes publiques
+	// -------------------------------------------------------- MÃ©thodes publiques
   public:
 	//--- Constructeurs & Destructeurs ---
 	RandomFloatType(float value):

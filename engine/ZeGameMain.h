@@ -18,16 +18,16 @@
 // -------------------------------------------------------------------- fonctions
 void MainZeGame();				// fonction Main() du jeu
 void CloseZeGame();				// quitte proprement le jeu
-void InitPack_StartGame();		// à lancer au démarrage du jeu
-void InitPack_StartLevel();		// à lancer afin de démarrer dans un niveau
-void ClosePack_EndGame();		// à lancer avant de quitter l'application
-void ClosePack_EndLevel();		// à lancer lors de la fin d'un niveau
-void MainLoop();				// boucle principale du jeu exécutée en permancance
-void SpecialKeys();				// interface homme-clavier spécifique à l'interface
+void InitPack_StartGame();		// Ã  lancer au dÃ©marrage du jeu
+void InitPack_StartLevel();		// Ã  lancer afin de dÃ©marrer dans un niveau
+void ClosePack_EndGame();		// Ã  lancer avant de quitter l'application
+void ClosePack_EndLevel();		// Ã  lancer lors de la fin d'un niveau
+void MainLoop();				// boucle principale du jeu exÃ©cutÃ©e en permancance
+void SpecialKeys();				// interface homme-clavier spÃ©cifique Ã  l'interface
 void AfficheHelp();				// affichage de l'aide
-void ToggleFullScreenMode();	// chgt de mode vidéo
+void ToggleFullScreenMode();	// chgt de mode vidÃ©o
 void GamePaused();				// pause en plein jeu 	
-void InitPak_Ini();				// récupere les paramètres de config ds zegame.ini
+void InitPak_Ini();				// rÃ©cupere les paramÃ¨tres de config ds zegame.ini
 
 
 

@@ -1,8 +1,8 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "MemLib.cpp" :  Implémentation des classes TMemMutexLib			  //
+//  UnitÃ© "MemLib.cpp" :  ImplÃ©mentation des classes TMemMutexLib			  //
 //                                                                            //
-//	Description :  Gère divers processus de communications tel que les boîtes //
-//				   aux lettres, les sémpahores ou la mémoire partagée	      //
+//	Description :  GÃ¨re divers processus de communications tel que les boÃ®tes //
+//				   aux lettres, les sÃ©mpahores ou la mÃ©moire partagÃ©e	      //
 //                                                                            //
 //  Copyright (C) 1999 Antoine Rey    antoine.rey@insa-lyon.fr                //
 //																			  //
@@ -29,14 +29,14 @@
 //----------------------------------------------------------------------- define
 
 //----------------------------------------------------------- Variables externes
-TMemMutexLib* MemMutexLib = NULL;	// Librairie gérant les Mutex
+TMemMutexLib* MemMutexLib = NULL;	// Librairie gÃ©rant les Mutex
 
 
 ////////////////////////////////////////////////////////////////////////////////
 // Classe TMEMMUTEXLIB								                          //
 ////////////////////////////////////////////////////////////////////////////////
 
-//=== Constructeur par défaut ================================================//
+//=== Constructeur par dÃ©faut ================================================//
 TMemMutexLib::TMemMutexLib()
 {	iNextID = 1;
 }
@@ -49,7 +49,7 @@ TMemMutexLib::~TMemMutexLib()
 }
 //----------------------------------------------------------------------------//
 
-//=== Crée un nouveau Mutex ==================================================//
+//=== CrÃ©e un nouveau Mutex ==================================================//
 int TMemMutexLib::NewMutex(int val)
 {	mMutex[iNextID++] = val;
 	return iNextID-1;
@@ -69,7 +69,7 @@ inline void TMemMutexLib::DelMutex(int ind)
 // Fonctions ANNEXES														  //
 ////////////////////////////////////////////////////////////////////////////////
 
-//=== Initialise les uniques instances de management de mémoire ==============//
+//=== Initialise les uniques instances de management de mÃ©moire ==============//
 void InitGame_MemLib()
 {	// Alloue le gestionnaire de Mutex
 	MemMutexLib = new TMemMutexLib();	
@@ -78,7 +78,7 @@ void InitGame_MemLib()
 
 //=== Referme proprement ces outils de communications ========================//
 void CloseGame_MemLib()
-{	// Désalloue le gestionnaire de Mutex
+{	// DÃ©salloue le gestionnaire de Mutex
 	delete MemMutexLib;  MemMutexLib = NULL;
 }
 //----------------------------------------------------------------------------//

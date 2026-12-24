@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//   UNITE : Définitions des Personnages 		"PersoLib.cpp"                //
+//   UNITE : DÃ©finitions des Personnages 		"PersoLib.cpp"                //
 //                                                                            //
 //	 Begin 02/07/98															  //
 ////////////////////////////////////////////////////////////////////////////////
@@ -16,34 +16,34 @@
 //#define PERSOLIB_DEBUG 
 eCollideMode COLLIDE_MODE = COLLIDE_ZONE;   // collisions utilisant la zone-perso au sol
 
-//--- Liste de tous les modèles de personnages du jeu ---
+//--- Liste de tous les modÃ¨les de personnages du jeu ---
 Character* ListeCharacters[NbCharacters];   // Liste des personnages du jeu
 
 // Constructeur --------------------------------------------------------------//
 Character::Character(int characType):
-    CharacterType(characType) // Indique le type de modèle qu'il représente :  HERO, OGRE ...
-{   // Librairies d'animations ou de transitions non encore chargées
+    CharacterType(characType) // Indique le type de modÃ¨le qu'il reprÃ©sente :  HERO, OGRE ...
+{   // Librairies d'animations ou de transitions non encore chargÃ©es
     AnimSpriteLib = NULL;
     AnimTransLib = NULL;
     peNbAnim = peNbTrans = 0;    	    // aucune animation ou transitions
 
-    // défini la librairie de sprites à utiliser d'aprés son type de character
+    // dÃ©fini la librairie de sprites Ã  utiliser d'aprÃ©s son type de character
 	// <=> STLPersonnage = STLModelePersos[CharacterType]
     switch (CharacterType)
     {   case (HERO1) : STLPersonnage = STLHero; break;
         case (OGRE1) : STLPersonnage = STLOgre; break;
 		case (NAINRENEGAT1) : STLPersonnage = STLModelePersos[NAINRENEGAT1]; break;
         default :
-             // à exclure (sauf lors de la creation de nouveau model de perso)
+             // Ã  exclure (sauf lors de la creation de nouveau model de perso)
 	         STLPersonnage = NULL;
     }
     // S'occupe de la gestion des sprites superposables
-    nbMembres = cNbMembresDuCorpsHumains;          // par défaut, on prends celui du corps humains
+    nbMembres = cNbMembresDuCorpsHumains;          // par dÃ©faut, on prends celui du corps humains
     ObjetFrame = new ClisteObjetFrame[nbMembres];  // Tableau de nbMembres d'un tableau d'ObjetFrame
 
-    // Initialise la Librairie des frames superposées du personnage
+    // Initialise la Librairie des frames superposÃ©es du personnage
     FrameSuperpList = new SpriteFrameList();
-    // Initialise la Librairie des sprites à superposer sur le perso
+    // Initialise la Librairie des sprites Ã  superposer sur le perso
     STLFrameSuperp = new SpriteTileLib();
 }
 //----------------------------------------------------------------------------//
@@ -51,7 +51,7 @@ Character::Character(int characType):
 // Charge les informations sur Transitions & Animations ----------------------//
 void Character::LoadIna(const char *InaName,SpriteTilePersoLib **STLPerso)
 {   //  appelle la fonction LoadFileIna de "Animall.cpp"
-    // Attention : Répertoire NON complet    modifié le 5/12/98
+    // Attention : RÃ©pertoire NON complet    modifiÃ© le 5/12/98
     AnsiString InaNameTresShort = InaName;
     LoadFileIna(InaNameTresShort.c_str(),&AnimSpriteLib,&AnimTransLib,&peNbAnim,&peNbTrans,STLPerso,this);
 };
@@ -59,7 +59,7 @@ void Character::LoadIna(const char *InaName,SpriteTilePersoLib **STLPerso)
 
 //=== Sauvegarde toutes les informations sur les sprites d'un personnage =====//
 void Character::SaveToFileInfoSprites(FILE &fichier)
-{  // Remplissage de l'en-tête du bloc du fichier
+{  // Remplissage de l'en-tÃªte du bloc du fichier
    // Version du fichier
 //   fichier << CGeneralSpriteInfos::Version;
  //   fwrite(&CGeneralSpriteInfos::Version,sizeof(CGeneralSpriteInfos::Version), 1, &fichier);
@@ -78,7 +78,7 @@ void Character::SaveToFileInfoSprites(FILE &fichier)
 
 //=== Charge toutes les informations sur les sprites d'un personnage =========//
 void Character::LoadFromFileInfoSprites(FILE &fichier)
-{  // Remplissage de l'en-tête du bloc du fichier
+{  // Remplissage de l'en-tÃªte du bloc du fichier
    // Version du fichier
 /*    float Version;
     fread(&Version,sizeof(Version), 1, &fichier);*/
@@ -100,12 +100,12 @@ void Character::LoadFromFileInfoSprites(FILE &fichier)
 bool Character::SaveMdl(const char* MdlName)
 {   FILE *f;
 	if ((f = fopen(MdlName,"wb"))==NULL)
-    {	MessageBoxA(NULL,"Impossible de créer le fichier : ",MdlName,1);
+    {	MessageBoxA(NULL,"Impossible de crÃ©er le fichier : ",MdlName,1);
     	return false;
     }
 
     // Sauve les infos de bases
-    // a) N° de version du mdl
+    // a) NÂ° de version du mdl
     fwrite(&CGeneralSpriteInfos::Version,sizeof(CGeneralSpriteInfos::Version), 1, f);
     // b) Informations des anims
     SaveToFileInfoSprites(*f);
@@ -119,12 +119,12 @@ bool Character::SaveMdl(const char* MdlName)
 // de chaque tiles des anims du persos ...
 void Character::LoadMdl(const char* MdlName)
 {
-   // On charge les données que l'on a peut-être
+   // On charge les donnÃ©es que l'on a peut-Ãªtre
    FILE *f;
    // Ouvre le fichier binaire en lecture
    if ((f = fopen(MdlName,"rb"))==NULL)
-   { // Si l'ouverture du fichier à échouée -> on suppose que le fichier n'a pas encore été créé
-     MessageBoxA(NULL,"Impossible de lire le fichier : Création d'un nouveau fichier vide",MdlName,1);
+   { // Si l'ouverture du fichier Ã  Ã©chouÃ©e -> on suppose que le fichier n'a pas encore Ã©tÃ© crÃ©Ã©
+     MessageBoxA(NULL,"Impossible de lire le fichier : CrÃ©ation d'un nouveau fichier vide",MdlName,1);
      SaveMdl(MdlName);
    } else
    { // On charge le fichier
@@ -141,15 +141,15 @@ void Character::LoadMdl(const char* MdlName)
   }
 }
 //----------------------------------------------------------------------------//
-//=== Charge les bmp relié à cet objet =======================================//
+//=== Charge les bmp reliÃ© Ã  cet objet =======================================//
 void Character::AllocateObjetBmp(int NumObjet)
 {  // Recherche pour chaque membres du personnage dans la liste des bmp si l'image
-   // est chargé ou non et la charge dans ce cas
+   // est chargÃ© ou non et la charge dans ce cas
    // Pour chaque membre du perso
    for (int m=0; m<nbMembres; m++)
-   { // Pour chaque frame correspondant à l'un de ces membres
+   { // Pour chaque frame correspondant Ã  l'un de ces membres
      for (int i=0; i < ObjetFrame[m].TabObjetFrame.size() ; i++)
-     { // Si cette frame correspond à l'objet
+     { // Si cette frame correspond Ã  l'objet
        if (ObjetFrame[m].TabObjetFrame[i].numIDTypeObjet == NumObjet)
        { int numFrame = ObjetFrame[m].TabObjetFrame[i].numFrameAnimSuperposee;
          // On cherche la bonne frame
@@ -157,14 +157,14 @@ void Character::AllocateObjetBmp(int NumObjet)
          if ((frame!=NULL) && (frame->IDFrame!=numFrame)) frame = frame->SF_Suiv;
          #ifdef PERSOLIB_DEBUG
          if (frame==NULL)
-         {  MessageBoxA(NULL,"Frame non trouvée !","Personnage::AllocateObjetBmp",1);
+         {  MessageBoxA(NULL,"Frame non trouvÃ©e !","Personnage::AllocateObjetBmp",1);
             Application->Terminate();
          }   
          #endif
-         // Regarde si la frame n'est pas déjà chargée
+         // Regarde si la frame n'est pas dÃ©jÃ  chargÃ©e
          if (!frame->BmpAlwaysIntoMemory)
          { if ((!frame->BmpLoadIntoMemory) && (frame->Semaphore==0))
-           {  // On doit charger la frame en mémoire à partir du bmp sur DD
+           {  // On doit charger la frame en mÃ©moire Ã  partir du bmp sur DD
               frame->ReserveMemoryAndLoadBmp(&DS->pDD);
            }
            frame->Semaphore++;     // Un autre user utilise cette frame
@@ -175,15 +175,15 @@ void Character::AllocateObjetBmp(int NumObjet)
 }
 //----------------------------------------------------------------------------//
 
-//=== Désalloue la mémoire occupée par les bmp représentant cet objet ========//
+//=== DÃ©salloue la mÃ©moire occupÃ©e par les bmp reprÃ©sentant cet objet ========//
 void Character::DesallocateObjetBmp(int NumObjet)
 {  // Recherche pour chaque membres du personnage dans la liste des bmp si l'image
-   // est chargé ou non et la désalloue s'il il faut
+   // est chargÃ© ou non et la dÃ©salloue s'il il faut
    // Pour chaque membre du perso
    for (int m=0; m<nbMembres; m++)
-   { // Pour chaque frame correspondant à l'un de ces membres
+   { // Pour chaque frame correspondant Ã  l'un de ces membres
      for (int i=0; i < ObjetFrame[m].TabObjetFrame.size() ; i++)
-     { // Si cette frame correspond à l'objet
+     { // Si cette frame correspond Ã  l'objet
        if (ObjetFrame[m].TabObjetFrame[i].numIDTypeObjet == NumObjet)
        { int numFrame = ObjetFrame[m].TabObjetFrame[i].numFrameAnimSuperposee;
          // On cherche la bonne frame
@@ -191,14 +191,14 @@ void Character::DesallocateObjetBmp(int NumObjet)
          if ((frame!=NULL) && (frame->IDFrame!=numFrame)) frame = frame->SF_Suiv;
          #ifdef PERSOLIB_DEBUG
          if (frame==NULL)
-         {  MessageBoxA(NULL,"Frame non trouvée !","Personnage::DesallocateObjetBmp",1);
+         {  MessageBoxA(NULL,"Frame non trouvÃ©e !","Personnage::DesallocateObjetBmp",1);
             Application->Terminate();
          }   
          #endif   
-         // Regarde si la frame n'est pas déjà chargée
+         // Regarde si la frame n'est pas dÃ©jÃ  chargÃ©e
          if (!frame->BmpAlwaysIntoMemory)
-         { if ((frame->BmpLoadIntoMemory) && (frame->Semaphore==1)) // Si c'est le seul à utiliser cette frame  
-           {  // On doit charger la frame en mémoire à partir du bmp sur DD
+         { if ((frame->BmpLoadIntoMemory) && (frame->Semaphore==1)) // Si c'est le seul Ã  utiliser cette frame  
+           {  // On doit charger la frame en mÃ©moire Ã  partir du bmp sur DD
               frame->DesallocateMemory(&DS->pDD);
            }
            frame->Semaphore--;     // Un user de moins utilise cette frame
@@ -225,7 +225,7 @@ Personnage::Personnage(int PersoType):
     peSpeed = peFutSpeed = peOldSpeed = pedVit = 0;
     peAccelerate = true;
     peSpeedTrans = false;
-    peAllCollisions = true;     // Toutes les collisions sont activées
+    peAllCollisions = true;     // Toutes les collisions sont activÃ©es
     peNumSprite = 0;
     peDirection = peFutDirection = or_S;
     PersoNivX = 5;
@@ -233,7 +233,7 @@ Personnage::Personnage(int PersoType):
     PersoNivXY2UV();
     PersoNivXYtoPeXY();
 //    peX = 100; peY = 300;
-    //--- Attribue un modèle/squelette à ce nouveau perso ---
+    //--- Attribue un modÃ¨le/squelette Ã  ce nouveau perso ---
     ModelePerso = ListeCharacters[ModelePersoType];
 }
 //----------------------------------------------------------------------------//
@@ -250,11 +250,11 @@ void Personnage::SetPosition(double x, double y)
 // Correspondance Clavier / Etats --------------------------------------------//
 void Personnage::Keyb2FutEtat(void)
 {
-    // ** Nouvelles positions demandées
+    // ** Nouvelles positions demandÃ©es
     if (Key_K)
      { peFutEtat = MEURT1; peFutDirection = peDirection; }
     else
-    if (Key_SPACE)	// Se prend un coup ds la tetê
+    if (Key_SPACE)	// Se prend un coup ds la tetÃª
      { peFutEtat = PRENDCOUP1; peFutDirection= peDirection;  }
     else
     if (Key_LCTRL)	// Donne un coup
@@ -270,16 +270,16 @@ void Personnage::Keyb2FutEtat(void)
        if (ArmeEnMain >= NbWeapons) ArmeEnMain = 0; 
     }
     else
-        //  Aucune touche de direction appuyée, ni entrain de tourner
-        //  => on s'arrête
+        //  Aucune touche de direction appuyÃ©e, ni entrain de tourner
+        //  => on s'arrÃªte
     if ( (!Key_UP) && (!Key_DOWN) && (!Key_RIGHT) && (!Key_LEFT)
      	 && (!Key_npE) && (!Key_npSE) && (!Key_npS) && (!Key_npSO)
          && (!Key_npO) && (!Key_npNO) && (!Key_npN) && (!Key_npNE)
          && ( (peFutEtat!=TOURNER1) || (peFutEtat!=TOURNER2) || (peFutEtat!=DEMITOUR1))  )
       { peFutEtat = ARRET1; peFutDirection= peDirection; }
     else
-	// PRIORITE aux touches fléchées
-        // Si une des touches de direction est appuyée :
+	// PRIORITE aux touches flÃ©chÃ©es
+        // Si une des touches de direction est appuyÃ©e :
     if ((Key_UP) || (Key_DOWN) || (Key_RIGHT) || (Key_LEFT))
       {
         if ((Key_UP) && (!Key_DOWN) && (!Key_RIGHT) && (!Key_LEFT)) peFutDirection = or_N
@@ -293,15 +293,15 @@ void Personnage::Keyb2FutEtat(void)
         else if ((!Key_UP) && (!Key_DOWN) && (Key_RIGHT) && (!Key_LEFT)) peFutDirection = or_E
         else if ((!Key_UP) && (!Key_DOWN) && (!Key_RIGHT) && (Key_LEFT)) peFutDirection = or_O;
 
-        //  Si le perso MARCHE ou le perso est à l'ARRET et ds même DIRECTION
-        //  et la touche Shift n'est pas appuyée => le perso va MARCHER
+        //  Si le perso MARCHE ou le perso est Ã  l'ARRET et ds mÃªme DIRECTION
+        //  et la touche Shift n'est pas appuyÃ©e => le perso va MARCHER
         if ( (!Key_LSHIFT) &&
               ((peEtat==MARCHE1) || ((peEtat==ARRET1) && (peFutDirection==peDirection))) )
    	     					peFutEtat = MARCHE1;
         else
-        //    Si le perso MARCHE et la touche shift appuyée
-        // ou Si le perso COURT et la touche shift est appuyée
-        // ou Si le perso est à l'ARRET et la touche shif est appuyée        
+        //    Si le perso MARCHE et la touche shift appuyÃ©e
+        // ou Si le perso COURT et la touche shift est appuyÃ©e
+        // ou Si le perso est Ã  l'ARRET et la touche shif est appuyÃ©e        
         // => le perso va COURIR
         if ( (Key_LSHIFT) &&
               (     (peEtat==MARCHE1)
@@ -309,7 +309,7 @@ void Personnage::Keyb2FutEtat(void)
                  || (peEtat==COURSE1)
               )
             ) peFutEtat = COURSE1;
-        else  // si il n'est pas en train d'attendre, il demande à s'ARRETER
+        else  // si il n'est pas en train d'attendre, il demande Ã  s'ARRETER
         if (peFutEtat!=STAND1) peFutEtat= ARRET1; 
      }
    else if (   (Key_npE) || (Key_npSE) || (Key_npS) || (Key_npSO)
@@ -363,15 +363,15 @@ void Personnage::Keyb2FutEtat(void)
         if ((!Key_UP) && (!Key_DOWN) && (Key_RIGHT) && (!Key_LEFT)) peFutDirection = or_E;
         if ((!Key_UP) && (!Key_DOWN) && (!Key_RIGHT) && (Key_LEFT)) peFutDirection = or_O;
      */
-        //	Si le perso MARCHE ou le perso est à l'ARRET et ds même DIRECTION
+        //	Si le perso MARCHE ou le perso est Ã  l'ARRET et ds mÃªme DIRECTION
         //	=> le perso va MARCHER
 /*        if ((peEtat==MARCHE1)
              || ((peEtat==ARRET1) && (peFutDirection==peDirection)) )
    							peFutEtat = MARCHE1;
-        else peFutEtat= ARRET1;  // sinon il demande à s'ARRETER*/
+        else peFutEtat= ARRET1;  // sinon il demande Ã  s'ARRETER*/
      };
           //=== Mouvements automatiques ====
-     // Si le perso est à l'état ARRET1, on peut le faire attendre
+     // Si le perso est Ã  l'Ã©tat ARRET1, on peut le faire attendre
      if ((peEtat==ARRET1) && (peFutEtat==ARRET1))
      {  if (random(100) == 0) peFutEtat=STAND1;
      }
@@ -379,7 +379,7 @@ void Personnage::Keyb2FutEtat(void)
 }
 //----------------------------------------------------------------------------//
 
-//=== Met à jour le perso, qu'il soit joueur ou non joueur ===================//
+//=== Met Ã  jour le perso, qu'il soit joueur ou non joueur ===================//
 void Personnage::Update()
 { // Sert pour l'instant pour les PNJ
 }
@@ -387,20 +387,20 @@ void Personnage::Update()
 
 
 // Transitions FUTUR ETAT -> ETAT PRESENT ------------------------------------//
-// à partir des Directions Futures & Présentes du perso, regarde les transitions
-// possibles données par le *.ina et les effectuent si possible
+// Ã  partir des Directions Futures & PrÃ©sentes du perso, regarde les transitions
+// possibles donnÃ©es par le *.ina et les effectuent si possible
 void Personnage::Fut2PresEtat(void)
 {   // Regarde si l'on peut Faire le changement de direction && d'Etat
     if ((peFutDirection!=peDirection) // on doit Tourner ...
-         && ((peFutEtat!=TOURNER1) || (peFutEtat!=TOURNER2)) )  // si c'est pas déjà fait !
+         && ((peFutEtat!=TOURNER1) || (peFutEtat!=TOURNER2)) )  // si c'est pas dÃ©jÃ  fait !
        {    int Compar = peFutDirection - peDirection;
-       		// Peut-être un demi-tour
+       		// Peut-Ãªtre un demi-tour
             if ((abs(Compar)==4) && (peEtat!=ARRET1)) peFutEtat=DEMITOUR1;
        		// Choix du sens 1 ou 2
             else
             if (Compar>0)
                { if (Compar<=3) peFutEtat=TOURNER1;   // sens Positif
-               	 else peFutEtat=TOURNER2;             // sens Négatif
+               	 else peFutEtat=TOURNER2;             // sens NÃ©gatif
                }
             else
                { if (Compar>=-3) peFutEtat=TOURNER2;
@@ -410,16 +410,16 @@ void Personnage::Fut2PresEtat(void)
 
     BOOL sort = FALSE;
 
-   // Si l'état voulu n'est plus le même que précédemment
-  if (peFutEtat!=peEtat) // PAS FORCEMMENT  => ex: MEURT1-MORT1 à l'AIR DE MARCHER
+   // Si l'Ã©tat voulu n'est plus le mÃªme que prÃ©cÃ©demment
+  if (peFutEtat!=peEtat) // PAS FORCEMMENT  => ex: MEURT1-MORT1 Ã  l'AIR DE MARCHER
        // scrute toutes les transitions possibles
        for ( int i=0 ; (i < ModelePerso->peNbTrans) && (sort==FALSE); i++)
          {  // CAS PARTICULIERS du perso entrain de TOURNER ou DEMITOUR }
   	    if (    ((peFutEtat==TOURNER1) || (peFutEtat==TOURNER2) || (peFutEtat==DEMITOUR1) )
-                 && (ModelePerso->AnimTransLib[i]->NumActFut==peFutEtat)     // si les actions présentes et futures
-                 && (ModelePerso->AnimTransLib[i]->NumActCour==peEtat)       // correspondent bien à ce que l'on souhaite
-                 && (   (ModelePerso->AnimTransLib[i]->ImageA==peNumSprite)  // et si l'on est à la bonne image
-                     || (ModelePerso->AnimTransLib[i]->ImageA== -1) )        // ou cas où ImageA = "n"
+                 && (ModelePerso->AnimTransLib[i]->NumActFut==peFutEtat)     // si les actions prÃ©sentes et futures
+                 && (ModelePerso->AnimTransLib[i]->NumActCour==peEtat)       // correspondent bien Ã  ce que l'on souhaite
+                 && (   (ModelePerso->AnimTransLib[i]->ImageA==peNumSprite)  // et si l'on est Ã  la bonne image
+                     || (ModelePerso->AnimTransLib[i]->ImageA== -1) )        // ou cas oÃ¹ ImageA = "n"
                 ) // fin du if
               {
                 switch (peFutEtat)
@@ -434,9 +434,9 @@ void Personnage::Fut2PresEtat(void)
                         peCollideEtat = NOSTATE;
                      	break;
                     case DEMITOUR1 :	// en plein demi-tour
-                        if (peDirection!=peFutDirection)  // si la directon a encore changé
-                        { peOldEtat = peEtat;                       // conserve l'ancien état
-                          peEtat = ModelePerso->AnimTransLib[i]->NumActInterm;   // état voulu
+                        if (peDirection!=peFutDirection)  // si la directon a encore changÃ©
+                        { peOldEtat = peEtat;                       // conserve l'ancien Ã©tat
+                          peEtat = ModelePerso->AnimTransLib[i]->NumActInterm;   // Ã©tat voulu
                           peCollideEtat = NOSTATE;
                           if (ModelePerso->AnimTransLib[i]->ImageB!=-1)
                               peNumSprite = ModelePerso->AnimTransLib[i]->ImageB; //  sprite voulu
@@ -445,10 +445,10 @@ void Personnage::Fut2PresEtat(void)
                     	break;
                  }
                 sort = TRUE;
-                //  CAS où le perso va MAINTENANT TOUT DROIT
+                //  CAS oÃ¹ le perso va MAINTENANT TOUT DROIT
  /*               if (peDirection==peFutDirection)
                  {
-                 	peEtat = AnimTransLib[i]->NumActInterm;		// état voulu
+                 	peEtat = AnimTransLib[i]->NumActInterm;		// Ã©tat voulu
 	                if (AnimTransLib[i]->ImageB!=-1)
                       peNumSprite = AnimTransLib[i]->ImageB;    // sprite voulu
                  } */
@@ -458,17 +458,17 @@ void Personnage::Fut2PresEtat(void)
          	if ( (ModelePerso->AnimTransLib[i]->NumActFut==peFutEtat)
                 && ( ModelePerso->AnimTransLib[i]->NumActCour==peEtat)
                 && (    (ModelePerso->AnimTransLib[i]->ImageA==peNumSprite)
-                     || (ModelePerso->AnimTransLib[i]->ImageA== -1)   // cas où ImageA = "n"
+                     || (ModelePerso->AnimTransLib[i]->ImageA== -1)   // cas oÃ¹ ImageA = "n"
                    ) )
               {
                    // Si il vient d'y avoir collision
-                   // et que le joueur essaye de refaire la même action ayant provoquée la collision
+                   // et que le joueur essaye de refaire la mÃªme action ayant provoquÃ©e la collision
                    if ((peCollideEtat!=NOSTATE) &&(peCollideEtat==peFutEtat))
                    {  // On ne fait rien !
 
                    }
                    else  // Sinon, on le fait avancer
-                   {  peOldEtat = peEtat;                       // conserve l'ancien état
+                   {  peOldEtat = peEtat;                       // conserve l'ancien Ã©tat
               	      peEtat = ModelePerso->AnimTransLib[i]->NumActInterm;
                       peNumSprite = ModelePerso->AnimTransLib[i]->ImageB;
                       sort = TRUE;
@@ -482,7 +482,7 @@ void Personnage::Fut2PresEtat(void)
                   {  peCollideEtat = NOSTATE;
                   }
                 else*/
-      /*          {  peOldEtat = peEtat;                       // conserve l'ancien état
+      /*          {  peOldEtat = peEtat;                       // conserve l'ancien Ã©tat
               	   peEtat = AnimTransLib[i]->NumActInterm;
 
                    peNumSprite = AnimTransLib[i]->ImageB;
@@ -495,7 +495,7 @@ void Personnage::Fut2PresEtat(void)
             	 &&	(ModelePerso->AnimTransLib[i]->NumActFut==ModelePerso->AnimTransLib[i]->NumActCour)
             	 &&  (    (ModelePerso->AnimTransLib[i]->ImageA==peNumSprite)
                       || (ModelePerso->AnimTransLib[i]->ImageA==-1) ))
-               { peOldEtat = peEtat;                       // conserve l'ancien état
+               { peOldEtat = peEtat;                       // conserve l'ancien Ã©tat
                  peEtat = ModelePerso->AnimTransLib[i]->NumActInterm;
                  peNumSprite = ModelePerso->AnimTransLib[i]->ImageB;
                  sort = TRUE;
@@ -511,16 +511,16 @@ void Personnage::peBouge()
     // Transfert des informations de l'action courante vers le perso
     ResultAction();
 
-    // Calcul le déplacement et affecte les nouvelles coordonnées au perso
+    // Calcul le dÃ©placement et affecte les nouvelles coordonnÃ©es au perso
     //DeplacementRealist();
  //   Deplacement();
 
- //** New : on dessine le perso à part, comme çà on peut calculer ses coordonnées qd on veut
+ //** New : on dessine le perso Ã  part, comme Ã§Ã  on peut calculer ses coordonnÃ©es qd on veut
  // Puis dessine le perso avec le scrolling
  //   peFastDraw(DS->pDDSBack);
 
-    // Si l'on arrive à la fin de l'animation et rien n'a changé,
-    //   => on revient à son début
+    // Si l'on arrive Ã  la fin de l'animation et rien n'a changÃ©,
+    //   => on revient Ã  son dÃ©but
     if (++peNumSprite>=peNbSprite) peNumSprite=0;
 };
 //----------------------------------------------------------------------------//
@@ -536,14 +536,14 @@ void Personnage::peFastDraw(DDSurface *pScreen)
         /*if (SHADOW_PERSO) SpriteDrawShadowClip(peX-ViewMap->ScreenX-GravSolX(),peY- ViewMap->ScreenY-GravSolY(),peSprNumLib,pScreen,ModelePerso->STLPersonnage);
         else*/ SpriteDrawFast(peX-ViewMap->ScreenX-GravSolX(),peY- ViewMap->ScreenY-GravSolY(),peSprNumLib,pScreen,ModelePerso->STLPersonnage);
 
-        //==== On regarde si il n'y a pas un sprite superposable à afficher ===
-        // Récupère le numéro du type d'objet que le perso a en main
+        //==== On regarde si il n'y a pas un sprite superposable Ã  afficher ===
+        // RÃ©cupÃ¨re le numÃ©ro du type d'objet que le perso a en main
         int numIDTypeObjSprite = ArmeEnMain;
 
         SpriteTilePerso *SpritePers = (SpriteTilePerso*) ModelePerso->STLPersonnage->SprIndex[peSprNumLib];
-        // Regarde dans le PersoSprite courant si ce sprite superposable n'a pas déjà été supperposé par ailleurs
+        // Regarde dans le PersoSprite courant si ce sprite superposable n'a pas dÃ©jÃ  Ã©tÃ© supperposÃ© par ailleurs
         if (SpritePers->GSprInf->ListAnimSuperp.Existe(numIDTypeObjSprite))
-        {  // Récupère le bon numéro de sprite à afficher
+        {  // RÃ©cupÃ¨re le bon numÃ©ro de sprite Ã  afficher
            int num = SpritePers->GSprInf->ListAnimSuperp.GetIDS(numIDTypeObjSprite);
            SpriteTile *SpriteSuperp = ModelePerso->STLFrameSuperp->SprIndex[num];
            int posX, posY;
@@ -557,10 +557,10 @@ void Personnage::peFastDraw(DDSurface *pScreen)
 };
 //----------------------------------------------------------------------------//
 
-// N° SPRITE DS LIBRAIRIE ----------------------------------------------------//
+// NÂ° SPRITE DS LIBRAIRIE ----------------------------------------------------//
 void Personnage::ResultAction(void)
 {
-    // Trouve le n° de l' ACTION COURANTE
+    // Trouve le nÂ° de l' ACTION COURANTE
     int anm = -1,  i = 0;
     while ( (i < ModelePerso->peNbAnim) && (anm==-1) )
       {  if (ModelePerso->AnimSpriteLib[i]->Numero==peEtat) anm = i;
@@ -569,10 +569,10 @@ void Personnage::ResultAction(void)
     // renvoie les informations de l'ACTION
     peNbSprite=ModelePerso->AnimSpriteLib[anm]->NbSprites;
 //********* Y4AVAIS UN BUG ICI jusqu'au 7/04/99 ********* //
-    // Si l'animation a changée, il se peut que l'on doit revenir au départ
+    // Si l'animation a changÃ©e, il se peut que l'on doit revenir au dÃ©part
     if (peNumSprite>=peNbSprite) peNumSprite=0;
 
-    // renvoie le n° du sprite correspondant
+    // renvoie le nÂ° du sprite correspondant
     switch (ModelePerso->AnimSpriteLib[anm]->Type)
     {	// 8 directions
     	case 1 : peSprNumLib = peNumSprite
@@ -595,13 +595,13 @@ void Personnage::ResultAction(void)
 //----------------------------------------------------------------------------//
 
 // DEPLACEMENT ---------------------------------------------------------------//
-//   => calcul des nouvelles coordonnées du perso à partir de divers facteurs
+//   => calcul des nouvelles coordonnÃ©es du perso Ã  partir de divers facteurs
 // pour l'instant BIDON : au FEELING
 void Personnage::Deplacement(void)
-{   // **** ATTENTION : vieille procédure à 2 sous *****
-    int peXOld = peX, peYOld = peY; // sauvegarde des coordonées du perso avant déplacement
+{   // **** ATTENTION : vieille procÃ©dure Ã  2 sous *****
+    int peXOld = peX, peYOld = peY; // sauvegarde des coordonÃ©es du perso avant dÃ©placement
 
-    int avX = 4,avY = 4, avXY =3; // Données bidons
+    int avX = 4,avY = 4, avXY =3; // DonnÃ©es bidons
     if (peEtat == MARCHE1)
       switch (peDirection)
         {
@@ -615,8 +615,8 @@ void Personnage::Deplacement(void)
             case 7 : peX-=avXY; peY-=avXY;   break;
         };
 
-    // Calcule ses coordonées sur la Map
-    //  => +30 pour avoir les coordonnées des pieds
+    // Calcule ses coordonÃ©es sur la Map
+    //  => +30 pour avoir les coordonnÃ©es des pieds
     ViewMap->TransXYtoUV(peX/*-GravSolX()*/ , peY/*-GravSolY()*/, &peU, &peV);
 
     // Regarde si il ne marche pas sur un MUR
@@ -624,7 +624,7 @@ void Personnage::Deplacement(void)
     if (!MapNiveau->PrincEtage->LayerDecors->Carte[peU][peV].isAccessible())
       { peX = peXOld; peY = peYOld; };
 
-    // fait suivre la caméra pour que le perso soit tjs au milieu
+    // fait suivre la camÃ©ra pour que le perso soit tjs au milieu
     // pour le moment
     ViewMap->OldScreenX = ViewMap->ScreenX;	// sauvegarde les anciennes valeures pour le scrolling du sol
     ViewMap->OldScreenY = ViewMap->ScreenY;
@@ -641,8 +641,8 @@ void Personnage::Deplacement(void)
 //----------------------------------------------------------------------------//
 
 
-//=== Va chercher les coordonnées du point représentant le centre de gravité ===
-//    du personnage projeté au sol
+//=== Va chercher les coordonnÃ©es du point reprÃ©sentant le centre de gravitÃ© ===
+//    du personnage projetÃ© au sol
 int Personnage::GravSolX()
 {   return (((SpriteTilePerso*) ModelePerso->STLPersonnage->SprIndex[peSprNumLib])->GSprInf->GravSol.x);
 }
@@ -651,7 +651,7 @@ int Personnage::GravSolY()
 }
 //----------------------------------------------------------------------------//
 
-//== Outils de convertion des divers coordonnées du perso ====================//
+//== Outils de convertion des divers coordonnÃ©es du perso ====================//
 // Convertion des PersoNiv(X,Y) en PersoNiv(U,V)
 void Personnage::PersoNivXY2UV()
 {    PersoNivU = PersoNivX / WorldModel.SQR_LENGTH;
@@ -672,9 +672,9 @@ void Personnage::PersoNivXYtoPeXY()
 }
 //----------------------------------------------------------------------------//
 
-//=== Effectue les réglages de transitions entre 2 anims =====================//
+//=== Effectue les rÃ©glages de transitions entre 2 anims =====================//
 void Personnage::ChangementAnim(void)
-{   // Vérifie si le perso ne vient pas tout juste de changer d'anim
+{   // VÃ©rifie si le perso ne vient pas tout juste de changer d'anim
     if (peEtat!=peOldEtat)
     {  // a) Transition MARCHE->COURSE
        if ((peEtat==COURSE1) && (peOldEtat==MARCHE1))
@@ -705,7 +705,7 @@ void Personnage::ChangementAnim(void)
        }
        else // d) Transition MARCHE->ARRET  !!!!!  pas prise en compte !!!!!!
        if ((peEtat==ARRET1) && (peOldEtat==MARCHE1))
-       {  // Transition immédiate
+       {  // Transition immÃ©diate
           peFutSpeed = 0;
           pedVit = -peSpeed;
           peOldSpeed = peSpeed;
@@ -748,27 +748,27 @@ void Personnage::ChangementAnim(void)
           peAccelerate = false;
           peSpeedTrans = true;
        }
-       peOldEtat = peEtat;    // Changement effectué
+       peOldEtat = peEtat;    // Changement effectuÃ©
     }
 }
 //----------------------------------------------------------------------------//
 
-//=== Deplacement "réaliste" du personnage ===================================//
-//=> tiens compte des coordonnées du niveau
+//=== Deplacement "rÃ©aliste" du personnage ===================================//
+//=> tiens compte des coordonnÃ©es du niveau
 void Personnage::DeplacementRealist(void)
-{   double persoNivXOld = PersoNivX, // sauvegarde des coordonées du perso avant déplacement
+{   double persoNivXOld = PersoNivX, // sauvegarde des coordonÃ©es du perso avant dÃ©placement
            persoNivYOld = PersoNivY;
 
-    // 0) Vérifie si le perso ne vient pas tout juste de changer d'anim
+    // 0) VÃ©rifie si le perso ne vient pas tout juste de changer d'anim
     ChangementAnim();
 
-    // 1) Calcul des petits déplacements du personnage d'aprés :
+    // 1) Calcul des petits dÃ©placements du personnage d'aprÃ©s :
     //  - le type de personnage : Homme, loup, tortue ...
     //  - le nombre de frame composant une anim de marche : 12, 16 ...
-    //  - l'état du personnage : fatigué, blessé, dopé ...
-    //  - le type de marche : discrète, course, lent, rapide, pressé ...
+    //  - l'Ã©tat du personnage : fatiguÃ©, blessÃ©, dopÃ© ...
+    //  - le type de marche : discrÃ¨te, course, lent, rapide, pressÃ© ...
 
-    // a) longeur réelle à parcourir entre 2 frames d'anim
+    // a) longeur rÃ©elle Ã  parcourir entre 2 frames d'anim
     // Calcule de la vitesse actuelle du perso
     if (peSpeedTrans)
     { peSpeed+=pedVit;
@@ -787,32 +787,32 @@ void Personnage::DeplacementRealist(void)
     //peSpeed = WorldModel.PAS_HOMME_MARCHE;
     double longueur = peSpeed * 2 / peNbSprite;
 
-    // b) déplacements horizontaux, verticaux & diagonaux
+    // b) dÃ©placements horizontaux, verticaux & diagonaux
     double av_HV   = longueur;
     double av_Diag = longueur / sqrt(2);
 
-    // c) Modification des coordonnées du perso sur la Map du niveau
+    // c) Modification des coordonnÃ©es du perso sur la Map du niveau
     if (   (peEtat == MARCHE1) || (peEtat == COURSE1)
         || ((peEtat == ARRET1) && (peSpeedTrans))
         || (peEtat == DEMITOUR1) )
     { // Convertion Direction Ecran -> Direction Carte
       eMapDirection peDirectionMap = (eMapDirection) peDirection;
-      switch (peDirectionMap)   // Direction à l'écran
+      switch (peDirectionMap)   // Direction Ã  l'Ã©cran
         {   // Deplacement en diagonal sur la Carte
             case Map_SO : PersoNivX-=av_Diag; PersoNivY+=av_Diag; break;
             case Map_SE : PersoNivX+=av_Diag; PersoNivY+=av_Diag; break;
             case Map_NE : PersoNivX+=av_Diag; PersoNivY-=av_Diag; break;
             case Map_NO : PersoNivX-=av_Diag; PersoNivY-=av_Diag; break;
-            // Déplacements horizontaux
+            // DÃ©placements horizontaux
             case Map_E : PersoNivX+=av_HV; break;
             case Map_O : PersoNivX-=av_HV; break;
-            // Déplacements verticaux
+            // DÃ©placements verticaux
             case Map_S : PersoNivY+=av_HV; break;
             case Map_N : PersoNivY-=av_HV; break;
         };
     }
 
-    // Regarde si les coordonnées de ses pieds n'est pas sur un mur
+    // Regarde si les coordonnÃ©es de ses pieds n'est pas sur un mur
     PersoNivXY2UV();
   /*  if (COLLIDE_MODE==COLLIDE_PIXEL)
     { if ( (PersoNivU>=0) && (PersoNivV>=0)
@@ -825,14 +825,14 @@ void Personnage::DeplacementRealist(void)
           }
     }*/
 
-    // Calcul des coordonnées dans la vue 3D ISO
+    // Calcul des coordonnÃ©es dans la vue 3D ISO
     PersoNivXYtoPeXY();
-    // Calcule ses coordonnées sur la Map formees de trapezes
+    // Calcule ses coordonnÃ©es sur la Map formees de trapezes
     ViewMap->TransXYtoUV(peX, peY , &peU, &peV);
 
 
 
-    // fait suivre la caméra pour que le perso soit tjs au milieu
+    // fait suivre la camÃ©ra pour que le perso soit tjs au milieu
     // pour le moment
 /*    ViewMap->OldScreenX = ViewMap->ScreenX;	// sauvegarde les anciennes valeures pour le scrolling du sol
     ViewMap->OldScreenY = ViewMap->ScreenY;
@@ -850,10 +850,10 @@ void Personnage::DeplacementRealist(void)
     {
       //=== Autre test de collisions ===
       if (COLLIDE_MODE==COLLIDE_ZONE)
-      { // 0) Au départ, on suppose qu'il n'y a pas de collisions
+      { // 0) Au dÃ©part, on suppose qu'il n'y a pas de collisions
         bool Collision = false;
 
-        // 1) Regarde tout d'abord si les pieds du persos ne sont pas sur un décors infrancissable
+        // 1) Regarde tout d'abord si les pieds du persos ne sont pas sur un dÃ©cors infrancissable
         // => Si les pieds du perso sont sur la carte
         if (    (PersoNivU>=0) && (PersoNivV>=0)
              && (PersoNivU<MapNiveau->NivWidth) && (PersoNivV<MapNiveau->NivHeight))
@@ -863,16 +863,16 @@ void Personnage::DeplacementRealist(void)
           }
         }
 
-        // 2) Si l'on n'a pas de collisions a ce niveau là, on pousse le test
+        // 2) Si l'on n'a pas de collisions a ce niveau lÃ , on pousse le test
         if (!Collision)
         {  Collision = DetectColis_Decors();
            //if (Collision) Totale = true;       // Rmq : on peut enlever le "if (collision)"
         }
 
-        // 3) Si l'on a rencontré des collisions dans une de ces 2 phases, on doit revenir
-        //    à la position précédente du perso et l'arrêter NET
+        // 3) Si l'on a rencontrÃ© des collisions dans une de ces 2 phases, on doit revenir
+        //    Ã  la position prÃ©cÃ©dente du perso et l'arrÃªter NET
         if (Collision)
-        {  // On reprends ses anciennes coordonnées
+        {  // On reprends ses anciennes coordonnÃ©es
            double dNivX = PersoNivX - persoNivXOld;
            double dNivY = PersoNivY - persoNivYOld;
            PersoNivX = persoNivXOld;
@@ -883,20 +883,20 @@ void Personnage::DeplacementRealist(void)
            }
 
            // On change les ETATS du perso
-           peCollideEtat = peEtat; // Conserve l'état dans lequel on a détecté une collision totale
+           peCollideEtat = peEtat; // Conserve l'Ã©tat dans lequel on a dÃ©tectÃ© une collision totale
            peFutEtat = STOPNET1;   // On stop net le perso
            peOldSpeed = peSpeed;   // On sauvegarde l'ancienne vitesse actuelle du perso
            peSpeed   = 0;
            peFutSpeed =0;
            peSpeedTrans = false;
-           // Change la frame d'animation à afficher
+           // Change la frame d'animation Ã  afficher
            Fut2PresEtat();
            ResultAction();
 
            PersoNivXY2UV();
-           // Calcul des coordonnées dans la vue 3D ISO
+           // Calcul des coordonnÃ©es dans la vue 3D ISO
            PersoNivXYtoPeXY();
-           // Calcule ses coordonnées sur la Map formees de trapezes
+           // Calcule ses coordonnÃ©es sur la Map formees de trapezes
            ViewMap->TransXYtoUV(peX, peY , &peU, &peV);
            if (ModelePersoType==HERO1)
            { ViewMap->ScreenX = peX - ViewMap->ScreenViewX/2;
@@ -945,11 +945,11 @@ void Personnage::ConvertXYCtoUVC(int px, int py,int &pu, int &pv, eVertical &ver
    if (difY>ISO_HEIGHT) Application->Terminate();
 
     if (strictGauche)
-    { if (difX >=0) horiz = DROITE;   // point à DROITE du losange
-      else          horiz = GAUCHE;   // point à GAUCHE du losange
+    { if (difX >=0) horiz = DROITE;   // point Ã  DROITE du losange
+      else          horiz = GAUCHE;   // point Ã  GAUCHE du losange
     } else
-    { if (difX >0)  horiz = DROITE;   // point à DROITE du losange
-      else          horiz = GAUCHE;   // point à GAUCHE du losange
+    { if (difX >0)  horiz = DROITE;   // point Ã  DROITE du losange
+      else          horiz = GAUCHE;   // point Ã  GAUCHE du losange
     }
     if (strictBas)
     { if (difY > ISO_HEIGHT_HALF) vert = BAS;   // point en BAS du losange
@@ -961,29 +961,29 @@ void Personnage::ConvertXYCtoUVC(int px, int py,int &pu, int &pv, eVertical &ver
 }
 //----------------------------------------------------------------------------//
 
-//--- Structure représentant les coordonnées d'un point (U,V) sur la map ---
+//--- Structure reprÃ©sentant les coordonnÃ©es d'un point (U,V) sur la map ---
 struct tPoint
 { int u, v;
   void SetPoint(int i_u, int i_v) { u = i_u; v = i_v; };
   bool Equal(int &u2,int &v2) { return ((u==u2) && (v==v2)); };
 };
-//--- Tableau  de points à 2 colonnes et N lignes ---
+//--- Tableau  de points Ã  2 colonnes et N lignes ---
 const unsigned int MAX_LIGNES  = 50,
                    NB_COLONNES = 2;
 tPoint Tab [MAX_LIGNES][NB_COLONNES];
 
 
-//=== Collisions du perso avec le décors =====================================//
+//=== Collisions du perso avec le dÃ©cors =====================================//
 bool Personnage::DetectColis_Decors()
-{  // Récupère les coordonnées du rectangle de la zone au sol du perso
+{  // RÃ©cupÃ¨re les coordonnÃ©es du rectangle de la zone au sol du perso
    int pt_x1 = ((SpriteTilePerso*) ModelePerso->STLPersonnage->SprIndex[peSprNumLib])->GSprInf->ZoneSol.x1,
        pt_y1 = ((SpriteTilePerso*) ModelePerso->STLPersonnage->SprIndex[peSprNumLib])->GSprInf->ZoneSol.y1,
        pt_x2 = ((SpriteTilePerso*) ModelePerso->STLPersonnage->SprIndex[peSprNumLib])->GSprInf->ZoneSol.x2,
        pt_y2 = ((SpriteTilePerso*) ModelePerso->STLPersonnage->SprIndex[peSprNumLib])->GSprInf->ZoneSol.y2;
-   // Et les coordonnées du centre des pieds ddu perso
+   // Et les coordonnÃ©es du centre des pieds ddu perso
    int gravX = ((SpriteTilePerso*) ModelePerso->STLPersonnage->SprIndex[peSprNumLib])->GSprInf->GravSol.x,
        gravY = ((SpriteTilePerso*) ModelePerso->STLPersonnage->SprIndex[peSprNumLib])->GSprInf->GravSol.y;
-   // Convertit les coordonnées du rectangle dans le repère de l'écran
+   // Convertit les coordonnÃ©es du rectangle dans le repÃ¨re de l'Ã©cran
    int pX1 = peX - (gravX - pt_x1),
        pY1 = peY - (gravY - pt_y1),
        pX2 = peX - (gravX - pt_x2),
@@ -1001,36 +1001,36 @@ bool Personnage::DetectColis_Decors()
    DS->pDDSBack->UnLock();
    #endif
 
-   // Convertit ces coordonnées de type (X,Y) en (U,V) et récupère le coin
+   // Convertit ces coordonnÃ©es de type (X,Y) en (U,V) et rÃ©cupÃ¨re le coin
    // du losange dans lequel ils se trouvent
    int U1, V1, U2, V2, U3, V3, U4, V4;
    eVertical   vert1,  vert2,  vert3,  vert4;
    eHorizontal horiz1, horiz2, horiz3, horiz4;
 
-   // Point en HAUT à GAUCHE (U1,V1)
+   // Point en HAUT Ã  GAUCHE (U1,V1)
    ConvertXYCtoUVC(pX1, pY1, U1, V1, vert1, horiz1, false, false);
-   // Point en HAUT à DROITE (U2,V2)
+   // Point en HAUT Ã  DROITE (U2,V2)
    ConvertXYCtoUVC(pX2, pY1, U2, V2, vert2, horiz2, true, false);
-   // Point en BAS à GAUCHE (U3,V3)
+   // Point en BAS Ã  GAUCHE (U3,V3)
    ConvertXYCtoUVC(pX1, pY2, U3, V3, vert3, horiz3, false, true);
-   // Point en BAS à DROITE (U4,V4)
+   // Point en BAS Ã  DROITE (U4,V4)
    ConvertXYCtoUVC(pX2, pY2, U4, V4, vert4, horiz4, true, true);
 
-   //=== Début de l'algo ===
+   //=== DÃ©but de l'algo ===
    // Index du tableau
    int indexG=0, indexD=0;
    const int cGAUCHE = 0,
              cDROITE = 1;
 
-   //--- I] Remplissage des 1ères lignes du tableau ---
-   // 0) Si les 2 points du haut (U1,V1) et (U2,V2) sont sur la même CASE
+   //--- I] Remplissage des 1Ã¨res lignes du tableau ---
+   // 0) Si les 2 points du haut (U1,V1) et (U2,V2) sont sur la mÃªme CASE
    if ((U1==U2) && (V1==V2))
    {  Tab[indexG][cGAUCHE].SetPoint(U1,V1);
       Tab[indexD][cDROITE].SetPoint(U2,V2);
       indexG = indexD = 0;
    }
    else
-   { // 1) Si les 2 points du haut (U1,V1) et (U2,V2) sont sur la même LIGNE
+   { // 1) Si les 2 points du haut (U1,V1) et (U2,V2) sont sur la mÃªme LIGNE
      if ((U1+V1)==(U2+V2))
      {  // 1.a) Si ils sont en HAUT
         if (vert1==HAUT)
@@ -1043,19 +1043,19 @@ bool Personnage::DetectColis_Decors()
         else  // 1.b) Sinon ils sont en BAS
         {  Tab[indexG][cGAUCHE].SetPoint(U1,V1);
            Tab[indexD][cDROITE].SetPoint(U2,V2);
-           indexG = indexD = 0;   // index sur la 1ère ligne du tableau
+           indexG = indexD = 0;   // index sur la 1Ã¨re ligne du tableau
         }
      }
      // 2) Sinon un des 2 Points est plus haut que l'autre
      else
-     {  // 2.a)  Si c'est le point en HAUT à DROITE qui est le plus haut
+     {  // 2.a)  Si c'est le point en HAUT Ã  DROITE qui est le plus haut
         if ((U1+V1)>(U2+V2))
         {  Tab[indexG][cGAUCHE].SetPoint(U1,V1-1);
            Tab[indexD][cDROITE].SetPoint(U2,V2);
            Tab[indexG+1][cGAUCHE].SetPoint(U1,V1);
            indexG = 1; indexD = 0;
         }
-        else  // 2.b) Sinon c'est le point en HAUT à GAUCHE qui est le plus haut
+        else  // 2.b) Sinon c'est le point en HAUT Ã  GAUCHE qui est le plus haut
         {  Tab[indexG][cGAUCHE].SetPoint(U1,V1);
            Tab[indexD][cDROITE].SetPoint(U2-1,V2);
            Tab[indexD+1][cDROITE].SetPoint(U2,V2);
@@ -1066,21 +1066,21 @@ bool Personnage::DetectColis_Decors()
 
    //--- II] Remplissage des 2 colonnes du tableau ---
    for (int col = 0; col < NB_COLONNES; col++)  // Pour chacune des 2 colonnes faire
-   {  // 1) Détermine l'index à utiliser dépendant des colonnes et le point d'arrêt
+   {  // 1) DÃ©termine l'index Ã  utiliser dÃ©pendant des colonnes et le point d'arrÃªt
       int index, termU, termV;
       eHorizontal  horiz;
       switch (col)
       {  case cGAUCHE : index = indexG; termU = U3; termV = V3; horiz = horiz1; break;
          case cDROITE : index = indexD; termU = U4; termV = V4; horiz = horiz2; break;
       }
-      // 2) Détermine le sens de descente du tableau
+      // 2) DÃ©termine le sens de descente du tableau
       eHorizontal direct;
-      direct = horiz;     // Si le coin est à Gauche alors on va à Gauche, sinon on va à Droite
+      direct = horiz;     // Si le coin est Ã  Gauche alors on va Ã  Gauche, sinon on va Ã  Droite
 
-      // 3) Tant que l'on est pas arrivé en bas de la colonne -> on descend
+      // 3) Tant que l'on est pas arrivÃ© en bas de la colonne -> on descend
       int tempU, tempV;
       while (!Tab[index][col].Equal(termU,termV))
-      {  // 3.a) On récupère les coordonnées de l'ancienne case
+      {  // 3.a) On rÃ©cupÃ¨re les coordonnÃ©es de l'ancienne case
          tempU = Tab[index][col].u;
          tempV = Tab[index][col].v;
          index++;     // On descend d'une ligne
@@ -1105,24 +1105,24 @@ bool Personnage::DetectColis_Decors()
       //   -  Tab[indexD,cDROITE] = (U4,V4)
    }
 
-   //--- III] Remplissage de la dernière ligne ---
+   //--- III] Remplissage de la derniÃ¨re ligne ---
    int indexMax;
    // 0) => si les 2 points (U3,V3) et (U4,V4) ne sont pas confondu alors
    if (!((Tab[indexG][cGAUCHE].u==Tab[indexD][cDROITE].u) && (Tab[indexG][cGAUCHE].v==Tab[indexD][cDROITE].v)))
    // <=> !(U3==U4 && V3==V4)
-   {  //  1) Si ces 2 points sont sur la même ligne
+   {  //  1) Si ces 2 points sont sur la mÃªme ligne
       if ((U3+V3)==(U4+V4))
       {  // 1.a) Si ils sont en HAUT, c'est fini
          if (vert3==HAUT) { indexMax = indexG; }
          else
-         { // 1.b) Sinon, ils sont en BAS et faut complète la dernière ligne
+         { // 1.b) Sinon, ils sont en BAS et faut complÃ¨te la derniÃ¨re ligne
            Tab[indexG+1][cGAUCHE].SetPoint(U3+1,V3);
            Tab[indexD+1][cDROITE].SetPoint(U4,V4+1);
            indexMax = indexG+1;
          }
       }
-      else // 2) Si ils ne sont pas sur la même ligne
-      {  // 2.a) Si c'est le point en bas à droite (U4,V4) qui est le plus haut
+      else // 2) Si ils ne sont pas sur la mÃªme ligne
+      {  // 2.a) Si c'est le point en bas Ã  droite (U4,V4) qui est le plus haut
          if (indexG>indexD)
          {  Tab[indexD+1][cDROITE].SetPoint(U4,V4+1);
             indexMax = indexG;
@@ -1137,12 +1137,12 @@ bool Personnage::DetectColis_Decors()
    {  indexMax = indexG;
    }
 
-   // IV]  Affichage des résultats => Debuggage
+   // IV]  Affichage des rÃ©sultats => Debuggage
    int cU, cV, cUMax, cVMax;
 
    // 1) Pour toutes les lignes remplies du tableau
    for (int index=0; index <= indexMax ; index++)
-   {  // 2) On scrute toutes les cases de la ligne de gauche à droite
+   {  // 2) On scrute toutes les cases de la ligne de gauche Ã  droite
       cU = Tab[index][cGAUCHE].u;
       cV = Tab[index][cGAUCHE].v;
       cUMax = Tab[index][cDROITE].u;
@@ -1161,7 +1161,7 @@ bool Personnage::DetectColis_Decors()
 
          // Regarde si cette case se trouve sur un mur 
          if ( (cU>=0) && (cV>=0) && (cU<MapNiveau->NivWidth) && (cV<MapNiveau->NivHeight))
-           if (  // Si c'est sur un losange du décors Infranchissable
+           if (  // Si c'est sur un losange du dÃ©cors Infranchissable
                  (!MapNiveau->PrincEtage->LayerDecors->Carte[(int) cU][(int) cV].isAccessible())
                  // Et si il faut des collisions totales
                 &&(MapNiveau->PrincEtage->LayerDecors->Carte[(int) cU][(int) cV].TrapCollide == TOTALE) )
@@ -1173,16 +1173,16 @@ bool Personnage::DetectColis_Decors()
       }
    }
 
-   return false;       // Tout c'est bien passé ! aucune collisions rencontrées ...
+   return false;       // Tout c'est bien passÃ© ! aucune collisions rencontrÃ©es ...
 }
 //----------------------------------------------------------------------------//
 
 
 //=== Classe ClisteObjetFrame ================================================//
-//== Gère une liste d'objets de couple numObjet-numFrame                    ==//
+//== GÃ¨re une liste d'objets de couple numObjet-numFrame                    ==//
 
-//=== recherche du numéro de la frame d'aprés un type d'objet renvoi ===
-//  - 0 si pas trouvé dans la liste
+//=== recherche du numÃ©ro de la frame d'aprÃ©s un type d'objet renvoi ===
+//  - 0 si pas trouvÃ© dans la liste
 //  - ou numFramAnimlSuperposee.
 int ClisteObjetFrame::Search(int numTypObj)
 {  for (int i=0; i < TabObjetFrame.size(); i++)

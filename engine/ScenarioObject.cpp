@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "ScenarioObject.h" : interface de la classe ScenarioObject          //
+//  UnitÃ© "ScenarioObject.h" : interface de la classe ScenarioObject          //
 //                                                                            //
 //	Description :  Heritant du comportement d'un GameObject, cet object va	  //
 //				   plus particulierement intervenir dans la gestion de scripts//

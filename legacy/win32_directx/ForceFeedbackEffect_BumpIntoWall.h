@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité  "ForceFeedbackEffect_BumpIntoWall.h"								  //
+//  UnitÃ©  "ForceFeedbackEffect_BumpIntoWall.h"								  //
 //																			  //
 //	Description : Effet a retour de force utilise lorsque le perso que le 	  //
 //				  joueur dirige se heurte a un mur.							  //

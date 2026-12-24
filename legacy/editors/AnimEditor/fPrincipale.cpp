@@ -1,7 +1,7 @@
 ////////////////////////////////////////////////////////////////////////////////
-// fPrincipal.cpp : Fenêtre Principale de l'éditeur des Persos & Anims		  //
+// fPrincipal.cpp : FenÃªtre Principale de l'Ã©diteur des Persos & Anims		  //
 //                                                                            //
-// Création : 14/11/1998													  //
+// CrÃ©ation : 14/11/1998													  //
 // Version : 0.01 beta														  //
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -11,36 +11,36 @@
 //#define INITGUID
 
 #include "consts.h"				// constantes universelles
-#include "fMenuBank.h"			// Menu de création d'une nouvelle banque d'images
-#include "fMenuIDName.h"		// Boîte de saisie d'un identificateur
-#include "fMenuIDPath.h"		// Boîte de saisie d'un répertoire où tous les fichiers relatifs à l'ID vont être stockés
+#include "fMenuBank.h"			// Menu de crÃ©ation d'une nouvelle banque d'images
+#include "fMenuIDName.h"		// BoÃ®te de saisie d'un identificateur
+#include "fMenuIDPath.h"		// BoÃ®te de saisie d'un rÃ©pertoire oÃ¹ tous les fichiers relatifs Ã  l'ID vont Ãªtre stockÃ©s
 #include "fBarOutils.h"			// Fiche de barre d'outils
-#include "fMenuScript.h"		// Fiche d'éditeur de scripts
+#include "fMenuScript.h"		// Fiche d'Ã©diteur de scripts
 #include "SpritesLib.h"			// Gestion des anims superposables "classiques"
 #include "GameDebug.h"          // Librairie maison de debuggage
 #include "IDMap.h"		        // Gestion des identificateurs du jeu
 
-// A inclure dans l'éditeur
+// A inclure dans l'Ã©diteur
 std::IDMap *IDPatronPersos = NULL;  // Map des ID des patrons de personnages
 std::IDMap *IDAnimation = NULL;	    // Map des identificateurs des mouvements d'animation
-std::IDMap *IDPersosType = NULL;    // Map des ID des Types de sprites différents
-std::IDMap *IDMembres = NULL;       // map des ID recensants les différents membres du corps humain
+std::IDMap *IDPersosType = NULL;    // Map des ID des Types de sprites diffÃ©rents
+std::IDMap *IDMembres = NULL;       // map des ID recensants les diffÃ©rents membres du corps humain
 // A inclure dans le jeu (leture des .ina)
 std::IDMap *IDBmpFrame = NULL;      // Map des ID de toutes les frames bmp du jeu
 std::IDMap *IDTypeObjSprite = NULL; // Map des ID des types d'objets (ex: epee1) servant dans la superposition d'anims
 std::IDMap *IDTiles = NULL;         // Map des ID des tiles du jeu
 
 AnsiString IDName;					// Nom d'un identificateur
-AnsiString IDPathFiles;				// Chemin relatifs à l'identificateur
-AnsiString IDScriptShortFilename;   // nom sans extension du fichier script à sauver
+AnsiString IDPathFiles;				// Chemin relatifs Ã  l'identificateur
+AnsiString IDScriptShortFilename;   // nom sans extension du fichier script Ã  sauver
 
 #include "Animall.h"				// Gestion des personnages & des animations
 SpriteTilePersoLib  *STLGuy = NULL; // Liste des animations et bitmaps du personnages sur lequel on travaille
-SpriteTilePersoLib  *STLDec = NULL; // Liste des animations et bitmaps du décors/objet sur lequel on travaille
+SpriteTilePersoLib  *STLDec = NULL; // Liste des animations et bitmaps du dÃ©cors/objet sur lequel on travaille
 
 #include "ImDecors2.h"
 #include "PersoLib.h"
-// Définition des personnages
+// DÃ©finition des personnages
 Personnage 		*Perso;				// Personnage sur lequel on travaille
 Character       *Charact;           // Modele de personnage
 DecorsObjet     *DecObj;            // Decors/Objets sur lequel on travaille
@@ -50,33 +50,33 @@ enum tModeEdit { VIERGE ,NEW_PERSO_MODEL, NEW_DECORS_MODEL };
 tModeEdit UserMode = VIERGE;	// Mode initial = Vierge
 
 tAnimDirection AnimDirection = AUCUNE;        // Direction initialiale
-tAnimationObjet AnimationObjet = OBJET_NONE;  // Scripts d'anims initialement chargé
+tAnimationObjet AnimationObjet = OBJET_NONE;  // Scripts d'anims initialement chargÃ©
 AnsiString INFOSFileName;                     // Nom court du fichier sur lequel on travaille actuellement : hero1, pig1, ogre ...
 
 //---------------------------------------------------------------------------
 #pragma resource "*.dfm"
 TFormPrinc *FormPrinc;
 
-AnsiString CheminApplication;	// chemin de l'exécutable
-int ScreenViewX = 1024,		// fenêtre représentant la vue du jeu
+AnsiString CheminApplication;	// chemin de l'exÃ©cutable
+int ScreenViewX = 1024,		// fenÃªtre reprÃ©sentant la vue du jeu
     ScreenViewY = 680;
 
-bool ScriptCompiled;            // Indique si le script est chargé en mémoire
-int  aNumAnimation;		// Numéro de l'animation sélectionnée
-tPlayingAnimationState aPlayingAnimationState;     // indique l'état de l'animation en cours
+bool ScriptCompiled;            // Indique si le script est chargÃ© en mÃ©moire
+int  aNumAnimation;		// NumÃ©ro de l'animation sÃ©lectionnÃ©e
+tPlayingAnimationState aPlayingAnimationState;     // indique l'Ã©tat de l'animation en cours
 bool aSpriteSuperposeeToScreen = false;            // indique si il faut afficher un sprite supperposable
 bool aTileDecorsToScreen = false;                  // Indique si l'on doit afficher le TileDecors sur la fAnimView
 bool aTileDecorsIsVisible = false;                 // Indique si le TileDecors est visible ou non
-int aSpriteSuperposeeNumero;                       // n° du sprite de la lib des sprites superp du perso à afficher
-bool aSpriteSuperposeeMoving = false;              // Indique si l'on doit déplacer un sprite supperposable
-SpriteTile* aSpriteSuperposeeTileEnd = NULL;       // Pointeur sur le sprite de fin d'anim (à remonter)
-SpriteTile* aSpriteSuperposeeTileDeb = NULL;       // Pointeur sur le sprite de debut d'anim (à remonter ds le sens inverse)
-int aSpritePersoNumAnim = 0;                       // n° du sprite du perso lors du déplacement de l'anim superposable
+int aSpriteSuperposeeNumero;                       // nÂ° du sprite de la lib des sprites superp du perso Ã  afficher
+bool aSpriteSuperposeeMoving = false;              // Indique si l'on doit dÃ©placer un sprite supperposable
+SpriteTile* aSpriteSuperposeeTileEnd = NULL;       // Pointeur sur le sprite de fin d'anim (Ã  remonter)
+SpriteTile* aSpriteSuperposeeTileDeb = NULL;       // Pointeur sur le sprite de debut d'anim (Ã  remonter ds le sens inverse)
+int aSpritePersoNumAnim = 0;                       // nÂ° du sprite du perso lors du dÃ©placement de l'anim superposable
 //--- Anims superposables classiques ---
-SpriteTile* aSpriteClassik = NULL;				   // Pointeur sur la sprite à afficher
-int aNumAnimClassik = -1; 						   // N° de l'anim classique à afficher
-int aIndexAnimClassik = -1;			  	    	   // Index de cette même anim dans le tableau "peNumClassikAnim" de l'objet
-bool aAnimClassikMoving = false; 				   // Indique si l'on doit déplacer un sprite supperposable classique
+SpriteTile* aSpriteClassik = NULL;				   // Pointeur sur la sprite Ã  afficher
+int aNumAnimClassik = -1; 						   // NÂ° de l'anim classique Ã  afficher
+int aIndexAnimClassik = -1;			  	    	   // Index de cette mÃªme anim dans le tableau "peNumClassikAnim" de l'objet
+bool aAnimClassikMoving = false; 				   // Indique si l'on doit dÃ©placer un sprite supperposable classique
 bool aSpriteClassikToScreen = false;               // Indique si il faut afficher un sprite supperposable
 bool aSpriteClassikPlaying = false; 			   // Indique si l'animation est en route
 
@@ -85,24 +85,24 @@ __fastcall TFormPrinc::TFormPrinc(TComponent* Owner)
 	: TForm(Owner)
 {
 
-    // Chemin dans lequel a été lancé cette application
+    // Chemin dans lequel a Ã©tÃ© lancÃ© cette application
     CheminApplication = Application->ExeName;
     CheminApplication.UpperCase();
     CheminApplication.Delete(CheminApplication.Pos("ANIMEDITOR.EXE"),strlen("ANIMEDITOR.EXE"));
 
-    // Aucun personnage chargé au départ
+    // Aucun personnage chargÃ© au dÃ©part
     STLGuy = NULL;
     Perso = NULL;
 
      // Met en route le Debugger maison
     ZeGameDebug = new GameDebug("animeditor.log");
 
-    // Script non compilé
+    // Script non compilÃ©
     ScriptCompiled = false;
     aNumAnimation = 0;
     aPlayingAnimationState = OFF;
 
-   // On charge les identificateurs à partir du fichier
+   // On charge les identificateurs Ã  partir du fichier
    // 1.a]  patrons des persos :
    if (IDPatronPersos!=NULL) { delete (IDPatronPersos); IDPatronPersos=NULL; };
    IDPatronPersos = new std::IDMap;
@@ -122,12 +122,12 @@ __fastcall TFormPrinc::TFormPrinc(TComponent* Owner)
    IDTypeObjSprite = new std::IDMap;
    IDTypeObjSprite->LireFileID(CheminApplication+cIDTypeObjSpriteFilename);
 
-   // 1.e] Identificateurs des différents type de sprites possibles
+   // 1.e] Identificateurs des diffÃ©rents type de sprites possibles
    if (IDPersosType!=NULL) { delete (IDPersosType); IDPersosType=NULL; };
    IDPersosType = new std::IDMap;
    IDPersosType->LireFileID(CheminApplication+cIDPersosTypeFilename);
 
-   // 1.f] Identificateurs des différents TILES
+   // 1.f] Identificateurs des diffÃ©rents TILES
    if (IDTiles!=NULL) { delete (IDTiles); IDTiles=NULL; };
    IDTiles = new std::IDMap;
    IDTiles->LireFileID(CheminApplication+cIDTilesFilename);
@@ -140,31 +140,31 @@ __fastcall TFormPrinc::TFormPrinc(TComponent* Owner)
 //---------------------------------------------------------------------------
 void __fastcall TFormPrinc::Nouvellebanque1Click(TObject *Sender)
 {
-	// Affiche le Menu de création d'une nouvelle banque d'image
+	// Affiche le Menu de crÃ©ation d'une nouvelle banque d'image
     MenuNewBank->ShowModal();
 }
 //---------------------------------------------------------------------------
 void __fastcall TFormPrinc::ModelepersonnageClick(TObject *Sender)
-{  // Nouveau patron de personnage à créer
+{  // Nouveau patron de personnage Ã  crÃ©er
 	AnsiString MdlName;
     int index;
-   // 1) On charge les identificateurs à partir du fichier
-   // ....  déjà chargées ....
+   // 1) On charge les identificateurs Ã  partir du fichier
+   // ....  dÃ©jÃ  chargÃ©es ....
 
-   // 2) On demande à l'utilisateur un nom d'identificateur
-   FormIdentifier->Label->Caption = "Donnez un nom d'identificateur non utilisé";
+   // 2) On demande Ã  l'utilisateur un nom d'identificateur
+   FormIdentifier->Label->Caption = "Donnez un nom d'identificateur non utilisÃ©";
    FormIdentifier->EditIDName->Text = cPersosPatronID;
    IDName = "";
    do
    { FormIdentifier->ShowModal();
      IDName = FormIdentifier->EditIDName->Text;
 
-     // Vérifie si l'identificateur n'existe déjà pas dans la map
+     // VÃ©rifie si l'identificateur n'existe dÃ©jÃ  pas dans la map
      if (IDPatronPersos->IsCle(IDName.c_str()))
-     {	MessageBoxA(NULL,"Identificateur existant déjà !",IDName.c_str(),1);
+     {	MessageBoxA(NULL,"Identificateur existant dÃ©jÃ  !",IDName.c_str(),1);
      }
 
-     // Vérifie si l'identificateur n'est pas celui fourni
+     // VÃ©rifie si l'identificateur n'est pas celui fourni
      if (IDName == cPersosPatronID)
      {	MessageBoxA(NULL,"Vous devez choisir un autre nom d'ID","Warning !",1);
      }
@@ -177,12 +177,12 @@ void __fastcall TFormPrinc::ModelepersonnageClick(TObject *Sender)
    IDPatronPersos->AjoutClef(IDName);
    typePERSO = IDPatronPersos->NumID(IDName);
 
-   // 3) Choix du répertoire de sauvegarde des fichiers relatifs modèle
+   // 3) Choix du rÃ©pertoire de sauvegarde des fichiers relatifs modÃ¨le
    FormPath->DirectoryListBox->Directory = CheminApplication + cPathPersos;
    FormPath->ShowModal();
-   IDPathFiles = FormPath->DirectoryListBox->Directory;	// Récupère le bon répertoire
+   IDPathFiles = FormPath->DirectoryListBox->Directory;	// RÃ©cupÃ¨re le bon rÃ©pertoire
 
-   // 4) Indique le nouveau mode utilisé
+   // 4) Indique le nouveau mode utilisÃ©
    UserMode = NEW_PERSO_MODEL;
 
    // 5) Choix du nom du fichier principal du modele de Perso (.mdl)
@@ -191,12 +191,12 @@ void __fastcall TFormPrinc::ModelepersonnageClick(TObject *Sender)
    while ((index = MdlName.AnsiPos("\\")) != 0)
    {  MdlName.Delete(1, index);
    }
-   // Ouvre la boîte de dialogue
+   // Ouvre la boÃ®te de dialogue
    SaveDialogScriptAs->FilterIndex = 1;
    SaveDialogScriptAs->InitialDir = IDPathFiles;
    SaveDialogScriptAs->FileName = MdlName;
    SaveDialogScriptAs->Execute();
-   // Récupère le nom complet du fichier (full path + name)
+   // RÃ©cupÃ¨re le nom complet du fichier (full path + name)
    MdlName = SaveDialogScriptAs->FileName;
    if (MdlName=="")
    {	MessageBoxA(NULL,"Vous n'avez pas rentre de nom de fichier valide","Sauvegarde annulee",1);
@@ -206,10 +206,10 @@ void __fastcall TFormPrinc::ModelepersonnageClick(TObject *Sender)
         MdlName += ".mdl";
    }
 
-   // 6) Modifie certains paramètres et boîtes de dialogues des autres fiches
-   BarOutils->Title->Caption = "Modèle de Personnage";
+   // 6) Modifie certains paramÃ¨tres et boÃ®tes de dialogues des autres fiches
+   BarOutils->Title->Caption = "ModÃ¨le de Personnage";
    BarOutils->LabelID->Caption = IDName;
-   // Speed Boutons du pavé des points cardinaux
+   // Speed Boutons du pavÃ© des points cardinaux
    BarOutils->SpdBtnNO->Enabled = true;
    BarOutils->SpdBtnO->Enabled = true;
    BarOutils->SpdBtnSO->Enabled = true;
@@ -219,7 +219,7 @@ void __fastcall TFormPrinc::ModelepersonnageClick(TObject *Sender)
    BarOutils->SpdBtnNE->Enabled = true;
    BarOutils->SpdBtnN->Enabled = true;
    BarOutils->SpdBtnMiddle->Enabled = false;
-   // Menu "Script" accessible => Déconne
+   // Menu "Script" accessible => DÃ©conne
    FormScriptEditor->ScrNew->Enabled = true;
 
     // 8) Creation du template et d'un perso en heritant
@@ -244,19 +244,19 @@ void __fastcall TFormPrinc::ModelepersonnageClick(TObject *Sender)
 
 //=== Essai de sauvegarde de l'architecture des infos des sprites ============//
 void __fastcall TFormPrinc::InfosSprites1Click(TObject *Sender)
-{ // crée un fichier en écriture dans lequel on va sauver toutes les infos concernant le décors ou le personnage
+{ // crÃ©e un fichier en Ã©criture dans lequel on va sauver toutes les infos concernant le dÃ©cors ou le personnage
   FILE *f;
   AnsiString chem;
   if (AnimationObjet == OBJET_PERSOS)     // Cas d'un perso
   { chem = CheminApplication+cPathPersos+INFOSFileName+".mdl";
   	Perso->ModelePerso->SaveMdl(chem.c_str());
   } else
-  if (AnimationObjet == OBJET_DECORS)     // Cas d'un décors
+  if (AnimationObjet == OBJET_DECORS)     // Cas d'un dÃ©cors
   {  chem = CheminApplication+cPathObjets+INFOSFileName+".mdl";
      if ((f = fopen(chem.c_str(),"wb"))==NULL)
-     { MessageBoxA(NULL,"Impossible de créer le fichier : ",chem.c_str(),1); return; }
+     { MessageBoxA(NULL,"Impossible de crÃ©er le fichier : ",chem.c_str(),1); return; }
      // Sauve les infos de bases
-     // a) N° de version du mdl
+     // a) NÂ° de version du mdl
      fwrite(&TAnimTileDecors::MdlVersion,sizeof(TAnimTileDecors::MdlVersion), 1, f);
      // b) Informations des anims
      DecObj->Element->SaveToFileAnimInfos(*f);
@@ -278,11 +278,11 @@ void __fastcall TFormPrinc::InfosSprites2Click(TObject *Sender)
 }
 //----------------------------------------------------------------------------//
 
-//=== Libère tout ce qui a été alloué ========================================//
+//=== LibÃ¨re tout ce qui a Ã©tÃ© allouÃ© ========================================//
 void __fastcall TFormPrinc::FormClose(TObject *Sender,
       TCloseAction &Action)
 {
-    delete STGL;			// Libère les anims & sprites 
+    delete STGL;			// LibÃ¨re les anims & sprites 
     delete ZeGameDebug;		// Stop le Debugger maison
 
 }

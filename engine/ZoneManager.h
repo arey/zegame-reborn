@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "ZoneManager.h" : interface de la classe ZoneManager				  //
+//  UnitÃ© "ZoneManager.h" : interface de la classe ZoneManager				  //
 //                                                                            //
 //	Description : Gestion des zones et de leurs interractions avec les objets //
 //				  du niveau.												  // 
@@ -24,26 +24,26 @@ class MapZone;
 ////////////////////////////////////////////////////////////////////////////////
 // Classe ZONEMANAGER
 class ZoneManager
-{ // ---------------------------------------------------------- Attributs privés
+{ // ---------------------------------------------------------- Attributs privÃ©s
   protected:
 	MapZoneList	*pLevelZoneList;		// Liste des zones pouvant se trouver sur la carte
 	
-	unsigned int uLastPersosUpdate;		// Heure à laquelle on a vérifié si les personnages appartenaient à telle zone
-	unsigned int uTimeIntPersosUpdate;	// Tps de réponse (en ms) entre 2 vérifications
+	unsigned int uLastPersosUpdate;		// Heure Ã  laquelle on a vÃ©rifiÃ© si les personnages appartenaient Ã  telle zone
+	unsigned int uTimeIntPersosUpdate;	// Tps de rÃ©ponse (en ms) entre 2 vÃ©rifications
 
-	// ---------------------------------------------------------- Méthodes privées
+	// ---------------------------------------------------------- MÃ©thodes privÃ©es
   private:
-	// Vérifie si les persos ne se trouvent pas sur une zone
-	// et vérifie aussi pour chaque perso si vient tout juste de sortir d'une zone
+	// VÃ©rifie si les persos ne se trouvent pas sur une zone
+	// et vÃ©rifie aussi pour chaque perso si vient tout juste de sortir d'une zone
 	void TestPersosOnZones();			
 									
-	// Envoi un évènement à tous les objets associés à cette zone
+	// Envoi un Ã©vÃ¨nement Ã  tous les objets associÃ©s Ã  cette zone
 	void SetEvent2AllObjectsOfZone(MapZone* zone, int typeInf);
 
-  // -------------------------------------------------------- Méthodes publiques
+  // -------------------------------------------------------- MÃ©thodes publiques
   public:
 	//--- Constructeurs & Destructeurs ---
-	ZoneManager();						// Constructeur par défaut
+	ZoneManager();						// Constructeur par dÃ©faut
 	ZoneManager(MapZoneList *zones);	// Constructeur
 	~ZoneManager();						// Destructeur
 
@@ -57,7 +57,7 @@ extern ZoneManager *GameZoneManager;
 
 //------------------------------------------------------------- Fonctions annexes
 void InitPack_ZoneManager(MapZoneList *zones);		// Initialise l'instance du jeu
-void DisablePack_ZoneManager();						// Désalloue tout
+void DisablePack_ZoneManager();						// DÃ©salloue tout
 void UpdatePack_ZoneManager();						// MaJ de ZoneManager ttes les N ms
 
 

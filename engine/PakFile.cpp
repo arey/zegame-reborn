@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "PakFile.cpp" 												      //	                                                                            //
-//	Description : Classe TPakFile décrivant la composition d'un gros fichier  //
+//  UnitÃ© "PakFile.cpp" 												      //	                                                                            //
+//	Description : Classe TPakFile dÃ©crivant la composition d'un gros fichier  //
 //                ".zgp" regroupant plein de fichiers de divers formats.      //
 //                                                                            //
 //  Copyright (C) 1999 Antoine Rey    antoine.rey@insa-lyon.fr                //
@@ -25,16 +25,16 @@
 // Classe TPAKFILE                                                            //
 ////////////////////////////////////////////////////////////////////////////////
 
-//=== Constructeur par défaut ================================================//
+//=== Constructeur par dÃ©faut ================================================//
 TPakFile::TPakFile()
-{   // Prépare l'en-tête du fichier
+{   // PrÃ©pare l'en-tÃªte du fichier
 	strcpy(ZgpHeader.ZgpSignature, "ZGP");
 	ZgpHeader.fZgpVersion = (float) ZGP_FILE_VERSION;
 	ZgpHeader.iCryptVersion = ZGP_FILE_CRYPT_HEADER_128;
 	ZgpHeader.iZgpSize = 0;
     ZgpHeader.iDataOffset = sizeof(sZgpHeader) + 0;
     ZgpHeader.iNbFile = 0;
-    // Aucune donnée pour l'instant
+    // Aucune donnÃ©e pour l'instant
     ZgpData = NULL;
 	iDataSize = 0;
 	ZgpFile = NULL;
@@ -62,7 +62,7 @@ void TPakFile::PakWrite(char* name)
 {	int i;
 	ofstream file(name, ofstream::binary);
 
-	// 1) Ecriture de l'en-tête du fichier
+	// 1) Ecriture de l'en-tÃªte du fichier
     ZgpHeader.iNbFile = vZgfFiles.size();
     ZgpHeader.iDataOffset = sizeof(sZgpHeader) + ZgpHeader.iNbFile*sizeof(sZgfFile);
     ZgpHeader.iZgpSize = ZgpHeader.iDataOffset;
@@ -73,12 +73,12 @@ void TPakFile::PakWrite(char* name)
 
     // 2) Ecriture du Space-File
     int offset = ZgpHeader.iDataOffset;
-    unsigned char* buffer = new unsigned char[sizeof(sZgfFile)];	// Sert uniquement pour décypter le header
+    unsigned char* buffer = new unsigned char[sizeof(sZgfFile)];	// Sert uniquement pour dÃ©cypter le header
     for (i=0; i < ZgpHeader.iNbFile ; i++)
     {	vZgfFiles[i].iZgfOffset = offset;
     	offset += vZgfFiles[i].iZgfSize;
 
-        // Suivant l'algo de cryptage, on encode les données
+        // Suivant l'algo de cryptage, on encode les donnÃ©es
         if (ZgpHeader.iCryptVersion == ZGP_FILE_CRYPT_NONE)
         {	file.write((char*) &vZgfFiles[i], sizeof(sZgfFile));
         }
@@ -92,14 +92,14 @@ void TPakFile::PakWrite(char* name)
     }
     delete buffer; buffer = NULL;
 
-    // 3) Ecriture des données
+    // 3) Ecriture des donnÃ©es
     for (i=0; i < ZgpHeader.iNbFile ; i++)
-    {	// Ouvre le fichier à insérer dans le .pak
+    {	// Ouvre le fichier Ã  insÃ©rer dans le .pak
 		ifstream fileIn(vZgfFiles[i].sZgfName, ifstream::binary);
 		// Le lit dans un buffer
 		char *buffer = new char[vZgfFiles[i].iZgfSize];
 		fileIn.read(buffer, vZgfFiles[i].iZgfSize);
-		// Et copie ce buffer à la suite du .pak
+		// Et copie ce buffer Ã  la suite du .pak
 		file.write(buffer, vZgfFiles[i].iZgfSize);
 		delete buffer;
     }
@@ -110,7 +110,7 @@ void TPakFile::PakWrite(char* name)
 
 //=== Ajoute un fichier .zgf dans le gros fichier ============================//
 bool TPakFile::AddZgfFile(char* name)
-{	// Vérifie si le fichier existe
+{	// VÃ©rifie si le fichier existe
 	#ifdef VISUALC
 	ifstream file(name, ofstream::binary | ofstream::in | ios::nocreate);
     #else
@@ -119,11 +119,11 @@ bool TPakFile::AddZgfFile(char* name)
 	if (!file.good()) return false;
 	
 
-	// Récupère la taille du fichier
+	// RÃ©cupÃ¨re la taille du fichier
 	file.seekg(0, ifstream::end);
 	int size = file.tellg();
 
-	// Ajout d'un .Zgf à la liste
+	// Ajout d'un .Zgf Ã  la liste
 	vZgfFiles.push_back(sZgfFile());
 	iNbZgfFile = vZgfFiles.size();
 	memset(vZgfFiles[iNbZgfFile-1].sZgfName, 0, sizeof(vZgfFiles[iNbZgfFile-1]));
@@ -137,7 +137,7 @@ bool TPakFile::AddZgfFile(char* name)
 }
 //----------------------------------------------------------------------------//
 
-//=== Crée le big fichier .zgp ===============================================//
+//=== CrÃ©e le big fichier .zgp ===============================================//
 void TPakFile::CreateZgp(char* iniName)
 {	
 	char infos[512];
@@ -146,7 +146,7 @@ void TPakFile::CreateZgp(char* iniName)
 	// 1) Ouvre .zgp
 	TINILib ini(iniName);
 
-	// 2) Récupère les infos d'en-tête du .ini    
+	// 2) RÃ©cupÃ¨re les infos d'en-tÃªte du .ini    
 	double version = ini.GetFloatProfile("HEADER", "Version", 0);
     ZgpHeader.fZgpVersion = (float) version;
     int cryptage = ini.GetIntProfile("HEADER", "Cryptage", 0);
@@ -161,7 +161,7 @@ void TPakFile::CreateZgp(char* iniName)
 		strcat(infos,temp);
 		endOfScript = (ini.SearchSection(infos) == -1);
 
-		// Regarde si l'on a affaire à un fichier ou à un répertoire
+		// Regarde si l'on a affaire Ã  un fichier ou Ã  un rÃ©pertoire
 		if (!endOfScript)
 		{	ini.GetStringProfile(infos, "Type", temp);
 			if (strcmp(temp, "FILE") == 0)
@@ -171,16 +171,16 @@ void TPakFile::CreateZgp(char* iniName)
 			if (strcmp(temp, "FOLDER") == 0)
 			{	sZgpSearchFolder search;
 
-				// - on regarde si la recherche doit se faire récursivement ou non
+				// - on regarde si la recherche doit se faire rÃ©cursivement ou non
 				bool recursif = false;
 				ini.GetStringProfile(infos, "Recursive", temp);
 				if (strcmp(temp, "Yes") == 0) recursif = true;
 
-				// - récupère les extensions des fichiers à inclure du .zgp
+				// - rÃ©cupÃ¨re les extensions des fichiers Ã  inclure du .zgp
               	ini.GetStringProfile(infos, "FilterIN", temp);
 				search.iNbFilterIn = GetExtensions(temp, search, true);
 
-				// - récupère les extensions des fichiers à exclure du .zgp
+				// - rÃ©cupÃ¨re les extensions des fichiers Ã  exclure du .zgp
                 temp[0] = '\0';
 				ini.GetStringProfile(infos, "FilterOUT", temp);
 				search.iNbFilterOut = GetExtensions(temp, search, false);
@@ -194,7 +194,7 @@ void TPakFile::CreateZgp(char* iniName)
 }
 //----------------------------------------------------------------------------//
 
-//=== Récupère les extensions de fichiers ====================================//
+//=== RÃ©cupÃ¨re les extensions de fichiers ====================================//
 int TPakFile::GetExtensions(char* temp, sZgpSearchFolder &search, bool bIn)
 {	int nbExtens = 0;
 	int cursor = 0;
@@ -225,18 +225,18 @@ int TPakFile::GetExtensions(char* temp, sZgpSearchFolder &search, bool bIn)
 }
 //----------------------------------------------------------------------------//
 
-//=== Ajoute le contenu d'un répertoire au .zgp =============================//
-// Fonction récursive pouvant parcourir toute l'arborescence du rep. de départ
+//=== Ajoute le contenu d'un rÃ©pertoire au .zgp =============================//
+// Fonction rÃ©cursive pouvant parcourir toute l'arborescence du rep. de dÃ©part
 void TPakFile::AddFolders(char* path, sZgpSearchFolder &search, bool recurs)
 {	WIN32_FIND_DATA data ;
 	BOOL res;
 	HANDLE handle;
 
-	// Récupère localement le chemin dee travail
+	// RÃ©cupÃ¨re localement le chemin dee travail
 	char chemCourant[512];
 	strcpy(chemCourant, path);
 
-	// Recherche tous les sous-répertoires de ce chemin (si on est en recursif)
+	// Recherche tous les sous-rÃ©pertoires de ce chemin (si on est en recursif)
 	if (recurs)
 	{
 		char searchRep[512];
@@ -245,14 +245,14 @@ void TPakFile::AddFolders(char* path, sZgpSearchFolder &search, bool recurs)
 		handle = FindFirstFile(searchRep, &data);
 		if (handle != INVALID_HANDLE_VALUE)
 		{	do
-			{	// Vérifie si c'est bien un répertoire
+			{	// VÃ©rifie si c'est bien un rÃ©pertoire
 				if ((strcmp(data.cFileName,".")!=0) && (strcmp(data.cFileName,"..")!=0))
 				{	char chemComplete[512];
 					strcpy(chemComplete, chemCourant);
 					strcat(chemComplete, data.cFileName);
 					int rep = GetFileAttributes(chemComplete);
 					if (rep==FILE_ATTRIBUTE_DIRECTORY)
-					{  // sous-répertoire trouvé que l'on va de nouveau inspecter
+					{  // sous-rÃ©pertoire trouvÃ© que l'on va de nouveau inspecter
 						strcat(chemComplete, "\\");
 						AddFolders(chemComplete, search, true);
 					}
@@ -263,7 +263,7 @@ void TPakFile::AddFolders(char* path, sZgpSearchFolder &search, bool recurs)
 		}
 	}
 
-	// Charge ensuite tous les fichiers de ce répertoire
+	// Charge ensuite tous les fichiers de ce rÃ©pertoire
 	char searchAll[512];
 	char fileName[512];
 	strcpy(searchAll, chemCourant);
@@ -290,7 +290,7 @@ void TPakFile::AddFolders(char* path, sZgpSearchFolder &search, bool recurs)
 //----------------------------------------------------------------------------//
 
 
-//=== Renvoi vrai si le fichier doit être inclu dans le .zgp =================//
+//=== Renvoi vrai si le fichier doit Ãªtre inclu dans le .zgp =================//
 bool TPakFile::IsGoodFile(char *name, sZgpSearchFolder &search)
 {	bool inclu = true;
 	int i;
@@ -299,7 +299,7 @@ bool TPakFile::IsGoodFile(char *name, sZgpSearchFolder &search)
 	char extend[ZGP_MAX_EXTENSION];
 	GetExension(name, extend);
 	
-	// Vérifie si l'extension du fichier n'est pas à exclure
+	// VÃ©rifie si l'extension du fichier n'est pas Ã  exclure
 	char extend2[ZGP_MAX_EXTENSION];
 	char *extendMin;
 	for (i=0; i < search.iNbFilterOut ; i++)
@@ -308,7 +308,7 @@ bool TPakFile::IsGoodFile(char *name, sZgpSearchFolder &search)
 		if (strcmp(extend, extendMin) == 0) return false;
 	}
 
-	// Vérifie si le fichier peut-être inclus
+	// VÃ©rifie si le fichier peut-Ãªtre inclus
 	inclu = false;
 	for (i=0; i < search.iNbFilterIn ; i++)
 	{	strcpy(extend2, &search.sFilterIn[i][0]);
@@ -326,12 +326,12 @@ bool TPakFile::IsGoodFile(char *name, sZgpSearchFolder &search)
 void TPakFile::GetExension(char *name, char *extens)
 {	int posPoint=-1;
 	
-	// Recherche du dernier caractère '.' de la chaîne
+	// Recherche du dernier caractÃ¨re '.' de la chaÃ®ne
 	for (unsigned int i=0 ; i < strlen(name) ; i++) 
 	{	if (name[i]=='.') posPoint = i;
 	}
 	
-	// Puis complète l'extension
+	// Puis complÃ¨te l'extension
 	if (posPoint==-1) extens[0] ='\0'; 
 	strcpy(extens, &name[posPoint+1]);
 	extens = strlwr(extens);	// conversion en minuscule
@@ -340,7 +340,7 @@ void TPakFile::GetExension(char *name, char *extens)
 
 //=== Ouvre un .zgp ==========================================================//
 bool TPakFile::OpenPakFile(char* name)
-{	// Récupère les infos concernant ce fichier
+{	// RÃ©cupÃ¨re les infos concernant ce fichier
 	// - son Nom
 	strcpy(ZgpName, name);
 	// - son Handle
@@ -351,20 +351,20 @@ bool TPakFile::OpenPakFile(char* name)
     #endif
 	if (ZgpFile->bad()) return false;
 
-	// - Lecture de l'en-tête du fichier
+	// - Lecture de l'en-tÃªte du fichier
     ZgpFile->read((char*) &ZgpHeader, sizeof(ZgpHeader));
     iNbZgfFile = ZgpHeader.iNbFile;
 	// - Lecture du Space-File
-    unsigned char* buffer = new unsigned char[sizeof(sZgfFile)];	// Sert uniquement pour décypter le header
+    unsigned char* buffer = new unsigned char[sizeof(sZgfFile)];	// Sert uniquement pour dÃ©cypter le header
     for (int i=0; i < ZgpHeader.iNbFile ; i++)
     {   vZgfFiles.push_back(sZgfFile());
-        // Lit le Space-File et le décrypte si il y'a besoin
+        // Lit le Space-File et le dÃ©crypte si il y'a besoin
         if (ZgpHeader.iCryptVersion == ZGP_FILE_CRYPT_NONE)
         {   // Pas de cryptage -> lecture directe
         	ZgpFile->read((char*) &vZgfFiles[i], sizeof(sZgfFile));
         } else
         if (ZgpHeader.iCryptVersion == ZGP_FILE_CRYPT_HEADER_128)
-        {   // Cryptage -> inversion des caractères en leur rajoutant +128
+        {   // Cryptage -> inversion des caractÃ¨res en leur rajoutant +128
         	ZgpFile->read((char*) buffer, sizeof(sZgfFile));
             for (int j=0 ; j < sizeof(sZgfFile) ; j++)
             {	buffer[j] += (unsigned char) 128;
@@ -375,28 +375,28 @@ bool TPakFile::OpenPakFile(char* name)
     }
     delete buffer; buffer = NULL;
 
-	ZgpFile->seekg(0);	// On se replace au début du fichier
+	ZgpFile->seekg(0);	// On se replace au dÃ©but du fichier
 //	LoadPakInMemory();
 	return true;
 }
 //----------------------------------------------------------------------------//
 
-//=== Charge les data du .pak en mémoire =====================================//
+//=== Charge les data du .pak en mÃ©moire =====================================//
 void TPakFile::LoadPakInMemory()
-{	// Désalloue les données si y'en avait de chargées
+{	// DÃ©salloue les donnÃ©es si y'en avait de chargÃ©es
 	if (ZgpData!=NULL) delete ZgpData;
-	// Puis on alloue la taille nécessaire au chargement des fichiers
+	// Puis on alloue la taille nÃ©cessaire au chargement des fichiers
 	ZgpData = new unsigned char[iDataSize];
-	// Et l'on charge les données
+	// Et l'on charge les donnÃ©es
 	ZgpFile->seekg(ZgpHeader.iDataOffset);
 	ZgpFile->read(ZgpData, iDataSize);
 	bInMemory = true;
 }
 //----------------------------------------------------------------------------//
 
-//=== Libère les données chargées en mémoire =================================//
+//=== LibÃ¨re les donnÃ©es chargÃ©es en mÃ©moire =================================//
 void TPakFile::UnLoadPakFromMemory()
-{	// Désalloue les données si y'en avait de chargées
+{	// DÃ©salloue les donnÃ©es si y'en avait de chargÃ©es
 	if (ZgpData!=NULL) delete ZgpData;
 	bInMemory = false;
 }

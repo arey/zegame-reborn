@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "PakFile.h"													      //	                                                                            //
-//	Description : Classe TPakFile décrivant la composition d'un gros fichier  //
+//  UnitÃ© "PakFile.h"													      //	                                                                            //
+//	Description : Classe TPakFile dÃ©crivant la composition d'un gros fichier  //
 //                ".zgp" regroupant plein de fichiers de divers formats.      //
 //                                                                            //
 //  Copyright (C) 1999 Antoine Rey    antoine.rey@insa-lyon.fr                //
@@ -32,7 +32,7 @@
 
 //----------------------------------------------------------------------- Struct
 
-// === Recherche récursive des fichiers à inclure dans le .zgp ===
+// === Recherche rÃ©cursive des fichiers Ã  inclure dans le .zgp ===
 struct sZgpSearchFolder
 {	char sFilterIn[ZGP_MAX_EXTENSION][ZGP_MAX_FILTER];
 	char sFilterOut[ZGP_MAX_EXTENSION][ZGP_MAX_FILTER];
@@ -40,13 +40,13 @@ struct sZgpSearchFolder
 	int	 iNbFilterOut;
 };
 
-// === En-Tête du fichier .zpg ===
+// === En-TÃªte du fichier .zpg ===
 struct sZgpHeader
 {	char  ZgpSignature[4];	// Signature du fichier ZGP
    	float fZgpVersion;		// Version du fichier
-    int   iCryptVersion;	// Comment le fichier a été crypté 
+    int   iCryptVersion;	// Comment le fichier a Ã©tÃ© cryptÃ© 
     int   iZgpSize;			// Taille du fichier .zgp
-	int	  iDataOffset;		// Adresse du début des données
+	int	  iDataOffset;		// Adresse du dÃ©but des donnÃ©es
     int   iNbFile;			// Nb de fichiers contenus ds les data
 };
 
@@ -54,15 +54,15 @@ struct sZgpHeader
 struct sZgfFile
 {	char sZgfName[ZGP_FILE_MAX_CHAR];		// Sous-Rep + Nom du fichier .zgf
 	int	 iZgfSize;							// Taille de ce fichier (en octets)
-    int	 iZgfOffset;						// Offset du début de ce fichier dans le .zgp
-	int	 iFileType;							// Type du fichier : sur disk ou en mémoire
+    int	 iZgfOffset;						// Offset du dÃ©but de ce fichier dans le .zgp
+	int	 iFileType;							// Type du fichier : sur disk ou en mÃ©moire
 };
 
-// === Fichiers virtuels contenus dans la bibliothèque ===
+// === Fichiers virtuels contenus dans la bibliothÃ¨que ===
 struct sVirtualFile : public sZgfFile
 {	char sZgpName[ZGP_FILE_MAX_CHAR];		// Sous-Rep + Nom du fichier .zgp
 	unsigned char* pData;					// Pointe sur les data du .zgp
-	int iDataOffset;						// Offset à partir duquel ce fichier se trouve ds le buffer 
+	int iDataOffset;						// Offset Ã  partir duquel ce fichier se trouve ds le buffer 
 	int iZgpIndex;							// Index du PakFile
 };
 
@@ -71,35 +71,35 @@ struct sVirtualFile : public sZgfFile
 class TPakFile
 {   //--------------------------------------------------- Attributs de la classe
   private:
-    sZgpHeader ZgpHeader;				// En-tête du fichier .zgp
+    sZgpHeader ZgpHeader;				// En-tÃªte du fichier .zgp
 	std::vector<sZgfFile> vZgfFiles;	// Liste des fichiers contenus dans le .zgp
 	int iNbZgfFile;
     
-	unsigned char*	ZgpData;			// Data du fichier	(pas souvent utilisées)
+	unsigned char*	ZgpData;			// Data du fichier	(pas souvent utilisÃ©es)
 	int iDataSize;						// Taille des data du .zgp
-	bool bInMemory;						// Vrai si le fichier est chargé en mémoire
+	bool bInMemory;						// Vrai si le fichier est chargÃ© en mÃ©moire
 
 	char ZgpName[ZGP_FILE_MAX_CHAR];	// Chemin + nom du fichier .pak
 	ifstream	*ZgpFile;				// Fichier ouvert
 
-	friend class TFileManager;			// Déclaration d'une classe amie
+	friend class TFileManager;			// DÃ©claration d'une classe amie
 
- 	//---------------------------------------------------- Méthodes de la classe
+ 	//---------------------------------------------------- MÃ©thodes de la classe
   private:
 	bool AddZgfFile(char* name);		// Ajoute un fichier .zgf dans le gros fichier	
-	int GetExtensions(char* temp, sZgpSearchFolder &search, bool bIn = true);	// Récupère les extensions de fichiers
-	void AddFolders(char* path, sZgpSearchFolder &search, bool recurs);			// Ajoute le contenu d'un répertoire au .zgp
-	bool IsGoodFile(char *name, sZgpSearchFolder &search);						// Renvoi vrai si le fichier doit être inclu dans le .zgp
+	int GetExtensions(char* temp, sZgpSearchFolder &search, bool bIn = true);	// RÃ©cupÃ¨re les extensions de fichiers
+	void AddFolders(char* path, sZgpSearchFolder &search, bool recurs);			// Ajoute le contenu d'un rÃ©pertoire au .zgp
+	bool IsGoodFile(char *name, sZgpSearchFolder &search);						// Renvoi vrai si le fichier doit Ãªtre inclu dans le .zgp
 	void GetExension(char *name, char* extens);									// Renvoi l'extension d'un fichier
 	
   public:
-  	TPakFile();     				// Constructeur par défaut
+  	TPakFile();     				// Constructeur par dÃ©faut
     ~TPakFile();					// Destructeur
     void PakWrite(char* name);		// Sauve le fichier .zgp
-	void CreateZgp(char* iniName);	// Crée le big fichier
+	void CreateZgp(char* iniName);	// CrÃ©e le big fichier
 	bool OpenPakFile(char* name);	// Ouvre un .zgp
-	void LoadPakInMemory();			// Charge les data du .pak en mémoire
-	void UnLoadPakFromMemory();		// Libère les données chargées en mémoire
+	void LoadPakInMemory();			// Charge les data du .pak en mÃ©moire
+	void UnLoadPakFromMemory();		// LibÃ¨re les donnÃ©es chargÃ©es en mÃ©moire
     void Clear();					// Vide le .pak
 };
 ////////////////////////////// FIN de TPAKFILE /////////////////////////////////

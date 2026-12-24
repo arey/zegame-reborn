@@ -11,7 +11,7 @@
 //---------------------------------------------------------------------------
 class TFormPath : public TForm
 {
-__published:	// Composants gérés par l'EDI
+__published:	// Composants gÃ©rÃ©s par l'EDI
 	TDirectoryListBox *DirectoryListBox;
 	TDriveComboBox *DriveComboBox1;
 	TBitBtn *BitBtnOK;
@@ -23,8 +23,8 @@ __published:	// Composants gérés par l'EDI
 	TBitBtn *BitBtnNewRep;
 	void __fastcall BitBtnNewRepClick(TObject *Sender);
 	
-private:	// Déclarations de l'utilisateur
-public:		// Déclarations de l'utilisateur
+private:	// DÃ©clarations de l'utilisateur
+public:		// DÃ©clarations de l'utilisateur
 	__fastcall TFormPath(TComponent* Owner);
 };
 //---------------------------------------------------------------------------

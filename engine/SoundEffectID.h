@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité  "SoundEffectID.h"												  //
+//  UnitÃ©  "SoundEffectID.h"												  //
 //																			  //
 //	Definie une liste d'ID des effets sonores. Ce sont les memes numeros que  //
 //	ceux definis dans Sound\SoundEffect.id									  //

@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité  "ForceFeedbackEffectID.h"										  //
+//  UnitÃ©  "ForceFeedbackEffectID.h"										  //
 //																			  //
 //	Definie une liste d'ID des effets disponibles pour un Joystick a retour   //
 //	de force.																  //

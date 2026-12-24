@@ -11,7 +11,7 @@
 //---------------------------------------------------------------------------
 class TForm1 : public TForm
 {
-__published:	// Composants gérés par l'EDI
+__published:	// Composants gÃ©rÃ©s par l'EDI
         TButton *UpgradeBtn;
         TDirectoryListBox *DirectoryListBox;
         TFileListBox *DecListBox;
@@ -26,8 +26,8 @@ __published:	// Composants gérés par l'EDI
         
         void __fastcall DirectoryListBoxChange(TObject *Sender);
 	
-private:	// Déclarations de l'utilisateur
-public:		// Déclarations de l'utilisateur
+private:	// DÃ©clarations de l'utilisateur
+public:		// DÃ©clarations de l'utilisateur
         __fastcall TForm1(TComponent* Owner);
 };
 //---------------------------------------------------------------------------

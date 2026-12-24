@@ -19,7 +19,7 @@
 #pragma resource "*.dfm"
 TLibOutils *LibOutils;
 
-int NumDecorsSelect;	// n° ds la lib du décors sélectionné
+int NumDecorsSelect;	// nÂ° ds la lib du dÃ©cors sÃ©lectionnÃ©
 
 
 //---------------------------------------------------------------------------
@@ -29,7 +29,7 @@ __fastcall TLibOutils::TLibOutils(TComponent* Owner)
 {   // Place la fiche
     Top = 0; Left = 664;
     Width = 350; Height = 211;
-    TypeLibSelect = Lib_DECORS;          // par défaut
+    TypeLibSelect = Lib_DECORS;          // par dÃ©faut
     DecorsShow = FondShow = TRUE;		 //    "
     PersosShow = EventsShow = FALSE;     //    "
     DTLib = NULL;
@@ -45,10 +45,10 @@ __fastcall TLibOutils::TLibOutils(TComponent* Owner)
 }
 //---------------------------------------------------------------------------
 
-//== Ouvre la librairie sélectionnées ========================================//
+//== Ouvre la librairie sÃ©lectionnÃ©es ========================================//
 void __fastcall TLibOutils::BitBtnOuvrirLibClick(TObject *Sender)
 {   // On ne peut choisir une librairie de tiles que lorsqu'un niveau a ete cree
-    if (MapNiveau==NULL) { MessageBoxA(NULL,"Créé d'abord une carte","Impossible de charger la Lib",0); return; };
+    if (MapNiveau==NULL) { MessageBoxA(NULL,"CrÃ©Ã© d'abord une carte","Impossible de charger la Lib",0); return; };
     // Une fois que l'on a choisi une librairie pour un niveau, on ne peut plus changer
     if (DULib!=NULL)
     {	MessageBoxA(NULL, "Vous avez deja selectionne une librairie de tils pour ce niveau", "Chargement de la Lib impossible", 0);
@@ -73,7 +73,7 @@ void __fastcall TLibOutils::BitBtnOuvrirLibClick(TObject *Sender)
                 strcpy(Map->DTLibName, DTLib->Nom.c_str());
                 // Puis alloue les surfaces DDraw et charge les bitmaps dedans
                 DTLib->AlloueDDSurface();
-                // Et sélectionne le 1er des Tiles <=> dernier de la liste
+                // Et sÃ©lectionne le 1er des Tiles <=> dernier de la liste
                 TDSelect = DTLib->DecorsTileList;
                 if (TDSelect!=NULL) while (TDSelect->Suiv!=NULL) TDSelect = TDSelect->Suiv;
                 NumDecorsSelect = TDSelect->NumDsList;
@@ -81,7 +81,7 @@ void __fastcall TLibOutils::BitBtnOuvrirLibClick(TObject *Sender)
                 NumElement->Caption = TDSelect->NumDsList;
 
                 // Dans la fiche "fObjOutils" remplit les trucs
-                // 1er Tile sélectionné = 1er Objet de la liste
+                // 1er Tile sÃ©lectionnÃ© = 1er Objet de la liste
                 DOSelect->DecorsLibName = NameLib;
                 DOSelect->DecTileObj = TDSelect;
                 ObjOutils->UpgradeFicheObj();
@@ -101,7 +101,7 @@ void __fastcall TLibOutils::BitBtnOuvrirLibClick(TObject *Sender)
          	    strcpy(MapNiveau->DTLibName, DULib->Nom.c_str());
                 // Puis alloue les surfaces DDraw et charge les bitmaps dedans
         		DULib->AlloueDDSurface();
-                // Et sélectionne le 1er des Tiles <=> dernier de la liste
+                // Et sÃ©lectionne le 1er des Tiles <=> dernier de la liste
                 TDSelect = DULib->TileMiniLibList[DULib->MiniLibSelect];
                 if (TDSelect!=NULL) while (TDSelect->Suiv!=NULL) TDSelect = TDSelect->Suiv;
                 if (TDSelect!=NULL)
@@ -111,7 +111,7 @@ void __fastcall TLibOutils::BitBtnOuvrirLibClick(TObject *Sender)
                 	NumElement->Caption = TDSelect->NumDsList;
 
                 // Dans la fiche "fObjOutils" remplit les trucs
-                // 1er Tile sélectionné = 1er Objet de la liste
+                // 1er Tile sÃ©lectionnÃ© = 1er Objet de la liste
              //   DOSelect->DecorsLibName = NameLib;
                 	DOSelect->DecTileObj = TDSelect;
                   }  
@@ -127,17 +127,17 @@ void __fastcall TLibOutils::BitBtnOuvrirLibClick(TObject *Sender)
 }
 //---------------------------------------------------------------------------
 
-//== Lorsqu'un des Turbos-Boutons est cliqué =================================//
+//== Lorsqu'un des Turbos-Boutons est cliquÃ© =================================//
 void __fastcall TLibOutils::SpeedButtonDecorsClick(TObject *Sender)
 {
-	// On établit lequel est enfoncé
+	// On Ã©tablit lequel est enfoncÃ©
    if (SpeedButtonDecors->Down) TypeLibSelect = Lib_DECORS;
    else if (SpeedButtonFonds->Down)  TypeLibSelect = Lib_SOLS;
    else if (SpeedButtonPersos->Down) TypeLibSelect = Lib_PERSOS;
    else if (SpeedButtonEvents->Down) TypeLibSelect = Lib_EVENTS;
    else if (SpeedButtonDesign->Down) TypeLibSelect = Lib_DESIGN;
 
-	// Par défaut, on affiche ces contrôles
+	// Par dÃ©faut, on affiche ces contrÃ´les
     PanelElements->Show();
     LabelTypePlan->Show();
     EditLibName->Show();
@@ -152,7 +152,7 @@ void __fastcall TLibOutils::SpeedButtonDecorsClick(TObject *Sender)
     {
    	 case  (Lib_DECORS) :
        	  ObjOutils->WindowState = wsNormal;
-          LabelTypePlan->Caption = "Décors";
+          LabelTypePlan->Caption = "DÃ©cors";
           TabControlSolTile->Hide();
           GBPersos->Hide();
           TabControlDecorsTile->Show();
@@ -170,7 +170,7 @@ void __fastcall TLibOutils::SpeedButtonDecorsClick(TObject *Sender)
           GBPersos->Hide();
           TabControlDecorsTile->Hide();
       	  if (DULib!=NULL) TabControlSolTileChange(Sender);
-          MapOutils->PeindreBitBtn->Enabled = TRUE;   // possibilité de peindre
+          MapOutils->PeindreBitBtn->Enabled = TRUE;   // possibilitÃ© de peindre
       //    MapOutils->GommeBitBtn->Enabled = TRUE;	  // BUG !!
           FormDesignOutils->WindowState = wsMinimized;
           GBPersos->Hide();
@@ -194,7 +194,7 @@ void __fastcall TLibOutils::SpeedButtonDecorsClick(TObject *Sender)
           LabelNomLib->Hide();
           LabelNbSprites->Hide();
           FormPersosOutils->WindowState = wsMinimized;
-          // Montre qd même ce qui est spécifique au Level Design
+          // Montre qd mÃªme ce qui est spÃ©cifique au Level Design
           GBDesign->Show();
           FormDesignOutils->WindowState = wsNormal;
           FormDesignOutils->UpdateView();
@@ -218,7 +218,7 @@ void __fastcall TLibOutils::SpeedButtonDecorsClick(TObject *Sender)
           BitBtnOuvrirLib->Hide();
           LabelNomLib->Hide();
           LabelNbSprites->Hide();
-          // Montre à présent ce qui est spécifique aux Persos Design
+          // Montre Ã  prÃ©sent ce qui est spÃ©cifique aux Persos Design
           GBPersos->Show();
           FormPersosOutils->WindowState = wsNormal;
           // FormPersosOutils->UpdateView();
@@ -233,7 +233,7 @@ void __fastcall TLibOutils::SpeedButtonDecorsClick(TObject *Sender)
 }
 //---------------------------------------------------------------------------
 
-//== Avance ds la liste des éléments ==========================================//
+//== Avance ds la liste des Ã©lÃ©ments ==========================================//
 void __fastcall TLibOutils::BitBtnReculClick(TObject *Sender)
 {
   switch (TypeLibSelect)
@@ -245,7 +245,7 @@ void __fastcall TLibOutils::BitBtnReculClick(TObject *Sender)
 		if (TDSelect->Suiv!=NULL) TDSelect = TDSelect->Suiv;
         NameElement->Caption = TDSelect->Nom;
         NumElement->Caption = TDSelect->NumDsList;
-   	  // Nouvel Objet sélectionné
+   	  // Nouvel Objet sÃ©lectionnÃ©
      //   DOSelect->DecorsLibName = DULib->Nom;
         DOSelect->DecTileObj = TDSelect;
         ObjOutils->UpgradeFicheObj();
@@ -254,7 +254,7 @@ void __fastcall TLibOutils::BitBtnReculClick(TObject *Sender)
 }
 //---------------------------------------------------------------------------
 
-//== Recul ds la liste des éléments ==========================================//
+//== Recul ds la liste des Ã©lÃ©ments ==========================================//
 void __fastcall TLibOutils::BitBtnAvanceClick(TObject *Sender)
 {
   switch (TypeLibSelect)
@@ -266,7 +266,7 @@ void __fastcall TLibOutils::BitBtnAvanceClick(TObject *Sender)
         if (TDSelect->Prec!=NULL) TDSelect = TDSelect->Prec;
         NameElement->Caption = TDSelect->Nom;
         NumElement->Caption = TDSelect->NumDsList;
-   	  // Nouvel Objet sélectionné
+   	  // Nouvel Objet sÃ©lectionnÃ©
       //  DOSelect->DecorsLibName = DULib->Nom;
         DOSelect->DecTileObj = TDSelect;
         ObjOutils->UpgradeFicheObj();
@@ -279,42 +279,42 @@ void __fastcall TLibOutils::BitBtnAvanceClick(TObject *Sender)
 //== Regarde qq trucs lorsque la souris traine dessus   ======================//
 void __fastcall TLibOutils::BitBtnAvanceMouseMove(TObject *Sender,
 	TShiftState Shift, int X, int Y)
-{  // Regarde si le pointer sort de la fenêtre de représentation du jeu
+{  // Regarde si le pointer sort de la fenÃªtre de reprÃ©sentation du jeu
    if  ( (MapView->ScrollHor!=0) || (MapView->ScrollVert!=0))
      {  MapView->ScrollHor = MapView->ScrollVert = 0; };
 }
 //---------------------------------------------------------------------------
-//== Lorsque la souris passe dessus, désactive qq trucs ======================//
+//== Lorsque la souris passe dessus, dÃ©sactive qq trucs ======================//
 void __fastcall TLibOutils::FormMouseMove(TObject *Sender, TShiftState Shift,
 	int X, int Y)
-{   // Regarde si le pointer sort de la fenêtre de représentation du jeu
+{   // Regarde si le pointer sort de la fenÃªtre de reprÃ©sentation du jeu
    if  ( (MapView->ScrollHor!=0) || (MapView->ScrollVert!=0))
      {  MapView->ScrollHor = MapView->ScrollVert = 0; };
 }
 //---------------------------------------------------------------------------
 
-//== Ajuste les paramètres de la fiche : couleurs, polices ... ===============//
+//== Ajuste les paramÃ¨tres de la fiche : couleurs, polices ... ===============//
 void __fastcall TLibOutils::FormShow(TObject *Sender)
 {
 	PanelElements->Color   = ConfigBoxColor;
 }
 //---------------------------------------------------------------------------
 
-//== Active/Désactive vue Décors =============================================//
+//== Active/DÃ©sactive vue DÃ©cors =============================================//
 void __fastcall TLibOutils::SpdBtnDecorsVisClick(TObject *Sender)
 { DecorsShow = !DecorsShow; }
-//== Active/Désactive vue Fond  ==============================================//
+//== Active/DÃ©sactive vue Fond  ==============================================//
 void __fastcall TLibOutils::SpdBtnFondsVisClick(TObject *Sender)
 { FondShow = !FondShow; }
-//== Active/Désactive vue Persos  ============================================//
+//== Active/DÃ©sactive vue Persos  ============================================//
 void __fastcall TLibOutils::SpdBtnPersosVisClick(TObject *Sender)
 { PersosShow =!PersosShow; }
-//== Active/Désactive vue Events  ============================================//
+//== Active/DÃ©sactive vue Events  ============================================//
 void __fastcall TLibOutils::SpdBtnEventsVisClick(TObject *Sender)
 { EventsShow =!EventsShow;}
 //----------------------------------------------------------------------------//
 
-//== Changement de Mini-Lib du décors ========================================//
+//== Changement de Mini-Lib du dÃ©cors ========================================//
 void __fastcall TLibOutils::TabControlDecorsTileChange(TObject *Sender)
 {   // On s'assure tout d'abord qu'un niveau est bien charge
     if (!Editeur->levelLoaded) return;
@@ -334,7 +334,7 @@ void __fastcall TLibOutils::TabControlDecorsTileChange(TObject *Sender)
              NameElement->Caption = TDSelect->Nom;
              NumElement->Caption = TDSelect->NumDsList;
              EditLibNbSprite->Text = DULib->NbTilesPerType[DULib->MiniLibSelect];
-           // Nouvel Objet sélectionné
+           // Nouvel Objet sÃ©lectionnÃ©
           //   DOSelect->DecorsLibName = DULib->Nom;
              DOSelect->DecTileObj = TDSelect;
              ObjOutils->UpgradeFicheObj();
@@ -367,7 +367,7 @@ void __fastcall TLibOutils::TabControlSolTileChange(TObject *Sender)
           NameElement->Caption = TDSelect->Nom;
           NumElement->Caption = TDSelect->NumDsList;
           EditLibNbSprite->Text = DULib->NbTilesPerType[DULib->MiniLibSelect];
-        // Nouvel Objet sélectionné
+        // Nouvel Objet sÃ©lectionnÃ©
         //  DOSelect->DecorsLibName = DULib->Nom;
           DOSelect->DecTileObj = TDSelect;
           ObjOutils->UpgradeFicheObj();

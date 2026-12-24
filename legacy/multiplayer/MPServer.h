@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "MPServer.h" : Serveur Multi-player sous DirectPlay				  //
+//  UnitÃ© "MPServer.h" : Serveur Multi-player sous DirectPlay				  //
 //                                                                            //
 //	Description :															  //
 //                                                                            //
@@ -33,7 +33,7 @@ class GameDebug;
 ////////////////////////////////////////////////////////////////////////////////
 // Classe MPSERVER															  //
 class MPServer : public Singleton <MPServer>
-{ // ---------------------------------------------------------- Attributs privés
+{ // ---------------------------------------------------------- Attributs privÃ©s
   protected:
 	IDirectPlay8Server* m_pDPServer;                // DirectPlay server object
 	LONG               m_lNumberOfActivePlayers;    // Nombre de player connectes au serveur
@@ -56,7 +56,7 @@ class MPServer : public Singleton <MPServer>
 
 	CRITICAL_SECTION   m_csPlayerContext;
 
-  // ------------------------------------------------------ Méthodes publiques
+  // ------------------------------------------------------ MÃ©thodes publiques
   public:
 	
 	//--- Constructeurs & Destructeurs ---
@@ -96,7 +96,7 @@ class MPServer : public Singleton <MPServer>
 
 	HRESULT	SendDestroyPlayerMsgToAll( ZEGAME_PLAYER_INFO* pPlayerInfo );
 
-	// -------------------------------------------------------- Méthodes privees
+	// -------------------------------------------------------- MÃ©thodes privees
   protected:
 	  
 

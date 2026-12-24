@@ -10,7 +10,7 @@
 //---------------------------------------------------------------------------
 class TPrefer : public TForm
 {
-__published:	// Composants gérés par l'EDI
+__published:	// Composants gÃ©rÃ©s par l'EDI
 	TLabel *Label1;
 	TTrackBar *TrackBarScrollRate;
 	TRadioButton *RadioButtonTonio;
@@ -24,8 +24,8 @@ __published:	// Composants gérés par l'EDI
 	void __fastcall RadioButtonTonioClick(TObject *Sender);
 	void __fastcall FormClose(TObject *Sender, TCloseAction &Action);
 	void __fastcall TrackBarRefreshChange(TObject *Sender);
-private:	// Déclarations de l'utilisateur
-public:		// Déclarations de l'utilisateur
+private:	// DÃ©clarations de l'utilisateur
+public:		// DÃ©clarations de l'utilisateur
 	__fastcall TPrefer(TComponent* Owner);
 };
 //---------------------------------------------------------------------------

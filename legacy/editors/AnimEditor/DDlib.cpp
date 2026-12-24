@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité  "DDLib.cpp"  : Library des principales fonctions de DirectDraw     //
+//  UnitÃ©  "DDLib.cpp"  : Library des principales fonctions de DirectDraw     //
 //  Copyright (C) 1998 Antoine Rey    arey@insa-lyon.fr                       //
 //                                    antrey@club-internet.fr                 //
 //                                                                            //
@@ -7,7 +7,7 @@
 //  Creation     : 21/05/1998 17h45                                           //
 //  Last upgrade : 31/08/1998                                                 //
 //                                                                            //
-//  Comment :  Destiné à la programmation de DirectDraw en FULLSCREEN MODE    //
+//  Comment :  DestinÃ© Ã  la programmation de DirectDraw en FULLSCREEN MODE    //
 //                                                                            //
 //  Sources :                                                                 //
 //    -  des parties de codes proviennent du bouqin Delphi,                   //
@@ -19,15 +19,15 @@
 
 
 ////////////////////////////////////////////////////////////////////////////////
-// Rmq : - Problème de conversion couleur 24 bits en 16 bits   "RGBto16"      //
+// Rmq : - ProblÃ¨me de conversion couleur 24 bits en 16 bits   "RGBto16"      //
 //		 - nouveau header  "DDlib.h" d'accompagnement						  //
 ////////////////////////////////////////////////////////////////////////////////
 
 //---------------------------------------------------------------------------
-// Unités à inclure
+// UnitÃ©s Ã  inclure
 //#define INITGUID           // Pour pouvoir toucher aux IID_IDirectDrawSurface4
 
-//#include "DDraw.h"        // Bibliohotèque Microsoft DirectDraw
+//#include "DDraw.h"        // BibliohotÃ¨que Microsoft DirectDraw
 #include <stdio.h>
 #include "DDlib.h"
 #include "D3DLib.h"         // sprites 3D
@@ -37,12 +37,12 @@
 //#include "consts.h"
 
 // pragma en tout genre
-#pragma hdrstop         // Imposé par C++ Builder
+#pragma hdrstop         // ImposÃ© par C++ Builder
 //#define DDLIB_DEBUG
 
 
 //------------------------------------------------------------------------------
-// Déclaration des variables, classes et autres structures
+// DÃ©claration des variables, classes et autres structures
 // Les Constantes de MON programme
 #define FULLSCREEN TRUE
 #define HARDWARE TRUE
@@ -50,29 +50,29 @@
 #define HARDWARECLIPPING FALSE
 
 //** DONNEES TEMPORAIRES *******************************************************
-// Données géométriques d'un trapèze
+// DonnÃ©es gÃ©omÃ©triques d'un trapÃ¨ze
 const int ISO_HEIGHT_2 	    = 21-1,
 	  ISO_WIDTH_2  	    = 39-1,
     	  ISO_HEIGHT_HALF_2 = 10,
     	  ISO_WIDTH_HALF_2  = 19,
           ISO_DENOMINATEUR_2 = 2 * ISO_HEIGHT_HALF_2 * ISO_WIDTH_HALF_2;
-// Type de tracé du trapèze
+// Type de tracÃ© du trapÃ¨ze
 const int TrapTYPE_SIMPLE_2  = 0,
 	  TrapTYPE_DOUBLE_2  = 1;
 //******************************************************************************
 
 SpriteFrameList *SFL;  // Liste officielle de la gestion des frames
 TDirectScreen  *DS = NULL;
-// par défaut
+// par dÃ©faut
 int SCREEN_WIDTH = 0,SCREEN_HEIGHT = 0, SCREEN_BITS   = 16;
 
 ////////////////////////////////////////////////////////////////////////////////
-// Fonctions & Déclarations annexes                                                          //
+// Fonctions & DÃ©clarations annexes                                                          //
 ////////////////////////////////////////////////////////////////////////////////
 
 // Permet de coder une couleur sur 24 bits (8:8:8) ---------------------------//
 typedef struct
-{   // tous codés sur 8 bits  => max de 255
+{   // tous codÃ©s sur 8 bits  => max de 255
     unsigned long Blue;
     unsigned long Green;
     unsigned long Red;
@@ -87,7 +87,7 @@ typedef struct
     tHighColor RGB32to16(unsigned long Red,unsigned long Green,unsigned long Blue);
     tHighColor RGB32to16(tTrueColor Coul);
 
- // S'occupe d'interrompre le programme si problèmes
+ // S'occupe d'interrompre le programme si problÃ¨mes
     void MessageError(char *from,char *Erreur,int Gravite);
     void TraceErrorDD(HRESULT hErr,int Gravite);
 
@@ -116,7 +116,7 @@ DDSurface::DDSurface(int Width, int Height)
   PixWidth = Width;
   PixHeight = Height;
 
-// Assigne les différents paramètres de la surface
+// Assigne les diffÃ©rents paramÃ¨tres de la surface
   SrcRect.top = DestRect.top = 0;
   SrcRect.left = DestRect.left = 0;
   SrcRect.bottom = DestRect.bottom = Height;
@@ -139,7 +139,7 @@ DDSurface::DDSurface(TDirectScreen *pScreen, int Width, int Height,SURFACEMEM su
 
     AllocateMemory(pScreen,surfMem);
 
-    // Assigne les différents paramètres de la surface
+    // Assigne les diffÃ©rents paramÃ¨tres de la surface
     SrcRect.top = DestRect.top = 0;
     SrcRect.left = DestRect.left = 0;
     SrcRect.bottom = DestRect.bottom = Height;
@@ -159,7 +159,7 @@ DDSurface::DDSurface(LPDIRECTDRAW4 *pDD4, int Width, int Height,SURFACEMEM surfM
 
     AllocateMemory(pDD4,surfMem);
 
-    // Assigne les différents paramètres de la surface
+    // Assigne les diffÃ©rents paramÃ¨tres de la surface
     SrcRect.top = DestRect.top = 0;
     SrcRect.left = DestRect.left = 0;
     SrcRect.bottom = DestRect.bottom = Height;
@@ -177,18 +177,18 @@ DDSurface::~DDSurface()
     pDDSurf=NULL;
 };
 
-//=== Allloue de la mémoire pour la DirectDrawSurface ========================//
-//-- 1ère version pour jeu --
+//=== Allloue de la mÃ©moire pour la DirectDrawSurface ========================//
+//-- 1Ã¨re version pour jeu --
 void DDSurface::AllocateMemory(TDirectScreen *pScreen, SURFACEMEM surfMem)
 {   HRESULT hr;
-    memset(&DDSurfDesc,0,sizeof(DDSurfDesc));  // met tout à zéro
+    memset(&DDSurfDesc,0,sizeof(DDSurfDesc));  // met tout Ã  zÃ©ro
     DDSurfDesc.dwSize=sizeof(DDSurfDesc);      // taille de sa propre structure
     DDSurfDesc.dwFlags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH;
     switch (surfMem)
     { case (VIDEO_MEMORY)   : DDSurfDesc.ddsCaps.dwCaps = DDSCAPS_OFFSCREENPLAIN | DDSCAPS_VIDEOMEMORY; break;
       case (SYSTEM_MEMORY)  : DDSurfDesc.ddsCaps.dwCaps = DDSCAPS_OFFSCREENPLAIN | DDSCAPS_SYSTEMMEMORY; break;
       case (TEXTURE_MEMORY) :
-        {  // Lorsque la surface va être utilisée comme texture par Direct3D
+        {  // Lorsque la surface va Ãªtre utilisÃ©e comme texture par Direct3D
            DDSurfDesc.ddsCaps.dwCaps = DDSCAPS_TEXTURE | DDSCAPS_ALLOCONLOAD;
            isAllocateTexture = false;
            isTextureDirect3D = true;
@@ -198,12 +198,12 @@ void DDSurface::AllocateMemory(TDirectScreen *pScreen, SURFACEMEM surfMem)
     DDSurfDesc.dwWidth = PixWidth;
     DDSurfDesc.dwHeight = PixHeight;
 
-    // Crée la surface IDirectDrawSurface
+    // CrÃ©e la surface IDirectDrawSurface
     // <=>  hr = pScreen->pDD->CreateSurface(&DDSurfDesc,(IDirectDrawSurface **) &pDDSurf,NULL);
     LPDIRECTDRAWSURFACE4 lpSurf;
     hr = pScreen->pDD->CreateSurface(&DDSurfDesc,&lpSurf,NULL);
     if (hr==DDERR_OUTOFVIDEOMEMORY)
-    { // Il ne doit pas y avoir de problèmes ici pour l'allocation des textures
+    { // Il ne doit pas y avoir de problÃ¨mes ici pour l'allocation des textures
       DDSurfDesc.ddsCaps.dwCaps = DDSCAPS_OFFSCREENPLAIN | DDSCAPS_SYSTEMMEMORY;
       hr = pScreen->pDD->CreateSurface(&DDSurfDesc,&lpSurf,NULL);
     };
@@ -212,10 +212,10 @@ void DDSurface::AllocateMemory(TDirectScreen *pScreen, SURFACEMEM surfMem)
     if FAILED(hr) TraceErrorDD(hr,99);
     lpSurf->Release();
 }
-//-- 2nde version pour éditeur --
+//-- 2nde version pour Ã©diteur --
 void DDSurface::AllocateMemory(LPDIRECTDRAW4 *pDD2, SURFACEMEM surfMem)
 {   HRESULT hr;
-    memset(&DDSurfDesc,0,sizeof(DDSurfDesc));  // met tout à zéro
+    memset(&DDSurfDesc,0,sizeof(DDSurfDesc));  // met tout Ã  zÃ©ro
     DDSurfDesc.dwSize=sizeof(DDSurfDesc);      // taille de sa propre structure
     DDSurfDesc.dwFlags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH;
     switch (surfMem)
@@ -223,7 +223,7 @@ void DDSurface::AllocateMemory(LPDIRECTDRAW4 *pDD2, SURFACEMEM surfMem)
       case (VIDEO_MEMORY)  : DDSurfDesc.ddsCaps.dwCaps = DDSCAPS_OFFSCREENPLAIN | DDSCAPS_VIDEOMEMORY; break;
       case (SYSTEM_MEMORY) : DDSurfDesc.ddsCaps.dwCaps = DDSCAPS_OFFSCREENPLAIN | DDSCAPS_SYSTEMMEMORY; break;
       case (TEXTURE_MEMORY) :
-        {  // Lorsque la surface va être utilisée comme texture par Direct3D
+        {  // Lorsque la surface va Ãªtre utilisÃ©e comme texture par Direct3D
            DDSurfDesc.ddsCaps.dwCaps = DDSCAPS_TEXTURE | DDSCAPS_ALLOCONLOAD;
            isAllocateTexture = false;
            isTextureDirect3D = true;
@@ -232,12 +232,12 @@ void DDSurface::AllocateMemory(LPDIRECTDRAW4 *pDD2, SURFACEMEM surfMem)
     DDSurfDesc.dwWidth = PixWidth;
     DDSurfDesc.dwHeight = PixHeight;
 
-    // Crée la surface IDirectDrawSurface
+    // CrÃ©e la surface IDirectDrawSurface
     // <=>  hr = pScreen->pDD->CreateSurface(&DDSurfDesc,(IDirectDrawSurface **) &pDDSurf,NULL);
     LPDIRECTDRAWSURFACE4 lpSurf;
     hr = (*pDD2)->CreateSurface(&DDSurfDesc,&lpSurf,NULL);
     if (hr==DDERR_OUTOFVIDEOMEMORY)
-    {     // Il ne doit pas y avoir de problèmes ici pour l'allocation des textures
+    {     // Il ne doit pas y avoir de problÃ¨mes ici pour l'allocation des textures
           DDSurfDesc.ddsCaps.dwCaps = DDSCAPS_OFFSCREENPLAIN | DDSCAPS_SYSTEMMEMORY;
           hr = (*pDD2)->CreateSurface(&DDSurfDesc,&lpSurf,NULL);
     }
@@ -249,10 +249,10 @@ void DDSurface::AllocateMemory(LPDIRECTDRAW4 *pDD2, SURFACEMEM surfMem)
 }
 //----------------------------------------------------------------------------//
 
-// Vérifie l'état de la surface ----------------------------------------------//
-//   Procédure restaurant les surfaces perdues dans certaines circonstances à
-// cause du GDI de Windows. Elle regarde si la mémoire associée aux surfaces
-// est perdue et la récupère si nécessaire.
+// VÃ©rifie l'Ã©tat de la surface ----------------------------------------------//
+//   ProcÃ©dure restaurant les surfaces perdues dans certaines circonstances Ã 
+// cause du GDI de Windows. Elle regarde si la mÃ©moire associÃ©e aux surfaces
+// est perdue et la rÃ©cupÃ¨re si nÃ©cessaire.
 BOOL DDSurface::CheckSurfaces()
 {
 
@@ -262,9 +262,9 @@ BOOL DDSurface::CheckSurfaces()
           case DD_OK : return TRUE;  // it's all right ...
           // Si elle est perdue, on la restaure gentillement
           case DDERR_SURFACELOST : pDDSurf->Restore();return FALSE;
-          // le matériel est occupé et que l'on devra répéter la requête ultérieurement
+          // le matÃ©riel est occupÃ© et que l'on devra rÃ©pÃ©ter la requÃªte ultÃ©rieurement
           case DDERR_WASSTILLDRAWING : return FALSE;
-          // Erreur non définie ? peut-être arrêter l'exécution ?
+          // Erreur non dÃ©finie ? peut-Ãªtre arrÃªter l'exÃ©cution ?
           default : return FALSE;
          }
      return TRUE;
@@ -282,7 +282,7 @@ void DDSurface::Draw(DDSurface* pDDSurfDest)
 {
     HRESULT hr;
     hr = pDDSurfDest->pDDSurf->Blt(&DestRect,pDDSurf,&SrcRect,DDBLT_WAIT | DDBLT_KEYSRC,NULL);
-    // peut-être une surface perdue ? qui sait ?
+    // peut-Ãªtre une surface perdue ? qui sait ?
     if FAILED(hr) if (!CheckSurfaces()) TraceErrorDD(hr,99);
 }
 //----------------------------------------------------------------------------//
@@ -292,7 +292,7 @@ void DDSurface::DrawNoKey(DDSurface* pDDSurfDest)
 {
     HRESULT hr;
     hr = pDDSurfDest->pDDSurf->Blt(&DestRect,pDDSurf,&SrcRect,DDBLT_WAIT,NULL);
-    // peut-être une surface perdue ? qui sait ?
+    // peut-Ãªtre une surface perdue ? qui sait ?
     if FAILED(hr) if (!CheckSurfaces()) TraceErrorDD(hr,99);
 }
 //----------------------------------------------------------------------------//
@@ -309,7 +309,7 @@ void DDSurface::DrawNoKeyXY(DDSurface* pDDSurfDest, int X, int Y)
 
     hr = pDDSurfDest->pDDSurf->Blt(&DestRect,pDDSurf,&SrcRect,DDBLT_WAIT,NULL);
     DestRect = temp;
-    // peut-être une surface perdue ? qui sait ?
+    // peut-Ãªtre une surface perdue ? qui sait ?
     if FAILED(hr) if (!CheckSurfaces()) TraceErrorDD(hr,99);
 }
 //----------------------------------------------------------------------------//
@@ -335,7 +335,7 @@ void DDSurface::DrawFastCK(DDSurface* pDDSurfDest,int PosX,int PosY)
 
 
 // Obtient un pointer vers la surface ----------------------------------------//
-// => à utiliser lorsque l'on veut manipuler DDSurfDesc.lpSurface
+// => Ã  utiliser lorsque l'on veut manipuler DDSurfDesc.lpSurface
 void DDSurface::Lock()
 {
     HRESULT hr;
@@ -346,7 +346,7 @@ void DDSurface::Lock()
 
 
 // Obtient un pointer vers la surface ----------------------------------------//
-// => à utiliser lorsque l'on veut manipuler DDSurfDesc.lpSurface
+// => Ã  utiliser lorsque l'on veut manipuler DDSurfDesc.lpSurface
 void DDSurface::Lock2()
 {   HRESULT hr;
     ZeroMemory(&DDSurfDesc, sizeof(DDSurfDesc));
@@ -367,7 +367,7 @@ void DDSurface::UnLock()
 //----------------------------------------------------------------------------//
 
 // Affiche un pixel ----------------------------------------------------------//
-//   la variable Col doit être au format du pixel 8,16,24 ou 32 bits
+//   la variable Col doit Ãªtre au format du pixel 8,16,24 ou 32 bits
 void DDSurface::PutPixel(int X,int Y,unsigned int Col)
 {
     static WORD *Map16 = (WORD*) DDSurfDesc.lpSurface;
@@ -381,7 +381,7 @@ void DDSurface::PutPixel(int X,int Y,unsigned int Col)
 //----------------------------------------------------------------------------//
 
 // Choppe un pixel -----------------------------------------------------------//
-// renvoit la valeur trouvée sans la convertir
+// renvoit la valeur trouvÃ©e sans la convertir
 unsigned int DDSurface::GetPixel(int X,int Y)
 {
     static WORD *Map16 = (WORD*) DDSurfDesc.lpSurface;
@@ -396,8 +396,8 @@ unsigned int DDSurface::GetPixel(int X,int Y)
 //----------------------------------------------------------------------------//
 
 // Intervalle de couleur non prise en compte par le blitting -----------------//
-// c1 et c2 peuvent tout aussi bien représenter des indices de palettes (8 bits)
-// ou une valeur (R,V,B) codée sur 16 ou 24 bits
+// c1 et c2 peuvent tout aussi bien reprÃ©senter des indices de palettes (8 bits)
+// ou une valeur (R,V,B) codÃ©e sur 16 ou 24 bits
 void DDSurface::ColorKey(DWORD c1,DWORD c2)
 {
     DDCOLORKEY ddCK;
@@ -425,7 +425,7 @@ void DDSurface::TextSurf(int X,int Y,COLORREF Col,LPCTSTR Texte)
 }
 //----------------------------------------------------------------------------//
 
-// Change la police de caractère de la surface -------------------------------//
+// Change la police de caractÃ¨re de la surface -------------------------------//
 void DDSurface::ChangeFont(const char* Nom,int Width,int Height,int Attributes)
 {
     SurfFont = CreateFont(Height,Width,0,0,Attributes,FALSE,FALSE,FALSE,
@@ -444,7 +444,7 @@ void DDSurface::LoadBitmap2Surf(const char* BitmapName)
 };
 //----------------------------------------------------------------------------//
 
-// Efface l'écran d'une couleur spécifique -----------------------------------//
+// Efface l'Ã©cran d'une couleur spÃ©cifique -----------------------------------//
 void DDSurface::Fill(DWORD ColFill)
 {
     DDBLTFX ddBltFx;
@@ -483,7 +483,7 @@ TDirectScreen::TDirectScreen(HWND Handle)
 
     DDHandle = Handle;
 
-    RedCoeff = GreenCoeff = BlueCoeff = 1.0; // Coefficients servant à calculer les composantes de la table
+    RedCoeff = GreenCoeff = BlueCoeff = 1.0; // Coefficients servant Ã  calculer les composantes de la table
 }
 //----------------------------------------------------------------------------//
 
@@ -492,7 +492,7 @@ void TDirectScreen::InitDDraw()
 {
     HRESULT hr;
 
-    // Crée l'objet COM DirectDraw
+    // CrÃ©e l'objet COM DirectDraw
     LPDIRECTDRAW lpDD;
     // <=> if (FAILED(hr=DirectDrawCreate(NULL,(IDirectDraw **) &pDD,NULL))) TraceErrorDD(hr,99);
     hr = DirectDrawCreate(NULL,&lpDD,NULL);
@@ -503,36 +503,36 @@ void TDirectScreen::InitDDraw()
     lpDD->Release();
 
 
-    // Défini un niveau de coopération exclusif afin de pouvoir changer le mode d'affichage
+    // DÃ©fini un niveau de coopÃ©ration exclusif afin de pouvoir changer le mode d'affichage
     if (FullScreen)
      {
         if (!ModeX)
            hr = pDD->SetCooperativeLevel(DDHandle,DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN | DDSCL_ALLOWREBOOT);
         else
            hr = pDD->SetCooperativeLevel(DDHandle,DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN | DDSCL_ALLOWMODEX | DDSCL_ALLOWREBOOT);
-        if (FAILED(hr)) TraceErrorDD(hr,99);  // s'arrête si windows ne veut coopérer
+        if (FAILED(hr)) TraceErrorDD(hr,99);  // s'arrÃªte si windows ne veut coopÃ©rer
 
-        // Change la résolution en SCREEN_WIDTH x SCREEN_HEIGHT x SCREEN_BITS  full-screen mode
+        // Change la rÃ©solution en SCREEN_WIDTH x SCREEN_HEIGHT x SCREEN_BITS  full-screen mode
         hr = pDD->SetDisplayMode(Screen_Width,Screen_Height,Screen_Bits,0,0);
         if (FAILED(hr)) TraceErrorDD(hr,99);  // ne peut pas non plus continuer
        }
-    else  // Windowed-mode : on ne change pas de résolution
+    else  // Windowed-mode : on ne change pas de rÃ©solution
         {
           hr = pDD->SetCooperativeLevel(DDHandle,DDSCL_NORMAL);
-          if (FAILED(hr)) TraceErrorDD(hr,99);  // s'arrête si windows ne veut coopérer
+          if (FAILED(hr)) TraceErrorDD(hr,99);  // s'arrÃªte si windows ne veut coopÃ©rer
         }
-// Crée une surface complexe permettant le basculement entre 2 pages
-    DDSURFACEDESC2 ddSD;     // Une structure permettant la description de la surface souhaitée
+// CrÃ©e une surface complexe permettant le basculement entre 2 pages
+    DDSURFACEDESC2 ddSD;     // Une structure permettant la description de la surface souhaitÃ©e
 
-    memset(&ddSD,0,sizeof(ddSD));  // met tout à zéro
+    memset(&ddSD,0,sizeof(ddSD));  // met tout Ã  zÃ©ro
     ddSD.dwSize = sizeof(ddSD);    // taille de sa propre strucutre
     ddSD.dwFlags = DDSD_CAPS | DDSD_BACKBUFFERCOUNT;
     if (Hardware) ddSD.ddsCaps.dwCaps = DDSCAPS_COMPLEX | DDSCAPS_FLIP | DDSCAPS_PRIMARYSURFACE | DDSCAPS_3DDEVICE;
     else  ddSD.ddsCaps.dwCaps = DDSCAPS_COMPLEX | DDSCAPS_FLIP | DDSCAPS_PRIMARYSURFACE | DDSCAPS_3DDEVICE/* | DDSCAPS_SYSTEMMEMORY*/;
     ddSD.dwBackBufferCount = 1;
 
-    // Création des 2 tampons ds la surface complex
-    // Crée la surface IDirectDrawSurface
+    // CrÃ©ation des 2 tampons ds la surface complex
+    // CrÃ©e la surface IDirectDrawSurface
  // <=>  hr = pScreen->pDD->CreateSurface(&DDSurfDesc,(IDirectDrawSurface **) &pDDSurf,NULL);
     pDDSPrimary = new DDSurface(Screen_Width,Screen_Height);
     pDDSBack    = new DDSurface(Screen_Width,Screen_Height);
@@ -551,10 +551,10 @@ void TDirectScreen::InitDDraw()
     // S'occupe du clipping Hardware de la surface complexe si voulu
     if (HardwareClipping)
      {
-    	// Crée le cadre de clipping
+    	// CrÃ©e le cadre de clipping
     	hr = pDD->CreateClipper(0,&pDDClipper,NULL);
     	if (FAILED(hr))	TraceErrorDD(hr,99);
-    	// Assigne le clipper à la fenêtre
+    	// Assigne le clipper Ã  la fenÃªtre
     	hr = pDDClipper->SetHWnd(0, DDHandle);
     	if (FAILED(hr))  // on abandonne le clipping !
     	{
@@ -622,7 +622,7 @@ BOOL TDirectScreen::LoadPalette(const char* BitmapName)
 HRESULT TDirectScreen::FlipSurfaces()
 {
     HRESULT hr;
-    RECT rcSrc;    // variables utilisées en windowed-mode;
+    RECT rcSrc;    // variables utilisÃ©es en windowed-mode;
     RECT rcDest;
     POINT p;
 
@@ -630,7 +630,7 @@ HRESULT TDirectScreen::FlipSurfaces()
      {
       if (!(FullScreen))
       { // On Blit les 2 surfaces en windowed-mode
-        p.x = p.y = 0; // regarde où la fenêtre se trouve sur la surface primaire
+        p.x = p.y = 0; // regarde oÃ¹ la fenÃªtre se trouve sur la surface primaire
         ClientToScreen(DDHandle,&p);
         GetClientRect(DDHandle,&rcDest);
         OffsetRect(&rcSrc,p.x,p.y);
@@ -639,7 +639,7 @@ HRESULT TDirectScreen::FlipSurfaces()
         if FAILED(hr) if (!pDDSPrimary->CheckSurfaces()) TraceErrorDD(hr,99);
       }
       else
-      { // Bascule automatiquement sur la surface d'arrière-plan (synchronisé)
+      { // Bascule automatiquement sur la surface d'arriÃ¨re-plan (synchronisÃ©)
         hr = pDDSPrimary->pDDSurf->Flip(NULL,DDFLIP_WAIT);
       }
       // Faut-il appeler TraceErrorDD sachant qu'il ne fera rien
@@ -651,7 +651,7 @@ HRESULT TDirectScreen::FlipSurfaces()
  }
 //----------------------------------------------------------------------------//
 
-// Efface l'écran d'une couleur spécifique -----------------------------------//
+// Efface l'Ã©cran d'une couleur spÃ©cifique -----------------------------------//
 void TDirectScreen::Fill(DWORD ColFill)
 {
     DDBLTFX ddBltFx;
@@ -663,14 +663,14 @@ void TDirectScreen::Fill(DWORD ColFill)
 }
 //----------------------------------------------------------------------------//
 
-void Swap(int *a, int*b)  // échange 2 integers  (utilisé par l'algo de lignes)
+void Swap(int *a, int*b)  // Ã©change 2 integers  (utilisÃ© par l'algo de lignes)
 {
 	int Temp = *a;
     *a = *b;
     *b = Temp;
 };
 
-//== Trace une ligne sur l'écran par interpolation ===========================//
+//== Trace une ligne sur l'Ã©cran par interpolation ===========================//
 void TDirectScreen::BackLine(int X1, int Y1, int X2, int Y2, int Col)
 {
     double xStep, yStep, X, Y;
@@ -706,7 +706,7 @@ void TDirectScreen::BackLine(int X1, int Y1, int X2, int Y2, int Col)
 };
 //----------------------------------------------------------------------------//
 
-//== Trace un trapèze d'aprés les données ISO ================================//
+//== Trace un trapÃ¨ze d'aprÃ©s les donnÃ©es ISO ================================//
 void TDirectScreen::BackISOTrapeze(int X, int Y, int Col, int Type)
 {
          int X2 = X-ISO_WIDTH_HALF_2;
@@ -733,12 +733,12 @@ void TDirectScreen::BackISOTrapeze(int X, int Y, int Col, int Type)
 
 //=== Modifie la table des couleurs ==========================================//
 void TDirectScreen::ChangeGammaRamp()
-{   // Applique la Gamma table à l'écran
+{   // Applique la Gamma table Ã  l'Ã©cran
     pDDGammaControl->SetGammaRamp(0,&lpGammaRamp);
 }
 //----------------------------------------------------------------------------//
 
-//=== Assigne les coefficients à appliquer aux composantes de couleur ========//
+//=== Assigne les coefficients Ã  appliquer aux composantes de couleur ========//
 void TDirectScreen::SetGammaRamp(double& Rcoeff, double& Vcoeff, double& Bcoeff)
   { RedCoeff = Rcoeff;
     BlueCoeff = Bcoeff;
@@ -760,7 +760,7 @@ void TDirectScreen::SetGammaRamp(double& Rcoeff, double& Vcoeff, double& Bcoeff)
 
 
 ////////////////////////////////////////////////////////////////////////////////
-// Fonctions & Déclarations annexes                                                          //
+// Fonctions & DÃ©clarations annexes                                                          //
 ////////////////////////////////////////////////////////////////////////////////
 
 // Convertit une couleur (R,G,B) sur 32*3bits au format 16 bits 5:6:5 --------//
@@ -775,7 +775,7 @@ unsigned long RGB16(unsigned long Red,unsigned long Green,unsigned long Blue)
     Col |= Blue;
     return Col;
 };
-unsigned long RGB16(tHighColor Coul) // même chose en utilisant tHichColor
+unsigned long RGB16(tHighColor Coul) // mÃªme chose en utilisant tHichColor
 {
     static unsigned long Col;
 
@@ -817,7 +817,7 @@ tHighColor RGB24to16(tTrueColor Coul)
 }//---------------------------------------------------------------------------//
 
 unsigned long RGBto16(unsigned long Red,unsigned long Green,unsigned long Blue)
-{  // ATTENTION = apprement ce n'est pas l'exacte méthode pour convertir les
+{  // ATTENTION = apprement ce n'est pas l'exacte mÃ©thode pour convertir les
    // composantes d'une couleur 24 bitsen 16 bits
    return RGB16(Red >>3, Green>>2, Blue>>3);
 }
@@ -832,13 +832,13 @@ unsigned long RGBto16(unsigned long col) // Transforme (8:8:8) en (5:6:5)
 }
 //----------------------------------------------------------------------------//
 
-/* Procédure utilisée lorsque le programme a planté
+/* ProcÃ©dure utilisÃ©e lorsque le programme a plantÃ©
    => revient sous windows et affiche le message
-    - le paramètre gravité permet de savoir si l'on doit oui ou non refermer l'application
-        0  : Aucune information sur le type d'erreur occasionnée
-        1  : Erreur passagère => n'affiche rien et laisse le programme continuer;
-        2  : Laisse à l'utilisateur le libre de choix de continuer <=> pas trop grave
-        99 : Erreur critique => le programme doit s'arrêter
+    - le paramÃ¨tre gravitÃ© permet de savoir si l'on doit oui ou non refermer l'application
+        0  : Aucune information sur le type d'erreur occasionnÃ©e
+        1  : Erreur passagÃ¨re => n'affiche rien et laisse le programme continuer;
+        2  : Laisse Ã  l'utilisateur le libre de choix de continuer <=> pas trop grave
+        99 : Erreur critique => le programme doit s'arrÃªter
 */
 void MessageError(char *from,char *Erreur,int Gravite)
 {
@@ -864,9 +864,9 @@ void TraceErrorDD(HRESULT hErr,int Gravite)    // Gestion des erreurs de DirectD
     if ((DS!=NULL) && (DS->pDD!=NULL)) DS->pDD->FlipToGDISurface();
 	switch (hErr)
     {
-       	case DDERR_ALREADYINITIALIZED  : Erreur="L'objet est déjà initialisé"; break;
-        case DDERR_CANNOTATTACHSURFACE : Erreur="La surface ne peut être attachée à la surface désirée"; break;
-        case DDERR_CANNOTDETACHSURFACE : Erreur="La surface ne peut être désattachée de la surface désirée"; break;
+       	case DDERR_ALREADYINITIALIZED  : Erreur="L'objet est dÃ©jÃ  initialisÃ©"; break;
+        case DDERR_CANNOTATTACHSURFACE : Erreur="La surface ne peut Ãªtre attachÃ©e Ã  la surface dÃ©sirÃ©e"; break;
+        case DDERR_CANNOTDETACHSURFACE : Erreur="La surface ne peut Ãªtre dÃ©sattachÃ©e de la surface dÃ©sirÃ©e"; break;
 
     	default : Erreur="Erreur inconnue !"; break;
     }
@@ -898,7 +898,7 @@ SpriteFrame::SpriteFrame(TDirectScreen *pScreen,int Width,int Height, SURFACEMEM
 {   NumFrame=0;
     NbSprites=0;
     SF_Suiv = SF_Prec = NULL;
-    IDFrame = 0;   // Défini à zéro si pas donné
+    IDFrame = 0;   // DÃ©fini Ã  zÃ©ro si pas donnÃ©
     BmpAlwaysIntoMemory = true;
     BmpLoadIntoMemory = false;
     Semaphore = 0;
@@ -909,7 +909,7 @@ SpriteFrame::SpriteFrame(LPDIRECTDRAW4 *pDD4,int Width,int Height, SURFACEMEM su
 {   NumFrame=0;
     NbSprites=0;
     SF_Suiv = SF_Prec = NULL;
-    IDFrame = 0;   // Défini à zéro si pas donné
+    IDFrame = 0;   // DÃ©fini Ã  zÃ©ro si pas donnÃ©
     BmpAlwaysIntoMemory = true;
     BmpLoadIntoMemory = false;
     Semaphore = 0;
@@ -917,13 +917,13 @@ SpriteFrame::SpriteFrame(LPDIRECTDRAW4 *pDD4,int Width,int Height, SURFACEMEM su
 }
 //----------------------------------------------------------------------------//
 
-//=== Constructeur n'allouant pas la mémoire pour IDirectDrawSurface =========//
+//=== Constructeur n'allouant pas la mÃ©moire pour IDirectDrawSurface =========//
 SpriteFrame::SpriteFrame(int Width,int Height)
 : DDSurface(Width,Height)
 {  NumFrame=0;
    NbSprites=0;
    SF_Suiv = SF_Prec = NULL;
-   IDFrame = 0;   // Défini à zéro si pas donné
+   IDFrame = 0;   // DÃ©fini Ã  zÃ©ro si pas donnÃ©
    BmpAlwaysIntoMemory = true;
    BmpLoadIntoMemory = false;
    Semaphore = 0;
@@ -936,16 +936,16 @@ void SpriteFrame::CreateFrame(TDirectScreen *Screen,void* STLperso,const char* B
     FrInfo SpiInfo;
     FrInfo* Spi = &SpiInfo;
 
-    // Assigne son numéro d'identification à la frame
+    // Assigne son numÃ©ro d'identification Ã  la frame
     IDFrame = i_IDFrame;
 
-    // Vérifie l'état des noms des fichiers
+    // VÃ©rifie l'Ã©tat des noms des fichiers
     if ((BitmapName==NULL) || (SpiName==NULL))
             MessageError("SpriteFrame Constructor","Noms de fichiers non valides",99);
 
     // Charge le SPI
     AnsiString pathSpi = CheminApplication + SpiName;
-    if ((f = fopen(pathSpi.c_str(),"rb"))==NULL) MessageError("Sprite Constructor","N'arrive pas à ouvrir le fichier",99);
+    if ((f = fopen(pathSpi.c_str(),"rb"))==NULL) MessageError("Sprite Constructor","N'arrive pas Ã  ouvrir le fichier",99);
     fread(Spi,sizeof(SpiInfo),1,f);
 
     // Informations de SpriteFrame
@@ -956,22 +956,22 @@ void SpriteFrame::CreateFrame(TDirectScreen *Screen,void* STLperso,const char* B
     cfRGB = SpiInfo.cfRGB;
     coRGB = SpiInfo.coRGB;
 
-    // Charge le Bitmap (si demandé)
+    // Charge le Bitmap (si demandÃ©)
     AnsiString pathBmp = CheminApplication + BitmapName;
     if (BmpToMem)
     {  pDDSurf = DDLoadBitmap(Screen->pDD,pathBmp.c_str(),PixWidth,PixHeight);
-       BmpLoadIntoMemory = true;                // bmp chargé en mémoire
+       BmpLoadIntoMemory = true;                // bmp chargÃ© en mÃ©moire
        BmpAlwaysIntoMemory = true;
-       // Couleur transparente suivant la résolution
+       // Couleur transparente suivant la rÃ©solution
        switch (SCREEN_BITS)
        { case  8 : ColorKey(CoulFond,CoulFond);break;
          case 16 : ColorKey(RGBto16(cfRGB),RGBto16(cfRGB)); break;
          case 24 : ColorKey(cfRGB,cfRGB);break;
-         default : ColorKey(0,0);  // Noir ou 1ère couleur de la palette
+         default : ColorKey(0,0);  // Noir ou 1Ã¨re couleur de la palette
        }
 
     } else
-    {  BmpLoadIntoMemory = false;               // bmp non chargé en mémoire
+    {  BmpLoadIntoMemory = false;               // bmp non chargÃ© en mÃ©moire
        BmpAlwaysIntoMemory = false;
        BitmapPathName = new char [strlen(pathBmp.c_str())+1];
        strcpy(BitmapPathName,pathBmp.c_str());  // conserve le nom du bitmap
@@ -984,7 +984,7 @@ void SpriteFrame::CreateFrame(TDirectScreen *Screen,void* STLperso,const char* B
 
     //--- On charge
     if (STLperso!=NULL)
-    {	// --- S'occupe de répartir les sprites ds leur librairie ---
+    {	// --- S'occupe de rÃ©partir les sprites ds leur librairie ---
     	SprInfo SI;
     	SprInfo* SInfo = &SI;
     	for (int compt=0; compt<NbSprites; compt++)
@@ -999,16 +999,16 @@ void SpriteFrame::CreateFrame(LPDIRECTDRAW4 *pDD4,void* STLperso,const char* Bit
     FrInfo SpiInfo;
     FrInfo* Spi = &SpiInfo;
 
-    // Assigne son numéro d'identification à la frame
+    // Assigne son numÃ©ro d'identification Ã  la frame
     IDFrame = i_IDFrame;
 
-    // Vérifie l'état des noms des fichiers
+    // VÃ©rifie l'Ã©tat des noms des fichiers
     if ((BitmapName==NULL) || (SpiName==NULL))
             MessageError("SpriteFrame Constructor","Noms de fichiers non valides",99);
 
     // Charge le SPI
     AnsiString pathSpi = CheminApplication + SpiName;
-    if ((f = fopen(pathSpi.c_str(),"rb"))==NULL) MessageError("Sprite Constructor","N'arrive pas à ouvrir le fichier",99);
+    if ((f = fopen(pathSpi.c_str(),"rb"))==NULL) MessageError("Sprite Constructor","N'arrive pas Ã  ouvrir le fichier",99);
     fread(Spi,sizeof(SpiInfo),1,f);
 
     // Informations de SpriteFrame
@@ -1019,22 +1019,22 @@ void SpriteFrame::CreateFrame(LPDIRECTDRAW4 *pDD4,void* STLperso,const char* Bit
     cfRGB = SpiInfo.cfRGB;
     coRGB = SpiInfo.coRGB;
 
-    // Charge le Bitmap (si demandé)
+    // Charge le Bitmap (si demandÃ©)
     AnsiString pathBmp = CheminApplication + BitmapName;
     if (BmpToMem)
     {  pDDSurf = DDLoadBitmap(*pDD4,pathBmp.c_str(),PixWidth,PixHeight);
-       BmpLoadIntoMemory = true;                // bmp chargé en mémoire
+       BmpLoadIntoMemory = true;                // bmp chargÃ© en mÃ©moire
        BmpAlwaysIntoMemory = true;
-       // Couleur transparente suivant la résolution
+       // Couleur transparente suivant la rÃ©solution
        switch (SCREEN_BITS)
        { case  8 : ColorKey(CoulFond,CoulFond);break;
          case 16 : ColorKey(RGBto16(cfRGB),RGBto16(cfRGB)); break;
          case 24 : ColorKey(cfRGB,cfRGB);break;
-         default : ColorKey(0,0);  // Noir ou 1ère couleur de la palette
+         default : ColorKey(0,0);  // Noir ou 1Ã¨re couleur de la palette
        }
 
     } else
-    {  BmpLoadIntoMemory = false;               // bmp non chargé en mémoire
+    {  BmpLoadIntoMemory = false;               // bmp non chargÃ© en mÃ©moire
        BmpAlwaysIntoMemory = false;
        BitmapPathName = new char [strlen(pathBmp.c_str())+1];
        strcpy(BitmapPathName,pathBmp.c_str());  // conserve le nom du bitmap
@@ -1045,13 +1045,13 @@ void SpriteFrame::CreateFrame(LPDIRECTDRAW4 *pDD4,void* STLperso,const char* Bit
     DestRect.bottom = SrcRect.bottom = PixHeight;
     DestRect.right = SrcRect.right = PixWidth;
 
-    // --- S'occupe de répartir les sprites ds leur librairie ---
+    // --- S'occupe de rÃ©partir les sprites ds leur librairie ---
     SprInfo SI;
     SprInfo* SInfo = &SI;
 
     //--- On charge
     if (STLperso!=NULL)
-    {	// --- S'occupe de répartir les sprites ds leur librairie ---
+    {	// --- S'occupe de rÃ©partir les sprites ds leur librairie ---
     	SprInfo SI;
     	SprInfo* SInfo = &SI;
     	for (int compt=0; compt<NbSprites; compt++)
@@ -1065,30 +1065,30 @@ void SpriteFrame::CreateFrame(LPDIRECTDRAW4 *pDD4,void* STLperso,const char* Bit
 
 //=== Charge le bmp dans la IDirectDrawSurface ===============================//
 void SpriteFrame::ReserveMemoryAndLoadBmp(LPDIRECTDRAW4 *pDD2)
-{ if (!BmpLoadIntoMemory)  // Vérifie quand même si le bmp n'est pas déjà chargé
-  {  // Alloue la mémoire nécessaire avant de charger le bitmap
+{ if (!BmpLoadIntoMemory)  // VÃ©rifie quand mÃªme si le bmp n'est pas dÃ©jÃ  chargÃ©
+  {  // Alloue la mÃ©moire nÃ©cessaire avant de charger le bitmap
      AllocateMemory(pDD2,VIDEO_MEMORY);
      // Charge le bmp
      pDDSurf = DDLoadBitmap(*pDD2,BitmapPathName,PixWidth,PixHeight);
 
-     // Couleur transparente suivant la résolution
+     // Couleur transparente suivant la rÃ©solution
        switch (SCREEN_BITS)
        { case  8 : ColorKey(CoulFond,CoulFond);break;
          case 16 : ColorKey(RGBto16(cfRGB),RGBto16(cfRGB)); break;
          case 24 : ColorKey(cfRGB,cfRGB);break;
-         default : ColorKey(0,0);  // Noir ou 1ère couleur de la palette
+         default : ColorKey(0,0);  // Noir ou 1Ã¨re couleur de la palette
        }
-     BmpLoadIntoMemory = true;   // Bmp chargé
+     BmpLoadIntoMemory = true;   // Bmp chargÃ©
   }
 }
 //----------------------------------------------------------------------------//
 
-//=== Désalloue la mémoire utilisée par le bmp ===============================//
+//=== DÃ©salloue la mÃ©moire utilisÃ©e par le bmp ===============================//
 void SpriteFrame::DesallocateMemory(LPDIRECTDRAW4 *pDD2)
-{ if (BmpLoadIntoMemory)         // Vérifie qu'un bmp est bien chargé en mémoire
-  { pDDSurf->Release();          // Libère la DirectDrawSurface
+{ if (BmpLoadIntoMemory)         // VÃ©rifie qu'un bmp est bien chargÃ© en mÃ©moire
+  { pDDSurf->Release();          // LibÃ¨re la DirectDrawSurface
     pDDSurf=NULL;
-    BmpLoadIntoMemory = false;   // Mémoire libérée
+    BmpLoadIntoMemory = false;   // MÃ©moire libÃ©rÃ©e
   }
 }
 //----------------------------------------------------------------------------//
@@ -1104,16 +1104,16 @@ void SpriteFrame::DesallocateMemory(LPDIRECTDRAW4 *pDD2)
 SpriteFrameList::SpriteFrameList(void)      // Constructeur
 {
     SF_List = NULL;                                // Pointe encore sur rien;
-    NbFrame = 0;                                   // Encore aucune frame de chargée
+    NbFrame = 0;                                   // Encore aucune frame de chargÃ©e
 }
 
-// Ajoute une frame à la liste
-//  => le numéro est souvent mis à -1 <=> n° donné automatiquement à la suite de la liste
+// Ajoute une frame Ã  la liste
+//  => le numÃ©ro est souvent mis Ã  -1 <=> nÂ° donnÃ© automatiquement Ã  la suite de la liste
 SpriteFrame*  SpriteFrameList::AddFrame(TDirectScreen *Screen,void* STLperso,const char* BitmapName,
                                 const char* SpiName, int i_IDFrame,bool BmpToMem, bool texture)
 {
     SpriteFrame *New_Node;
-    // Récupère la dimension de la frame contenue ds le BMP à l'offset 18 et 22
+    // RÃ©cupÃ¨re la dimension de la frame contenue ds le BMP Ã  l'offset 18 et 22
     FILE *f;
     unsigned short BmpWidth,BmpHeight;
     char temp[18];
@@ -1123,25 +1123,25 @@ SpriteFrame*  SpriteFrameList::AddFrame(TDirectScreen *Screen,void* STLperso,con
     fread(temp,02,1,f); fread(&BmpHeight,2,1,f);
     fclose(f);
 
-    // Si on doit charger le bmp en mémoire
+    // Si on doit charger le bmp en mÃ©moire
     if (BmpToMem)
-    { // Crée une nouvelle Frame de la taille requise ( dans l'éditeur seulement )
+    { // CrÃ©e une nouvelle Frame de la taille requise ( dans l'Ã©diteur seulement )
       if (!texture) New_Node = new SpriteFrame(Screen,BmpWidth,BmpHeight,VIDEO_MEMORY);
       else          New_Node = new SpriteFrame(Screen,BmpWidth,BmpHeight,TEXTURE_MEMORY);
     } else
     { New_Node = new SpriteFrame(BmpWidth,BmpHeight);
     };
-    if (New_Node == NULL) MessageError("Problème de mémoire","SpriteFrameList::AddFrame",99);
+    if (New_Node == NULL) MessageError("ProblÃ¨me de mÃ©moire","SpriteFrameList::AddFrame",99);
     New_Node->CreateFrame(Screen,STLperso,BitmapName,SpiName,NbFrame,New_Node,i_IDFrame,BmpToMem);
 
-    // Ajoute cette dernière à la liste
+    // Ajoute cette derniÃ¨re Ã  la liste
     New_Node->SF_Suiv = SF_List;
     New_Node->SF_Prec = NULL;
     if (SF_List!=NULL) SF_List->SF_Prec = New_Node;
     SF_List = New_Node;
 
-    // Change quelques paramètres;
-    SF_List->NumFrame = NbFrame;  // n° de frame suivante
+    // Change quelques paramÃ¨tres;
+    SF_List->NumFrame = NbFrame;  // nÂ° de frame suivante
     NbFrame++;
 
     return New_Node;
@@ -1149,12 +1149,12 @@ SpriteFrame*  SpriteFrameList::AddFrame(TDirectScreen *Screen,void* STLperso,con
 ////////////////////////////////////////////////////////////////////////////////
 
 // AddFrame pour les Editeurs
-//  => le numéro est souvent mis à -1 <=> n° donné automatiquement à la suite de la liste
+//  => le numÃ©ro est souvent mis Ã  -1 <=> nÂ° donnÃ© automatiquement Ã  la suite de la liste
 SpriteFrame*  SpriteFrameList::AddFrame(LPDIRECTDRAW4  *pDD4,void* STLperso,const char* BitmapName,
                                 const char* SpiName, int i_IDFrame,bool BmpToMem, bool texture)
 {
     SpriteFrame *New_Node;
-   // Récupère la dimension de la frame contenue ds le BMP à l'offset 18 et 22
+   // RÃ©cupÃ¨re la dimension de la frame contenue ds le BMP Ã  l'offset 18 et 22
     FILE *f;
     unsigned short BmpWidth,BmpHeight;
     char temp[18];
@@ -1164,25 +1164,25 @@ SpriteFrame*  SpriteFrameList::AddFrame(LPDIRECTDRAW4  *pDD4,void* STLperso,cons
     fread(temp,02,1,f); fread(&BmpHeight,2,1,f);
     fclose(f);
 
-    // Si on doit charger le bmp en mémoire
+    // Si on doit charger le bmp en mÃ©moire
     if (BmpToMem)
-    { // Crée une nouvelle Frame de la taille requise ( dans l'éditeur seulement )
+    { // CrÃ©e une nouvelle Frame de la taille requise ( dans l'Ã©diteur seulement )
       if (!texture) New_Node = new SpriteFrame(pDD4,BmpWidth,BmpHeight,VIDEO_MEMORY);
       else         New_Node = new SpriteFrame(pDD4,BmpWidth,BmpHeight,TEXTURE_MEMORY);
     } else
     { New_Node = new SpriteFrame(BmpWidth,BmpHeight);
     };
-    if (New_Node == NULL) MessageError("Problème de mémoire","SpriteFrameList::AddFrame",99);
+    if (New_Node == NULL) MessageError("ProblÃ¨me de mÃ©moire","SpriteFrameList::AddFrame",99);
     New_Node->CreateFrame(pDD4,STLperso,BitmapName,SpiName,NbFrame,New_Node,i_IDFrame,BmpToMem);
 
-    // Ajoute cette dernière à la liste
+    // Ajoute cette derniÃ¨re Ã  la liste
     New_Node->SF_Suiv = SF_List;
     New_Node->SF_Prec = NULL;
     if (SF_List!=NULL) SF_List->SF_Prec = New_Node;
     SF_List = New_Node;
 
-    // Change quelques paramètres;
-    SF_List->NumFrame = NbFrame;  // n° de frame suivante
+    // Change quelques paramÃ¨tres;
+    SF_List->NumFrame = NbFrame;  // nÂ° de frame suivante
     NbFrame++;
 
     return New_Node;
@@ -1245,18 +1245,18 @@ SpriteTileLib::SpriteTileLib(void)      // Constructeur
     fileInaBmpName = NULL;
 };
 
-// Rajoute un sprite de PERSONNAGE à la liste
-// classe dérivée SPRITETILEPERSOLIB 
+// Rajoute un sprite de PERSONNAGE Ã  la liste
+// classe dÃ©rivÃ©e SPRITETILEPERSOLIB 
 void SpriteTilePersoLib::AddSprite(SprInfo InfSprite,int CF,int CO,unsigned int RGBcf,unsigned int RGBco
                               ,int NumFr,SpriteFrame *pFr)
 {
     SpriteTile *New_Node;
 
-    // Crée un nouveau Sprite
+    // CrÃ©e un nouveau Sprite
     New_Node = new SpriteTilePerso();
     #ifdef DDLIB_DEBUG
     if (New_Node == NULL)
-    { MessageError("Problème de mémoire","SpriteLib::AddSprite",99);
+    { MessageError("ProblÃ¨me de mÃ©moire","SpriteLib::AddSprite",99);
      Application->Terminate();
     } 
     #endif
@@ -1281,7 +1281,7 @@ void SpriteTilePersoLib::AddSprite(SprInfo InfSprite,int CF,int CO,unsigned int 
     New_Node->SrcRect.right = InfSprite.CoordX+InfSprite.Width;
     New_Node->SrcRect.bottom = InfSprite.CoordY+InfSprite.Height;
 
-    // Ajoute ce sprite à la liste
+    // Ajoute ce sprite Ã  la liste
     New_Node->Suiv = SL_List;
     New_Node->Prec = NULL;
     if (SL_List!=NULL) SL_List->Prec = New_Node;
@@ -1290,13 +1290,13 @@ void SpriteTilePersoLib::AddSprite(SprInfo InfSprite,int CF,int CO,unsigned int 
     NbSprites++; // Augmente le compteur de la liste
 };
 
-// Rajoute un sprite NORMAL à la liste
+// Rajoute un sprite NORMAL Ã  la liste
 void SpriteTileLib::AddSprite(SprInfo InfSprite,int CF,int CO,unsigned int RGBcf,unsigned int RGBco
                               ,int NumFr,SpriteFrame *pFr)
 {
     SpriteTile *New_Node;
 
-    // Crée un nouveau Sprite 3D ou 2D
+    // CrÃ©e un nouveau Sprite 3D ou 2D
     if (pFr->isTextureDirect3D)
     { New_Node = new Sprite3DTile();
       ((Sprite3DTile*) New_Node)->Create3DSprite(D3DS->Get3DDevice(), 0x00001234,0x00001234, 0, 0, 1, 1, *pFr); 
@@ -1307,7 +1307,7 @@ void SpriteTileLib::AddSprite(SprInfo InfSprite,int CF,int CO,unsigned int RGBcf
 
     #ifdef DDLIB_DEBUG
     if (New_Node == NULL)
-    {  MessageError("Problème de mémoire","SpriteLib::AddSprite",99);
+    {  MessageError("ProblÃ¨me de mÃ©moire","SpriteLib::AddSprite",99);
        Application->Terminate();
     }
     #endif
@@ -1332,7 +1332,7 @@ void SpriteTileLib::AddSprite(SprInfo InfSprite,int CF,int CO,unsigned int RGBcf
     New_Node->SrcRect.right = InfSprite.CoordX+InfSprite.Width;
     New_Node->SrcRect.bottom = InfSprite.CoordY+InfSprite.Height;
 
-    // Ajoute ce sprite à la liste
+    // Ajoute ce sprite Ã  la liste
     New_Node->Suiv = SL_List;
     New_Node->Prec = NULL;
     if (SL_List!=NULL) SL_List->Prec = New_Node;
@@ -1341,15 +1341,15 @@ void SpriteTileLib::AddSprite(SprInfo InfSprite,int CF,int CO,unsigned int RGBcf
     NbSprites++; // Augmente le compteur de la liste
 };
 
-// Crée un tableau dynamique de pointers sur des sprites accessible par le n° du sprite
+// CrÃ©e un tableau dynamique de pointers sur des sprites accessible par le nÂ° du sprite
 void SpriteTileLib::CreateSprIndex(void)
 {
-    // Vérifie si SprIndex est déjà utilisé
-    if (SprIndex!=NULL)  free(SprIndex); // Ne peut libèrer la mémoire => à n'utiliser qu'1 fois
+    // VÃ©rifie si SprIndex est dÃ©jÃ  utilisÃ©
+    if (SprIndex!=NULL)  free(SprIndex); // Ne peut libÃ¨rer la mÃ©moire => Ã  n'utiliser qu'1 fois
 
-    // Alloue la mémoire nécessaire vers le tableau
+    // Alloue la mÃ©moire nÃ©cessaire vers le tableau
     if ((SprIndex = (SpriteTile**) malloc(sizeof(SpriteTile*) * NbSprites)) == NULL)
-    		MessageError("Problème de mémoire","SpriteTileLib::CreateSprIndex",99);
+    		MessageError("ProblÃ¨me de mÃ©moire","SpriteTileLib::CreateSprIndex",99);
 
     // Y range les adresses des sprites
     SpriteTile* Sprite;
@@ -1366,16 +1366,16 @@ void SpriteTileLib::CreateSprIndex(void)
 //======================= Fonctions annexes ==================================//
 
 // SpriteDrawFast //////////////////////////////////////////////////////////////
-// Dessine le sprite n° ??? dans la surface ??? en utilisant la transparence  //
+// Dessine le sprite nÂ° ??? dans la surface ??? en utilisant la transparence  //
 void SpriteDrawFast(int ScX,int ScY,int NumSprite,DDSurface *pSurface,SpriteTileLib* STLperso)
 {
-    if ((NumSprite<0) || (STLperso==NULL) || (STLperso->SL_List==NULL)) return;  // vérifications
+    if ((NumSprite<0) || (STLperso==NULL) || (STLperso->SL_List==NULL)) return;  // vÃ©rifications
     if (NumSprite>=STLperso->NbSprites) return;
 
     // Remonte jusqu'au bon sprite de la SpriteListe
     SpriteTile *Sprite;
     HRESULT hr;
-    // Sans "SprIndex", j'utilisais çà :
+    // Sans "SprIndex", j'utilisais Ã§Ã  :
     // Sprite=STL->SL_List; for (int i=1; i < STL->NbSprites-NumSprite ; i++) Sprite=Sprite->Suiv;
     Sprite = STLperso->SprIndex[NumSprite];
     hr = pSurface->pDDSurf->BltFast(ScX,ScY,Sprite->pFrame->pDDSurf,&(Sprite->SrcRect),DDBLTFAST_WAIT | DDBLTFAST_SRCCOLORKEY);
@@ -1385,7 +1385,7 @@ void SpriteDrawFast(int ScX,int ScY,int NumSprite,DDSurface *pSurface,SpriteTile
 
 // Sprite3DDraw ////////////////////////////////////////////////////////////////
 void Sprite3DDraw(int ScX,int ScY,int NumSprite,DDSurface *pSurface,SpriteTileLib* STLperso)
-{ if ((NumSprite<0) || (STLperso==NULL) || (STLperso->SL_List==NULL)) return;  // vérifications
+{ if ((NumSprite<0) || (STLperso==NULL) || (STLperso->SL_List==NULL)) return;  // vÃ©rifications
     if (NumSprite>=STLperso->NbSprites) return;
     // Remonte jusqu'au bon sprite de la SpriteListe
     Sprite3DTile *Sprite3D;
@@ -1400,13 +1400,13 @@ void Sprite3DDraw(int ScX,int ScY,int NumSprite,DDSurface *pSurface,SpriteTileLi
 // SpriteDraw //////////////////////////////////////////////////////////////////
 void SpriteDraw(int ScX,int ScY,int NumSprite,DDSurface *pSurface,SpriteTileLib* STLperso)
 {
-    if ((NumSprite<0) || (STLperso==NULL) || (STLperso->SL_List==NULL)) return;  // vérifications
+    if ((NumSprite<0) || (STLperso==NULL) || (STLperso->SL_List==NULL)) return;  // vÃ©rifications
     if (NumSprite>=STLperso->NbSprites) return;
 
     // Remonte jusqu'au bon sprite de la SpriteListe
     SpriteTile *Sprite;
     HRESULT hr;
-    // Sans "SprIndex", j'utilisais çà :
+    // Sans "SprIndex", j'utilisais Ã§Ã  :
     // Sprite=STL->SL_List; for (int i=1; i < STL->NbSprites-NumSprite ; i++) Sprite=Sprite->Suiv;
     Sprite = STLperso->SprIndex[NumSprite];
     RECT DestRect;
@@ -1431,7 +1431,7 @@ int GravY(int NumSprite,SpriteTilePersoLib* STLperso)
 };
 
 // CGENERALSPRITEINFOS /////////////////////////////////////////////////////////
-float CGeneralSpriteInfos::Version = 1.00;               // n° de version
+float CGeneralSpriteInfos::Version = 1.00;               // nÂ° de version
 
 //=== Constructeur de la classe ----------------------------------------------//
 CGeneralSpriteInfos::CGeneralSpriteInfos()
@@ -1444,13 +1444,13 @@ CGeneralSpriteInfos::CGeneralSpriteInfos()
 void CGeneralSpriteInfos::SaveToFile(FILE &fichier)
 {  // Sauve le rectangle de la zone au sol
    ZoneSol.SaveToFile(fichier);
-   // Sauve ke centre de gravité du perso projeté au sol
+   // Sauve ke centre de gravitÃ© du perso projetÃ© au sol
    GravSol.SaveToFile(fichier);
    // Sauve la liste des sprites superposables
    ListAnimSuperp.SaveToFile(fichier);
    // Sauve le rectangle de la zone aux pieds
    ZonePied.SaveToFile(fichier);
-   // Sauve les données tampons
+   // Sauve les donnÃ©es tampons
    for (int i=0 ; i < 10 ; i++) fwrite(&temp[i],sizeof(int),1,&fichier);}
 //----------------------------------------------------------------------------//
 
@@ -1458,13 +1458,13 @@ void CGeneralSpriteInfos::SaveToFile(FILE &fichier)
 void CGeneralSpriteInfos::LoadFromFile(FILE &fichier)
 {  // Charge le rectangle de la zone au sol
    ZoneSol.LoadFromFile(fichier);
-   // Charge le centre de gravité du perso projeté au sol
+   // Charge le centre de gravitÃ© du perso projetÃ© au sol
    GravSol.LoadFromFile(fichier);
    // Charge la liste des sprites superposables
    ListAnimSuperp.LoadFromFile(fichier);
    // Charge le rectangle de la zone aux pieds
    ZonePied.LoadFromFile(fichier);
-   // Charge les données tampons
+   // Charge les donnÃ©es tampons
    for (int i=0 ; i < 10 ; i++) fread(&temp[i],sizeof(int),1,&fichier);
 }
 //----------------------------------------------------------------------------//
@@ -1472,7 +1472,7 @@ void CGeneralSpriteInfos::LoadFromFile(FILE &fichier)
 ////////////////////////////////////////////////////////////////////////////////
 
 // struct ZONERECT /////////////////////////////////////////////////////////////
-//=== Sauvegarde les 4 coordonnées des 2 points du rectangle =================//
+//=== Sauvegarde les 4 coordonnÃ©es des 2 points du rectangle =================//
 void ZoneRect::SaveToFile(FILE &fichier)
 {  fwrite(&x1,sizeof(x1), 1, &fichier);
    fwrite(&y1,sizeof(y1), 1, &fichier);
@@ -1481,7 +1481,7 @@ void ZoneRect::SaveToFile(FILE &fichier)
 }
 //----------------------------------------------------------------------------//
 
-//=== Charge les 4 coordonnées des 2 points du rectangle =====================//
+//=== Charge les 4 coordonnÃ©es des 2 points du rectangle =====================//
 void ZoneRect::LoadFromFile(FILE &fichier)
 {  fread(&x1,sizeof(x1), 1, &fichier);
    fread(&y1,sizeof(y1), 1, &fichier);
@@ -1495,7 +1495,7 @@ void ZoneRect::LoadFromFile(FILE &fichier)
 ////////////////////////////////////////////////////////////////////////////////
 
 // struct ZONEORIENTRECT ///////////////////////////////////////////////////////
-//=== Sauvegarde les 4 coordonnées des 2 points du rectangle =================//
+//=== Sauvegarde les 4 coordonnÃ©es des 2 points du rectangle =================//
 void ZoneOrientRect::SaveToFile(FILE &fichier)
 {  fwrite(&x1,sizeof(x1), 1, &fichier); fwrite(&y1,sizeof(y1), 1, &fichier);
    fwrite(&x2,sizeof(x2), 1, &fichier); fwrite(&y2,sizeof(y2), 1, &fichier);
@@ -1504,7 +1504,7 @@ void ZoneOrientRect::SaveToFile(FILE &fichier)
 }
 //----------------------------------------------------------------------------//
 
-//=== Charge les 4 coordonnées des 2 points du rectangle =====================//
+//=== Charge les 4 coordonnÃ©es des 2 points du rectangle =====================//
 void ZoneOrientRect::LoadFromFile(FILE &fichier)
 {  fread(&x1,sizeof(x1), 1, &fichier); fread(&y1,sizeof(y1), 1, &fichier);
    fread(&x2,sizeof(x2), 1, &fichier); fread(&y2,sizeof(y2), 1, &fichier);
@@ -1520,14 +1520,14 @@ void ZoneOrientRect::LoadFromFile(FILE &fichier)
 
 
 // struct ZONEPOINT ////////////////////////////////////////////////////////////
-//=== Sauvegarde les 2 coordonnées ===========================================//
+//=== Sauvegarde les 2 coordonnÃ©es ===========================================//
 void ZonePoint::SaveToFile(FILE &fichier)
 {  fwrite(&x,sizeof(x), 1, &fichier);
    fwrite(&y,sizeof(y), 1, &fichier);
 }
 //----------------------------------------------------------------------------//
 
-//=== Charge les 2 coordonnées du point ======================================//
+//=== Charge les 2 coordonnÃ©es du point ======================================//
 void ZonePoint::LoadFromFile(FILE &fichier)
 {  fread(&x,sizeof(x), 1, &fichier);
    fread(&y,sizeof(y), 1, &fichier);
@@ -1547,9 +1547,9 @@ void ZoneAnimSuperp::Add(int &i_x, int &i_y, int &i_numIDT, int &i_numIDS)
 }
 //----------------------------------------------------------------------------//
 
-//=== Sauvegarde le tableau d'anim superposées + un entier d'en-tête =========//
+//=== Sauvegarde le tableau d'anim superposÃ©es + un entier d'en-tÃªte =========//
 void ZoneAnimSuperp::SaveToFile(FILE &fichier)
-{  // En-tête : entier (int) indiquant le nombre d'élément du vecteur
+{  // En-tÃªte : entier (int) indiquant le nombre d'Ã©lÃ©ment du vecteur
    int nbElem = TabAnimSuperp.size();
    fwrite(&nbElem,sizeof(nbElem), 1, &fichier);
    // Tout le vecteur
@@ -1562,9 +1562,9 @@ void ZoneAnimSuperp::SaveToFile(FILE &fichier)
 }
 //----------------------------------------------------------------------------//
 
-//=== Charge le tableau d'anims superposées ==================================//
+//=== Charge le tableau d'anims superposÃ©es ==================================//
 void ZoneAnimSuperp::LoadFromFile(FILE &fichier)
-{  // Lit l'en-tête
+{  // Lit l'en-tÃªte
    int nbElem=0;
    fread(&nbElem,sizeof(nbElem), 1, &fichier);
    // Puis tout le vecteur
@@ -1580,7 +1580,7 @@ void ZoneAnimSuperp::LoadFromFile(FILE &fichier)
 }
 //----------------------------------------------------------------------------//
 
-//=== Renvoie vrai si le sAnimSuperp correspondant à ce n° existe ============//
+//=== Renvoie vrai si le sAnimSuperp correspondant Ã  ce nÂ° existe ============//
 bool ZoneAnimSuperp::Existe(int num_ID)
 { for (int i=0; i < TabAnimSuperp.size() ; i++)
   { if (TabAnimSuperp[i].numIDTypeObjSprite == num_ID) return true;
@@ -1589,7 +1589,7 @@ bool ZoneAnimSuperp::Existe(int num_ID)
 }
 //----------------------------------------------------------------------------//
 
-//=== Renvoie les coords du sprite de n°num_ID ===============================//
+//=== Renvoie les coords du sprite de nÂ°num_ID ===============================//
 void ZoneAnimSuperp::GetCoord(int num_ID, int &xs,int &ys)
 { for (int i=0; i < TabAnimSuperp.size() ; i++)
   { if (TabAnimSuperp[i].numIDTypeObjSprite == num_ID)
@@ -1602,7 +1602,7 @@ void ZoneAnimSuperp::GetCoord(int num_ID, int &xs,int &ys)
 //----------------------------------------------------------------------------//
 
 
-//=== Renvoie les coords du sprite de n°num_ID ===============================//
+//=== Renvoie les coords du sprite de nÂ°num_ID ===============================//
 void ZoneAnimSuperp::SetCoord(int num_ID, int &xs,int &ys)
 { for (int i=0; i < TabAnimSuperp.size() ; i++)
   { if (TabAnimSuperp[i].numIDTypeObjSprite == num_ID)
@@ -1614,7 +1614,7 @@ void ZoneAnimSuperp::SetCoord(int num_ID, int &xs,int &ys)
 }
 //----------------------------------------------------------------------------//
 
-//=== Renvoie le n°ID du sprite superposable correspondant au n°ID du type d'objet
+//=== Renvoie le nÂ°ID du sprite superposable correspondant au nÂ°ID du type d'objet
 int ZoneAnimSuperp::GetIDS(int num_IDT)
 { for (int i=0; i < TabAnimSuperp.size() ; i++)
   { if (TabAnimSuperp[i].numIDTypeObjSprite == num_IDT)

@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "PhysicInorganicObject.cpp": implementation de PhysicInorganicObject//
+//  UnitÃ© "PhysicInorganicObject.cpp": implementation de PhysicInorganicObject//
 //                                                                            //
 //	Description :  Modelisation physique d'un objet inorganic tel qu'une	  //	 
 //				   pierre, une table (mais si elle est faite en bois), une    //

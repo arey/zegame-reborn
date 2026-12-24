@@ -1,33 +1,33 @@
 ////////////////////////////////////////////////////////////////////////////////
-// Unité DDLibAsm.cpp : Regroupe les fonctions graphiques écrites en          //
+// UnitÃ© DDLibAsm.cpp : Regroupe les fonctions graphiques Ã©crites en          //
 //                      assembleurs.                                          //
 ////////////////////////////////////////////////////////////////////////////////
 
 #ifdef CBUILDER
 #pragma inline				// utilisation d'assembleur
 #endif
-//#include "ZeNain.h"			// Fichier commun à tout le projet
+//#include "ZeNain.h"			// Fichier commun Ã  tout le projet
 #include "PixelFormat.h"	// Structures definissant les divers formats de pixels que l'on peut rencontrer
-#include "DDLib.h"			// Accés à toutes les fonctions de la libraire graphique sous DirectDraw
+#include "DDLib.h"			// AccÃ©s Ã  toutes les fonctions de la libraire graphique sous DirectDraw
 #include "DDLibAsm.h"		// son propre header
 
 // SpriteDrawShadow ////////////////////////////////////////////////////////////
-// Dessine le sprite n° ??? dans la surface ???                               //
+// Dessine le sprite nÂ° ??? dans la surface ???                               //
 // en utilisant la transparence  et la couleur d'ombrage                      //
 void SpriteDrawShadow(int ScX,int ScY,int NumSprite,DDSurface *pSurface,SpriteTileLib* STLperso)
 { 
-    if ((NumSprite<0) || (STLperso==NULL) || (STLperso->SL_List==NULL)) return;  // vérifications
+    if ((NumSprite<0) || (STLperso==NULL) || (STLperso->SL_List==NULL)) return;  // vÃ©rifications
     if (NumSprite>=STLperso->NbSprites) return;
 
     // Remonte jusqu'au bon sprite de la SpriteListe
     SpriteTile *Sprite;
     Sprite = STLperso->SprIndex[NumSprite];
 
-    // Blit du sprite à la main
+    // Blit du sprite Ã  la main
     // Lock les surfaces
     pSurface->Lock2();          // surface de destination
     Sprite->pFrame->Lock2();    // surface source
-    // => pour une résolution 16 bits
+    // => pour une rÃ©solution 16 bits
     static WORD *MapDest16 = (WORD*) pSurface->DDSurfDesc.lpSurface;
     static WORD *MapSrc16  = (WORD*) Sprite->pFrame->DDSurfDesc.lpSurface;
     switch (DS->Screen_Bits)
@@ -99,11 +99,11 @@ void SpriteDrawShadow(int ScX,int ScY,int NumSprite,DDSurface *pSurface,SpriteTi
 
 
 // SpriteDrawShadowClip/////////////////////////////////////////////////////////
-// Dessine le sprite n° ? dans la surface ??? en gérant le clipping à la main //
+// Dessine le sprite nÂ° ? dans la surface ??? en gÃ©rant le clipping Ã  la main //
 // en utilisant la transparence  et la couleur d'ombrage                      //
 void SpriteDrawShadowClip(int ScX,int ScY,int NumSprite,DDSurface *pSurface,SpriteTileLib* STLperso)
 {
-    if ((NumSprite<0) || (STLperso==NULL) || (STLperso->SL_List==NULL)) return;  // vérifications
+    if ((NumSprite<0) || (STLperso==NULL) || (STLperso->SL_List==NULL)) return;  // vÃ©rifications
     if (NumSprite>=STLperso->NbSprites) return;
 
     // Remonte jusqu'au bon sprite de la SpriteListe
@@ -115,16 +115,16 @@ void SpriteDrawShadowClip(int ScX,int ScY,int NumSprite,DDSurface *pSurface,Spri
 ////////////////////////////////////////////////////////////////////////////////
 
 // SpriteDrawShadowClip/////////////////////////////////////////////////////////
-// Dessine le sprite n° ? dans la surface ??? en gérant le clipping à la main //
+// Dessine le sprite nÂ° ? dans la surface ??? en gÃ©rant le clipping Ã  la main //
 // en utilisant la transparence  et la couleur d'ombrage                      //
 void SpriteDrawShadowClip(int ScX,int ScY,DDSurface *pSurface,SpriteTile* Sprite)
-{   // Prépare le clipping
+{   // PrÃ©pare le clipping
     int depSpriteX = Sprite->SrcRect.left;
     int depSpriteY = Sprite->SrcRect.top;
     int sprHeight  = Sprite->Height;
     int sprWidth   = Sprite->Width;
 
-    // élimine cache les sprites en dehors de l'écran
+    // Ã©limine cache les sprites en dehors de l'Ã©cran
     if ((ScX >= pSurface->PixWidth) || (ScY >= pSurface->PixHeight)) return;
     if ((ScX+sprWidth-1 < 0) || (ScY+sprHeight-1 < 0)) return;
 
@@ -137,11 +137,11 @@ void SpriteDrawShadowClip(int ScX,int ScY,DDSurface *pSurface,SpriteTile* Sprite
      { //depSpriteY += ScY+sprHeight-pSurface->PixHeight;
        sprHeight -= ScY+sprHeight-pSurface->PixHeight; }
 		
-    // Blit du sprite à la main
+    // Blit du sprite Ã  la main
     // Lock les surfaces
     pSurface->Lock2();          // surface de destination
     Sprite->pFrame->Lock2();    // surface source
-    // => pour une résolution 16 bits
+    // => pour une rÃ©solution 16 bits
     static WORD *MapDest16 = (WORD*) pSurface->DDSurfDesc.lpSurface;
     static WORD *MapSrc16  = (WORD*) Sprite->pFrame->DDSurfDesc.lpSurface;
     switch (DS->Screen_Bits)
@@ -210,9 +210,9 @@ void SpriteDrawShadowClip(int ScX,int ScY,DDSurface *pSurface,SpriteTile* Sprite
 };
 ////////////////////////////////////////////////////////////////////////////////
 
-//=== Affiche un sprite déjà clippé de la pSrcSurface vers pSurface ==========// 
+//=== Affiche un sprite dÃ©jÃ  clippÃ© de la pSrcSurface vers pSurface ==========// 
 void SpriteDrawShadowClip(DDSurface *pSurface, DDSurface *pSrcSurface)
-{	// Clipping déjà préparé dans la surface source pSrcSurface
+{	// Clipping dÃ©jÃ  prÃ©parÃ© dans la surface source pSrcSurface
     int depSpriteX = pSrcSurface->SrcRect.left;
     int depSpriteY = pSrcSurface->SrcRect.top;
     int sprHeight  = pSrcSurface->SrcRect.bottom - pSrcSurface->SrcRect.top;
@@ -220,15 +220,15 @@ void SpriteDrawShadowClip(DDSurface *pSurface, DDSurface *pSrcSurface)
     int ScX = pSrcSurface->DestRect.left;
     int ScY = pSrcSurface->DestRect.top;
 
-    // élimine cache les sprites en dehors de l'écran
+    // Ã©limine cache les sprites en dehors de l'Ã©cran
     if ((ScX >= pSurface->PixWidth) || (ScY >= pSurface->PixHeight)) return;
     if ((ScX+sprWidth-1 < 0) || (ScY+sprHeight-1 < 0)) return;
 
-    // Blit du sprite à la main
+    // Blit du sprite Ã  la main
     // Lock les surfaces
     pSurface->Lock2();          // surface de destination
     pSrcSurface->Lock2();    	// surface source
-    // => pour une résolution 16 bits
+    // => pour une rÃ©solution 16 bits
     static WORD *MapDest16 = (WORD*) pSurface->DDSurfDesc.lpSurface;
     static WORD *MapSrc16  = (WORD*) pSrcSurface->DDSurfDesc.lpSurface;
     switch (DS->Screen_Bits)
@@ -297,9 +297,9 @@ void SpriteDrawShadowClip(DDSurface *pSurface, DDSurface *pSrcSurface)
 
 
 
-//=== Applique un filtre bleuté simulant la nuit à tout l'écran ==============//
-// -> en le modifiant un peu, on ne pourrait appliquer ce filtre qu'à une
-//    partie de l'écran permettant ainsi  d'exclure, par exemple, l'inventaire.
+//=== Applique un filtre bleutÃ© simulant la nuit Ã  tout l'Ã©cran ==============//
+// -> en le modifiant un peu, on ne pourrait appliquer ce filtre qu'Ã  une
+//    partie de l'Ã©cran permettant ainsi  d'exclure, par exemple, l'inventaire.
 void NightFilter()
 {   // Lock la surface sur laquelle on va appliquer le filtre de nuit
     DS->pDDSBack->Lock2();
@@ -344,7 +344,7 @@ void NightFilter()
        }; break;
     }
 
-    // Unlock la surface nuitée
+    // Unlock la surface nuitÃ©e
     DS->pDDSBack->UnLock();
 //    if (!DS->pDDSBack->CheckSurfaces()) TraceErrorDD(hr,99);
 }
@@ -352,17 +352,17 @@ void NightFilter()
 
 
 //=== Affiche un sprite en (ScX,ScY) avec de la transluence alpha ============//
-// paramètres : 
-//  - alpha	=  compris entre 0 et 255 et sera réajusté suivant le nb de bits par pixel
-//  - (ScX, ScY) = point supérieur gauche
+// paramÃ¨tres : 
+//  - alpha	=  compris entre 0 et 255 et sera rÃ©ajustÃ© suivant le nb de bits par pixel
+//  - (ScX, ScY) = point supÃ©rieur gauche
 void SpriteDrawTransluenceClip(int ScX,int ScY,DDSurface *pSurface,SpriteTile* Sprite, int alpha)
-{	// Prépare le clipping
+{	// PrÃ©pare le clipping
     int depSpriteX = Sprite->SrcRect.left;
     int depSpriteY = Sprite->SrcRect.top;
     int sprHeight  = Sprite->Height;
     int sprWidth   = Sprite->Width;
 
-    // élimine cache les sprites en dehors de l'écran
+    // Ã©limine cache les sprites en dehors de l'Ã©cran
     if ((ScX >= pSurface->PixWidth) || (ScY >= pSurface->PixHeight)) return;
     if ((ScX+sprWidth-1 < 0) || (ScY+sprHeight-1 < 0)) return;
 
@@ -375,11 +375,11 @@ void SpriteDrawTransluenceClip(int ScX,int ScY,DDSurface *pSurface,SpriteTile* S
      { //depSpriteY += ScY+sprHeight-pSurface->PixHeight;
        sprHeight -= ScY+sprHeight-pSurface->PixHeight; }
 
-    // Vérouille les 2 surfaces DirectDraw et récupère leur pointeur
+    // VÃ©rouille les 2 surfaces DirectDraw et rÃ©cupÃ¨re leur pointeur
     pSurface->Lock2();          // surface de destination
     Sprite->pFrame->Lock2();    // surface source
 	
-	// Récupère les pointeurs sur les surfaces DirectDraw
+	// RÃ©cupÃ¨re les pointeurs sur les surfaces DirectDraw
 	BYTE *pMapDest = (BYTE*) pSurface->DDSurfDesc.lpSurface;
 	BYTE *pMapSrc  = (BYTE*) Sprite->pFrame->DDSurfDesc.lpSurface;
 	
@@ -390,7 +390,7 @@ void SpriteDrawTransluenceClip(int ScX,int ScY,DDSurface *pSurface,SpriteTile* S
 	// A PARTIR D'ICI, NE MARCHE QU'EN 16 BITS
 	if (DS->Screen_Bits != 16) return;
 	
-	// Préparation : début de transfert de données
+	// PrÃ©paration : dÃ©but de transfert de donnÃ©es
 	pMapDest += ScX*2 + ScY*DestPitch;
 	pMapSrc += depSpriteX*2 + depSpriteY*SrcPitch;
 
@@ -405,7 +405,7 @@ void SpriteDrawTransluenceClip(int ScX,int ScY,DDSurface *pSurface,SpriteTile* S
 
 	int invAlpha = 255 - alpha;
 
-	// Codé en asm
+	// CodÃ© en asm
 	#ifdef CBUILDER
 	asm
 	#else
@@ -417,8 +417,8 @@ void SpriteDrawTransluenceClip(int ScX,int ScY,DDSurface *pSurface,SpriteTile* S
 
 		LoopLine:
 			// Parcours chaque ligne
-			push	ECX		// Nb de lignes à tracer
-            push	ESI		// Adr du buffer source au début de la ligne
+			push	ECX		// Nb de lignes Ã  tracer
+            push	ESI		// Adr du buffer source au dÃ©but de la ligne
             push	EDI		//	"		"	 destination
 			mov		ECX, sprWidth
 		LoopPixel:
@@ -465,7 +465,7 @@ void SpriteDrawTransluenceClip(int ScX,int ScY,DDSurface *pSurface,SpriteTile* S
 			add		ESI, 2
 
 			loop	LoopPixel
-			// Ici, on est arrivé au bout de la ligne et l'on passe à la suivante
+			// Ici, on est arrivÃ© au bout de la ligne et l'on passe Ã  la suivante
             pop		EDI
             pop		ESI
             add		EDI, DestPitch

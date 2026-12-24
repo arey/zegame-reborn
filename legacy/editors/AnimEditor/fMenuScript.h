@@ -12,7 +12,7 @@
 //---------------------------------------------------------------------------
 class TFormScriptEditor : public TForm
 {
-__published:	// Composants gérés par l'EDI
+__published:	// Composants gÃ©rÃ©s par l'EDI
 	TRichEdit *RichEditScript;
 	TMainMenu *ScriptMenu;
 	TMenuItem *FichierScript;
@@ -54,8 +54,8 @@ __published:	// Composants gérés par l'EDI
         void __fastcall Chercher1Click(TObject *Sender);
         void __fastcall Pig1Click(TObject *Sender);
         void __fastcall Bocal1Click(TObject *Sender);
-private:	// Déclarations de l'utilisateur
-public:		// Déclarations de l'utilisateur
+private:	// DÃ©clarations de l'utilisateur
+public:		// DÃ©clarations de l'utilisateur
 	__fastcall TFormScriptEditor(TComponent* Owner);
         void __fastcall OpenAndLoadScript(AnsiString ScriptName);
         void __fastcall OpenAndLoadScriptDecors(AnsiString ScriptName);

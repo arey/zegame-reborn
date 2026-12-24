@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "ScnActions.cpp" implémentation de la classe TAction 				  //
+//  UnitÃ© "ScnActions.cpp" implÃ©mentation de la classe TAction 				  //
 //                                                                            //
 //	Description :                                                             //
 //                                                                            //
@@ -14,14 +14,14 @@
 //---------------------------------------------------------------------- Include
 #include "ZeNain.h"         
 #ifndef MICROSOFT
-// Unité principale du projet
+// UnitÃ© principale du projet
 #ifdef MAPEDITOR
 #include "uMapView.h"
 #else
 #include "DirectLib.h"
 #endif  // MAPEDITOR
 #endif
-#include "ImDecors2.h"		// Gestion des décors
+#include "ImDecors2.h"		// Gestion des dÃ©cors
 #include "PersoLib.h"		// Gestion des personnages
 #include "GameObject.h"		// Gestion des objets du jeu
 #include "GameObjectList.h"	// Liste des GameObject du jeu
@@ -29,12 +29,12 @@
 #include "MemLib.h"			// Lib. d'outils de communications
 #include "ScnScript.h"		// Librairie des Scripts du jeu
 #include "TimeClock.h"		// Lib. de gestion temporelle du jeu
-#include "WorldSimulation.h"// Paramètrages des lois physiques du monde
+#include "WorldSimulation.h"// ParamÃ¨trages des lois physiques du monde
 #include "Animall.h"		// Lib. d'animations
-#include "ScnGame.h"		// Fonctionnalités liées au scénario
+#include "ScnGame.h"		// FonctionnalitÃ©s liÃ©es au scÃ©nario
 #include "RandomType.h"		// Types aleatoires
 #pragma hdrstop
-#include "ScnConsts.h"		// Constantes liées à la gestion du scénario
+#include "ScnConsts.h"		// Constantes liÃ©es Ã  la gestion du scÃ©nario
 #include "ScnActions.h"		// Header du fichier
 
 
@@ -42,17 +42,17 @@
 // Classe TACTION                                                             //
 ////////////////////////////////////////////////////////////////////////////////
 
-int TAction::iLastID = 0;		// N°ID à attribuer à la prochaine action
+int TAction::iLastID = 0;		// NÂ°ID Ã  attribuer Ã  la prochaine action
 
-//=== Constructeur par défaut ================================================//
+//=== Constructeur par dÃ©faut ================================================//
 TAction::TAction()
-{	iActionID = iLastID++;				// Attribution d'un n°ID libre
-	iActionType = ACTION_TYPE_NONE;     // Type d'action indéfini
-	bEndSynchro = false;				// Aucune synchronisation, par défaut
+{	iActionID = iLastID++;				// Attribution d'un nÂ°ID libre
+	iActionType = ACTION_TYPE_NONE;     // Type d'action indÃ©fini
+	bEndSynchro = false;				// Aucune synchronisation, par dÃ©faut
 }
 //----------------------------------------------------------------------------//
 
-//=== Destructeur par défaut =================================================//
+//=== Destructeur par dÃ©faut =================================================//
 TAction::~TAction()
 {
 }
@@ -60,7 +60,7 @@ TAction::~TAction()
 
 //=== Effectue l'action, quel que soit son type ==============================//
 void TAction::PlayAction(TRunningScript &RunningAction, GameObject *pGO)
-{	// Crée le Sémaphore de synchronisation
+{	// CrÃ©e le SÃ©maphore de synchronisation
 	if (bEndSynchro)
 	{	RunningAction.iMutexID[RunningAction.iPosition] = MemMutexLib->NewMutex();
 		RunningAction.iActionMutex[RunningAction.iActionMutexIndex++] = RunningAction.iPosition;
@@ -92,7 +92,7 @@ TAction_GONewMemory::~TAction_GONewMemory()
 {	}
 //----------------------------------------------------------------------------//
 
-//=== Ajoute un élément de Mémoire au GameObject =============================//
+//=== Ajoute un Ã©lÃ©ment de MÃ©moire au GameObject =============================//
 void TAction_GONewMemory::PlayAction(TRunningScript &RunningAction, GameObject *pGO)
 {	if (iGoID == 0)
 	{	pGO->AddMemory(iMemoryID);
@@ -123,7 +123,7 @@ TAction_GODelMemory::~TAction_GODelMemory()
 {	}
 //----------------------------------------------------------------------------//
 
-//=== Supprime un élément de Mémoire au GameObject ===========================//
+//=== Supprime un Ã©lÃ©ment de MÃ©moire au GameObject ===========================//
 void TAction_GODelMemory::PlayAction(TRunningScript &RunningAction, GameObject *pGO)
 {	if (iGoID == 0)
 	{	pGO->DelMemory(iMemoryID);
@@ -155,23 +155,23 @@ TAction_GOSetScript::~TAction_GOSetScript()
 {	}
 //----------------------------------------------------------------------------//
 
-//=== Associe un script scénaritique à ce GO =================================//
+//=== Associe un script scÃ©naritique Ã  ce GO =================================//
 void TAction_GOSetScript::PlayAction(TRunningScript &RunningAction, GameObject *pGO)
 {	GameObject* go = NULL;
-	// Détermine si c'est le perso qui a déclenché l'action ou un autre auquel on doit associer le script
+	// DÃ©termine si c'est le perso qui a dÃ©clenchÃ© l'action ou un autre auquel on doit associer le script
 	if (iGoID == 0)
 	{	// Si c'est le perso du script
 		go = pGO;	
 	} else
-	// Ou encore, ca peut être le dernier perso manipulé (créé, déplacer) du script
+	// Ou encore, ca peut Ãªtre le dernier perso manipulÃ© (crÃ©Ã©, dÃ©placer) du script
 	if (iGoID == -1)
 	{	go = GOList->GetGameObject(RunningAction.iLastGoID);
 	} else
-	// Sinon, çà ne peut être que le GO précisé dans ce script	
+	// Sinon, Ã§Ã  ne peut Ãªtre que le GO prÃ©cisÃ© dans ce script	
 	{	go = GOList->GetGameObject(iGoID);
 	}
 
-	// Assigne le script à ce GameObject
+	// Assigne le script Ã  ce GameObject
 	go->SetScriptID(iScriptID);
 }
 //----------------------------------------------------------------------------//
@@ -194,23 +194,23 @@ TAction_GOSetVisible::~TAction_GOSetVisible()
 {	}
 //----------------------------------------------------------------------------//
 
-//=== Fait apparaître/disparaître le GameObject ==============================//
+//=== Fait apparaÃ®tre/disparaÃ®tre le GameObject ==============================//
 void TAction_GOSetVisible::PlayAction(TRunningScript &RunningAction, GameObject *pGO)
 {	GameObject* go = NULL;
-	// Détermine si c'est le GO qui a déclenché l'action ou un autre auquel on doit associer le script
+	// DÃ©termine si c'est le GO qui a dÃ©clenchÃ© l'action ou un autre auquel on doit associer le script
 	if (iGoID == 0)
 	{	// Si c'est le GO du script
 		go = pGO;	
 	} else
-	// Ou encore, ca peut être le dernier GO manipulé (créé, déplacer) du script
+	// Ou encore, ca peut Ãªtre le dernier GO manipulÃ© (crÃ©Ã©, dÃ©placer) du script
 	if (iGoID == -1)
 	{	go = GOList->GetGameObject(RunningAction.iLastGoID);
 	} else
-	// Sinon, çà ne peut être que le GO précisé dans ce script	
+	// Sinon, Ã§Ã  ne peut Ãªtre que le GO prÃ©cisÃ© dans ce script	
 	{	go = GOList->GetGameObject(iGoID);
 	}
 
-	// Fait apparaître/disparaître ce GameObject
+	// Fait apparaÃ®tre/disparaÃ®tre ce GameObject
 	go->SetVisible(bVisible);
 }
 //----------------------------------------------------------------------------//
@@ -227,7 +227,7 @@ void TAction_GOSetVisible::PlayAction(TRunningScript &RunningAction, GameObject 
 
 //=== Constructeur  ==========================================================//
 TAction_DecorsPlaySupAnim::TAction_DecorsPlaySupAnim(int decID, int anmID):
-   //	TAction(),	// Constructeur de la classe maître
+   //	TAction(),	// Constructeur de la classe maÃ®tre
 	iDecorsID(decID),
     iAnimID(anmID)
 { 	iActionType = ACTION_TYPE_DECORS_PLAYSUPANIM;
@@ -239,26 +239,26 @@ TAction_DecorsPlaySupAnim::~TAction_DecorsPlaySupAnim()
 {	}
 //----------------------------------------------------------------------------//
 
-//=== Joue une animation superposée "classique" au décors ====================//
+//=== Joue une animation superposÃ©e "classique" au dÃ©cors ====================//
 void TAction_DecorsPlaySupAnim::PlayAction(TRunningScript &RunningAction, GameObject *pGO)
 {	TAction::PlayAction(RunningAction);
 	
 	DecorsObjet* decors = NULL;
 	
-	// Récupère le ptr de l'objet du décors
+	// RÃ©cupÃ¨re le ptr de l'objet du dÃ©cors
 	if ((iDecorsID == 0) && (pGO != NULL))
-	{	// Décors exécutant le script
+	{	// DÃ©cors exÃ©cutant le script
 		decors = (DecorsObjet*) pGO;
 	} else
-	{	// Autre DecorsObject passé en paramètre
+	{	// Autre DecorsObject passÃ© en paramÃ¨tre
 		decors = (DecorsObjet*) GOList->GetGameObject(iDecorsID);
 	}
 
-	// Joue l'anim superposée si elle n'est pas déjà lancée
+	// Joue l'anim superposÃ©e si elle n'est pas dÃ©jÃ  lancÃ©e
     int index = decors->Element->GetClassikAnimIndex(iAnimID);
-    if (index==-1) return;	// Anim superposable non trouvée
+    if (index==-1) return;	// Anim superposable non trouvÃ©e
     if (decors->peNumClassikAnim[index] == -1)
-  	{	decors->peNumClassikAnim[index] = 0;	// Début de l'anim
+  	{	decors->peNumClassikAnim[index] = 0;	// DÃ©but de l'anim
 		// if (bEndSynchro) decors->RunningAction.iMutexID[RunningAction.iPosition];
     }	
 }
@@ -272,7 +272,7 @@ void TAction_DecorsPlaySupAnim::PlayAction(TRunningScript &RunningAction, GameOb
 
 //=== Constructeur  ==========================================================//
 TAction_DecorsNewState::TAction_DecorsNewState(int decID, int futStateID):
-   //	TAction(),	// Constructeur de la classe maître
+   //	TAction(),	// Constructeur de la classe maÃ®tre
 	iDecorsID(decID),
     iFutState(futStateID)
 { 	iActionType = ACTION_TYPE_DECORS_NEWSTATE;
@@ -284,17 +284,17 @@ TAction_DecorsNewState::~TAction_DecorsNewState()
 {	}
 //----------------------------------------------------------------------------//
 
-//=== Changement de l'état actuel du décors ==================================//
+//=== Changement de l'Ã©tat actuel du dÃ©cors ==================================//
 void TAction_DecorsNewState::PlayAction(TRunningScript &RunningAction, GameObject *pGO)
 {	TAction::PlayAction(RunningAction);	
 	
 	GameObject *obj = NULL;
 	
-	// Changement d'état du GameDecors possédant ce script
+	// Changement d'Ã©tat du GameDecors possÃ©dant ce script
 	if (iDecorsID == -1)
 	{	obj = pGO;
 	} else
-	// Changement d'état d'un autre perso
+	// Changement d'Ã©tat d'un autre perso
 	{	obj = GOList->GetGameObject(iDecorsID);
 	}
 
@@ -332,17 +332,17 @@ TAction_DecorsForceNewState::~TAction_DecorsForceNewState()
 {	}
 //----------------------------------------------------------------------------//
 
-//=== Changement forcé de l'état actuel du décors ============================//
+//=== Changement forcÃ© de l'Ã©tat actuel du dÃ©cors ============================//
 void TAction_DecorsForceNewState::PlayAction(TRunningScript &RunningAction, GameObject *pGO)
 {	TAction::PlayAction(RunningAction);	
 	
 	GameObject *obj = NULL;
 	
-	// Changement d'état du GameDecors possédant ce script
+	// Changement d'Ã©tat du GameDecors possÃ©dant ce script
 	if (iDecorsID == -1)
 	{	obj = pGO;
 	} else
-	// Changement d'état d'un autre perso
+	// Changement d'Ã©tat d'un autre perso
 	{	obj = GOList->GetGameObject(iDecorsID);
 	}
 
@@ -392,13 +392,13 @@ TAction_PersosCreate::~TAction_PersosCreate()
 {	}
 //----------------------------------------------------------------------------//
 
-//=== Changement de l'état actuel du décors ==================================//
+//=== Changement de l'Ã©tat actuel du dÃ©cors ==================================//
 void TAction_PersosCreate::PlayAction(TRunningScript &RunningAction, GameObject *pGO)
 {	double posX=1.0, posY=1.0;
 	Personnage *pnj = new PersoPNJ(iPersoType);
 
     if (!bPosGameObject)
-	{	// On place le pnj à la place du GameObject ayant délcenché cette action
+	{	// On place le pnj Ã  la place du GameObject ayant dÃ©lcenchÃ© cette action
 		if (pGO==NULL) return;
 		switch (pGO->GetObjectType()) 
 		{	case (GAMEOBJECT_DECORS):
@@ -408,7 +408,7 @@ void TAction_PersosCreate::PlayAction(TRunningScript &RunningAction, GameObject 
 		}
 	} else
 	{	if (iApparition == PERSOCREATE_OFFSET)
-		{	// On rajoute l'offset de déplacement
+		{	// On rajoute l'offset de dÃ©placement
 			if (pGO==NULL) return;
 			switch (pGO->GetObjectType()) 
 			{	case (GAMEOBJECT_DECORS):
@@ -416,16 +416,16 @@ void TAction_PersosCreate::PlayAction(TRunningScript &RunningAction, GameObject 
 					posX += fPosX; posY += fPosY;
 					break;
 			}
-			// On place le perso à l'endroit défini ds le script
+			// On place le perso Ã  l'endroit dÃ©fini ds le script
 			pnj->SetPosition(posX, posY);
 		} else
 		// if (iApparition == PERSOCREATE_OFFSET)
-		{	// On place le perso à l'endroit défini ds le script
+		{	// On place le perso Ã  l'endroit dÃ©fini ds le script
 			pnj->SetPosition(fPosX, fPosY);
 		}
 	}
 	
-	// Attribution d'un n°ID au perso (persos importants)
+	// Attribution d'un nÂ°ID au perso (persos importants)
 	if (iPersoID !=0)
 	{	pnj->SetFixedID(iPersoID);
 	}
@@ -439,7 +439,7 @@ void TAction_PersosCreate::PlayAction(TRunningScript &RunningAction, GameObject 
 	LGP.AddPerso(pnj);
 	GOList->AddGameObject(pnj);	// Liste des GameObject  du jeu
 	
-	// Récupère le n°ID de ce perso pour usage ultérieur
+	// RÃ©cupÃ¨re le nÂ°ID de ce perso pour usage ultÃ©rieur
 	RunningAction.iLastGoID = pnj->GetID();		
 
 	TAction::PlayAction(RunningAction);
@@ -463,16 +463,16 @@ TAction_PersosDelete::~TAction_PersosDelete()
 {	}
 //----------------------------------------------------------------------------//
 
-//=== Changement de l'état actuel du décors ==================================//
+//=== Changement de l'Ã©tat actuel du dÃ©cors ==================================//
 void TAction_PersosDelete::PlayAction(TRunningScript &RunningAction, GameObject *pGO)
 {	
-	// Détermine si c'est le perso qui a déclenché l'action ou un autre que l'on doit supprimer
+	// DÃ©termine si c'est le perso qui a dÃ©clenchÃ© l'action ou un autre que l'on doit supprimer
 	int id = iPersoID;
 	if (iPersoID == 0)
 	{	// Si c'est le perso du script
 		id = pGO->GetID();
 	} else
-	// Sinon, ca peut être le dernier perso manipulé (créé, déplacer) du script
+	// Sinon, ca peut Ãªtre le dernier perso manipulÃ© (crÃ©Ã©, dÃ©placer) du script
 	if (iPersoID == -1)
 	{	id = RunningAction.iLastGoID;
 	} 
@@ -505,7 +505,7 @@ TAction_ScenarioNewLevelMemory::~TAction_ScenarioNewLevelMemory()
 {	}
 //----------------------------------------------------------------------------//
 
-//=== Ajoute un élément de Mémoire au Niveau =================================//
+//=== Ajoute un Ã©lÃ©ment de MÃ©moire au Niveau =================================//
 void TAction_ScenarioNewLevelMemory::PlayAction(TRunningScript &RunningAction, GameObject *pGO)
 {	GameScenario->AddLevelMemory(iMemoryID);
 }
@@ -528,7 +528,7 @@ TAction_ScenarioDelLevelMemory::~TAction_ScenarioDelLevelMemory()
 {	}
 //----------------------------------------------------------------------------//
 
-//=== Supprime un élément de Mémoire au Niveau ===============================//
+//=== Supprime un Ã©lÃ©ment de MÃ©moire au Niveau ===============================//
 void TAction_ScenarioDelLevelMemory::PlayAction(TRunningScript &RunningAction, GameObject *pGO)
 {	GameScenario->DelLevelMemory(iMemoryID);
 }
@@ -552,13 +552,13 @@ TAction_WaitEnd::~TAction_WaitEnd()
 { }
 //----------------------------------------------------------------------------//
 
-//=== Vérifie si l'action est finie ==========================================//
+//=== VÃ©rifie si l'action est finie ==========================================//
 void TAction_WaitEnd::PlayAction(TRunningScript &RunningAction, GameObject *pGO)
-{	// Lorsque le Mutex est repassé à 0, c'est que l'on peut continuer
+{	// Lorsque le Mutex est repassÃ© Ã  0, c'est que l'on peut continuer
 	RunningAction.bWaiting =  (MemMutexLib->GetValMutex(RunningAction.iMutexID[RunningAction.iActionMutex[iPosAction]]) == 1);
 	/* Modifie le 06/08/2000
-	// [ACF] Problème avec le RunningAction.iPosition-1, cela suppose que le '!' doit
-	//       être placé sur l'action juste avant le Sleep(0)      
+	// [ACF] ProblÃ¨me avec le RunningAction.iPosition-1, cela suppose que le '!' doit
+	//       Ãªtre placÃ© sur l'action juste avant le Sleep(0)      
 	RunningAction.bWaiting =  (MemMutexLib->GetValMutex(RunningAction.iMutexID[RunningAction.iPosition-1]) == 1);
 	*/
 }
@@ -587,13 +587,13 @@ TAction_Sleep::~TAction_Sleep()
 //----------------------------------------------------------------------------//
 
 
-//=== Vérifie si l'action est finie ==========================================//
+//=== VÃ©rifie si l'action est finie ==========================================//
 void TAction_Sleep::PlayAction(TRunningScript &RunningAction, GameObject *pGO)
-{	// Initialisations si c'est la 1ère fois qu'on rentre ds la boucle
+{	// Initialisations si c'est la 1Ã¨re fois qu'on rentre ds la boucle
 	if (!RunningAction.bWaiting)
 	{	RunningAction.iFinalTimer = GameHistory->GetTime() + riSleepTime->random();
 	}
-	// Lorsque l'heure courante du jeu dépasse l'heure
+	// Lorsque l'heure courante du jeu dÃ©passe l'heure
 	RunningAction.bWaiting = ((unsigned int) RunningAction.iFinalTimer >= GameHistory->GetTime());
 }
 //----------------------------------------------------------------------------//

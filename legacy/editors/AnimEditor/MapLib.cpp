@@ -1,9 +1,9 @@
 ////////////////////////////////////////////////////////////////////////////////
-// MapLib.cpp  :  DÈfinitions de tous les ÈlÈments d'une carte				  //
-// 	=> version bis rÈnovÈe pour le jeu (provient de l'Èditeur)				  //
+// MapLib.cpp  :  D√©finitions de tous les √©l√©ments d'une carte				  //
+// 	=> version bis r√©nov√©e pour le jeu (provient de l'√©diteur)				  //
 ////////////////////////////////////////////////////////////////////////////////
 
-//- DonnÈes ‡ inclure ------------------------------------------------------
+//- Donn√©es √† inclure ------------------------------------------------------
 #include <vcl\vcl.h>
 #include <Math.h>
 #include <stdio.h>
@@ -22,7 +22,7 @@ const void *ctypename = &cTypeTileName;
 //---------------------------------------------------------------------------
 
 //== Variables ===============================================================//
-TViewMap *ViewMap = NULL;		// Gestion de la fiche de reprÈsentation de la carte
+TViewMap *ViewMap = NULL;		// Gestion de la fiche de repr√©sentation de la carte
 TMapNiveau *MapNiveau = NULL;
 TSolScroll *SolScroll = NULL;		// Objet permettant le scrolling
 TYBuffer YBuffer;                       // Objet permettant d'afficher les sprites dans le bon ordre
@@ -36,7 +36,7 @@ int Coul_OBJDESSUS      = 0xF800;
 
 //== Fonctions annexes =======================================================//
 
-// Affiche le trapËze (U,V) ‡ l'Ècran
+// Affiche le trap√®ze (U,V) √† l'√©cran
 void DrawViewTrap(int U, int V, int Col, int Type)
 {
     int dU = U - ViewMap->ScreenU;
@@ -66,7 +66,7 @@ TMap::TMap()
 //== Destructeur =============================================================//
 TMap::~TMap()
 {
-	if (Carte!=NULL) DessaloueCarte();		// libËre la mÈmoire des cases
+	if (Carte!=NULL) DessaloueCarte();		// lib√®re la m√©moire des cases
 };
 //----------------------------------------------------------------------------//
 
@@ -76,11 +76,11 @@ void TMap::AlloueCarte(int Width, int Height)
     MapWidth  = Width;
     MapHeight = Height;
 
-    // Alloue la mÈmoire nÈcessaire
+    // Alloue la m√©moire n√©cessaire
     Carte = new TCase* [MapWidth];  									 // lignes
     for (int i=0 ; i < MapWidth; i++) Carte[i] = new TCase [MapHeight];  // colonnes
 
-    // Initialise les donnÈes des cases
+    // Initialise les donn√©es des cases
     for (int x=0; x < MapWidth; x++)
     	for (int y=0; y < MapHeight; y++)
            {
@@ -93,7 +93,7 @@ void TMap::AlloueCarte(int Width, int Height)
 };
 //----------------------------------------------------------------------------//
 
-//== LibËre la mÈmoire du tableau dynamique ==================================//
+//== Lib√®re la m√©moire du tableau dynamique ==================================//
 void TMap::DessaloueCarte()
 {
 	for (int i=0; i < MapWidth; i++) delete[] Carte[i];	    // lignes
@@ -107,7 +107,7 @@ void TMap::DessaloueCarte()
 
 //== Constructeur ============================================================//
 TViewMap::TViewMap()
-{  // met tout ‡ zÈro
+{  // met tout √† z√©ro
    MapPixWidth = MapPixHeight = 0;
    NbTrapPerScreenWidth = NbTrapPerScreenHeight = 0;
    ScreenX = ScreenY = 0;
@@ -116,7 +116,7 @@ TViewMap::TViewMap()
    ScreenViewY = SCREEN_HEIGHT;
 
    // Alloue les surfaces DDSBackFonds
-       // CrÈation des 2 tampons ds la surface complex
+       // Cr√©ation des 2 tampons ds la surface complex
     pDDSBackFond1 = new DDSurface(DS,SCREEN_WIDTH, SCREEN_HEIGHT, VIDEO_MEMORY);
     pDDSBackFond2 = new DDSurface(DS,SCREEN_WIDTH, SCREEN_HEIGHT, VIDEO_MEMORY);
     pDDSBackFond1->ColorKey(0,0);
@@ -129,9 +129,9 @@ TViewMap::TViewMap()
     // S'occupe du clipping Hardware de la surface complexe si voulu
     if (DS->HardwareClipping)
      {
-        // CrÈe le cadre de clipping
+        // Cr√©e le cadre de clipping
     	hr = DS->pDD->CreateClipper(0,&DS->pDDClipper,NULL);
-    	// Assigne le clipper ‡ la fenÍtre
+    	// Assigne le clipper √† la fen√™tre
     	hr = DS->pDDClipper->SetHWnd(0, DS->DDHandle);
     	if (FAILED(hr))  // on abandonne le clipping !
         	DS->pDDClipper->Release();
@@ -153,34 +153,34 @@ TViewMap::TViewMap()
 };
 //----------------------------------------------------------------------------//
 
-//== Calcule certaines donnÈes de la classe ‡ partir des infos de la map =====//
+//== Calcule certaines donn√©es de la classe √† partir des infos de la map =====//
 void TViewMap::CalcInfos(int MapTrapWidth, int MapTrapHeight)
 {
    // Nombre de pixels du rectangle contenant la carte
 	MapPixWidth  = ISO_WIDTH_HALF  * ( MapTrapWidth + MapTrapHeight)   + 1;
     MapPixHeight = ISO_HEIGHT_HALF * ( MapTrapWidth + MapTrapHeight)   + 1;
-   // Nombre de trapËze minimal par vue d'Ècran
+   // Nombre de trap√®ze minimal par vue d'√©cran
    NbTrapPerScreenWidth  = ceil ( (float) ScreenViewX / (float) ISO_WIDTH  );
    NbTrapPerScreenHeight = ceil ( (float) ScreenViewY / (float) ISO_HEIGHT );
 };
 //----------------------------------------------------------------------------//
 
-//== Transforme les coordonnÈes (X,Y) en (U,V) et calcule (dx, dy) ===========//
+//== Transforme les coordonn√©es (X,Y) en (U,V) et calcule (dx, dy) ===========//
 void TViewMap::PosCoinUV()
 {
     // Calcul de (ScreenU, ScreenV)
     TransXYtoUV(ScreenX, ScreenY, &ScreenU, &ScreenV);
     // Calcul de (dx,dy)
-    int tX, tY;  // CoordonnÈes de l'angle supÈrieur du trapËze du coin supÈrieur-gauche de l'Ècran
+    int tX, tY;  // Coordonn√©es de l'angle sup√©rieur du trap√®ze du coin sup√©rieur-gauche de l'√©cran
     TransUVtoXY(ScreenU, ScreenV, &tX, &tY);
     dx = ScreenX - tX;
     dy = ScreenY - tY;
 }
 //----------------------------------------------------------------------------//
 
-//=== Changement de repËre : ISO -> CartÈsien ================================//
+//=== Changement de rep√®re : ISO -> Cart√©sien ================================//
 void TViewMap::TransUVtoXY(int U, int V, int *X, int *Y)
-{   // CoordonnÈes de l'angle supÈrieur du trapËze
+{   // Coordonn√©es de l'angle sup√©rieur du trap√®ze
     *X = ( U - V ) * ISO_WIDTH_HALF;
     *Y = ( U + V ) * ISO_HEIGHT_HALF;
 }
@@ -192,7 +192,7 @@ int  TViewMap::TransUVtoY(int U, int V)
 }
 //----------------------------------------------------------------------------//
 
-//== Changement de repËre : CartÈsien -> ISO ================================//
+//== Changement de rep√®re : Cart√©sien -> ISO ================================//
 void TViewMap::TransXYtoUV(int X, int Y, int *U, int*V)
 {
     double rx = X* ISO_HEIGHT_HALF;
@@ -202,15 +202,15 @@ void TViewMap::TransXYtoUV(int X, int Y, int *U, int*V)
 };
 //----------------------------------------------------------------------------//
 
-//== complËte les bandes du layer manquant ===================================//
+//== compl√®te les bandes du layer manquant ===================================//
 void TViewMap::CompleteMap(DDSurface *pScreen,int dx, int dy, int ScrX, int ScrY)
 {
 
-	// ‡ calculer d'aprÈs dx & dy
+	// √† calculer d'apr√©s dx & dy
 	int IntervalMargeU = (dx / ISO_WIDTH)  +1,
     	IntervalMargeV = (dy / ISO_HEIGHT) +1;
 
-   // Nb de trapËze par longeur & largeur de la surface
+   // Nb de trap√®ze par longeur & largeur de la surface
    int NbTrapPerScreenWidth2  = ceil ( (float) pScreen->PixWidth  / (float) ISO_WIDTH  );
    int NbTrapPerScreenHeight2 = ceil ( (float) pScreen->PixHeight / (float) ISO_HEIGHT );
 
@@ -224,7 +224,7 @@ void TViewMap::CompleteMap(DDSurface *pScreen,int dx, int dy, int ScrX, int ScrY
     int incU, decV;
     int DebU, DebV;
     BOOL IncremV = TRUE;
-    // TraÁage horizontal
+    // Tra√ßage horizontal
     if (dy!=0)
 	{ if (dy>0) TransXYtoUV(ScreenX, OldScreenY + ScreenViewY, &DebU, &DebV);
       else TransXYtoUV(ScreenX, OldScreenY, &DebU, &DebV);
@@ -237,9 +237,9 @@ void TViewMap::CompleteMap(DDSurface *pScreen,int dx, int dy, int ScrX, int ScrY
                  {
 
                    DecorsObjet* DecPtr = pMap->Carte[incU][decV].ptrObjet;
-                   // Si il n'y a rien sur la carte : dessine les trapËze lors du 1er passage ds un layer
+                   // Si il n'y a rien sur la carte : dessine les trap√®ze lors du 1er passage ds un layer
                    if (DecPtr!=NULL)
-                    {  if (DecPtr->ObjDessine == 0)  // si l'objet n'a pas ÈtÈ encore dessinÈ
+                    {  if (DecPtr->ObjDessine == 0)  // si l'objet n'a pas √©t√© encore dessin√©
                           {
                             AfficheObjDecors(DecPtr , pScreen, ScrX, ScrY);
                             DecPtr->ObjDessine = 1;
@@ -253,7 +253,7 @@ void TViewMap::CompleteMap(DDSurface *pScreen,int dx, int dy, int ScrX, int ScrY
            IncremV = !IncremV;
         };
     };
-   // TraÁage horizontal
+   // Tra√ßage horizontal
    if (dx!=0)
 	{ if (dx>0) TransXYtoUV(OldScreenX + ScreenViewX, OldScreenY, &DebU, &DebV);
       else TransXYtoUV(OldScreenX, ScreenY, &DebU, &DebV);
@@ -265,9 +265,9 @@ void TViewMap::CompleteMap(DDSurface *pScreen,int dx, int dy, int ScrX, int ScrY
               if ((incU>=0) && (incU < Etage->EtageWidth) && (decV>=0) && (decV < Etage->EtageHeight))
                  {
                     DecorsObjet* DecPtr = pMap->Carte[incU][decV].ptrObjet;
-                   // Si il n'y a rien sur la carte : dessine les trapËze lors du 1er passage ds un layer
+                   // Si il n'y a rien sur la carte : dessine les trap√®ze lors du 1er passage ds un layer
                    if (DecPtr!=NULL)
-                    {  if (DecPtr->ObjDessine == 0)  // si l'objet n'a pas ÈtÈ encore dessinÈ
+                    {  if (DecPtr->ObjDessine == 0)  // si l'objet n'a pas √©t√© encore dessin√©
                           {
                             AfficheObjDecors(DecPtr , pScreen, ScrX, ScrY);
                             DecPtr->ObjDessine = 1;
@@ -285,7 +285,7 @@ void TViewMap::CompleteMap(DDSurface *pScreen,int dx, int dy, int ScrX, int ScrY
 };
 //----------------------------------------------------------------------------//
 
-//== Affichage non optimisÈ de la grille ‡ l'Ècran ===========================//
+//== Affichage non optimis√© de la grille √† l'√©cran ===========================//
 void TViewMap::AfficheMap(DDSurface *pScreen, eAffichMode Layer, int ScrX, int ScrY)
 {
   	int IntervalMargeU = +30,   // 5
@@ -300,10 +300,10 @@ void TViewMap::AfficheMap(DDSurface *pScreen, eAffichMode Layer, int ScrX, int S
     TEtage *Etage = MapNiveau->PrincEtage;
 
     TMap *pMap;
-    // D'aprÈs le "Mode d'affichage" : LAYER_SOL, LAYER_DECORS & LAYER_ALL,
-    // on dÈtermine quels layers dessiner
+    // D'apr√©s le "Mode d'affichage" : LAYER_SOL, LAYER_DECORS & LAYER_ALL,
+    // on d√©termine quels layers dessiner
     int DrawEtape = 0, DrawEtapeEnd = 0;
-    switch (Layer)	// DÈbut et fin de parcours des Layers
+    switch (Layer)	// D√©but et fin de parcours des Layers
      {
      	case (LAYER_SOL)    : { DrawEtape = 0; DrawEtapeEnd = 1; }; break;
      	case (LAYER_DECORS) : { DrawEtape = 1; DrawEtapeEnd = 2; }; break;
@@ -328,7 +328,7 @@ void TViewMap::AfficheMap(DDSurface *pScreen, eAffichMode Layer, int ScrX, int S
            YBuffer.Clear();
            // Que se soit le Sol ou le Decors
            if (pMap==NULL) return;
-           PosCoinUV();			// Coords du coin de l'Ècran d'aprÈs la carte
+           PosCoinUV();			// Coords du coin de l'√©cran d'apr√©s la carte
            // Autres calculs de DebV & DebV
            int DebU = ScreenU; int DebV = ScreenV;
            for (int n=0; n < IntervalMargeU ; n++)
@@ -344,12 +344,12 @@ void TViewMap::AfficheMap(DDSurface *pScreen, eAffichMode Layer, int ScrX, int S
                   {
                    if ((incU>=0) && (incU < Etage->EtageWidth) && (decV>=0) && (decV < Etage->EtageHeight))
                       {
-                       // Si il n'y a rien sur la carte : dessine les trapËzes lors du 1er passage ds un layer
+                       // Si il n'y a rien sur la carte : dessine les trap√®zes lors du 1er passage ds un layer
 
                        // if ((AFFICH_MODE == LAYER_ALL) || (AFFICH_MODE == LAYER_DECORS))
                         if (pMap->Carte[incU][decV].ptrObjet!=NULL)
                           if (pMap->Carte[incU][decV].isPrincipal())  // si c'est un triangle principal
-                          {    // Rajoute le dÈcors au Y-Buffer
+                          {    // Rajoute le d√©cors au Y-Buffer
                                YBuffer.AddDecors(TransUVtoY(incU,decV),pMap->Carte[incU][decV].ptrObjet);
                           }
                        };
@@ -361,10 +361,10 @@ void TViewMap::AfficheMap(DDSurface *pScreen, eAffichMode Layer, int ScrX, int S
                 IncremV = !IncremV;
              };
 
-             // Rajoute le hÈro au Y-Buffer
+             // Rajoute le h√©ro au Y-Buffer
              if (DrawEtape==1)  // moment de dessiner les persos ?
              {  Personnage *pPerso;
-                // Ajoute le hÈro
+                // Ajoute le h√©ro
              //   if (bPerso) pPerso = Hero;
              //   else        pPerso = Ogre;
                 YBuffer.AddPersos(pPerso->peY,pPerso);
@@ -383,8 +383,8 @@ void TViewMap::AfficheMap(DDSurface *pScreen, eAffichMode Layer, int ScrX, int S
 //----------------------------------------------------------------------------//
 
 
-//== Affichage optimisÈe de la grille ‡ l'Ècran ==============================//
-// => utilisÈ pour le sol
+//== Affichage optimis√©e de la grille √† l'√©cran ==============================//
+// => utilis√© pour le sol
 void TViewMap::AfficheFastMap(DDSurface *pScreen, eAffichMode Layer, int ScrX, int ScrY)
 {
   	int IntervalMargeU = +1,   // 5
@@ -394,16 +394,16 @@ void TViewMap::AfficheFastMap(DDSurface *pScreen, eAffichMode Layer, int ScrX, i
  	if (MapNiveau==NULL) return;
     TEtage *Etage = MapNiveau->PrincEtage;
 
- // Nb de trapËze par longeur & largeur de la surface
+ // Nb de trap√®ze par longeur & largeur de la surface
     int NbTrapPerScreenWidth2  = ceil ( (float) pScreen->PixWidth  / (float) ISO_WIDTH  );
     int NbTrapPerScreenHeight2 = ceil ( (float) pScreen->PixHeight / (float) ISO_HEIGHT );
 
 
     TMap *pMap;
-    // D'aprÈs le "Mode d'affichage" : LAYER_SOL, LAYER_DECORS & LAYER_ALL,
-    // on dÈtermine quels layers dessiner
+    // D'apr√©s le "Mode d'affichage" : LAYER_SOL, LAYER_DECORS & LAYER_ALL,
+    // on d√©termine quels layers dessiner
     int DrawEtape = 0, DrawEtapeEnd = 0;
-    switch (Layer)	// DÈbut et fin de parcours des Layers
+    switch (Layer)	// D√©but et fin de parcours des Layers
      {
      	case (LAYER_SOL) 	: { DrawEtape = 0; DrawEtapeEnd = 1; }; break;
      	case (LAYER_DECORS) : { DrawEtape = 1; DrawEtapeEnd = 2; }; break;
@@ -426,7 +426,7 @@ void TViewMap::AfficheFastMap(DDSurface *pScreen, eAffichMode Layer, int ScrX, i
         case 1:
          {  // Que se soit le Sol ou le Decors
            if (pMap==NULL) return;
-           PosCoinUV();			// Coords du coin de l'Ècran d'aprÈs la carte
+           PosCoinUV();			// Coords du coin de l'√©cran d'apr√©s la carte
            // Autres calculs de DebV & DebV
            int DebU, DebV;
                TransXYtoUV(ScrX, ScrY, &DebU, &DebV);
@@ -445,9 +445,9 @@ void TViewMap::AfficheFastMap(DDSurface *pScreen, eAffichMode Layer, int ScrX, i
                    if ((incU>=0) && (incU < Etage->EtageWidth) && (decV>=0) && (decV < Etage->EtageHeight))
                       {
                          DecorsObjet* DecPtr = pMap->Carte[incU][decV].ptrObjet;
-                         // Si il n'y a rien sur la carte : dessine les trapËze lors du 1er passage ds un layer
+                         // Si il n'y a rien sur la carte : dessine les trap√®ze lors du 1er passage ds un layer
                          if (DecPtr!=NULL)
-                          {  if (DecPtr->ObjDessine == 0)  // si l'objet n'a pas ÈtÈ encore dessinÈ
+                          {  if (DecPtr->ObjDessine == 0)  // si l'objet n'a pas √©t√© encore dessin√©
                                 {
                                   AfficheObjDecors(DecPtr , pScreen, ScrX, ScrY);
                                   DecPtr->ObjDessine = 1;
@@ -468,12 +468,12 @@ void TViewMap::AfficheFastMap(DDSurface *pScreen, eAffichMode Layer, int ScrX, i
 //----------------------------------------------------------------------------//
 
 
-//== Affiche l'ÈlÈment du dÈcors spÈcifiÈ sur la grille en (U,V) =============//
+//== Affiche l'√©l√©ment du d√©cors sp√©cifi√© sur la grille en (U,V) =============//
 void TViewMap::AfficheObjDecors(DecorsObjet *DecObj, DDSurface *pScreen,int ScrX, int ScrY, int keyTrap)
 {   int SurfViewX = pScreen->PixWidth;
     int SurfViewY = pScreen->PixHeight;
 
-    // Position du TrapËze principal de l'objet sÈlectionnÈ sur la case o˘ se tient la souris
+    // Position du Trap√®ze principal de l'objet s√©lectionn√© sur la case o√π se tient la souris
     int X, Y;
     TransUVtoXY(DecObj->PosU, DecObj->PosV, &X, &Y);
     X -= ScrX;
@@ -481,7 +481,7 @@ void TViewMap::AfficheObjDecors(DecorsObjet *DecObj, DDSurface *pScreen,int ScrX
     X -= DecObj->DecTileObj->TrapPrincX;
     Y -= DecObj->DecTileObj->TrapPrincY;
 
-    // Puis place le dÈcors exactement l‡ o˘ il le faut
+    // Puis place le d√©cors exactement l√† o√π il le faut
     DDSurface *SurfDD = DecObj->DecTileObj->TileSurface;
     if (keyTrap!=-1) // Si on ne doit afficher qu'une lamelle verticale de l'objet
     { SurfDD->DestRect.top    = Y + DecObj->DecTileObj->TrapezTab[keyTrap].lamY1;
@@ -500,7 +500,7 @@ void TViewMap::AfficheObjDecors(DecorsObjet *DecObj, DDSurface *pScreen,int ScrX
        SurfDD->DestRect.right = X + SurfDD->PixWidth;
     }
 
-    // GËre le clipping
+    // G√®re le clipping
     if (SurfDD->DestRect.top < 0) { SurfDD->SrcRect.top -= SurfDD->DestRect.top; SurfDD->DestRect.top = 0; };
     if (SurfDD->DestRect.bottom >= SurfViewY) { SurfDD->SrcRect.bottom = SurfViewY - SurfDD->DestRect.top; SurfDD->DestRect.bottom = SurfViewY; };
     if (SurfDD->DestRect.left < 0) { SurfDD->SrcRect.left -= SurfDD->DestRect.left; SurfDD->DestRect.left = 0; };
@@ -518,7 +518,7 @@ void TViewMap::AfficheObjDecors(DecorsObjet *DecObj, DDSurface *pScreen,int ScrX
 };
 //----------------------------------------------------------------------------//
 
-//== Affiche l'Ècran finale ==================================================//
+//== Affiche l'√©cran finale ==================================================//
 void TViewMap::AfficheViewCamera()
 {
 // BlitMode = DOUBLE_BUFFERING_SM ou RECALCULE, au choix ...
@@ -528,13 +528,13 @@ void TViewMap::AfficheViewCamera()
       {
         case (DOUBLE_BUFFERING_SM) :
          {
-          // VÈrifie si la camÈra est ‡ une nouvelle position trÈs ÈloignÈe de l'ancienne
+          // V√©rifie si la cam√©ra est √† une nouvelle position tr√©s √©loign√©e de l'ancienne
           //  => ds ce cas, recalcule la vue globale
           if (NewCamera)   // Calcul le Layer du sol
           { AfficheMap(pDDSBackFond1, LAYER_SOL, ScreenX, ScreenY);
             NewCamera = FALSE; };
-          // Copie d'une partie de pDDSBackFond' ds pDDSBackFond" d'aprÈs le chgt de carte
-          // Calcule la zone ‡ dÈplacer
+          // Copie d'une partie de pDDSBackFond' ds pDDSBackFond" d'apr√©s le chgt de carte
+          // Calcule la zone √† d√©placer
            int dx = ScreenX - OldScreenX;
            int dy = ScreenY - OldScreenY;
            // init
@@ -558,22 +558,22 @@ void TViewMap::AfficheViewCamera()
                   if (dy<0) { pDDSBackFond1->SrcRect.bottom += dy; pDDSBackFond1->DestRect.top -= dy; }
                   else	{ pDDSBackFond1->DestRect.bottom -= dy; pDDSBackFond1->SrcRect.top += dy; };
                 };
-           // Copie ds le buffer de travail => pDDSBackFond1 sauvegardÈ
+           // Copie ds le buffer de travail => pDDSBackFond1 sauvegard√©
 
            // Travail sur le nouveau buffer de sortie
            DOLib->ObjetNonDessine();
            pDDSBackFond2->Fill(0);
-           pDDSBackFond1->DrawNoKey(pDDSBackFond2);	// puis Ècrit par dessus
-           CompleteMap(pDDSBackFond2, dx, dy, ScreenX, ScreenY);  		// complËte d'abord la carte
+           pDDSBackFond1->DrawNoKey(pDDSBackFond2);	// puis √©crit par dessus
+           CompleteMap(pDDSBackFond2, dx, dy, ScreenX, ScreenY);  		// compl√®te d'abord la carte
 
-           pDDSBackFond2->DrawNoKey(DS->pDDSBack);	// Affiche le sols ‡ l'Ècran
+           pDDSBackFond2->DrawNoKey(DS->pDDSBack);	// Affiche le sols √† l'√©cran
            // permutation de pointeur
            DDSurface *temp;
            temp = pDDSBackFond2;
            pDDSBackFond2 = pDDSBackFond1;
            pDDSBackFond1 = temp;
           }
-         else  pDDSBackFond1->DrawNoKey(DS->pDDSBack);			// Affiche tout simplement le sols ‡ l'Ècran
+         else  pDDSBackFond1->DrawNoKey(DS->pDDSBack);			// Affiche tout simplement le sols √† l'√©cran
          }; break;
 
         case (RECALCULE) :
@@ -590,12 +590,12 @@ void TViewMap::AfficheViewCamera()
          }; break;
 
       };
-     AfficheMap(DS->pDDSBack, LAYER_DECORS, ScreenX, ScreenY);			// Affiche les dÈcors
+     AfficheMap(DS->pDDSBack, LAYER_DECORS, ScreenX, ScreenY);			// Affiche les d√©cors
    };
 
    if (AFFICH_MODE == LAYER_DECORS)
      {  DS->Fill(RGBto16(10,130,10));					// peint en vers le sol
-        AfficheMap(DS->pDDSBack, LAYER_DECORS, ScreenX, ScreenY);			// Affiche les dÈcors
+        AfficheMap(DS->pDDSBack, LAYER_DECORS, ScreenX, ScreenY);			// Affiche les d√©cors
      };*/
 };
 //----------------------------------------------------------------------------//
@@ -607,7 +607,7 @@ void TViewMap::AfficheViewCamera()
 //== Constructeur ============================================================//
 TEtage::TEtage()
 {
-  // Alloue la mem pour les diffÈrents layers
+  // Alloue la mem pour les diff√©rents layers
   LayerSols   = new TMap;
   LayerDecors = new TMap;
 };
@@ -621,10 +621,10 @@ TEtage::~TEtage()
 };
 //----------------------------------------------------------------------------//
 
-//== Initialise les diffÈrents layers ========================================//
+//== Initialise les diff√©rents layers ========================================//
 void TEtage::AlloueCarte(int Width, int Height)
 {
-    // de l'Ètage
+    // de l'√©tage
     EtageWidth  = Width;
     EtageHeight = Height;
     // des layers
@@ -647,7 +647,7 @@ TMapNiveau::TMapNiveau()
   NbEtage = 0;
   NivWidth = NivHeight = 0;
 
-  // Alloue la mem pour l'Ètage de rÈfÈrence/principal
+  // Alloue la mem pour l'√©tage de r√©f√©rence/principal
   PrincEtage = new TEtage;
   PrincEtage->Reference = TRUE;
   PrincEtage->Altitude = 0;
@@ -662,16 +662,16 @@ TMapNiveau::~TMapNiveau()
 };
 //----------------------------------------------------------------------------//
 
-//== Fourni les DonnÈes aux Layers & ‡ l'Etage ===============================//
+//== Fourni les Donn√©es aux Layers & √† l'Etage ===============================//
 void TMapNiveau::SetInfos(int num,char nom[15])
 {
-    // de l'Ètage
+    // de l'√©tage
 	MapNum = num;
     strcpy(Name, nom);
 };
 //----------------------------------------------------------------------------//
 
-//== PrÈpare la carte au chargement ==========================================//
+//== Pr√©pare la carte au chargement ==========================================//
 void TMapNiveau::PrepareLevel(int PrincWidth, int PrincHeight)
 {
 	NivWidth  = PrincWidth;
@@ -711,9 +711,9 @@ void LoadMapNiveau(TMapNiveau *MapNiv, AnsiString NivName)
     	fread(&MapNiv->NivWidth, sizeof(int), 1, f);
     	fread(&MapNiv->NivHeight, sizeof(int), 1, f);
     	fread(MapNiv->DTLibName, sizeof(MapNiv->DTLibName), 1, f);
-        fread(&MapNiv->NbEtage, sizeof(int), 1, f);		// Nb d'Ètage du niveau
+        fread(&MapNiv->NbEtage, sizeof(int), 1, f);		// Nb d'√©tage du niveau
 
-        // Prepare UNIQUEMENT l'Ètage PRINCIPAL
+        // Prepare UNIQUEMENT l'√©tage PRINCIPAL
 	    MapNiv->PrepareLevel(MapNiv->NivWidth, MapNiv->NivHeight);
         MapNiv->SetInfos(MapNiv->MapNum, MapNiv->Name );
 
@@ -752,18 +752,18 @@ void LoadMapNiveau(TMapNiveau *MapNiv, AnsiString NivName)
         {
               ptr = new DecorsObjet;
               int NumObjDecors;
-              fread(&NumObjDecors, sizeof(int), 1, f);		   // n∞ de l'objet
+              fread(&NumObjDecors, sizeof(int), 1, f);		   // n¬∞ de l'objet
               fread(&ptr->PosU, sizeof(int), 1, f);            // position de l'objet
               fread(&ptr->PosV, sizeof(int), 1, f);
               fread(&ptr->ObjEtage, sizeof(int), 1, f);		   // Etage auquel il appartient
               fread(&ptr->ObjLayer, sizeof(int), 1, f);		   // Layer    "    "    "
 
-           // charge toutes les autres infos relatives ‡ l'objet-dÈcors
+           // charge toutes les autres infos relatives √† l'objet-d√©cors
            // ...
 
 
-           // On cherche sur quelle Image-dÈcors il pointe
-           // A partir du n∞ de l'objet, on parcourt la liste d'objet
+           // On cherche sur quelle Image-d√©cors il pointe
+           // A partir du n¬∞ de l'objet, on parcourt la liste d'objet
              int i=0;
              TileDecors* yo = DULib->TileMiniLibList[i];
              ptr->DecTileObj = NULL;
@@ -776,13 +776,13 @@ void LoadMapNiveau(TMapNiveau *MapNiv, AnsiString NivName)
                     }
                     if (yo==NULL)  { i++; if (i<cNbTypeTiles) yo = DULib->TileMiniLibList[i]; }
                 };
-			   // Si objet trouvÈ, (sinon ... ou a-t-il disparu ?)
+			   // Si objet trouv√©, (sinon ... ou a-t-il disparu ?)
                if ((i < cNbTypeTiles) && (ptr->DecTileObj!=NULL) && (ptr->DecTileObj->DecorsNum==NumObjDecors))
                 {
-                 // On place l'objet-dÈcors dans la liste
+                 // On place l'objet-d√©cors dans la liste
                     DOLib->AddDecObj(ptr);
                  // on remplit la Map des indications de l'objet suivant l'Etage & le Lyer auquel il appartient
-                    TEtage *Etage;		// On dÈtermine l'Ètage
+                    TEtage *Etage;		// On d√©termine l'√©tage
                     switch (ptr->ObjEtage)
                      {
                     case (Etage_PRINCIPAL) : Etage = MapNiv->PrincEtage; break;
@@ -796,7 +796,7 @@ void LoadMapNiveau(TMapNiveau *MapNiv, AnsiString NivName)
                       default : Application->Terminate();
                      };
 
-                   // TrapËze Principal
+                   // Trap√®ze Principal
                    int PosU = ptr->PosU;
                    int PosV = ptr->PosV;
                    pMap->Carte[PosU][PosV].resetInfos();   // init
@@ -804,7 +804,7 @@ void LoadMapNiveau(TMapNiveau *MapNiv, AnsiString NivName)
                    pMap->Carte[PosU][PosV].ptrObjet = ptr;
                    pMap->Carte[PosU][PosV].setAccessible(ptr->DecTileObj->TrapezTab[0].Accessible);
                    pMap->Carte[PosU][PosV].TrapCollide = ptr->DecTileObj->TrapezTab[0].TrapCollide;
-                   // TrapËze Secondaire
+                   // Trap√®ze Secondaire
                    for (int i=1;  i < ptr->DecTileObj->NbTrapeze;  i++)
                      {
                        int dU = ptr->DecTileObj->TrapezTab[i].TrapU;
@@ -819,7 +819,7 @@ void LoadMapNiveau(TMapNiveau *MapNiv, AnsiString NivName)
                           };
                       };
                 }
-                 else // pas trouvÈ
+                 else // pas trouv√©
                 {
              	  delete ptr;
                 }
@@ -839,19 +839,19 @@ void LoadMapNiveau(TMapNiveau *MapNiv, AnsiString NivName)
 //== Constructeur ============================================================//
 TRefresh::TRefresh()
 {
-  // tout ‡ zÈro
+  // tout √† z√©ro
   RefreshFixed = FALSE;
   FramePerSecond = 0;
   FrameInterval = 0;
   BestFreqAvail = 0;
 
-  // VÈrifie si l'on peut utiliser QueryPerformanceFrequency()
+  // V√©rifie si l'on peut utiliser QueryPerformanceFrequency()
   BestFreqAvail=QueryPerformanceFrequency( &BestFreq );
-  LastFrameTiming = GetTime();	// au dÈpart
+  LastFrameTiming = GetTime();	// au d√©part
 }
 //----------------------------------------------------------------------------//
 
-//== Renvoie le temps ÈcoulÈ depuis le dÈmarage de l'ordi ====================//
+//== Renvoie le temps √©coul√© depuis le d√©marage de l'ordi ====================//
 DWORD TRefresh::GetTime()
 {
 	DWORD MilliSec;
@@ -897,14 +897,14 @@ BOOL  TRefresh::FlipFrame()
 //== Constructeur ============================================================//
 TSolScroll::TSolScroll(int nbblocs, int screenW, int screenH)
 {
-	NbSizeBloc = nbblocs;				// dÈcoupage en tel nb de blocs
+	NbSizeBloc = nbblocs;				// d√©coupage en tel nb de blocs
     BlocWidth  = screenW / nbblocs;     // dimensions d'un bloc
     BlocHeight = screenH / nbblocs;
-    ResWidth   = screenW;				// rÈsolution actuelle
+    ResWidth   = screenW;				// r√©solution actuelle
     ResHeight  = screenH;
 
-    // PrÈparation de TabBloc
-    // Alloue la mÈmoire nÈcessaire au tableau 2D
+    // Pr√©paration de TabBloc
+    // Alloue la m√©moire n√©cessaire au tableau 2D
 	TabBloc = new DDSurface** [NbSizeBloc+2];// lignes
     for (int i=0 ; i < NbSizeBloc+2; i++)   // colonnes
     		TabBloc[i] = new DDSurface* [NbSizeBloc+2];
@@ -918,7 +918,7 @@ TSolScroll::TSolScroll(int nbblocs, int screenW, int screenH)
 //== Destructeur =============================================================//
 TSolScroll::~TSolScroll()
 {
-    // DÈsalloue toutes les DDSurfaces
+    // D√©salloue toutes les DDSurfaces
 	for (int i=0 ; i < NbSizeBloc+2 ; i++)
     	for (int j=0 ; j < NbSizeBloc+2 ; j++)
             delete TabBloc[i][j];
@@ -948,16 +948,16 @@ void TSolScroll::DrawBloc(int blocI, int blocJ)
     ViewMap->AfficheFastMap(TabBloc[blocI][blocJ], LAYER_SOL, TabScreenX + blocI*BlocWidth, TabScreenY + blocJ*BlocHeight);
 };
 //----------------------------------------------------------------------------//
-//== Dessine la Tab ‡ l'Ècran ================================================//
+//== Dessine la Tab √† l'√©cran ================================================//
 void TSolScroll::Tab2Screen(int PosX, int PosY)
 {
-	// DÈfinit le bloc sur lequel dÈbuter
+	// D√©finit le bloc sur lequel d√©buter
     int  DiffX = PosX - TabScreenX;
     int  DiffY = PosY - TabScreenY;
     int TabU = DiffX / BlocWidth;
     int TabV = DiffY / BlocHeight;
 
-    // CoordonnÈes intÈrieures au 1er Bloc par laquelle commencer
+    // Coordonn√©es int√©rieures au 1er Bloc par laquelle commencer
     int ScrX = DiffX - TabU * BlocWidth;
     int ScrY = DiffY - TabV * BlocHeight;
 
@@ -970,9 +970,9 @@ void TSolScroll::Tab2Screen(int PosX, int PosY)
 	 int NbScrollBlocX;
      int NbScrollBlocY;
      if (ScrX==0) NbScrollBlocX = NbSizeBloc;
-     else NbScrollBlocX = NbSizeBloc + 1;		// Nb de blocs max par Ècrans
+     else NbScrollBlocX = NbSizeBloc + 1;		// Nb de blocs max par √©crans
      if (ScrY==0) NbScrollBlocY = NbSizeBloc;
-     else NbScrollBlocY = NbSizeBloc + 1;		// Nb de blocs max par Ècrans
+     else NbScrollBlocY = NbSizeBloc + 1;		// Nb de blocs max par √©crans
 
 //   if ((ScrX!=0) && (ScrY!=0))  // cas Particulier
      for (int j=0; j < NbScrollBlocY ; j++)
@@ -989,7 +989,7 @@ void TSolScroll::Tab2Screen(int PosX, int PosY)
             TabBloc[TabU+i][TabV+j]->DestRect.right   = AffX + BlocWidth - ScrX;
             TabBloc[TabU+i][TabV+j]->DestRect.bottom   = AffY + BlocHeight - ScrY;
 
-            if (i==0)  // coin ‡ gauche
+            if (i==0)  // coin √† gauche
               {  TabBloc[TabU+i][TabV+j]->DestRect.left = AffX;
                  TabBloc[TabU+i][TabV+j]->SrcRect.left = ScrX;
                  TabBloc[TabU+i][TabV+j]->DestRect.right   = AffX + BlocWidth - ScrX;
@@ -1036,27 +1036,27 @@ void TSolScroll::Tab2Screen(int PosX, int PosY)
 
 
     BOOL Decal = FALSE;
-    // VÈrifications des dÈbordements
-    if ((TabU == 0) && (ScrX < BlocWidth/4))     //  DÈplacement ‡ gauche
+    // V√©rifications des d√©bordements
+    if ((TabU == 0) && (ScrX < BlocWidth/4))     //  D√©placement √† gauche
         { Tab2Left(); Decal = TRUE; }
-    if ((TabU == 1) && (ScrX >= 3*BlocWidth/4))  //  DÈplacement ‡ droite
+    if ((TabU == 1) && (ScrX >= 3*BlocWidth/4))  //  D√©placement √† droite
         { Tab2Right(); Decal = TRUE; }
-    if ((TabV == 0) && (ScrY < BlocHeight/4))    //  DÈplacement en haut
+    if ((TabV == 0) && (ScrY < BlocHeight/4))    //  D√©placement en haut
         { Tab2Top(); Decal = TRUE; }
-    if ((TabV == 1) && (ScrY >= 3*BlocHeight/4)) //  DÈplacement ‡ bas
+    if ((TabV == 1) && (ScrY >= 3*BlocHeight/4)) //  D√©placement √† bas
         { Tab2Bottom(); Decal = TRUE; }
 
 };
 //----------------------------------------------------------------------------//
 
-//== DÈcalement de TabBloc vers la gauche ====================================//
+//== D√©calement de TabBloc vers la gauche ====================================//
 void TSolScroll::Tab2Left()
 {
 	TabScreenX -= BlocWidth;
 
     // Permutation circulaire vers la doite
     for (int j=0 ; j < NbSizeBloc+2 ; j++)
-      {	 // Sauvegarde du dernier ÈlÈment => premier ‡ la fin
+      {	 // Sauvegarde du dernier √©l√©ment => premier √† la fin
          DDSurface  *Temp = TabBloc[NbSizeBloc+1][j];
          for (int i= NbSizeBloc+1 ; i >= 0; i--)
            {  if ( i == 0) TabBloc[i][j] = Temp;
@@ -1068,13 +1068,13 @@ void TSolScroll::Tab2Left()
 };
 //----------------------------------------------------------------------------//
 
-//== DÈcalement de TabBloc vers le haut  =====================================//
+//== D√©calement de TabBloc vers le haut  =====================================//
 void TSolScroll::Tab2Top()
 {
 	TabScreenY -= BlocHeight;
     // Permutation circulaire vers le bas
     for (int i= 0 ; i < NbSizeBloc+2; i++)
-      { // Sauvegarde du dernier ÈlÈment => premier ‡ la fin
+      { // Sauvegarde du dernier √©l√©ment => premier √† la fin
         DDSurface  *Temp = TabBloc[i][NbSizeBloc+1];
 	   	for (int j= NbSizeBloc+2 ; j >= 0; j--)
            {  if ( j == 0) TabBloc[i][j] = Temp;
@@ -1086,13 +1086,13 @@ void TSolScroll::Tab2Top()
 };
 //----------------------------------------------------------------------------//
 
-//== DÈcalement de TabBloc vers la gauche ====================================//
+//== D√©calement de TabBloc vers la gauche ====================================//
 void TSolScroll::Tab2Right()
 {
 	TabScreenX += BlocWidth;
     // Permutation circulaire vers la gauche
    	for (int j=0 ; j < NbSizeBloc+2 ; j++)
-      { // Sauvegarde du dernier ÈlÈment => premier ‡ la fin
+      { // Sauvegarde du dernier √©l√©ment => premier √† la fin
         DDSurface  *Temp = TabBloc[0][j];
     	for (int i= 0 ; i < NbSizeBloc+2 ; i++)
            {  if ( i == NbSizeBloc+1) TabBloc[i][j] = Temp;
@@ -1104,13 +1104,13 @@ void TSolScroll::Tab2Right()
 };
 //----------------------------------------------------------------------------//
 
-//== DÈcalement de TabBloc vers le bas =======================================//
+//== D√©calement de TabBloc vers le bas =======================================//
 void TSolScroll::Tab2Bottom()
 {
 	TabScreenY += BlocHeight;
     // Permutation circulaire vers le haut
     for (int i= 0 ; i < NbSizeBloc+2 ; i++)
-      { // Sauvegarde du dernier ÈlÈment => premier ‡ la fin
+      { // Sauvegarde du dernier √©l√©ment => premier √† la fin
         DDSurface  *Temp = TabBloc[i][0];
 	   	for (int j=0 ; j < NbSizeBloc+2 ; j++)
            {  if ( j == NbSizeBloc+1) TabBloc[i][j] = Temp;
@@ -1130,23 +1130,23 @@ void TSolScroll::Tab2Bottom()
 // Objet TYBUFFER                                                             //
 ////////////////////////////////////////////////////////////////////////////////
 
-//=== Supprime tous les ÈlÈments de la YFile =================================//
+//=== Supprime tous les √©l√©ments de la YFile =================================//
 void TYBuffer::Clear()
 {  YFile.clear();
 }
 //----------------------------------------------------------------------------//
 
-//=== Ajoute ‡ la liste un dÈcors ============================================//
+//=== Ajoute √† la liste un d√©cors ============================================//
 void TYBuffer::AddDecors(int cY, DecorsObjet* pDecors)
-{  // Regarde si l'objet doit s'afficher entiËrement ou en lamelles
+{  // Regarde si l'objet doit s'afficher enti√®rement ou en lamelles
    if (pDecors->DecTileObj->TotalDraw)  // Affichage entier
    {  YFile.insert(std::make_pair(cY,tObjetAffichable(pDecors)));
    }
    else // Affichage en lamelles verticales
-   {  // On regarde pour tous les trapËzes constituant le dÈcors, lequel est clef d'affichage
+   {  // On regarde pour tous les trap√®zes constituant le d√©cors, lequel est clef d'affichage
       for (int i=0 ; i < pDecors->DecTileObj->NbTrapeze ; i++)
-      { if (pDecors->DecTileObj->TrapezTab[i].DrawTrapezekey)  // On en a trouvÈ un
-        { // Calcul le Y de ce trapËze
+      { if (pDecors->DecTileObj->TrapezTab[i].DrawTrapezekey)  // On en a trouv√© un
+        { // Calcul le Y de ce trap√®ze
           int newcY = cY + ViewMap->TransUVtoY(pDecors->DecTileObj->TrapezTab[i].TrapU,pDecors->DecTileObj->TrapezTab[i].TrapV);
           YFile.insert(std::make_pair(newcY,tObjetAffichable(pDecors,i)));
         }
@@ -1155,22 +1155,22 @@ void TYBuffer::AddDecors(int cY, DecorsObjet* pDecors)
 }
 //----------------------------------------------------------------------------//
 
-//=== Ajoute ‡ la liste un perso =============================================//
+//=== Ajoute √† la liste un perso =============================================//
 void TYBuffer::AddPersos(int cY, Personnage*  pPersos)
 {  YFile.insert(std::make_pair(cY,tObjetAffichable(pPersos)));
 }
 //----------------------------------------------------------------------------//
 
-//=== Affiche ‡ l'Ècran tous les objets de la liste ==========================//
+//=== Affiche √† l'√©cran tous les objets de la liste ==========================//
 void TYBuffer::Affiche(DDSurface *pScreen)
 { tFileObjetAffichable::iterator iter;
   int toto;
   for (iter = YFile.begin() ; iter!=YFile.end() ; iter++)
   {  switch ((*iter).second.typeObjY)
-     {  case (OBJDECORS) :    // DÈcors ‡ afficher
+     {  case (OBJDECORS) :    // D√©cors √† afficher
           ViewMap->AfficheObjDecors((*iter).second.ptrDecorsObjet, pScreen, ViewMap->ScreenX, ViewMap->ScreenY,(*iter).second.KeyTrap);
           break;
-        case (PERSOS) :       // Personnage ‡ afficher
+        case (PERSOS) :       // Personnage √† afficher
           (*iter).second.ptrPersonnage->peFastDraw(pScreen);
           break;
         case (UNKNOW) :

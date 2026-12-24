@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "PhysicObjectManager.cpp" : implemenation de PhysicObjectManager	  //
+//  UnitÃ© "PhysicObjectManager.cpp" : implemenation de PhysicObjectManager	  //
 //                                                                            //
 //	Description :  Cette classe est un singleton qui manage les differents    //
 //				   modeles PhysicObject  et permet d'en creer a la volee	  //
@@ -14,7 +14,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 #include "ZeNain.h"					//--- Special for Visual C++ 6 MFC ---
-#include "consts.h"					// Constantes globales à tout le projet
+#include "consts.h"					// Constantes globales Ã  tout le projet
 #include "INILib.h"					// Lib. de gestion des fichiers .ini 
 #pragma hdrstop
 #include "PhysicObject.h"			// Classe modelisant la physique d'ub objet

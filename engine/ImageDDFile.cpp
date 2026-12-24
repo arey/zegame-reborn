@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "ImageFile.cpp"													  //	                                                                            //
-//	Description : Classes d'images de différents formats				      //
+//  UnitÃ© "ImageFile.cpp"													  //	                                                                            //
+//	Description : Classes d'images de diffÃ©rents formats				      //
 //                                                                            //
 //  Copyright (C) 1999 Antoine Rey    antoine.rey@insa-lyon.fr                //
 //                                    elric@i-france.com	                  //
@@ -12,7 +12,7 @@
 //---------------------------------------------------------------------- Include
 #include <memory.h>			// pour le 'memset'
 #include "DDLib.h"
-#include "FileFormat.h"		// Regroupe les formats de différents fichiers
+#include "FileFormat.h"		// Regroupe les formats de diffÃ©rents fichiers
 #include "ColorFormat.h"	// Gestion des couleurs
 #include "ImageFile.h"		// Classes d'Images
 #include "ImageDDFile.h"	// Header du fichier
@@ -39,7 +39,7 @@ TImageDirectX::TImageDirectX():
 
 //=== 2nd Constructeur =======================================================//
 TImageDirectX::TImageDirectX(int w, int h):
-	TImage16b(),		// Constructeurs des classes mères
+	TImage16b(),		// Constructeurs des classes mÃ¨res
 	DDSurface(w, h)
 {	iBitPerPix = IMAGE_BPP_DIRECTX;
 	iWidth = w;
@@ -50,7 +50,7 @@ TImageDirectX::TImageDirectX(int w, int h):
 }
 //----------------------------------------------------------------------------//
 
-//=== Alloue l'espace nécessaire aux données de l'image ======================//
+//=== Alloue l'espace nÃ©cessaire aux donnÃ©es de l'image ======================//
 void TImageDirectX::InitImage(int w, int h)
 {	iWidth = w;
 	iBpW = w*2;
@@ -67,7 +67,7 @@ TImageDirectX::~TImageDirectX()
 
 //=== 3ieme Constructeur =====================================================//
 TImageDirectX::TImageDirectX(TFileVirtual *file):
-	TImage16b()		// Constructeur d'une des 2 classes mères
+	TImage16b()		// Constructeur d'une des 2 classes mÃ¨res
 {	iBitPerPix = IMAGE_BPP_DIRECTX;
 	
 	// Lit l'image sur le disque et la convertie en 16bits
@@ -81,7 +81,7 @@ TImageDirectX::TImageDirectX(TFileVirtual *file):
 	delete imageLoad;
 	
 	// Initialise la description de la surface
-	memset(&DDSurfDesc,0,sizeof(DDSurfDesc));  // met tout à zéro
+	memset(&DDSurfDesc,0,sizeof(DDSurfDesc));  // met tout Ã  zÃ©ro
     memset(&DDSurfDesc.ddpfPixelFormat, 0, sizeof(DDPIXELFORMAT));
 	DDSurfDesc.dwSize=sizeof(DDSurfDesc);      // taille de sa propre structure
 	DDSurfDesc.dwFlags = DDSD_WIDTH | DDSD_HEIGHT | DDSD_LPSURFACE |
@@ -100,7 +100,7 @@ TImageDirectX::TImageDirectX(TFileVirtual *file):
     DDSurfDesc.ddpfPixelFormat.dwGBitMask    = 0x07E0;
     DDSurfDesc.ddpfPixelFormat.dwBBitMask    = 0x001F;
 
-	// Crée la surface DirectDraw
+	// CrÃ©e la surface DirectDraw
 	HRESULT hr = DS->pDD->CreateSurface(&DDSurfDesc, &pDDSurf, NULL);
 	if FAILED(hr) TraceErrorDD(hr,99);
 

@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  UnitÈ "ScnActions.h" implÈmentation de la classe TEvents				  //
+//  Unit√© "ScnActions.h" impl√©mentation de la classe TEvents				  //
 //                                                                            //
 //	Description :                                                             //
 //                                                                            //
@@ -15,7 +15,7 @@
 #include "ZeNain.h"         //--- Special for Visual C++ 6 MFC ---
 #ifndef MICROSOFT
 #ifdef MAPEDITOR
-// UnitÈ principale du projet
+// Unit√© principale du projet
 #include "umapView.h"
 #else   
 #include "DirectLib.h"
@@ -29,14 +29,14 @@
 
 
 // ---------------------------------------------------------- variables externes
-TEventsManager*  EventsManager = NULL;	// Gestionnaire d'ÈvËnements
+TEventsManager*  EventsManager = NULL;	// Gestionnaire d'√©v√®nements
 
 
 ////////////////////////////////////////////////////////////////////////////////
 // Classe TEVENTS                                                             //
 ////////////////////////////////////////////////////////////////////////////////
 
-//=== Constructeur par dÈfaut ================================================//
+//=== Constructeur par d√©faut ================================================//
 TEvent::TEvent(int id, int status, int type, int typeInf):
 	iEventID(id), iEventStatus(status), iEventType(type), iEventTypeInf(typeInf) 
 {	pSrcGO = NULL;
@@ -45,8 +45,8 @@ TEvent::TEvent(int id, int status, int type, int typeInf):
 	iSourceID = -1;
 	iDestination = -1;
 	iDestID = -1;
-	dwTimeStart = GameHistory->GetTime();	// RÈcupËre l'heure de crÈation de cet ÈvËnement
-	dwTimeLength = 5000;					// DurÈe max de 5s
+	dwTimeStart = GameHistory->GetTime();	// R√©cup√®re l'heure de cr√©ation de cet √©v√®nement
+	dwTimeLength = 5000;					// Dur√©e max de 5s
 }
 //----------------------------------------------------------------------------//
 
@@ -56,7 +56,7 @@ TEvent::~TEvent()
 }
 //----------------------------------------------------------------------------//
 
-//=== PrÈcise ‡ l'ÈvËnement de qui et ‡ qui il s'adresse =====================//
+//=== Pr√©cise √† l'√©v√®nement de qui et √† qui il s'adresse =====================//
 void TEvent::SetInfoEvent(GameObject *src, GameObject *dest)
 {	if (src != NULL)
 	{	pSrcGO = src;
@@ -70,7 +70,7 @@ void TEvent::SetInfoEvent(GameObject *src, GameObject *dest)
 }
 //----------------------------------------------------------------------------//
 
-//=== PrÈcise lÈgËrement ‡ l'ÈvËnement de qui et ‡ qui il s'adresse ==========//
+//=== Pr√©cise l√©g√®rement √† l'√©v√®nement de qui et √† qui il s'adresse ==========//
 void TEvent::SetInfoEvent(int srcID, int destID)
 {	iSourceID = srcID;
 	iDestID = destID;
@@ -84,16 +84,16 @@ void TEvent::SetInfoEvent(int srcID, int destID)
 // Classe TEVENTSLIST                                                         //
 ////////////////////////////////////////////////////////////////////////////////
 
-//=== Constructeur par dÈfaut ================================================//
+//=== Constructeur par d√©faut ================================================//
 TEventsList::TEventsList()
-{	// Met tout ‡ faux
+{	// Met tout √† faux
 	memset(bNewEvents, false, sizeof(bNewEvents));
 }
 //----------------------------------------------------------------------------//
 
 //=== Destructeur ============================================================//
 TEventsList::~TEventsList()
-{	// DÈtruit le tableau de vector
+{	// D√©truit le tableau de vector
 	for (int i=0; i < SCN_TRIGGER_MAX ; i++)
 	{	for (int j=0 ; j < vEvent[i].size() ; j++)
 		{	delete vEvent[i][j];
@@ -104,14 +104,14 @@ TEventsList::~TEventsList()
 }
 //----------------------------------------------------------------------------//
 
-//=== Rajoute un ÈvËnement ‡ la liste ========================================//
+//=== Rajoute un √©v√®nement √† la liste ========================================//
 void TEventsList::AddEvent(TEvent* event)
 {	vEvent[event->iEventTypeInf].push_back(event);		
-	bNewEvents[event->iEventTypeInf] = true;			// Un nouvel ÈvËnement de ce type vient d'arriver
+	bNewEvents[event->iEventTypeInf] = true;			// Un nouvel √©v√®nement de ce type vient d'arriver
 }
 //----------------------------------------------------------------------------//
 
-//=== Supprime les nouveaux ÈvËnements =======================================//
+//=== Supprime les nouveaux √©v√®nements =======================================//
 void TEventsList::ClearNewEvents()
 {	
 	for (int i=0; i < SCN_TRIGGER_MAX ; i++)
@@ -134,9 +134,9 @@ void TEventsList::ClearNewEvents()
 // Classe TEVENTSMANAGER                                                      //
 ////////////////////////////////////////////////////////////////////////////////
 
-int TEventsManager::iLastID = 1;	// ID ‡ attribuer au prochain ÈvËnement
+int TEventsManager::iLastID = 1;	// ID √† attribuer au prochain √©v√®nement
 
-//=== Constructeur par dÈfaut ================================================//
+//=== Constructeur par d√©faut ================================================//
 TEventsManager::TEventsManager()
 {
 }
@@ -144,7 +144,7 @@ TEventsManager::TEventsManager()
 
 //=== Destructeur ============================================================//
 TEventsManager::~TEventsManager()
-{	// DÈtruit tous les ÈvËnements stockÈs ds la map
+{	// D√©truit tous les √©v√®nements stock√©s ds la map
 	std::map<int, TEvent*>::iterator iter;
 	for (iter = mGeneralEvents.begin(); iter!=mGeneralEvents.end() ; iter++)
     {   delete (*iter).second;
@@ -154,15 +154,15 @@ TEventsManager::~TEventsManager()
 }
 //----------------------------------------------------------------------------//
 
-//=== Aide ‡ la crÈation d'un ÈvËnement ======================================//
+//=== Aide √† la cr√©ation d'un √©v√®nement ======================================//
 TEvent* TEventsManager::EncodeEvent(int status, int type, int typeInf)
 {	return new TEvent(iLastID++, status, type, typeInf);
 }
 //----------------------------------------------------------------------------//
 
-//=== Redirige cet ÈvËnement vers l'objet concernÈ ===========================//
+//=== Redirige cet √©v√®nement vers l'objet concern√© ===========================//
 void TEventsManager::DispatchEvent(TEvent* event)
-{	// EvËnements envoyÈs directements au GameObject concernÈ
+{	// Ev√®nements envoy√©s directements au GameObject concern√©
 	if (event->iEventStatus == EVENTS_STATUS_DIRECT)
 	{	// Si le ptr n'est pas encore valide, on le fait
 		if (event->pDestGO == NULL)
@@ -170,7 +170,7 @@ void TEventsManager::DispatchEvent(TEvent* event)
 		}
 		event->pDestGO->AddEvent(event);		
 	} else
-	// EvËnement n'ayant pas de cible particuliËre que l'on range ds la map gÈnÈrale
+	// Ev√®nement n'ayant pas de cible particuli√®re que l'on range ds la map g√©n√©rale
 	{	mGeneralEvents.insert(std::make_pair(event->iEventID, event));
 	}
 }

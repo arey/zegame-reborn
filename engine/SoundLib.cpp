@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité  "SoundLib.cpp" : Manage all the sound effects of ZeGame by using	  //
+//  UnitÃ©  "SoundLib.cpp" : Manage all the sound effects of ZeGame by using	  //
 //							DirectSound.									  //				
 //                                                                            //  
 //  Copyright (C) 2000 Antoine Rey    antoine.rey@insa-lyon.fr                //
@@ -14,7 +14,7 @@
 // --------------------------------------------------------------------- include
 #include "ZeNain.h"			// Parametrages du projet
 #include "Consts.h"			// Constantes globales du jeu
-#include "WorldSimulation.h"// Paramètrages des lois physiques du monde
+#include "WorldSimulation.h"// ParamÃ¨trages des lois physiques du monde
 #include "INILib.h"			// Permet de lire des .ini
 #include "SoundLib.h"		// Header
 
@@ -28,7 +28,7 @@ SoundManager *GameSoundManager = NULL;	// Unique instance de la classe SoundMana
 //	Classe SOUNDMANAGER													      //
 ////////////////////////////////////////////////////////////////////////////////
 
-//=== Constructeur par défaut ================================================//
+//=== Constructeur par dÃ©faut ================================================//
 SoundManager::SoundManager(bool sound)
 {	char		Soundpath[512]; 
 	char		SoundpathName[512];
@@ -41,7 +41,7 @@ SoundManager::SoundManager(bool sound)
 	bSoundGame = sound;
 	if (!bSoundGame) return;	// si non, pas besoin d'initializer cette instance
 
-	// Récupère le nom des fichiers sonores (wav, mp3,...) utilises pour les bruitages
+	// RÃ©cupÃ¨re le nom des fichiers sonores (wav, mp3,...) utilises pour les bruitages
 	TINILib	ini((char*) cIniSoundFiles, true);
 	strcpy(Soundpath, LPCSTR(CheminApplication));
 	for (std::IDMap::Iterat iter = IDSoundEffect->MapID.begin(); iter != IDSoundEffect->MapID.end(); iter++)

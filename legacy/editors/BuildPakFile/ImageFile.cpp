@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
-//  Unité "ImageDDFile.cpp"													  //	                                                                            //
-//	Description : Classes d'images utilisées directement par DirectDraw		  //
+//  UnitÃ© "ImageDDFile.cpp"													  //	                                                                            //
+//	Description : Classes d'images utilisÃ©es directement par DirectDraw		  //
 //                                                                            //
 //  Copyright (C) 1999 Antoine Rey    antoine.rey@insa-lyon.fr                //
 //                                    elric@i-france.com	                  //
@@ -11,7 +11,7 @@
 
 //---------------------------------------------------------------------- Include
 #include <memory.h>			// pour le 'memset'
-#include "FileFormat.h"		// Regroupe les formats de différents fichiers
+#include "FileFormat.h"		// Regroupe les formats de diffÃ©rents fichiers
 #include "ColorFormat.h"	// Gestion des couleurs
 #include "ImageFile.h"		// Classes d'Images de tout format
 #include "ImageDDFile.h"	// Header du fichier
@@ -39,7 +39,7 @@ TStdImage::~TStdImage()
 }
 //----------------------------------------------------------------------------//
 
-//=== Renvoie un pointeur sur les données ====================================//
+//=== Renvoie un pointeur sur les donnÃ©es ====================================//
 void* TStdImage::GetDataAddr()
 {	return lpData;
 }
@@ -71,7 +71,7 @@ TImage8b::TImage8b(int w, int h):
 }
 //----------------------------------------------------------------------------//
 
-//=== Alloue l'espace nécessaire aux données de l'image ======================//
+//=== Alloue l'espace nÃ©cessaire aux donnÃ©es de l'image ======================//
 void TImage8b::InitImage(int w, int h)
 {	iWidth = w;
 	iBpW = w;
@@ -141,7 +141,7 @@ TImage16b::TImage16b(TImage8b* image):
 }
 //----------------------------------------------------------------------------//
 
-//=== Alloue l'espace nécessaire aux données de l'image ======================//
+//=== Alloue l'espace nÃ©cessaire aux donnÃ©es de l'image ======================//
 void TImage16b::InitImage(int w, int h)
 {	iWidth = w;
 	iBpW = w*2;
@@ -177,18 +177,18 @@ TImageLoader::~TImageLoader()
 
 //=== Renvoie le type de l'image si il l'a reconnu
 int TImageLoader::GetRecognizeHeader(BYTE* data)
-{	// Vérifie si c'est une image BMP (en-tête de 2 octets)
+{	// VÃ©rifie si c'est une image BMP (en-tÃªte de 2 octets)
 	if ((data[0]=='B') && (data[1]=='M')) return TYPE_IMAGE_BMP;
 	
 	return TYPE_IMAGE_UNKNOW;	// Format de l'image inconnu
 }
 //----------------------------------------------------------------------------//
 
-//=== Crée et charge une image et renvoie son ptr ============================//
+//=== CrÃ©e et charge une image et renvoie son ptr ============================//
 TStdImage* TImageLoader::LoadAnyImage(ifstream *fp)
 {	TStdImage*	image = NULL;
 	
-	// Lit l'en-tête du fichier pour déterminer de quel format de fichier on a affaire
+	// Lit l'en-tÃªte du fichier pour dÃ©terminer de quel format de fichier on a affaire
 	BYTE fileHeader[IMAGE_HEADER_SIZE_BMP];
 	fp->read(fileHeader, iMaxHeaderSize);
 	fp->seekg(-iMaxHeaderSize, ios::cur);
@@ -206,12 +206,12 @@ TStdImage* TImageLoader::LoadAnyImage(ifstream *fp)
 }
 //----------------------------------------------------------------------------//
 
-//=== Charge le BMP en mémoire ===============================================//
+//=== Charge le BMP en mÃ©moire ===============================================//
 TStdImage* TImageLoader::LoadImageBmp(ifstream *fp)
 {	TStdImage*	image = NULL;
 	int cur = fp->tellg();
 	
-	// Lecture des en-têtes du Bmp
+	// Lecture des en-tÃªtes du Bmp
 	FFBitmapFileHeader file;
 	FFBitmapInfoHeader info;
 	fp->read((char*) &file.bfType, 14);
@@ -227,20 +227,20 @@ TStdImage* TImageLoader::LoadImageBmp(ifstream *fp)
 		info.biClrUsed =  (info.biClrUsed>0) ? info.biClrUsed : 256;
 		fp->read((char*) image->lpPal, info.biClrUsed*sizeof(DWORD));
 
-		// Image non compressée
+		// Image non compressÃ©e
 		if (info.biCompression==0)
-		{	// On se place au début des data
+		{	// On se place au dÃ©but des data
 			fp->seekg(cur+file.bfOffBits);
 			
-			// Chaque ligne est allignée sur 4 octets -> calcul du padding
+			// Chaque ligne est allignÃ©e sur 4 octets -> calcul du padding
 			BYTE paddBuf[4];
 			int padding = (file.bfSize-54-info.biClrUsed*4) / info.biHeight - info.biWidth;
 			
-			// On lit chaque ligne une à une
+			// On lit chaque ligne une Ã  une
 			for (int i=0 ; i<info.biHeight ; i++)  
 			{	fp->read((char*) image->lpData + (info.biHeight-i-1)*info.biWidth, info.biWidth);
 				if (fp->fail()) return NULL;
-				// On lit les données qui ne servent à rien
+				// On lit les donnÃ©es qui ne servent Ã  rien
 				if (padding)
 				{	fp->read(paddBuf, padding);
 				}
@@ -258,7 +258,7 @@ TStdImage* TImageLoader::LoadImageBmp(ifstream *fp)
 			{
 			  BYTE pair[2];
 			  fp->read(pair, 2);
-			  if (*pair==0)				// Car. spécial
+			  if (*pair==0)				// Car. spÃ©cial
 			  {         
 				if (pair[1]==0)			// Fin de la ligne
 				{
@@ -276,7 +276,7 @@ TStdImage* TImageLoader::LoadImageBmp(ifstream *fp)
 
 				  y-=pair[1];
 				  data = (BYTE*) image->lpData + y*image->iWidth + x;                   
-				} else					// On continue sur des données
+				} else					// On continue sur des donnÃ©es
 				{             
 				  fp->read(data, pair[1]);
      
@@ -284,7 +284,7 @@ TStdImage* TImageLoader::LoadImageBmp(ifstream *fp)
 				  data+=pair[1];
 				  x+=pair[1];
 				}
-			  } else					// Même couleur
+			  } else					// MÃªme couleur
 			  {
 				memset(data, pair[1], pair[0]);
 				data += pair[0];

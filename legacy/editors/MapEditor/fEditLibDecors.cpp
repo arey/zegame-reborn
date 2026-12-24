@@ -11,8 +11,8 @@
 #pragma resource "*.dfm"
 TEditLibDecors *EditLibDecors;
 
-TileDecors    *TileDecSelect;			// Decors sélectionné ds la liste des fichiers
-DecorsTileLib *DTLibEdit;				// librairie des décors
+TileDecors    *TileDecSelect;			// Decors sÃ©lectionnÃ© ds la liste des fichiers
+DecorsTileLib *DTLibEdit;				// librairie des dÃ©cors
 
 AnsiString Repertory;
 AnsiString RepertoryLiD;
@@ -25,18 +25,18 @@ __fastcall TEditLibDecors::TEditLibDecors(TComponent* Owner)
 }
 //---------------------------------------------------------------------------
 
-//== Prépare la fiche qd celle-ci est ouverte ================================//
+//== PrÃ©pare la fiche qd celle-ci est ouverte ================================//
 void __fastcall TEditLibDecors::FormShow(TObject *Sender)
 {
-    // Alloue the mémoire
+    // Alloue the mÃ©moire
     TileDecSelect = new TileDecors;
     NbTileLabel->Caption = 0;
     TileLibName->Text = "";
     TileList->Clear();
-    // Prépare la librairie
+    // PrÃ©pare la librairie
     DTLibEdit = new DecorsTileLib;
 
-    //Ajuste les paramètres de la fiche : couleurs, polices ...
+    //Ajuste les paramÃ¨tres de la fiche : couleurs, polices ...
     TileLibName->Color = ConfigBoxColor2;
 
     // Sauvegarde le chemin en cours
@@ -45,16 +45,16 @@ void __fastcall TEditLibDecors::FormShow(TObject *Sender)
 }
 //---------------------------------------------------------------------------
 
-//== Changement de fichiers sélectionnés =====================================//
+//== Changement de fichiers sÃ©lectionnÃ©s =====================================//
 void __fastcall TEditLibDecors::FileListDecorsChange(TObject *Sender)
 {
-    if (FileListDecors->ItemIndex!=-1)		// si un fichier est sélectionné
+    if (FileListDecors->ItemIndex!=-1)		// si un fichier est sÃ©lectionnÃ©
      {
          // On charge les valeurs du fichier dans TileDecSelect
          AnsiString nom = FileListDecors->FileName;
          // MAPEDITOR LoadTileDecors(TileDecSelect,nom.c_str(),1);
          LoadTileDecors(TileDecSelect,nom.c_str(), true);
-         // Montre l'image associée
+         // Montre l'image associÃ©e
          nom = TileDecSelect->Nom;
          nom+=".bmp";
          TileImage->Picture->LoadFromFile(nom);
@@ -65,19 +65,19 @@ void __fastcall TEditLibDecors::FileListDecorsChange(TObject *Sender)
 }
 //---------------------------------------------------------------------------
 
-//== Ajoute un nouveau décors à la Lib =======================================//
+//== Ajoute un nouveau dÃ©cors Ã  la Lib =======================================//
 void __fastcall TEditLibDecors::TileAddClick(TObject *Sender)
 {
-   if (FileListDecors->ItemIndex!=-1)		// si un fichier est sélectionné
+   if (FileListDecors->ItemIndex!=-1)		// si un fichier est sÃ©lectionnÃ©
     {
-      // vérifie si le Tile n'existe déjà pas ds la liste
+      // vÃ©rifie si le Tile n'existe dÃ©jÃ  pas ds la liste
       if (DTLibEdit->ExisteTile(TileDecSelect->Nom))
-       {  MessageBoxA(NULL,"Ce Tile existe déjà dans la liste ","Warning !",0); return; };
+       {  MessageBoxA(NULL,"Ce Tile existe dÃ©jÃ  dans la liste ","Warning !",0); return; };
 
 
        DTLibEdit->Ajouter(TileDecSelect);
-       TileList->Items->Add(TileDecSelect->Nom);  // Ajout de ce Til à la TlistBox
-       TileDecSelect = new TileDecors;			  // mémoire occupée => on doit donc en reréserver
+       TileList->Items->Add(TileDecSelect->Nom);  // Ajout de ce Til Ã  la TlistBox
+       TileDecSelect = new TileDecors;			  // mÃ©moire occupÃ©e => on doit donc en rerÃ©server
 	   NbTileLabel->Caption = DTLibEdit->NbTile;
     };
 
@@ -93,9 +93,9 @@ void __fastcall TEditLibDecors::SauverLib1Click(TObject *Sender)
      {
 		DTLibEdit->Nom = TileLibName->Text;
     	DTLibEdit->SaveToFile();
-        MessageBoxA(NULL,DTLibEdit->Nom.c_str(),"Fichier sauvegardé",0);
+        MessageBoxA(NULL,DTLibEdit->Nom.c_str(),"Fichier sauvegardÃ©",0);
      }
-    else MessageBoxA(NULL,"Donner un nom à votre librairie","Sauvegarde impossible",0);
+    else MessageBoxA(NULL,"Donner un nom Ã  votre librairie","Sauvegarde impossible",0);
 }
 //---------------------------------------------------------------------------
 
@@ -109,7 +109,7 @@ void __fastcall TEditLibDecors::ChargerLib1Click(TObject *Sender)
     if (DTLibEdit!=NULL) delete DTLibEdit;
     DTLibEdit = new DecorsTileLib;
     DTLibEdit->LoadFile(nom);
-    // Rentre dans le bon répertoire
+    // Rentre dans le bon rÃ©pertoire
     FILE *f;
     if ((f = fopen(nom.c_str(),"rb"))==NULL)
       {	MessageBoxA(NULL,"Impossible de charger le fichier :",nom.c_str(),1);
@@ -142,7 +142,7 @@ void __fastcall TEditLibDecors::ChargerLib1Click(TObject *Sender)
     FileListDecors->Directory += Repertoire;
     FileListDecors->Update();
 
-	// Ajoute les éléments à la liste
+	// Ajoute les Ã©lÃ©ments Ã  la liste
 	NbTileLabel->Caption = DTLibEdit->NbTile;
     TileList->Clear();
     TileLibName->Text = DTLibEdit->Nom;
@@ -168,10 +168,10 @@ void __fastcall TEditLibDecors::NouvelleLib1Click(TObject *Sender)
 }
 //---------------------------------------------------------------------------
 
-//== Element de la Liste sélectionné =========================================//
+//== Element de la Liste sÃ©lectionnÃ© =========================================//
 void __fastcall TEditLibDecors::TileListClick(TObject *Sender)
 {
-    int num = TileList->ItemIndex+1;  // la tListbox commence à 0
+    int num = TileList->ItemIndex+1;  // la tListbox commence Ã  0
     BOOL Trouve = FALSE;
     TileDecors *ptr;
     ptr = DTLibEdit->DecorsTileList;
@@ -194,14 +194,14 @@ void __fastcall TEditLibDecors::TileListClick(TObject *Sender)
 }
 //---------------------------------------------------------------------------
 
-//== Supprime un élément de la liste sélectionné =============================//
+//== Supprime un Ã©lÃ©ment de la liste sÃ©lectionnÃ© =============================//
 void __fastcall TEditLibDecors::TileSuprClick(TObject *Sender)
 {
-    // Recherche l'élément à supprimer
-    if (TileList->ItemIndex != -1)  // si y'en a 1 de sélectionné
+    // Recherche l'Ã©lÃ©ment Ã  supprimer
+    if (TileList->ItemIndex != -1)  // si y'en a 1 de sÃ©lectionnÃ©
      {
-      	// recherche l'élément à supprimer
-       int num = TileList->ItemIndex+1;  // la tListbox commence à 0
+      	// recherche l'Ã©lÃ©ment Ã  supprimer
+       int num = TileList->ItemIndex+1;  // la tListbox commence Ã  0
        TileDecors *ptr ;
        ptr = DTLibEdit->DecorsTileList;
        if (ptr->NumDsList == num)  // si c'est le 1er Tile
@@ -219,7 +219,7 @@ void __fastcall TEditLibDecors::TileSuprClick(TObject *Sender)
             if (ptr->Suiv!=NULL) ptr->Suiv->Prec = ptr2;
             delete ptr;
          };
-       // Puis rafraichir les n° de tous les Tiles ainsi que le nb de Tile de la Lib
+       // Puis rafraichir les nÂ° de tous les Tiles ainsi que le nb de Tile de la Lib
        int NbTile2 = --DTLibEdit->NbTile;
        NbTileLabel->Caption = DTLibEdit->NbTile;
        ptr = DTLibEdit->DecorsTileList;
@@ -228,7 +228,7 @@ void __fastcall TEditLibDecors::TileSuprClick(TObject *Sender)
            ptr = ptr->Suiv;
         };
      }
-     else MessageBoxA(NULL,"Aucun élément sélectionné","Warning !",0); return;
+     else MessageBoxA(NULL,"Aucun Ã©lÃ©ment sÃ©lectionnÃ©","Warning !",0); return;
 }
 //---------------------------------------------------------------------------
 
