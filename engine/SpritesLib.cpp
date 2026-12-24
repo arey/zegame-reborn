@@ -7,7 +7,7 @@
 #endif
 
 #include "ZeNain.h"			// Fichier commun à tout le projet
-#include "consts.h"			// Constantes globales à tout le projet
+#include "Consts.h"			// Constantes globales à tout le projet
 #include "DDlib.h"			// Routines DirectDraw et gestionnaire de sprites des persos et objets
 #include "D3DLib.h"			// Routines Direct3D principalement utilisée pour la transluence des textures
 #include "DDLibAsm.h"           // Fonctions DirectDraw écrites en assembleur

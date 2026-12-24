@@ -14,7 +14,7 @@
 
 //----------------------------------------------------------------- Includes ---
 #include "DDlib.h"		// Routines DirectDraw et gestionnaire de sprites des persos et objets
-#include "AnimAll.h"	// Librairie de lecture/compilation des animations et de leurs transitions
+#include "Animall.h"	// Librairie de lecture/compilation des animations et de leurs transitions
 #pragma hdrstop         // Accéleration par préchargement des headers
 #include <map>			// Dictionnaires de la STL du C++ : dictionnaires
 

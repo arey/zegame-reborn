@@ -10,7 +10,7 @@
 #include "ZeNain.h"			// Fichier commun à tout le projet
 #include "WorldSimulation.h"
 #include "Animall.h"
-#include "consts.h"			// Constantes globales au projet
+#include "Consts.h"			// Constantes globales au projet
 #include "PNJLib.h"			// fichier d'en-tête
 
 #ifdef VISUALC

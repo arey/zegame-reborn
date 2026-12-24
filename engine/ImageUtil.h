@@ -17,8 +17,8 @@
 #ifdef MICROSOFT
 #pragma warning(disable : 4100 4663 4018)  
 #endif
-#include <fstream.h>    // Gestionnaire de fichiers de la STL
-#include "DDLib.h"		// Ma lib DirectDraw
+#include "fstream_compat.h"    // Gestionnaire de fichiers de la STL
+#include "DDlib.h"		// Ma lib DirectDraw
 
 //----------------------------------------------------------------------- Define
 
@@ -34,6 +34,14 @@ IDirectDrawSurface4* DDLoadAnyBitmapFromFile(IDirectDraw4 * pdd, char* name, int
 // Recharge une image dans une surface DirectDraw déjà existante
 HRESULT DDReLoadAnyBitmapFromFile(IDirectDrawSurface4 *pdds, TFileVirtual* file);
 HRESULT DDReLoadAnyBitmapFromFile(IDirectDrawSurface4 *pdds, char* name);
+
+// Anciennes fonctions de ddutil.cpp (SDK DirectX), redirigées vers le chargeur maison
+inline IDirectDrawSurface4* DDLoadBitmap(IDirectDraw4 *pdd, const char* name, int dx, int dy)
+{	return DDLoadAnyBitmapFromFile(pdd, (char*) name, dx, dy);
+}
+inline HRESULT DDReLoadBitmap(IDirectDrawSurface4 *pdds, const char* name)
+{	return DDReLoadAnyBitmapFromFile(pdds, (char*) name);
+}
 
 
 void CopyImage2Surface16b(TImage8b* image, IDirectDrawSurface4 *surface);

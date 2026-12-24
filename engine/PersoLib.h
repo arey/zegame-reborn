@@ -15,11 +15,11 @@
 #ifdef CBUILDER
 #include <stdio.h>
 #endif
-#include "DDLib.h"			// Librairie DirectDraw maison
+#include "DDlib.h"			// Librairie DirectDraw maison
 #include "GameObject.h"		// Classe de base de DecorsObjet
 #include <list>				// Librairie STL de listes doublements chainées
 #include "PhysicObject.h"	// Modelisation physique d'un objet quelconque
-#include "consts.h"
+#include "Consts.h"
 
 //------------------------------------------------------------- classes externes
 class AnimSprite;

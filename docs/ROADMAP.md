@@ -6,7 +6,10 @@
   - `legacy/` garde les fichiers d'interface d'origine ; `engine/` en contient une copie (`DDlib.h`, `D3DLib.h`, `DIlib.h`, `DSLib.h`...) pour que S1 retrouve ses `#include`.
   - Les 31 fiches Borland `.dfm` sont binaires et n'ont pas été converties. `StdAfx.h`, inclus par `ZeNain.h`, n'est que dans `legacy/win32_mfc/` : S1 doit le remplacer par `compat/`.
   - `legacy/` contient du code tiers (mpglib, SDK Microsoft, `httpsocket`), signalé dans `NOTICE.md` : à revoir avant de rendre le dépôt public.
-- [ ] **S1** : CMake, compatibilité Win32, shim `CString`, compilation sur macOS arm64
+- [x] **S1** : CMake, compatibilité Win32, shim `CString`, compilation sur macOS arm64
+  - Tout `engine/` compile et l'exécutable est lié en entier (`WHOLE_ARCHIVE`), mais le jeu ne démarre pas : dans `platform/sdl3/`, les corps vides portent la session qui les remplira (S3 pixels, S4 fenêtre, S5 contrôles et texte, S6 son). `pDDSurf`, `pDDSBack` et `pD3DDevice` restent nuls jusqu'à S3.
+  - Pour S2 : les 72 `fread` et `fscanf` non vérifiés sont signalés par GCC (`-Wunused-result`). Dans `ScnScript.cpp`, `isInvalidChar` compare avec `'0x0D'`, toujours faux : les `\r` ne sont pas ignorés, or Windows les retirait en mode texte.
+  - Pour S7 : avertissements conservés exprès (variables non initialisées dans `Animall.cpp` et `MapLib.cpp`, `"texte"+ComptLine` hors limites dans `Animall.cpp` et `SpritesLib.cpp`).
 - [ ] **S2** : lecteurs binaires, chemins insensibles à la casse, `zgpak`, tests sur toutes les données
 - [ ] **S3** : rendu logiciel 32 bits, assembleur et effets Direct3D réécrits en C++
 - [ ] **S4** : fenêtre SDL3, 16:9, HiDPI

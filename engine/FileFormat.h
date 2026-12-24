@@ -15,10 +15,7 @@
 //---------------------------------------------------------------------- Include
 
 //----------------------------------------------------------------------- Define
-#define BYTE	unsigned char
-#define WORD	unsigned short int
-#define DWORD   unsigned long
-#define LONG	int
+#include "win32_compat.h"	// BYTE, WORD, DWORD, LONG
 
 //-------------------------------------------------------------------------- BMP
 

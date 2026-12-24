@@ -14,7 +14,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 #include "ZeNain.h"					//--- Special for Visual C++ 6 MFC ---
-#include "consts.h"					// Constantes globales à tout le projet
+#include "Consts.h"					// Constantes globales à tout le projet
 #include "INILib.h"					// Lib. de gestion des fichiers .ini 
 #pragma hdrstop
 #include "PhysicObject.h"			// Classe modelisant la physique d'ub objet

@@ -12,7 +12,7 @@
 #ifndef GestFileH
 #define GestFileH
 
-#include "DDLib.h"
+#include "DDlib.h"
 #include "PersoLib.h"
 
 // Enumère tous les fichiers que le jeu recquière

@@ -10,12 +10,12 @@
 #endif
 #include <stdio.h>
 #include "ZeNain.h"
-#include "consts.h"
+#include "Consts.h"
 #include "SpritesLib.h"
 #include "D3DLib.h"
 #include "DDLibAsm.h"
 #include "GameDebug.h"
-#include "DDUtil.h"
+#include "ImageUtil.h"
 #include "Animall.h"
 #include "PersoLib.h"
 #include "MemLib.h"				// Lib. regroupant divers canaux de communication entre modules
@@ -88,7 +88,7 @@ void LoadTileDecors(TileDecors *TileLoading, char Name[30])
 	file = fopenFV(FileToLoadCommon);
 	if (file == NULL) 
 	{	MessageError("ImDecors2.cpp","LoadTileDecors - Impossible de lire le .dec",99); 
-		_asm int 3;
+		ZG_BREAK();
 	}
 	#endif	// NEW_FILE_MANAGER
 	
@@ -398,7 +398,7 @@ void DecorsTileLib::AlloueDDSurface()
 			Application->Terminate();
 			#else
 			#ifdef DEBUG
-			_asm int 3;
+			ZG_BREAK();
 			#else
 			exit(0);
 			#endif // DEBUG
@@ -830,7 +830,7 @@ void TLevelTileLib::AlloueDDSurface()
 		  if (DDReLoadBitmap(ptr->TileSurface->pDDSurf, LPCSTR(BitmapName))!=DD_OK)
 		  {	
 			#ifdef DEBUG
-			_asm int 3;
+			ZG_BREAK();
 			#else
 			exit(0);
 			#endif // DEBUG
@@ -888,7 +888,7 @@ void TLevelTileLib::ChangeTileVideoMode()
 				if (DDReLoadBitmap(tile->TileSurface->pDDSurf, LPCSTR(BitmapName))!=DD_OK)
 				{
 					#ifdef DEBUG
-					_asm int 3;
+					ZG_BREAK();
 					#else
 					exit(0);
 					#endif // DEBUG
@@ -1028,7 +1028,7 @@ void DecorsObjet::peBouge()
 		Application->Terminate();
 		#else
 	#ifdef DEBUG
-		_asm int 3;
+		ZG_BREAK();
 		#else
 		exit(0);
 		#endif // DEBUG
@@ -1106,7 +1106,8 @@ void DecorsObjet::Fut2PresEtat()
 
    //  if (peFutEtat!=peEtat) // PAS FORCEMMENT  => ex: MEURT1-MORT1 à l'AIR DE MARCHER
    // scrute toutes les transitions possibles
-   for ( int i=0 ; (i < Element->peNbTrans) && (!sort); i++)
+   int i;
+   for ( i=0 ; (i < Element->peNbTrans) && (!sort); i++)
    {  // --- TOUT DROIT --
       if (   (peFutEtat!=peEtat)     // Si l'état voulu n'est plus le même que précédemment
           && (Element->AnimTransLib[i]->NumActFut==peFutEtat)
@@ -1177,7 +1178,7 @@ void DecorsObjet::SetAnimTileDecors(TAnimTileDecors *element)
     // Initialise toutes lesanims superposables "classiques" à NULL (<=> -1)
     if (element->peNbClassikAnim != 0)
     {	peNumClassikAnim = new int[element->peNbClassikAnim];
-    	memset(peNumClassikAnim, -1, sizeof(peNumClassikAnim));
+    	memset(peNumClassikAnim, -1, element->peNbClassikAnim * sizeof(int));
     }
 }
 //----------------------------------------------------------------------------//

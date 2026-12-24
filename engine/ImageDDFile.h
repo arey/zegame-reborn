@@ -17,7 +17,7 @@
 #pragma warning(disable : 4100 4663 4018)  
 #endif
 #include "ImageFile.h"	// Classes d'Images
-#include "DDLib.h"		// Librairie maison DirectDraw
+#include "DDlib.h"		// Librairie maison DirectDraw
 
 class TFileVirtual;
 

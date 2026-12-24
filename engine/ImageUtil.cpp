@@ -131,7 +131,7 @@ void CopyImage2Surface16b(TImage8b* image, IDirectDrawSurface4 *surface)
 	{	offSrc = j * srcPitch;
 		offDst = j * (surfPitch>>1);
 		for (int i=0 ; i < ddsd.dwWidth ; i++)
-		{	dataDst[offDst++] = ColorConv8to16(dataSrc[offSrc++], (unsigned long*) image->GetPalAddr());
+		{	dataDst[offDst++] = ColorConv8to16(dataSrc[offSrc++], (DWORD*) image->GetPalAddr());
 		}
 	}
 

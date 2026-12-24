@@ -8,8 +8,8 @@
 #ifndef ImDecors2
 #define ImDecors2
 
-#include "consts.h"
-#include "DDLib.h"
+#include "Consts.h"
+#include "DDlib.h"
 #include "GameObject.h"		// Classe de base de DecorsObjet
 
 //=== Classes utilisées ===

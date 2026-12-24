@@ -16,10 +16,7 @@
 //---------------------------------------------------------------------- Include
 
 //----------------------------------------------------------------------- Define
-#define BYTE	unsigned char
-#define WORD	unsigned short int
-#define DWORD   unsigned long
-#define LONG	int
+#include "win32_compat.h"	// BYTE, WORD, DWORD, LONG
 
 #define PIXEL_FORMAT_8b		 8
 #define PIXEL_FORMAT_16b	16
@@ -74,7 +71,4 @@ class TPixelFormatNonIndexedColor : public TPixelFormat
 };
 
 
-#undef BYTE
-#undef WORD
-#undef DWORD
 #endif	// PixelFormatH

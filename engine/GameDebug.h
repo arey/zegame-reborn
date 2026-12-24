@@ -13,8 +13,8 @@
 #define GameDebugH
 
 //---------------------------------------------------------------------- Include
-#include <fstream.h>          // Debuggage dans des fichiers
-#include "DDLib.h"            // Debuggage à l'écran
+#include "fstream_compat.h"          // Debuggage dans des fichiers
+#include "DDlib.h"            // Debuggage à l'écran
 
 //------------------------------------------------------------ Classes utilisées
 class Personnage;			 // Infos sur les persos à debugger venant de "PersoLib.h"
