@@ -10,7 +10,7 @@ Renaissance multiplateforme (macOS, Windows, Linux) de **ZeGame v1.75**, un jeu 
 | Dossier | Contenu | État |
 |---|---|---|
 | `engine/` | Moteur et logique de jeu d'origine | Compile |
-| `game/` | Exécutable ZeGame et icônes | Exécutable minimal |
+| `game/` | Exécutable ZeGame et icônes | Fenêtre et boucle de jeu |
 | `legacy/` | DirectX, MFC, assembleur, multijoueur et éditeurs d'origine, jamais compilés | Archivé |
 | `scripts/` | Récupération des données du jeu | À jour |
 | `compat/` | Compatibilité Win32 et `CString` | En place |
@@ -40,6 +40,17 @@ cmake --preset macos
 cmake --build --preset macos
 ctest --preset macos
 ```
+
+## Lancer
+
+Depuis la racine du dépôt, pour que le jeu trouve `assets/` :
+
+```bash
+./build/macos/game/zegame            # plein écran, comme le demande ZeGame.ini
+./build/macos/game/zegame --windowed --demo   # dans une fenêtre, le héros se promène seul
+```
+
+`Alt+Entrée` ou `F11` bascule le plein écran. `zegame --help` liste les autres options (`--4-3`, `--height 540`, `--level big.niv`...). Dans `ZeGame.ini`, section `[Options]`, `Ratio=4:3` et `Height=540` font de même.
 
 ## Licence
 

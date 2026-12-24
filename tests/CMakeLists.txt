@@ -7,6 +7,7 @@ add_executable(zegame_tests
     test_engine.cpp
     test_files.cpp
     test_render.cpp
+    test_video.cpp
 )
 target_link_libraries(zegame_tests PRIVATE zegame_engine Catch2::Catch2WithMain)
 # The renderer tests look inside the software surfaces.
@@ -15,10 +16,19 @@ target_include_directories(zegame_tests PRIVATE ${PROJECT_SOURCE_DIR}/platform/s
 target_compile_definitions(zegame_tests PRIVATE ZG_ASSETS_DIR="${PROJECT_SOURCE_DIR}/assets"
                                                 ZG_RENDER_DIR="${CMAKE_CURRENT_BINARY_DIR}/render")
 zg_strict_warnings(test_assets.cpp test_audio.cpp test_compat.cpp test_engine.cpp test_files.cpp
-                   test_render.cpp)
+                   test_render.cpp test_video.cpp)
 catch_discover_tests(zegame_tests)
 
-add_test(NAME zegame_starts COMMAND zegame)
+# The real program, without a display: it loads a level, plays a few frames and quits.
+if(EXISTS ${PROJECT_SOURCE_DIR}/assets/ZeGame.ini)
+    add_test(NAME zegame_starts
+             COMMAND zegame --data ${PROJECT_SOURCE_DIR}/assets --windowed --frames 10
+                     --screenshot ${CMAKE_CURRENT_BINARY_DIR}/render/zegame.bmp)
+    add_test(NAME zegame_starts_4_3
+             COMMAND zegame --data ${PROJECT_SOURCE_DIR}/assets --fullscreen --4-3 --demo --frames 10)
+    set_tests_properties(zegame_starts zegame_starts_4_3 PROPERTIES
+                         ENVIRONMENT "SDL_VIDEO_DRIVER=dummy;SDL_AUDIO_DRIVER=dummy" TIMEOUT 60)
+endif()
 
 foreach(archive PakAnims PakGui PakSound PakTiles PakWorld)
     set(archive_path ${PROJECT_SOURCE_DIR}/assets/${archive}.zgp)

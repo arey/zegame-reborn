@@ -199,7 +199,8 @@ void AEtoile<Heuristik>::ChercheChemin(std::vector<GridCoord>& chemin, bool line
       }
       for (int cpt = 0; cpt < NbRealMapDirections ; cpt++)
       { // Récupère une directions
-        MapDirection  d1 = directions1[MapDirection(cpt)];
+        // 4 directions seulement dans ce tableau : d1 ne sert pas en mode 8 directions
+        MapDirection  d1 = cpt < NbMapDirections ? directions1[MapDirection(cpt)] : G_NONE;
         MapDirection2 d2 = directions2[MapDirection2(cpt)];
 
         // Prends le Node voisin
