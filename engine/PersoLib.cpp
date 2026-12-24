@@ -1984,7 +1984,7 @@ bool Personnage::DetectObjet_Rayon(int rayon, CaseOccupee& BlocObjet)
 
     // 1) Détermination du nb de cases à explorer d'après le rayon de recherche
     int NbCases = rayon*3;
-    CaseOccupee* cases = new CaseOccupee[NbCases];
+    std::vector<CaseOccupee> cases(NbCases);	// l'original ne liberait jamais son tableau
 
 	// 2) Convertion de la direction "Ecran" vers la direction "Carte"
     eMapDirection peDirectionMap = (eMapDirection) peDirection;

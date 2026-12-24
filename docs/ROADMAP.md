@@ -33,7 +33,7 @@
 - [x] **S7** : ASan/UBSan, validation iso-fonctionnelle, images de référence
   - Presets `macos-asan` et `linux-headless-asan` : aucune erreur mémoire ni comportement indéfini sur les tests, dont de longues parties au hasard sur les 3 niveaux (`test_gameplay.cpp`). Corrigés : sortie de la carte (débordement), sol non redessiné quand la caméra saute (résurrection), `Singleton`, héros figé après un gigotement à l'arrêt (surtout avec Espace), scripts de début de niveau envoyés au seul premier niveau du programme.
   - `test_checklist.cpp` vérifie les actions du joueur, `test_golden.cpp` l'empreinte de 4 images. Comme dans l'original : le pavé numérique fait tourner sans avancer, Espace n'a pas d'animation, les deux ogres restent sur place (rien n'envoie le déclencheur `SCENARIO` de leur script, ni celui des vases).
-  - Restent des fuites à la fermeture (environ 8 Mo, stables pendant le jeu) : des classes d'origine sans destructeur. Les presets ASan désactivent leur détection. Rien n'est validé à l'écran ni à l'oreille sur un Mac, ni comparé à la vidéo.
+  - Corrigée : une fuite à chaque image jouée (`DetectObjet_Rayon`). Restent environ 8 Mo à la fermeture, dont 95 % pour les surfaces des tuiles de décor (`TileDecors` sans destructeur), puis les zones de collision des sprites (`SpriteTilePerso::GSprInf`) et les `TrapezTab`. Les presets ASan désactivent leur détection. Rien n'est validé à l'écran ni à l'oreille sur un Mac, ni comparé à la vidéo.
 - [ ] **S8** : CI sur 3 systèmes, paquets et releases
 
 ---
