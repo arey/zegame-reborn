@@ -12,6 +12,8 @@
 
 //---------------------------------------------------------------------- Include
 #include <memory.h>			// utilisation des fonctions : memcpy, ...
+#include <algorithm>
+#include "game_files.h"		// Recherche des fichiers du jeu
 #include "FileManager.h"	// Gestionnaire de fichiers
 #include "FileVirtual.h"	// Header du fichier
 
@@ -29,6 +31,8 @@ TFileVirtual::TFileVirtual():
 	diskFile(NULL), ramFile(NULL)
 {	iStartIndex = 0;
 	iCursor = 0;
+	iSize = 0;
+	bFail = false;
 	iType = FILE_VIRTUAL_NONE;
 }
 //----------------------------------------------------------------------------//
@@ -39,6 +43,61 @@ TFileVirtual::~TFileVirtual()
 //----------------------------------------------------------------------------//
 
 
+//=== Lecture de 'size' octets du fichier dans buffer ========================//
+// Renvoie le nb d'octets lus. Après la fin du fichier, le reste du buffer est mis à zéro
+int TFileVirtual::read(void *buffer, int size)
+{	if (size<=0) return 0;
+	int dispo = ((iCursor>=0) && (iCursor<iSize)) ? std::min(size, iSize-iCursor) : 0;
+	int lus = (dispo>0) ? readRaw(buffer, dispo) : 0;
+	iCursor += lus;
+	if (lus < size)
+	{	memset((char*) buffer + lus, 0, size - lus);
+		bFail = true;
+	}
+	return lus;
+}
+//----------------------------------------------------------------------------//
+
+//=== Fonctions avancées de lecture ==========================================//
+// - Lit un double-mot de 32 bits
+int TFileVirtual::read32()
+{	int dw;
+	zg::readLE(*this, dw);
+	return dw;	
+}
+// - Lit un mot de 16 bits
+int TFileVirtual::read16()
+{	short int w;
+	zg::readLE(*this, w);
+	return (int) w;
+}
+// - Lit un octet de 8 bits
+int TFileVirtual::read8()
+{	unsigned char b;
+	zg::readLE(*this, b);
+	return (int) b;
+}
+//----------------------------------------------------------------------------//
+
+//=== Lit une ligne entière ==================================================//
+// La ligne renvoyée finit toujours par '\n', que celles du fichier finissent par
+// CR+LF, par LF, ou par la fin du fichier. Trop longue, elle est lue en plusieurs fois
+char *TFileVirtual::fgetsFV(char *buffer,int size)
+{	// [A OPTIMISER] largement
+	if ((iCursor >= iSize) || (size < 3)) return NULL;
+	char car = '\0';
+	int i=0;
+	while ((iCursor < iSize) && (i < size-2))
+	{	if (read(&car, 1) != 1) break;
+		if (car == '\n') break;
+		if (car != '\r') buffer[i++] = car;
+	}
+	buffer[i++] = '\n';	// retour chariot
+	buffer[i] = '\0';	// car de fin de ligne
+	return buffer;
+}
+//----------------------------------------------------------------------------//
+
 /////////////////////// Fin de la classe TFILEVIRTUAL //////////////////////////
 
 
@@ -47,12 +106,12 @@ TFileVirtual::~TFileVirtual()
 ////////////////////////////////////////////////////////////////////////////////
 
 //=== Constructeur ===========================================================//
-TDiskFileVirtual::TDiskFileVirtual(char *file, int start, int s):
+TDiskFileVirtual::TDiskFileVirtual(const std::filesystem::path &file, int start, int s):
 	TFileVirtual(), iodiskFile(NULL)
 {	iStartIndex = start;
 	iType = FILE_VIRTUAL_DISK;
 	iSize = s;
-	strcpy(ioFileName, file);
+	ioFileName = file;
     #ifndef CBUILDER
 	diskFile = new ifstream(file, ifstream::binary | ifstream::in);
     #else
@@ -73,12 +132,9 @@ TDiskFileVirtual::~TDiskFileVirtual()
 
 
 //=== Lecture de 'size' octets du fichier dans buffer ========================//
-// Contrat : ne vérifie pas si l'on est arrivé au bout du fichier
-int TDiskFileVirtual::read(void *buffer, int size)
-{	if (size<=0) return size;
-	diskFile->read((char*) buffer, size);
-	iCursor += size;
-	return size;
+int TDiskFileVirtual::readRaw(void *buffer, int size)
+{	diskFile->read((char*) buffer, size);
+	return (int) diskFile->gcount();
 }
 //----------------------------------------------------------------------------//
 
@@ -122,54 +178,9 @@ void TDiskFileVirtual::seekg(int delta, int dir)
 //=== Ouvre le fichier FILE* =================================================//
 bool TDiskFileVirtual::OpenIOFile()
 {	if (iodiskFile != NULL) fclose(iodiskFile);
-	iodiskFile = fopen(ioFileName, "rb");
+	iodiskFile = fopen(ioFileName.string().c_str(), "rb");
 	if (iodiskFile==NULL) return false;
 	return true;
-}
-//----------------------------------------------------------------------------//
-
-//=== Fonctions avancées de lecture ==========================================//
-// - Lit un double-mot de 32 bits
-int TDiskFileVirtual::read32()
-{	int dw;
-	diskFile->read((char*) &dw, 4);
-	iCursor += 4;
-	return dw;	
-}
-// - Lit un mot de 16 bits
-int TDiskFileVirtual::read16()
-{	short int w;
-	diskFile->read((char*) &w, 2);
-	iCursor += 2;
-	return (int) w;
-}
-// - Lit un octet de 8 bits
-int TDiskFileVirtual::read8()
-{	int b = diskFile->get();
-	iCursor ++;
-	return b;
-}
-//----------------------------------------------------------------------------//
-
-//=== Lit une ligne entière ==================================================//
-char *TDiskFileVirtual::fgetsFV(char *buffer,int size)
-{	// [A OPTIMISER] largement
-	char car = '\0';
-	int i=0;
-	if (iCursor >= iSize) return NULL;
-	while ((iCursor < iSize) && (car != 13) && (i<size))
-	{	car = (char) diskFile->get();	
-		iCursor++;
-		buffer[i++] = car;
-	}
-	if (i<size) 
-	{	buffer[i-1] = 10;	// retour chariot
-		buffer[i] = '\0';	// car de fin de ligne
-		diskFile->get();	// caractère 0x10 ('\n')
-		iCursor++;
-	}
-	else buffer[size-1] = '\0';
-	return buffer;
 }
 //----------------------------------------------------------------------------//
 
@@ -196,11 +207,8 @@ TRamFileVirtual::~TRamFileVirtual()
 //----------------------------------------------------------------------------//
 
 //=== Lecture de 'size' octets du fichier dans buffer ========================//
-// Contrat : ne vérifie pas si l'on est arrivé au bout du fichier
-int TRamFileVirtual::read(void *buffer, int size)
-{	if (size<=0) return size;
-	memcpy(buffer, &ramFile[iStartIndex+iCursor], size);
-	iCursor += size;
+int TRamFileVirtual::readRaw(void *buffer, int size)
+{	memcpy(buffer, &ramFile[iStartIndex+iCursor], size);
 	return size;
 }
 //----------------------------------------------------------------------------//
@@ -226,47 +234,6 @@ void TRamFileVirtual::seekg(int delta, int dir)
 }
 //----------------------------------------------------------------------------//
 
-//=== Fonctions avancées de lecture ==========================================//
-// - Lit un double-mot de 32 bits
-int TRamFileVirtual::read32()
-{	int dw = (int) ramFile[iStartIndex+iCursor];
-	iCursor += 4;
-	return dw;	
-}
-// - Lit un mot de 16 bits
-int TRamFileVirtual::read16()
-{	short int w = (short int) ramFile[iStartIndex+iCursor];
-	iCursor += 2;
-	return (int) w;
-}
-// - Lit un octet de 8 bits
-int TRamFileVirtual::read8()
-{	char b = (char) ramFile[iStartIndex+iCursor];
-	iCursor ++;
-	return (int) b;
-}
-//----------------------------------------------------------------------------//
-
-//=== Lit une ligne entière ==================================================//
-char *TRamFileVirtual::fgetsFV(char *buffer,int size)
-{	// [A OPTIMISER] largement
-	char car = '\0';
-	int i=0;
-	if (iCursor >= iSize) return NULL;
-	while ((iCursor < iSize) && (car != 13) && (i<size))
-	{	car = (char) ramFile[iStartIndex + iCursor++];
-		buffer[i++] = car;
-	}
-	if (i<size) 
-	{	buffer[i-1] = 10;
-		buffer[i] = '\0';
-		iCursor++;		// on saute le caractère 0x10 ('\n')
-	}
-	else buffer[size-1] = '\0';
-	return buffer;
-}
-//----------------------------------------------------------------------------//
-
 ///////////////////// Fin de la classe TRAMFILEVIRTUAL /////////////////////////
 
 
@@ -275,79 +242,36 @@ char *TRamFileVirtual::fgetsFV(char *buffer,int size)
 // Fonctions ANNEXES														  //	
 ////////////////////////////////////////////////////////////////////////////////
 
+//=== Cherche le fichier dans les .pak =======================================//
+static TFileVirtual* openInPak(char* name)
+{	int where = FileManager->IsInPakFiles(name);
+	if (where == 0) return NULL;
+	// Récupère la description du fichier virtuel
+	sVirtualFile* descFile = FileManager->GetFile(name);	
+	// - Cas d'un fichier en mémoire
+	if (where == 2) return new TRamFileVirtual(descFile->pData, descFile->iDataOffset, descFile->iZgfSize);
+	// - Cas d'un fichier Disk : on ouvre le fichier .zgp et on se place au début du sous-fichier
+	return new TDiskFileVirtual(zg::findDataFile(descFile->sZgpName), descFile->iZgfOffset, descFile->iZgfSize);
+}
+//----------------------------------------------------------------------------//
+
+//=== Cherche le fichier sur le disk =========================================//
+static TFileVirtual* openOnDisk(char* name)
+{	std::error_code error;
+	std::filesystem::path path = zg::findDataFile(name);
+	if (path.empty()) return NULL;
+	int size = (int) std::filesystem::file_size(path, error);
+	if (error) return NULL;
+	return new TDiskFileVirtual(path, 0, size);
+}
+//----------------------------------------------------------------------------//
+
 //=== Ouvre un fichier virtuel ===============================================//
 TFileVirtual* fopenFV(char* name)
-{	TFileVirtual* fileVirtual = NULL;
-	sVirtualFile* descFile = NULL;
-	
-	// Regarde par quoi commencer à rechercher
-	if (FileManager->GetLookPreference() == FILEMANAGER_SEARCH_PAK)
-	{	// On commence par chercher dans les .pak
-		int where = FileManager->IsInPakFiles(name);
-		// Si il est inclus dans l'un des .pak du jeu
-		if (where > 0)
-		{	// Récupère la description du fichier virtuel
-			descFile = FileManager->GetFile(name);	
-			
-			// - Cas d'un fichier Disk
-			if (descFile->iFileType == 1)	 
-			{	// On ouvre le fichier .zgp et on se place au début du sous-fichier
-				fileVirtual = new TDiskFileVirtual(descFile->sZgpName, 
-													   descFile->iZgfOffset, 
-													   descFile->iZgfSize);
-			} else 
-			// - Cas d'un fichier en mémoire
-			if (descFile->iFileType == 2)
-			{	fileVirtual = new TRamFileVirtual(descFile->pData, 
-													   descFile->iDataOffset, 
-													   descFile->iZgfSize);
-			}
-		} else
-		{	// Il faut regarder si il est pas quand même sur le disk
-			ifstream existFile(name, ifstream::in);
-			if (existFile.is_open())
-			{	existFile.seekg(0 ,ifstream::end);
-				int size = existFile.tellg();
-				existFile.close();
-				fileVirtual = new TDiskFileVirtual(name, 0, size);
-			}
-		}
-	} else 
-	if (FileManager->GetLookPreference() == FILEMANAGER_SEARCH_FILES)
-	{	// On commence d'abord par le chercher sur le disk
-		ifstream existFile(name, ifstream::in);
-		if (existFile.is_open())
-		{	// Fichier présent sur le disque
-			existFile.seekg(0 ,ifstream::end);
-			int size = existFile.tellg();
-			existFile.close();
-			fileVirtual = new TDiskFileVirtual(name, 0, size);
-		} else
-		{	existFile.close();
-			// On regarde si il n'est pas dans un .pak
-			int where = FileManager->IsInPakFiles(name);
-			// Si il est inclus dans l'un des .pak du jeu
-			if (where > 0)
-			{	// Récupère la description du fichier virtuel
-				descFile = FileManager->GetFile(name);	
-				
-				// - Cas d'un fichier Disk
-				if (descFile->iFileType == 1)	 
-				{	// On ouvre le fichier .zgp et on se place au début du sous-fichier
-					fileVirtual = new TDiskFileVirtual(descFile->sZgpName, 
-													   descFile->iZgfOffset, 
-													   descFile->iZgfSize);
-				} else 
-				// - Cas d'un fichier en mémoire
-				if (descFile->iFileType == 2)
-				{	fileVirtual = new TRamFileVirtual(descFile->pData, 
-													  descFile->iDataOffset, 
-													  descFile->iZgfSize);
-				}
-			}
-		}
-	}
-
+{	// Regarde par quoi commencer à rechercher
+	bool pakFirst = (FileManager->GetLookPreference() == FILEMANAGER_SEARCH_PAK);
+	TFileVirtual* fileVirtual = pakFirst ? openInPak(name) : openOnDisk(name);
+	if (fileVirtual == NULL) fileVirtual = pakFirst ? openOnDisk(name) : openInPak(name);
 	return fileVirtual;
 }
 //----------------------------------------------------------------------------//

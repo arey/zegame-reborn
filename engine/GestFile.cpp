@@ -21,6 +21,7 @@
 #include "DDlib.h"
 #include "GameDebug.h"
 #include "ImDecors2.h"
+#include "game_files.h"
 #include "GestFile.h"
 
 //------------------------------------------------------------------------ const
@@ -47,7 +48,7 @@ void VerifAllFiles()
 		if ((f = fopen(path.c_str(),"rb"))==NULL)
            MessageBoxA(NULL,path.c_str(),"FICHIER MANQUANT :",1);
 		#else
-		if ((f = fopen(LPCSTR(path),"rb"))==NULL)
+		if ((f = zg::openDataFile(LPCSTR(path)))==NULL)
            MessageBoxA(NULL, LPCSTR(path), "FICHIER MANQUANT :",1);
 		#endif
         else fclose(f);

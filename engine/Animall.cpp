@@ -168,8 +168,8 @@ void LoadFileIna(const char* InaNameTresShort,AnimSprite*** pASL, AnimTransition
     int NumAnim;			// Curseur pour se repérer dans la Liste
 
     // Pointers à renvoyés à la fin de la fonction à l'appelante
-    AnimSprite **ASL;
-    AnimTransition **ATL;
+    AnimSprite **ASL = NULL;
+    AnimTransition **ATL = NULL;
 
     // Scrute le fichier ligne par ligne
     #ifndef NEW_FILE_MANAGER
@@ -251,7 +251,7 @@ void LoadFileIna(const char* InaNameTresShort,AnimSprite*** pASL, AnimTransition
 					#ifdef CBUILDER
 					MessageBoxA(NULL,"Erreur ds le fichier à la ligne n°",InaNameCommon,1);
 					#else
-					MessageBoxA(NULL,"Erreur ds le fichier à la ligne n°"+ComptLine, LPCSTR(InaNameCommon),1);
+					MessageBoxA(NULL,LPCSTR(CString("Erreur ds le fichier à la ligne n°") + std::to_string(ComptLine).c_str()), LPCSTR(InaNameCommon),1);
 					#endif
 				}
                 texte[c]='\0';
@@ -406,7 +406,7 @@ void LoadFileIna(const char* InaNameTresShort,AnimSprite*** pASL, AnimTransition
 					#ifdef CBUILDER
 					MessageBoxA(NULL,"Erreur ds le fichier à la ligne n°"+ComptLine,InaNameCommon,1);
 					#else
-					MessageBoxA(NULL,"Erreur ds le fichier à la ligne n°"+ComptLine,LPCSTR(InaNameCommon),1);
+					MessageBoxA(NULL,LPCSTR(CString("Erreur ds le fichier à la ligne n°") + std::to_string(ComptLine).c_str()),LPCSTR(InaNameCommon),1);
 					#endif
 				}
                 texte[c]='\0';
@@ -519,7 +519,7 @@ void LoadFileIna(const char* InaNameTresShort,AnimSprite*** pASL, AnimTransition
 
                 // Ajoute le nom contenu dans "texte" à la lib
                 (*STLPerso)->fileInaBmpName[NumAnim] = new char [strlen(texte)+1];
-                strcpy(texte,(*STLPerso)->fileInaBmpName[NumAnim]);
+                strcpy((*STLPerso)->fileInaBmpName[NumAnim],texte);
 
              	NumAnim++;
              }; break;
@@ -683,7 +683,7 @@ void LoadFileIna(const char* InaNameTresShort,AnimSprite*** pASL, AnimTransition
 					
                 // c) Ajoute le nom contenu dans "texte" à la lib
                 Individu->STLFrameSuperp->fileInaBmpName[NumAnim] = new char [strlen(texte)+1];
-                strcpy(texte,Individu->STLFrameSuperp->fileInaBmpName[NumAnim]);
+                strcpy(Individu->STLFrameSuperp->fileInaBmpName[NumAnim],texte);
 
                 NumAnim++;
              }; break;
@@ -750,8 +750,8 @@ void LoadFileInaDecors(const char* InaNameTresShort,AnimSprite*** pASL, AnimTran
     int NumAnim;	     // Curseur pour se repérer dans la Liste
 
     // Pointers à renvoyés à la fin de la fonction à l'appelante
-    AnimSprite **ASL;
-    AnimTransition **ATL;
+    AnimSprite **ASL = NULL;
+    AnimTransition **ATL = NULL;
 
     // Scrute le fichier ligne par ligne    
     #ifndef NEW_FILE_MANAGER
@@ -1042,7 +1042,7 @@ void LoadFileInaDecors(const char* InaNameTresShort,AnimSprite*** pASL, AnimTran
 
                 // Ajoute le nom contenu dans "texte" à la lib
                 (*STLObjets)->fileInaBmpName[NumAnim] = new char [strlen(texte)+1];
-                strcpy(texte,(*STLObjets)->fileInaBmpName[NumAnim]);
+                strcpy((*STLObjets)->fileInaBmpName[NumAnim],texte);
 
              	NumAnim++;
              }; break;
@@ -1144,7 +1144,7 @@ void LoadFileInaDecors(const char* InaNameTresShort,AnimSprite*** pASL, AnimTran
 
                 // c) Ajoute le nom contenu dans "texte" à la lib
                 elem->STLFrameSuperp->fileInaBmpName[NumAnim] = new char [strlen(texte)+1];
-                strcpy(texte,elem->STLFrameSuperp->fileInaBmpName[NumAnim]);
+                strcpy(elem->STLFrameSuperp->fileInaBmpName[NumAnim],texte);
 
                 NumAnim++;
              }; break;

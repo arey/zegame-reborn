@@ -39,6 +39,8 @@ target_compile_definitions(zegame PRIVATE ZG_VERSION="${PROJECT_VERSION}")
 zg_strict_warnings(game/main.cpp)
 set_target_properties(zegame PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/game)
 
+add_subdirectory(tools/zgpak)
+
 if(BUILD_TESTING)
     add_subdirectory(tests)
 endif()
