@@ -18,9 +18,6 @@
 #endif
 
 // --------------------------------------------------------------------- Include
-#include <objbase.h>		
-#pragma warning(disable : 4201)  
-#include "mmsystem.h" 		// Windows Multimedia API's
 #include "dsound.h"			// Librairie SDK de DirectSound
 #include <vector>			// librairie STL de gestion de tableaux dynamiques
 

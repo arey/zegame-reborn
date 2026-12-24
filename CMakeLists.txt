@@ -1,0 +1,44 @@
+cmake_minimum_required(VERSION 3.25)
+
+project(ZeGameReborn VERSION 2.0.0 LANGUAGES C CXX)
+
+option(ZG_MULTIPLAYER "Build the original multiplayer code (not ported yet)" OFF)
+if(ZG_MULTIPLAYER)
+    message(FATAL_ERROR "ZG_MULTIPLAYER is not ported yet: keep it OFF.")
+endif()
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+if(MSVC)
+    add_compile_options(/utf-8)
+endif()
+
+include(CTest)
+include(cmake/Dependencies.cmake)
+include(cmake/Warnings.cmake)
+
+# Game engine: original code plus its SDL3 platform layer. The two sides call each other,
+# so they form a single library.
+file(GLOB ZG_ENGINE_SOURCES CONFIGURE_DEPENDS engine/*.cpp)
+file(GLOB ZG_PLATFORM_SOURCES CONFIGURE_DEPENDS compat/*.cpp platform/sdl3/*.cpp)
+
+add_library(zegame_engine STATIC ${ZG_ENGINE_SOURCES} ${ZG_PLATFORM_SOURCES})
+target_include_directories(zegame_engine PUBLIC compat engine)
+# Same switches as the original Visual C++ project.
+target_compile_definitions(zegame_engine PUBLIC VISUALC=1 MICROSOFT=1 NEW_FILE_MANAGER=1)
+target_link_libraries(zegame_engine PUBLIC SDL3::SDL3)
+zg_engine_warnings(${ZG_ENGINE_SOURCES})
+zg_strict_warnings(${ZG_PLATFORM_SOURCES})
+
+add_executable(zegame game/main.cpp)
+# Whole archive: a missing engine or platform function fails the build, even if unused so far.
+target_link_libraries(zegame PRIVATE $<LINK_LIBRARY:WHOLE_ARCHIVE,zegame_engine>)
+target_compile_definitions(zegame PRIVATE ZG_VERSION="${PROJECT_VERSION}")
+zg_strict_warnings(game/main.cpp)
+set_target_properties(zegame PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/game)
+
+if(BUILD_TESTING)
+    add_subdirectory(tests)
+endif()

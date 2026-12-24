@@ -16,8 +16,8 @@
 #define D3DLibH
 
 // --------------------------------------------------------------------- include
-#include "DDLib.h"				 // Libraire DirectDraw
-#include "D3D.h"                 // Librairie SDK de Direct3D
+#include "DDlib.h"				 // Libraire DirectDraw
+#include "d3d.h"                 // Librairie SDK de Direct3D
 
 // -------------------------------------------------------------------- variable
 extern bool SCREEN_DIRECT3D;	// Utilisation de Direct3D ou émulation logicielle
@@ -56,7 +56,7 @@ class TD3DScreen : public TDirectScreen
 extern TD3DScreen *D3DS;
 
 //=== Appelé lors de l'intialisation, cette fonction vérifie que le device possède un minimum des capacités souhaitées ===
-HRESULT ConfirmDevice_AphaBlending( DDCAPS* pddDriverCaps, D3DDEVICEDESC* pd3dDeviceDesc );
+//HRESULT ConfirmDevice_AphaBlending( DDCAPS* pddDriverCaps, D3DDEVICEDESC* pd3dDeviceDesc );
 
 //----------------------------------------------------------------------------//
 // Flags utilisés pour la méthode SearchDevice() de la classe TD3DScreen      //
@@ -146,7 +146,7 @@ class TColRGBA
 // Direct3D : effets de nuit, de brouillard, lens flare, ...                  //
 class TD3DSpecialEffect
 { public:
-    const enum eHOUR { HOUR_NONE, HOUR_DAY, HOUR_NIGHT, HOUR_FOG };
+    enum eHOUR { HOUR_NONE, HOUR_DAY, HOUR_NIGHT, HOUR_FOG };
   private:
     //--- Attributs des filtres : nuit, jour et brouillard ---
     D3DTLVERTEX vScreenFilter[4];     // Filtre recouvrant une partie de l'écran

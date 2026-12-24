@@ -14,7 +14,7 @@
 
 #include <map>
 #include "ImDecors2.h"
-#include "DDLib.h"
+#include "DDlib.h"
 
 //------------------------------------------------------------- classes externes
 class Personnage;		// classe définie dans "PersoLib.h"
@@ -61,7 +61,7 @@ struct TCase
     eTrapCOLLIDE TrapCollide;       // Type de collsisions à effectuer
     // note : pas trés optimisé -> donc à OPTIMISER une fois le jeu de tests accomplis
 	// Constructeur par défaut
-	TCase::TCase():ptrObjet(NULL) {  }
+	TCase():ptrObjet(NULL) {  }
 };
 //----------------------------------------------------------------------------//
 
@@ -215,8 +215,6 @@ class TRefresh
     double FramePerSecond;			// Nb de frame/sec souhaité (en sec)
     DWORD  FrameInterval;			// Interval de temps entre 2 rafraichissement (en ms)
 
-    int	BestFreqAvail;				// Possibilité d'avoir une meilleur fonction que GetTickCount()
-    LARGE_INTEGER BestFreq;			// requis par QueryPerformanceCounter
     DWORD LastFrameTiming;			// Temps lors du dernier rafraichissement  (en ms)
 
     TRefresh();						// Constructeur

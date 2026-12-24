@@ -11,7 +11,7 @@
 #ifdef CBUILDER
 #include <vcl\system.hpp>	// pour les pointers NULL
 #include <vcl\vcl.h>
-#include <Stdio.h>
+#include <stdio.h>
 #ifdef MAPEDITOR
 #include "Editor.h"
 #include "DDLibEditor.h"
@@ -22,7 +22,7 @@
 #endif // NEW_FILE_MANAGER
 #include "PersoLib.h"
 #include "ImDecors2.h"		// Librairie de gestion des décors
-#include "consts.h"			// Constantes globales au projet
+#include "Consts.h"			// Constantes globales au projet
 #include "Animall.h"		// Header du fichier
 #ifdef VISUALC
 #pragma warning(disable : 4701)  

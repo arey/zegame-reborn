@@ -14,7 +14,7 @@
 #define DDLib
 
 //---------------------------------------------------------------------- include
-#include "DDraw.h"      // Bibliohotèque Microsoft DirectDraw
+#include "ddraw.h"      // Bibliohotèque Microsoft DirectDraw
 #include <vector>		// tableau dynamique provenant de la librairie STL
 #ifdef BORLAND
 #include <stdio>
@@ -27,17 +27,14 @@
 // résolution d'affichage
 extern int SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_BITS;
 extern bool SCREEN_FULLSCREEN;
-const enum SURFACEMEM { VIDEO_MEMORY, SYSTEM_MEMORY, TEXTURE_MEMORY };
+enum SURFACEMEM { VIDEO_MEMORY, SYSTEM_MEMORY, TEXTURE_MEMORY };
 
 class DDSurface;			// définie par la suite
 struct IDirect3DDevice3;
 class TFileVirtual;
 class TPixelFormat;
 
-#define BYTE	unsigned char
-#define LONG	int
-#define WORD	unsigned short int
-#define DWORD   unsigned long
+#include "win32_compat.h"	// BYTE, WORD, DWORD, LONG
 
 // TDIRECTSCREEN /////////////////////////////////////////////////////////////////////
 // Objet permettant la gestion de toutes mes routines graphiques en FULLSCREEN Mode //
@@ -70,7 +67,7 @@ class TDirectScreen
 	
     public:                                     // FONCTIONS
     	TDirectScreen(HWND Handle);	            // Constructeur (Application->Handle ou Form1->Handle)
-		~TDirectScreen(void);		    		// Destructeur à faire
+		virtual ~TDirectScreen(void);		    		// Destructeur à faire
 
         void     InitDDraw();                           // Initialisation de DirectDraw
         BOOL     LoadBitmap(const char* BitmapName);    // Charge un *.bmp de le back buffer
@@ -157,7 +154,7 @@ class DDSurface
 
 };
 
-extern unsigned long RGBto16(unsigned long col); // Transforme (8:8:8) en (5:6:5)
+extern DWORD RGBto16(DWORD col); // Transforme (8:8:8) en (5:6:5)
 
 // Constitution du fichier "*.spi"  => SPrites Informations
 // Données utilisées lors de sa relecture
@@ -313,7 +310,7 @@ class SpriteFrameList
 	~SpriteFrameList(void);		// Destructeur
     SpriteFrame* AddFrame(TDirectScreen *Screen,void* STLperso,const char* BitmapName,const char* SpiName, int i_IDFrame=0,bool BmpToMem=true, bool texture = false); // Ajoute une frame à la liste
 	SpriteFrame* GetFrame(int numIDFrame);
-	Clear();					// Supprime toutes les SpriteFrame de la liste
+	void Clear();				// Supprime toutes les SpriteFrame de la liste
 	void ChangeSpriteFrameVideoMode(LPDIRECTDRAW4 *pDD4);		// Chgt de Mode Vidéo
 
   public:
@@ -325,9 +322,9 @@ class SpriteFrameList
 // Permet de coder une couleur sur 16 bits (5:6:5) ----------------------------//
 typedef struct
 {
-    unsigned long Blue;         // codé sur 5 bits  => max de 31
-    unsigned long Green;        // codé sur 6 bits  => max de 63
-    unsigned long Red;          // codé sur 5 bits  => max de 31
+    DWORD Blue;         // codé sur 5 bits  => max de 31
+    DWORD Green;        // codé sur 6 bits  => max de 63
+    DWORD Red;          // codé sur 5 bits  => max de 31
 } tHighColor;
 
 
@@ -338,8 +335,8 @@ extern void Sprite3DDraw(int ScX,int ScY,int NumSprite,DDSurface *pSurface,Sprit
 extern void SpriteDraw(int ScX,int ScY,int NumSprite,DDSurface *pSurface,SpriteTileLib* STLperso);
 extern int GravX(int NumSprite,SpriteTilePersoLib* STLperso);
 extern int GravY(int NumSprite,SpriteTilePersoLib* STLperso);
-extern unsigned long RGBto16(unsigned long Red,unsigned long Green,unsigned long Blue);
-extern unsigned long RGB24(unsigned long Red,unsigned long Green,unsigned long Blue);
+extern DWORD RGBto16(DWORD Red,DWORD Green,DWORD Blue);
+extern DWORD RGB24(DWORD Red,DWORD Green,DWORD Blue);
 
 ////////////////////////////////////////////////////////////////////////////////
 // Compléments d'informations sur les sprites :                               //

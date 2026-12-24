@@ -9,10 +9,10 @@
 #include "MapLib.h"
 #include "GestFile.h"
 #include "DDLibAsm.h"
-#include "DILib.h"
+#include "DIlib.h"
 #include "WorldSimulation.h"
 #include "GameDebug.h"
-#include "AnimAll.h"
+#include "Animall.h"
 #include "TimeClock.h"			// Gestion de l'horloge du jeu
 #include "ScnEvents.h"			// Constantes 
 #include "FileVirtual.h"		// Fichiers virtuels (dans un .pak, en mémoire ou tout simplement sur le disk)
@@ -1320,7 +1320,7 @@ void Personnage::ConvertXYCtoUVC(int px, int py,int &pu, int &pv, eVertical &ver
 		#ifdef CBUILDER
 		Application->Terminate();
 		#else
-		_asm int 3;
+		ZG_BREAK();
 		#endif
 	}
 
@@ -1600,7 +1600,7 @@ struct CircleDecors
 	int cercleX, cercleY;	 //  coordonnées du centre du cercle sur la carte
     int rayon;				 //  rayon du cercle
 
-    CircleDecors::CircleDecors(DecorsObjet* obj, TileDecors* til, int x, int y, int r):		// Constructeur
+    CircleDecors(DecorsObjet* obj, TileDecors* til, int x, int y, int r):		// Constructeur
     	objet(obj),tile(til),cercleX(x),cercleY(y),rayon(r) {};
 };
 

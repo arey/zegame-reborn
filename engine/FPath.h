@@ -281,8 +281,8 @@ class Heuristique2
     inline int Dist(TMap &m, const GridCoord &gc1, const GridCoord &gc2)
     {  int dx = abs(gc1.x - gc2.x);
        int dy = abs(gc1.y - gc2.y);
-       int dmin = min(dx,dy);
-       int dmax = max(dx,dy);
+       int dmin = std::min(dx,dy);
+       int dmax = std::max(dx,dy);
        return ( dmin*StepCoutDiag + (dmax-dmin)*StepCoutHor );
     };
 

@@ -11,7 +11,7 @@
 
 //---------------------------------------------------------------------- Include
 #include <memory.h>			// pour le 'memset'
-#include "DDLib.h"
+#include "DDlib.h"
 #include "FileFormat.h"		// Regroupe les formats de différents fichiers
 #include "ColorFormat.h"	// Gestion des couleurs
 #include "ImageFile.h"		// Classes d'Images
@@ -19,10 +19,7 @@
 
 
 //----------------------------------------------------------------------- Define
-#define BYTE	unsigned char
-#define LONG	int
-#define WORD	unsigned short int
-#define DWORD   unsigned long
+#include "win32_compat.h"	// BYTE, WORD, DWORD, LONG
 
 
 
@@ -121,7 +118,8 @@ bool TImageDirectX::Load(TImage8b* image)
 	BYTE* dataSrc = (BYTE*) image->GetDataAddr();
 
 	for (int i=0 ; i < iHeight ; i++)
-	{	for (int j=0 ; j < iHeight ; j++)
+	{	int j;		// utilisé après la boucle (portée des for de VC++ 6)
+		for (j=0 ; j < iHeight ; j++)
 		{	dataDst[offDst++] = ColorConv8to16(dataSrc[offSrc++], (DWORD*) image->GetPalAddr());
 		}
 		offSrc = j * iBpW;

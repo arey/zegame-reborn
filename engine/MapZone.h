@@ -17,7 +17,7 @@
 
 //---------------------------------------------------------------------- Include
 #include <map>			// Librairie STL de gestion de dictionnaires à clé unique
-#include <fstream.h>    // Gestionnaire de fichiers du C++
+#include "fstream_compat.h"    // Gestionnaire de fichiers du C++
 
 //----------------------------------------------------------------- Define & enum
 #define MAX_CHAR_ZONE	64
@@ -73,9 +73,9 @@ class MapZone
     virtual void MoveY(double dy) = 0;
 
 	//--- Fonctions inline ---
-	inline GetType() { return iType; }			// Renvoi le type de zone
-	inline SetID(int id) { iMapZoneID = id; }	// Attribue un n°ID à la zone
-	inline GetID() { return iMapZoneID; }		// Récupère le n°ID de la zone
+	inline int GetType() { return iType; }			// Renvoi le type de zone
+	inline void SetID(int id) { iMapZoneID = id; }	// Attribue un n°ID à la zone
+	inline int GetID() { return iMapZoneID; }		// Récupère le n°ID de la zone
 	inline int GetNbJointObject() { return iNbJointObject; }
 	inline int GetObjectID(int ind) { return pNumJointObject[ind]; }
     inline char* GetName() { return szMapName; }

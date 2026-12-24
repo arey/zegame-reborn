@@ -9,14 +9,14 @@ Renaissance multiplateforme (macOS, Windows, Linux) de **ZeGame v1.75**, un jeu 
 
 | Dossier | Contenu | État |
 |---|---|---|
-| `engine/` | Moteur et logique de jeu d'origine | Importé |
-| `game/` | Exécutable ZeGame et icônes | Icônes seulement |
+| `engine/` | Moteur et logique de jeu d'origine | Compile |
+| `game/` | Exécutable ZeGame et icônes | Exécutable minimal |
 | `legacy/` | DirectX, MFC, assembleur, multijoueur et éditeurs d'origine, jamais compilés | Archivé |
 | `scripts/` | Récupération des données du jeu | À jour |
-| `compat/` | Compatibilité Win32 et `CString` | Prévu en S1 |
-| `platform/sdl3/` | Vidéo, audio, contrôles et fichiers avec SDL3 | Prévu à partir de S1 |
+| `compat/` | Compatibilité Win32 et `CString` | En place |
+| `platform/sdl3/` | Vidéo, audio, contrôles et fichiers avec SDL3 | Commencé |
 | `tools/zgpak/` | Outil en ligne de commande pour les archives `.zgp` | Prévu en S2 |
-| `tests/` | Tests Catch2 | Prévu à partir de S1 |
+| `tests/` | Tests Catch2 | Commencé |
 
 ## Données du jeu
 
@@ -26,7 +26,7 @@ Renaissance multiplateforme (macOS, Windows, Linux) de **ZeGame v1.75**, un jeu 
 
 Le script télécharge les données de la v1.75 dans `assets/`, qui n'est pas versionné.
 
-## Compiler (à partir de S1)
+## Compiler
 
 ```bash
 cmake --preset macos

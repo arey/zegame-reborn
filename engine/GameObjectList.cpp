@@ -14,7 +14,7 @@
 // --------------------------------------------------------------------- include
 #pragma hdrstop
 #include "ZeNain.h"				//--- Special for Visual C++ 6 MFC ---
-#include "consts.h"				// [A JARTER] -> CFG_GAME_RELEASE
+#include "Consts.h"				// [A JARTER] -> CFG_GAME_RELEASE
 #include "GameObject.h"			// Classe de base de chacun des objets du jeu
 #include "GameObjectList.h"		// Header de la classe
 
@@ -74,7 +74,7 @@ void GameObjectList::AddGameObject(GameObject* gameObject)
 	}
 
 	#ifdef DEBUG	// On vérifie si l'objet n'existe déjà pas
-	if (IsGameObject(actualID)) _asm int 3;
+	if (IsGameObject(actualID)) ZG_BREAK();
 	#endif
 	// Insère le GameObject dans le dico
 	mGameObjects.insert(std::make_pair(actualID, gameObject));
@@ -92,7 +92,7 @@ bool GameObjectList::IsGameObject(int id)
 GameObject* GameObjectList::GetGameObject(int id)
 {	
 	#ifdef DEBUG	// On vérifie si l'objet existe bien
-	if (!IsGameObject(id)) _asm int 3;
+	if (!IsGameObject(id)) ZG_BREAK();
 	#endif
 	return mGameObjects[id];
 }

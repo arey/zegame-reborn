@@ -68,7 +68,7 @@ void IDMap::LireFileID(CString IDfichier)
         while ((BufLine[iter]!=' ') && (BufLine[iter]!='\n') && (BufLine[iter]!='\t'))
          {
            if (BufLine[iter]=='\n')
-              { CString ligne = "Ligne : " + ComptLine;
+              { CString ligne = CString("Ligne : ") + std::to_string(ComptLine).c_str();
                 MessageBoxA(NULL,"fichier Identificateur corrompu",LPCSTR(ligne),1);
               }
            char a = BufLine[iter];

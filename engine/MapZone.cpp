@@ -477,7 +477,7 @@ bool MapZoneList::SaveZonesToFile(FILE& file)
 //=== Renvoi la 1ère zone contenue ds la liste ===============================//
 MapZone* MapZoneList::GetFirstZone()
 {	iter = mMapZones.begin();
-    if (iter == mMapZones.end()) NULL;
+    if (iter == mMapZones.end()) return NULL;
 	return (*iter).second;
 }
 //----------------------------------------------------------------------------//
