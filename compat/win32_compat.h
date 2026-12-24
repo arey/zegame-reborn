@@ -85,6 +85,11 @@ int MessageBoxA(HWND owner, const char* text, const char* title, UINT type);
 // ------------------------------------------------------------------------- Time
 // Milliseconds since the start of the application.
 DWORD GetTickCount();
+namespace zg {
+// For the tests: GetTickCount() then only moves with advanceManualClock().
+void useManualClock(bool manual);
+void advanceManualClock(DWORD milliseconds);
+} // namespace zg
 
 // ------------------------------------------------------ Non-standard C runtime
 char* itoa(int value, char* buffer, int radix);

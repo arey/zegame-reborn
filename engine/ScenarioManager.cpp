@@ -67,7 +67,7 @@ void ScenarioManager::init()
 
 //=== MaJ le Scenario ========================================================//
 void ScenarioManager::update()
-{	static bool bFirstTime = true;
+{	// Membre et non plus variable statique : le niveau suivant doit aussi le recevoir
 	// Si c'est la toute 1ere fois que cette fonction est appelee dans un 
 	// nouveau niveau, on envoie l'evenement au ScenarioObject dedie.
 	if (bFirstTime)

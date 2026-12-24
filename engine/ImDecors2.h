@@ -69,7 +69,7 @@ struct TileDecors
     int  NbTrapeze;				// Nombre de trapèzes s'y rattachant
     int  TrapPrincX, TrapPrincY;	// Coordonnées du coin supérieur du trapèze principal par rapport au coin supérieur-gauche du tile <=> Centre de gravité du SpriteTile
     // TrapezTab[0] fait référence au trapèze principal
-    Trapeze *TrapezTab;			// Tableau dynamique pointant sur un trapèze
+    Trapeze *TrapezTab = nullptr;			// Tableau dynamique pointant sur un trapèze
     int DecorsCornerX, DecorsCornerY;	// ne sert que pour l'éditeur : sait où replacer le tile
 
     // Nouveau :  utilisé ds la liste
@@ -77,7 +77,7 @@ struct TileDecors
     int NumDsList;			// n° dans la liste
 
     // Nouveau : utilisé ds DDRaw
-    DDSurface *TileSurface;		// Surface DirectDraw créée uniquement pour ce sprite
+    DDSurface *TileSurface = nullptr;		// Surface DirectDraw créée uniquement pour ce sprite
     // Nouveau 2 : utilisé par la lib de level
     int LibIndex; 			// Index de la mini-lib ds la level-lib
     // Nouveau 3 : chemin du tiles
@@ -94,6 +94,12 @@ struct TileDecors
     int  DrawMethode;					// Indique si l'on doit afficher ce tile avec de l'ombre, de la transparence ...
 
     int reserved[19];                   // Octets réservés pour plus tard
+
+    // Le tile possède ses trapèzes et sa surface : une copie les libérerait deux fois
+    TileDecors() = default;
+    ~TileDecors() { delete[] TrapezTab; delete TileSurface; }
+    TileDecors(const TileDecors&) = delete;
+    TileDecors& operator=(const TileDecors&) = delete;
 };
 
 void LoadTileDecors(TileDecors *TileLoading, char Name[30]);

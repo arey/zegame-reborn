@@ -4,6 +4,7 @@
 //	 Begin 02/07/98															  //
 ////////////////////////////////////////////////////////////////////////////////
 
+#include <cmath>
 #include <math.h>
 #include "ZeNain.h"
 #include "MapLib.h"
@@ -599,6 +600,17 @@ void Personnage::Fut2PresEtat(void)
           }
 
      } // for
+
+    // Hero.ina n'a pas toutes les sorties du gigotement a l'arret (STAND1 : ni demi-tour ni
+    // saut), et aucune pour le coup recu (PRENDCOUP1), que donne la barre d'espace : le heros
+    // restait alors fige, jusqu'a la fin de la partie apres un Espace. Il repasse a l'arret.
+    if (!sort && ModelePersoType==HERO1 && peFutEtat!=peEtat && (peEtat==STAND1 || peEtat==PRENDCOUP1))
+    {   peOldEtat = peEtat;
+        peEtat = ARRET1;
+        peNumSprite = 0;
+        peNumSpriteInterm = 0;
+        peChangeAnim = true;
+    }
 };
 //----------------------------------------------------------------------------//
 
@@ -1302,8 +1314,10 @@ void Personnage::ConvertXYCtoUVC(int px, int py,int &pu, int &pv, eVertical &ver
 {   // Calcul pu et pv
     double rx = px* ISO_HEIGHT_HALF;
     double ry = py * ISO_WIDTH_HALF;
-    pu = int( ( rx + ry ) / ISO_DENOMINATEUR );
-    pv = int( ( ry - rx ) / ISO_DENOMINATEUR );
+    // Arrondi vers le bas : int() rapprochait de 0 les points situes hors de la carte,
+    // qui tombaient alors en dehors du losange calcule
+    pu = int( std::floor( ( rx + ry ) / ISO_DENOMINATEUR ) );
+    pv = int( std::floor( ( ry - rx ) / ISO_DENOMINATEUR ) );
     // puis calcul la difference
     int tempX = ( pu - pv ) * ISO_WIDTH_HALF;
     int tempY = ( pu + pv ) * ISO_HEIGHT_HALF;
@@ -1468,8 +1482,9 @@ bool Personnage::DetectColis_Decors(double &newPersoNivX, double &newPersoNivY, 
          tempV = Tab[index][col].v;
          index++;     // On descend d'une ligne
 
-         //*** Debuggage ***
-     //    if (index>=MAX_LIGNES) return;
+         // Hors de la carte, les arrondis peuvent empecher d'atteindre la case du bas : la
+         // colonne debordait du tableau. On refuse alors le deplacement.
+         if (index >= static_cast<int>(MAX_LIGNES) - 1) return true;
 
          // 3.b) On choppe la new case
          switch (direct)
@@ -1542,14 +1557,18 @@ bool Personnage::DetectColis_Decors(double &newPersoNivX, double &newPersoNivY, 
             #endif
          }
 
+         // Le bord de la carte est un mur : dans l'original le personnage pouvait en sortir
+         // par les endroits sans mur, puis le jeu s'arretait ou debordait en memoire
+         if ( (cU<0) || (cV<0) || (cU>=MapNiveau->NivWidth) || (cV>=MapNiveau->NivHeight))
+           return true;
+
          // Regarde si cette case se trouve sur un mur
-         if ( (cU>=0) && (cV>=0) && (cU<MapNiveau->NivWidth) && (cV<MapNiveau->NivHeight))
-           if (  // Si c'est sur un losange du décors Infranchissable
-                 (!MapNiveau->PrincEtage->LayerDecors->Carte[(int) cU][(int) cV].isAccessible())
-                 // Et si il faut des collisions totales
-                &&(MapNiveau->PrincEtage->LayerDecors->Carte[(int) cU][(int) cV].TrapCollide == TOTALE) )
-           { return true;
-           }
+         if (  // Si c'est sur un losange du décors Infranchissable
+               (!MapNiveau->PrincEtage->LayerDecors->Carte[(int) cU][(int) cV].isAccessible())
+               // Et si il faut des collisions totales
+              &&(MapNiveau->PrincEtage->LayerDecors->Carte[(int) cU][(int) cV].TrapCollide == TOTALE) )
+         { return true;
+         }
 
          if ((cU==cUMax) && (cV==cVMax)) finalLigne = true;
          cV--; cU++;   // Avance d'une case sur la droite
@@ -1965,7 +1984,7 @@ bool Personnage::DetectObjet_Rayon(int rayon, CaseOccupee& BlocObjet)
 
     // 1) Détermination du nb de cases à explorer d'après le rayon de recherche
     int NbCases = rayon*3;
-    CaseOccupee* cases = new CaseOccupee[NbCases];
+    std::vector<CaseOccupee> cases(NbCases);	// l'original ne liberait jamais son tableau
 
 	// 2) Convertion de la direction "Ecran" vers la direction "Carte"
     eMapDirection peDirectionMap = (eMapDirection) peDirection;

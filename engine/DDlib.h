@@ -262,6 +262,7 @@ class SpriteTilePerso : public SpriteTile
 {  //*** New : editeur de perso 14/12/98 ***
    public:
       SpriteTilePerso();
+      ~SpriteTilePerso() override;
       CGeneralSpriteInfos  *GSprInf;   // Informations générales sur le sprite : collisions ...
 };
 ////////////////////////////////////////////////////////////////////////////////
