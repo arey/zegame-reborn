@@ -87,6 +87,26 @@ DWORD RGBto16(DWORD col) // Transforme (8:8:8) en (5:6:5)
 
 SpriteFrameList *SFL = NULL;  // Liste officielle de la gestion des frames
 
+//=== Lecture des structures d'un .spi, champ par champ ======================//
+bool ReadFrInfo(TFileVirtual &file, FrInfo &info)
+{	bool complet = zg::readText(file, info.Description);
+	complet = zg::readLE(file, info.NbSprites) && complet;
+	complet = zg::readLE(file, info.CoulFond) && complet;
+	complet = zg::readLE(file, info.CoulOmbr) && complet;
+	complet = zg::readLE(file, info.cfRGB) && complet;
+	return zg::readLE(file, info.coRGB) && complet;
+}
+bool ReadSprInfo(TFileVirtual &file, SprInfo &info)
+{	bool complet = zg::readLE(file, info.Num);
+	complet = zg::readLE(file, info.Width) && complet;
+	complet = zg::readLE(file, info.Height) && complet;
+	complet = zg::readLE(file, info.CoordX) && complet;
+	complet = zg::readLE(file, info.CoordY) && complet;
+	complet = zg::readLE(file, info.GravX) && complet;
+	return zg::readLE(file, info.GravY) && complet;
+}
+//----------------------------------------------------------------------------//
+
 
 
 //========================== Fonctions =======================================//
@@ -148,8 +168,9 @@ void SpriteFrame::CreateFrame(TDirectScreen *Screen,void* STLperso,const char* B
 	if (file == NULL) 
 	{	MessageError("Sprite Constructor","N'arrive pas à ouvrir le fichier",99);
 		TRACEDBG("SpriteFrame::CreateFrame - Impossible de lire le .spi");
+		return;
 	}
-    freadFV(Spi,sizeof(SpiInfo), file);
+    ReadFrInfo(*file, *Spi);
 	#else
 	AnsiString pathSpi = CheminApplication + SpiName;
 	#ifdef CBUILDER
@@ -226,11 +247,14 @@ void SpriteFrame::CreateFrame(TDirectScreen *Screen,void* STLperso,const char* B
 			#ifndef NEW_FILE_MANAGER
 			fread(SInfo,sizeof(SprInfo),1,f);
 			#else
-			freadFV(SInfo,sizeof(SprInfo),file);
+			ReadSprInfo(*file, *SInfo);
 			#endif
 			((SpriteTileLib*) STLperso)->AddSprite(SI,CoulFond,CoulOmbr,cfRGB,coRGB,NbFrame,New_Frame);
     	}
     }
+	#ifdef NEW_FILE_MANAGER
+	fcloseFV(file);
+	#endif	// NEW_FILE_MANAGER
 }
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -321,7 +345,9 @@ SpriteFrame* SpriteFrameList::AddFrame(TDirectScreen *Screen,void* STLperso,cons
 
 	// Récupère la dimension de la frame contenue ds le BMP à l'offset 18 et 22
     unsigned short BmpWidth,BmpHeight;
+    #ifndef NEW_FILE_MANAGER
     char temp[18];
+    #endif	// NEW_FILE_MANAGER
 
 	#ifndef NEW_FILE_MANAGER
     AnsiString path = CheminApplication + BitmapName;
@@ -336,8 +362,9 @@ SpriteFrame* SpriteFrameList::AddFrame(TDirectScreen *Screen,void* STLperso,cons
 	#else
 	file = fopenFV((char*) BitmapName);
 	if (file == NULL) MessageError("SpriteFrameList::AddFrame",(char*) BitmapName,99);
-    freadFV(temp,18,file); freadFV(&BmpWidth,2,file);
-    freadFV(temp,02,file); freadFV(&BmpHeight,2,file);
+    if (file == NULL) return NULL;
+    zg::skipBytes(*file, 18); zg::readLE(*file, BmpWidth);
+    zg::skipBytes(*file, 2); zg::readLE(*file, BmpHeight);
     fcloseFV(file);
 	#endif	// NEW_FILE_MANAGER
 
@@ -724,7 +751,7 @@ void CGeneralSpriteInfos::LoadFromFile(FILE &fichier)
    ZonePied.LoadFromFile(fichier);
 
    // Charge les données tampons
-   for (int i=0 ; i < 10 ; i++) fread(&temp[i],sizeof(int),1,&fichier);
+   for (int i=0 ; i < 10 ; i++) zg::readLE(fichier, temp[i]);
 }
 void CGeneralSpriteInfos::LoadFromFile(TFileVirtual &fichier)
 {  // Charge le rectangle de la zone au sol
@@ -736,7 +763,7 @@ void CGeneralSpriteInfos::LoadFromFile(TFileVirtual &fichier)
    // Charge le rectangle de la zone aux pieds
    ZonePied.LoadFromFile(fichier);
    // Charge les données tampons
-   for (int i=0 ; i < 10 ; i++) fichier.read(&temp[i],sizeof(int));
+   for (int i=0 ; i < 10 ; i++) zg::readLE(fichier, temp[i]);
 }
 //----------------------------------------------------------------------------//
 
@@ -755,19 +782,19 @@ void ZoneRect::SaveToFile(FILE &fichier)
 
 //=== Charge les 4 coordonnées des 2 points du rectangle =====================//
 void ZoneRect::LoadFromFile(FILE &fichier)
-{  fread(&x1,sizeof(x1), 1, &fichier);
-   fread(&y1,sizeof(y1), 1, &fichier);
-   fread(&x2,sizeof(x2), 1, &fichier);
-   fread(&y2,sizeof(y2), 1, &fichier);
+{  zg::readLE(fichier, x1);
+   zg::readLE(fichier, y1);
+   zg::readLE(fichier, x2);
+   zg::readLE(fichier, y2);
 
    // Remplit le champs Enabled
    if ((x1!=-1) || (y1!=-1) || (x2!=-1) || (y2!=-1)) Enabled = true;
 }
 void ZoneRect::LoadFromFile(TFileVirtual &fichier)
-{	fichier.read(&x1,sizeof(x1));
-	fichier.read(&y1,sizeof(y1));
-	fichier.read(&x2,sizeof(x2));
-	fichier.read(&y2,sizeof(y2));
+{	zg::readLE(fichier, x1);
+	zg::readLE(fichier, y1);
+	zg::readLE(fichier, x2);
+	zg::readLE(fichier, y2);
 	// Remplit le champs Enabled
 	if ((x1!=-1) || (y1!=-1) || (x2!=-1) || (y2!=-1)) Enabled = true;
 }
@@ -786,20 +813,20 @@ void ZoneOrientRect::SaveToFile(FILE &fichier)
 
 //=== Charge les 4 coordonnées des 2 points du rectangle =====================//
 void ZoneOrientRect::LoadFromFile(FILE &fichier)
-{  fread(&x1,sizeof(x1), 1, &fichier); fread(&y1,sizeof(y1), 1, &fichier);
-   fread(&x2,sizeof(x2), 1, &fichier); fread(&y2,sizeof(y2), 1, &fichier);
-   fread(&x3,sizeof(x3), 1, &fichier); fread(&y3,sizeof(y3), 1, &fichier);
-   fread(&x4,sizeof(x4), 1, &fichier); fread(&y4,sizeof(y4), 1, &fichier);
+{  zg::readLE(fichier, x1); zg::readLE(fichier, y1);
+   zg::readLE(fichier, x2); zg::readLE(fichier, y2);
+   zg::readLE(fichier, x3); zg::readLE(fichier, y3);
+   zg::readLE(fichier, x4); zg::readLE(fichier, y4);
 
    // Remplit le champs Enabled
    if (   (x1!=-1) || (y1!=-1) || (x2!=-1) || (y2!=-1)
        || (x3!=-1) || (y3!=-1) || (x4!=-1) || (y4!=-1) ) Enabled = true;
 }
 void ZoneOrientRect::LoadFromFile(TFileVirtual &fichier)
-{	fichier.read(&x1,sizeof(x1)); fichier.read(&y1,sizeof(y1));
-	fichier.read(&x2,sizeof(x2)); fichier.read(&y2,sizeof(y2));
-	fichier.read(&x3,sizeof(x3)); fichier.read(&y3,sizeof(y3));
-	fichier.read(&x4,sizeof(x4)); fichier.read(&y4,sizeof(y4));
+{	zg::readLE(fichier, x1); zg::readLE(fichier, y1);
+	zg::readLE(fichier, x2); zg::readLE(fichier, y2);
+	zg::readLE(fichier, x3); zg::readLE(fichier, y3);
+	zg::readLE(fichier, x4); zg::readLE(fichier, y4);
 	// Remplit le champs Enabled
 	if (   (x1!=-1) || (y1!=-1) || (x2!=-1) || (y2!=-1)
         || (x3!=-1) || (y3!=-1) || (x4!=-1) || (y4!=-1) ) Enabled = true;
@@ -818,14 +845,14 @@ void ZonePoint::SaveToFile(FILE &fichier)
 
 //=== Charge les 2 coordonnées du point ======================================//
 void ZonePoint::LoadFromFile(FILE &fichier)
-{  fread(&x,sizeof(x), 1, &fichier);
-   fread(&y,sizeof(y), 1, &fichier);
+{  zg::readLE(fichier, x);
+   zg::readLE(fichier, y);
    // Remplit le champs Enabled
    if ((x!=-1) || (y!=-1)) Enabled = true;
 }
 void ZonePoint::LoadFromFile(TFileVirtual &fichier)
-{	fichier.read(&x, sizeof(x));
-	fichier.read(&y, sizeof(y));
+{	zg::readLE(fichier, x);
+	zg::readLE(fichier, y);
 	// Remplit le champs Enabled
 	if ((x!=-1) || (y!=-1)) Enabled = true;
 }
@@ -860,30 +887,30 @@ void ZoneAnimSuperp::SaveToFile(FILE &fichier)
 void ZoneAnimSuperp::LoadFromFile(FILE &fichier)
 {  // Lit l'en-tête
    int nbElem;
-   fread(&nbElem,sizeof(nbElem), 1, &fichier);
+   zg::readLE(fichier, nbElem);
    // Puis tout le vecteur
    int x, y, n, m;
    for (int i=0 ; i<nbElem; i++)
    {  // Lit 3 entiers
-      fread(&x,sizeof(x), 1, &fichier);
-      fread(&y,sizeof(y), 1, &fichier);
-      fread(&n,sizeof(n), 1, &fichier);
-      fread(&m,sizeof(m), 1, &fichier);
+      zg::readLE(fichier, x);
+      zg::readLE(fichier, y);
+      zg::readLE(fichier, n);
+      zg::readLE(fichier, m);
       Add(x,y,n,m);  // Puis les ajoute au vecteur
    }
 }
 void ZoneAnimSuperp::LoadFromFile(TFileVirtual &fichier)
 {  // Lit l'en-tête
    int nbElem;
-   fichier.read(&nbElem, sizeof(nbElem));
+   zg::readLE(fichier, nbElem);
    // Puis tout le vecteur
    int x, y, n, m;
    for (int i=0 ; i<nbElem; i++)
    {  // Lit 3 entiers
-      fichier.read(&x, sizeof(x));
-	  fichier.read(&y, sizeof(y));
-	  fichier.read(&n, sizeof(n));
-	  fichier.read(&m, sizeof(m));
+      zg::readLE(fichier, x);
+	  zg::readLE(fichier, y);
+	  zg::readLE(fichier, n);
+	  zg::readLE(fichier, m);
       Add(x,y,n,m);  // Puis les ajoute au vecteur
    }
 }

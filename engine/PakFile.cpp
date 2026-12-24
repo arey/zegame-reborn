@@ -16,6 +16,8 @@
 #include <system_error>
 #include "ZeNain.h"		// Pour utiliser les manipulations de fichiers de windows
 #include "INILib.h"		// Gestion des fichiers .ini
+#include "binary_reader.h"	// Lecture des valeurs binaires, champ par champ
+#include "game_files.h"		// Recherche des fichiers du jeu
 #include "PakFile.h"	// Header de la classe
 
 //----------------------------------------------------------------------- Define
@@ -38,6 +40,7 @@ TPakFile::TPakFile()
     // Aucune donnée pour l'instant
     ZgpData = NULL;
 	iDataSize = 0;
+	iNbZgfFile = 0;
 	ZgpFile = NULL;
 	bInMemory = false;
 }
@@ -309,43 +312,59 @@ void TPakFile::GetExension(char *name, char *extens)
 //=== Ouvre un .zgp ==========================================================//
 bool TPakFile::OpenPakFile(char* name)
 {	// Récupère les infos concernant ce fichier
-	// - son Nom
-	strcpy(ZgpName, name);
+	Clear();
+	iNbZgfFile = 0;
+	iDataSize = 0;
 	// - son Handle
-    #ifdef VISUALC
-	ZgpFile = new ifstream(name, ifstream::binary | ifstream::in);
-    #else
-   	ZgpFile = new ifstream(name, ifstream::binary | ifstream::in);
-    #endif
-	if (ZgpFile->bad()) return false;
-
+	std::filesystem::path path = zg::findDataFile(name);
+	if (path.empty()) return false;
+	std::error_code error;
+	std::uintmax_t diskSize = std::filesystem::file_size(path, error);
+	if (error) return false;
+	ZgpFile = new ifstream(path, ifstream::binary | ifstream::in);
 	// - Lecture de l'en-tête du fichier
-    ZgpFile->read((char*) &ZgpHeader, sizeof(ZgpHeader));
-    iNbZgfFile = ZgpHeader.iNbFile;
+	bool ok = zg::readText(*ZgpFile, ZgpHeader.ZgpSignature);
+	ok = zg::readLE(*ZgpFile, ZgpHeader.fZgpVersion) && ok;
+	ok = zg::readLE(*ZgpFile, ZgpHeader.iCryptVersion) && ok;
+	ok = zg::readLE(*ZgpFile, ZgpHeader.iZgpSize) && ok;
+	ok = zg::readLE(*ZgpFile, ZgpHeader.iDataOffset) && ok;
+	ok = zg::readLE(*ZgpFile, ZgpHeader.iNbFile) && ok;
+	if ((!ok) || (strcmp(ZgpHeader.ZgpSignature, "ZGP") != 0)) return false;
+	if (    (ZgpHeader.iCryptVersion != ZGP_FILE_CRYPT_NONE)
+		 && (ZgpHeader.iCryptVersion != ZGP_FILE_CRYPT_HEADER_128)) return false;
 	// - Lecture du Space-File
-    unsigned char* buffer = new unsigned char[sizeof(sZgfFile)];	// Sert uniquement pour décypter le header
-    for (int i=0; i < ZgpHeader.iNbFile ; i++)
-    {   vZgfFiles.push_back(sZgfFile());
-        // Lit le Space-File et le décrypte si il y'a besoin
-        if (ZgpHeader.iCryptVersion == ZGP_FILE_CRYPT_NONE)
-        {   // Pas de cryptage -> lecture directe
-        	ZgpFile->read((char*) &vZgfFiles[i], sizeof(sZgfFile));
-        } else
-        if (ZgpHeader.iCryptVersion == ZGP_FILE_CRYPT_HEADER_128)
-        {   // Cryptage -> inversion des caractères en leur rajoutant +128
-        	ZgpFile->read((char*) buffer, sizeof(sZgfFile));
-            for (int j=0 ; j < sizeof(sZgfFile) ; j++)
-            {	buffer[j] += (unsigned char) 128;
-            }
-            memcpy((char*) &vZgfFiles[i], (char*) buffer, sizeof(sZgfFile));
-        }
-		iDataSize += vZgfFiles[i].iZgfSize;
-    }
-    delete [] buffer; buffer = NULL;
-
+	unsigned char buffer[sizeof(sZgfFile)];
+	for (int i=0; i < ZgpHeader.iNbFile ; i++)
+	{	if (!zg::readBytes(*ZgpFile, buffer, sizeof(buffer))) return false;
+		// Cryptage -> inversion des caractères en leur rajoutant +128
+		if (ZgpHeader.iCryptVersion == ZGP_FILE_CRYPT_HEADER_128)
+		{	for (unsigned char &octet : buffer) octet += (unsigned char) 128;
+		}
+		sZgfFile zgf;
+		memcpy(zgf.sZgfName, buffer, ZGP_FILE_MAX_CHAR);
+		zgf.sZgfName[ZGP_FILE_MAX_CHAR-1] = '\0';
+		zgf.iZgfSize   = zg::decodeLE<int>(buffer + ZGP_FILE_MAX_CHAR);
+		zgf.iZgfOffset = zg::decodeLE<int>(buffer + ZGP_FILE_MAX_CHAR + 4);
+		zgf.iFileType  = zg::decodeLE<int>(buffer + ZGP_FILE_MAX_CHAR + 8);
+		// Le fichier doit se trouver en entier dans les data du .zgp
+		if (    (zgf.iZgfSize < 0) || (zgf.iZgfOffset < ZgpHeader.iDataOffset)
+			 || ((std::uintmax_t) zgf.iZgfOffset + zgf.iZgfSize > diskSize)) return false;
+		vZgfFiles.push_back(zgf);
+		iDataSize += zgf.iZgfSize;
+	}
+	iNbZgfFile = ZgpHeader.iNbFile;
 	ZgpFile->seekg(0);	// On se replace au début du fichier
 //	LoadPakInMemory();
 	return true;
+}
+//----------------------------------------------------------------------------//
+
+//=== Lit le contenu d'un des fichiers du .zgp ===============================//
+bool TPakFile::ReadZgfFile(const sZgfFile &zgf, std::vector<char> &data)
+{	data.resize(zgf.iZgfSize);
+	ZgpFile->clear();
+	ZgpFile->seekg(zgf.iZgfOffset);
+	return zg::readBytes(*ZgpFile, data.data(), data.size());
 }
 //----------------------------------------------------------------------------//
 
@@ -366,6 +385,7 @@ void TPakFile::LoadPakInMemory()
 void TPakFile::UnLoadPakFromMemory()
 {	// Désalloue les données si y'en avait de chargées
 	if (ZgpData!=NULL) delete [] ZgpData;
+	ZgpData = NULL;
 	bInMemory = false;
 }
 //----------------------------------------------------------------------------//

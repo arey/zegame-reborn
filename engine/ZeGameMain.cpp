@@ -39,7 +39,6 @@
 #include "PhysicObjectManager.h"// Manage les differents objets du jeu et leurs proprietes physiques
 #include "ForceFeedbackEffectManager.h"	// Rassemble tous les effets pour joystick a retour de force
 #include "MPMonitor.h"			// Affichage des informations liees au jeu multi-joueurs
-#include <filesystem>			// Manipulations de répertoires
 #include "ZeGameMain.h"			// Header du fichier
 
 // ----------------------------------------------------------------------- define
@@ -108,8 +107,8 @@ void InitPack_StartGame()
 	// Ouverture du fichier global au jeu
 	InitGame_FileManager();
 	
-	// Récupère le chemin où se trouve l'exécutable du jeu
-	CheminApplication = std::filesystem::current_path().string() + "/";
+	// Les chemins restent relatifs au dossier des données : zg::findDataFile() les complète
+	CheminApplication = "";
 
 	// Tiens compte des paramètres souhaités par le joueur et obtenus
 	// à partir de la boîte de dialogue du démarrage

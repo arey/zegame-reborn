@@ -25,10 +25,13 @@ jobs:
           - { os: ubuntu-24.04, preset: linux-headless }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
+    env:
+      ZG_REQUIRE_ASSETS: 1 # the tests on the game data fail instead of being skipped
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - run: ./scripts/fetch-assets.sh
       - run: cmake --preset ${{ matrix.preset }}
       - run: cmake --build --preset ${{ matrix.preset }}
       - run: ctest --preset ${{ matrix.preset }}

@@ -10,7 +10,10 @@
   - Tout `engine/` compile et l'exécutable est lié en entier (`WHOLE_ARCHIVE`), mais le jeu ne démarre pas : dans `platform/sdl3/`, les corps vides portent la session qui les remplira (S3 pixels, S4 fenêtre, S5 contrôles et texte, S6 son). `pDDSurf`, `pDDSBack` et `pD3DDevice` restent nuls jusqu'à S3.
   - Pour S2 : les 72 `fread` et `fscanf` non vérifiés sont signalés par GCC (`-Wunused-result`). Dans `ScnScript.cpp`, `isInvalidChar` compare avec `'0x0D'`, toujours faux : les `\r` ne sont pas ignorés, or Windows les retirait en mode texte.
   - Pour S7 : avertissements conservés exprès (variables non initialisées dans `Animall.cpp` et `MapLib.cpp`, `"texte"+ComptLine` hors limites dans `Animall.cpp` et `SpritesLib.cpp`).
-- [ ] **S2** : lecteurs binaires, chemins insensibles à la casse, `zgpak`, tests sur toutes les données
+- [x] **S2** : lecteurs binaires, chemins insensibles à la casse, `zgpak`, tests sur toutes les données
+  - `compat/binary_reader.h` lit chaque valeur en little-endian et `compat/game_files.h` trouve les fichiers (`findDataFile`, `openDataFile`) : ne plus appeler `fopen` ni `fread` directement. `CheminApplication` est vide, tous les chemins partent du dossier des données. Les `.ini` et `.zfs` sont convertis en UTF-8 avec des fins de ligne LF dans `TINILib`.
+  - Pour S3 : les tests chargent les 3 niveaux avec `InitPack_StartGame` et `InitPack_StartLevel`, sans surface. `DDReLoadAnyBitmapFromFile` rend la main quand `pDDSurf` est nul, et c'est là que les pixels doivent être copiés. 8 tuiles n'ont pas la taille de leur image (`kResizedTiles` dans `tests/test_assets.cpp`) : la copie doit être bornée aux deux tailles.
+  - Pour S6 et S7, défauts des données d'origine, conservés : 2 bruitages mal nommés dans `SoundFiles.ini`, 16 sprites absents à la fin de `HeroJmpEpe1.spi`, une ligne de `VaseKiSeBrise.zfs` sans accolade fermante, 4 objets placés hors des cartes. UBSan signale encore `Singleton.h:58`.
 - [ ] **S3** : rendu logiciel 32 bits, assembleur et effets Direct3D réécrits en C++
 - [ ] **S4** : fenêtre SDL3, 16:9, HiDPI
 - [ ] **S5** : boucle à 33 Hz, contrôles, Dear ImGui

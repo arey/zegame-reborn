@@ -15,6 +15,7 @@
 #pragma hdrstop
 #include "ScnScript.h"		// Librairie des Scripts du jeu
 #include "ScnEvents.h"		// Gestionnaire des évènements
+#include "binary_reader.h"	// Lecture des valeurs binaires, champ par champ
 #include "GameObject.h"		// Header de la classe
 
 
@@ -216,25 +217,27 @@ void GameObject::LoadGOInfosFromFile(FILE *f, float &version)
 {	int i, size;
 
 	// 1) ID & type de GO
-	fread(&iObjectID, sizeof(iObjectID), 1, f);
-	fread(&iObjectType, sizeof(iObjectType), 1, f);
-    fread(&iObjectStyle, sizeof(iObjectStyle), 1, f);
+	zg::readLE(*f, iObjectID);
+	zg::readLE(*f, iObjectType);
+    zg::readLE(*f, iObjectStyle);
 
     // 2) Chargement des différents états que peut prendre un GameObject
-    fread(&size, sizeof(int), 1, f);
+    zg::readLE(*f, size);
+    vStates.resize(size);
     for (i=0 ; i < size ; i++)
-    {	fread(&vStates[i], sizeof(vStates[i]), 1, f);
+    {	zg::readLE(*f, vStates[i]);
     }
 
     // 3) Chargement de la mémoire "interne" de l'objet/perso/décors 
-    fread(&size, sizeof(int), 1, f);
+    zg::readLE(*f, size);
+    vMemory.resize(size);
     for (i=0 ; i < size ; i++)
-    {	fread(&vMemory[i], sizeof(vMemory[i]), 1, f);
+    {	zg::readLE(*f, vMemory[i]);
     }
 
     // 4) Charge le n° du Script et récupère le pointeur associé à ce script
     if (version >= 2.2-0.0001)
-    {	fread(&iScriptID, sizeof(iScriptID), 1, f);
+    {	zg::readLE(*f, iScriptID);
 		pScript = GameScripts->GetScript(iScriptID);
     }
 }

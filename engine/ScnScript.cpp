@@ -724,7 +724,7 @@ int ScriptLine::EncodeCauses(char *causes)
 
 //=== Renvoie vrai si c'est un espace, une tab, un car. de fin de ligne ... ==//
 inline bool ScriptLine::isInvalidChar(char car)
-{	return ((car ==' ') || (car=='\n') || (car=='\t') || (car=='0x0D'));
+{	return ((car ==' ') || (car=='\n') || (car=='\t') || (car=='\r'));
 }
 //----------------------------------------------------------------------------//
 
@@ -887,7 +887,7 @@ int ScriptLine::setOptions(char* options)
 	while (options[cur]!='\0')
 	{	car = options[cur];
 		// Saute tous les caractères non interprétables
-		while ((isInvalidChar(car)) && (car!='\0')) cur++;
+		while ((isInvalidChar(car = options[cur])) && (car!='\0')) cur++;
 		// Vérifie si l'on n'est pas arrivé à la fin des options
 		if ((car=='\0') && (!findOption)) return SCRIPT_ERROR_NOTHING;
 		
@@ -945,8 +945,8 @@ TRunningScript::TRunningScript(int numTrig, int numLine, int pos, int finalTimer
 
 //=== Destructeur ============================================================//
 TRunningScript::~TRunningScript()
-{	delete iMutexID;
-	delete iActionMutex;
+{	delete [] iMutexID;
+	delete [] iActionMutex;
 }
 //----------------------------------------------------------------------------//
 
@@ -1054,7 +1054,8 @@ bool TScript::LoadScript(char *scriptname)
 	// 1) Ouvre et charge le .zgs en mémoire
     TINILib ini(scriptname, true);
 	
-    // 2) Récupère les infos d'en-tête du script
+    // 2) Récupère les infos d'en-tête du script (vides si le .zgs l'est aussi)
+	infos[0]='\0';
     // - Nom du script
 	ini.GetStringProfile("HEADER", "ScriptName", Name);
 	// - Type de script : personnalisé ou modèle de script
@@ -1119,8 +1120,13 @@ bool TScript::AddScriptLine(TINILib &script, char* scriptLine)
 		
 		// Crée le bloc-ligne de script et compile les conditions et les actions
 		line = new ScriptLine();
-		if (line->EncodeCauses(sConditions) != SCRIPT_NOERROR) return false;
-		if (line->EncodeActions(sActions) != SCRIPT_NOERROR) return false;
+		if (    (line->EncodeCauses(sConditions) != SCRIPT_NOERROR)
+			 || (line->EncodeActions(sActions) != SCRIPT_NOERROR))
+		{	// Ligne ignorée, comme dans le jeu d'origine
+			ZG_WARN(Name, scriptLine);
+			delete line;
+			return false;
+		}
 
 		// Recupere les diverses options parametrant cette ligne de script
 		temp[0]='\0';
@@ -1185,7 +1191,7 @@ int TScript::setOptions(char* options)
 	while (options[cur]!='\0')
 	{	car = options[cur];
 		// Saute tous les caractères non interprétables
-	while ((ScriptLine::isInvalidChar(car)) && (car!='\0')) cur++;
+	while ((ScriptLine::isInvalidChar(car = options[cur])) && (car!='\0')) cur++;
 		// Vérifie si l'on n'est pas arrivé à la fin des options
 		if ((car=='\0') && (!findOption)) return SCRIPT_ERROR_NOTHING;
 		
