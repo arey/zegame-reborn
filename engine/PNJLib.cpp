@@ -338,7 +338,8 @@ Personnage* GamePersos::GetFirstPersoInCircle(double& centX, double &centY, doub
 {	
 	for (unsigned int i=0; i < ListePersos.size(); i++)
 	{	Personnage *perso = ListePersos[i];
-		if ((perso!=NULL) &&(perso->GetID() != noID))
+		// Un mort ne protège pas des coups le perso vivant qui se trouve à côté
+		if ((perso!=NULL) &&(perso->GetID() != noID) && (perso->isAlive()))
 		{	if (perso->isInsideCircle(centX, centY, rayon)) return perso;
 		}
 	}

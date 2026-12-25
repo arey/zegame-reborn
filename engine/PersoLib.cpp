@@ -1889,7 +1889,8 @@ bool Personnage::DetectColis_Personnages(double &newPersoNivX, double &newPersoN
 	// un certains perimetre autour des ce personnage
 	for (unsigned int i=0; i < LGP.getCharacterCount(); i++)
 	{	Personnage *perso = LGP.getPersoAtIndex(i);
-		if ((perso!=NULL) &&(perso->GetID() != GetID()))
+		// Le corps d'un perso mort ne barre plus le passage le temps qu'il disparaisse
+		if ((perso!=NULL) &&(perso->GetID() != GetID()) && (perso->isAlive()))
 		{	// On a trouve un personnage dans ce cercle qui est potentiellement 
 			// en collision avec ce personnage
 			if (perso->isInsideCircle(newPersoNivX, newPersoNivY, rayon))

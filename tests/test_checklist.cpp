@@ -283,6 +283,32 @@ TEST_CASE("An ogre walking into the hero does not stop a blow", "[checklist][ass
     }
 }
 
+TEST_CASE("A dead ogre neither bars the way nor shields the others", "[checklist][assets]") {
+    ZG_NEED_GAME_DATA();
+    Session session("New.niv", 1);
+    backToStart(session);
+    session.press(SDL_SCANCODE_DOWN, 10, 40);
+    REQUIRE(Hero->peDirection == or_S);
+    Personnage* dead = LGP.getPersoAtIndex(1);
+    Personnage* alive = LGP.getPersoAtIndex(2);
+    while (dead->isAlive()) {
+        dead->hitBy(Hero);
+    }
+    session.run(60);
+    REQUIRE(dead->peEtat == MORT1);
+
+    // South of the screen is a diagonal of the map.
+    const double x = Hero->PersoNivX;
+    dead->SetPosition(x + 0.7, Hero->PersoNivY + 0.7);
+    alive->SetPosition(x + 0.8, Hero->PersoNivY + 0.8);
+    CHECK(Hero->GetPersoTouche() == alive);
+
+    alive->SetPosition(x + 20, Hero->PersoNivY + 20);
+    session.press(SDL_SCANCODE_DOWN, 40);
+    CHECK(dead->peEtat == MORT1); // still there
+    CHECK(Hero->PersoNivX > x + 1.4);
+}
+
 TEST_CASE("The demo hero walks on their own", "[checklist][assets]") {
     ZG_NEED_GAME_DATA();
     Session session("New.niv", 1, false, true);
