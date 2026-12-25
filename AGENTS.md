@@ -1,0 +1,55 @@
+# ZeGame Reborn : guide de reprise
+
+Portage de [ZeGame v1.75](https://github.com/arey/zegame) (1998-2001, Windows, DirectX 6) sur macOS, Windows, Linux et navigateur, en **C++20 + SDL3 + CMake**. Le jeu doit rester le même : on remplace la plateforme, pas la logique de jeu. Compilation, options et touches : voir le [README](README.md).
+
+## Où trouver quoi
+
+| Dossier | Contenu |
+|---|---|
+| `engine/` | Code d'origine du jeu. Changements limités, pas de reformatage, commentaires et noms d'origine gardés. |
+| `platform/sdl3/` | Nouvelle implémentation des interfaces d'origine (`DDlib.h`, `DIlib.h`, `DSLib.h`...). |
+| `compat/` | Types Win32, `CString`, lecture binaire, accès aux fichiers. |
+| `game/`, `web/`, `cmake/` | Programme principal, page du navigateur, compilation. |
+| `tests/`, `tools/zgpak/` | Tests Catch2, outil pour les archives `.zgp`. |
+| `legacy/` | Archive de référence du code remplacé. Lecture seule, jamais compilée. |
+
+## Différences avec le jeu d'origine
+
+| Sujet | v1.75 | Reborn |
+|---|---|---|
+| Affichage | DirectDraw et Direct3D, 16 bits, assembleur x86 | Rendu logiciel 32 bits `XRGB8888` en C++. La couleur transparente se compare toujours en 5:6:5. |
+| Image | 4:3 | 16:9 par défaut, 4:3 en option, hauteur 480 ou 540 |
+| Son | DirectSound et mpglib | miniaudio ; `Muzic` et `MusicVolume` de `ZeGame.ini` sont pris en compte |
+| Contrôles | DirectInput | SDL3, touches et manette modifiables. X frappe aussi ; dans le navigateur, X seul (Ctrl+W ferme l'onglet). |
+| Échap | Quitte le jeu | Ouvre un menu (options, carte, touches, quitter) |
+| Alt gauche | Marche lente | Marche lente et change d'arme, comme l'annonçait l'aide |
+| Carte | Choisie au lancement | Peut aussi être changée depuis le menu |
+| Cadence | Boucle liée à l'affichage | Logique à pas fixe de 33 Hz, affichage au rythme de l'écran |
+| Réglages | `ZeGame.ini` du jeu | Copie dans le dossier des préférences du joueur |
+| Fenêtre de démarrage, multijoueur, éditeurs | Présents | Absents (`ZG_MULTIPLAYER=OFF`) |
+
+Corrections du code d'origine : débordements mémoire (sortie de carte, recherche de chemin, défilement, noms de sons), fuites, héros figé par Espace après une pause, scripts de début envoyés au seul premier niveau.
+
+Défauts d'origine gardés : 2 bruitages mal nommés restent muets, les deux ogres ne bougent pas, le pavé numérique fait tourner sans avancer, F5 et F6 sont bloquées.
+
+Pour comparer une fonction avec l'original, chercher le même nom de fichier dans `legacy/` ou dans `sources/ZeGame/Sources` du dépôt d'origine. Les sources ont été converties de CP1252/CRLF en UTF-8/LF.
+
+## Règles techniques
+
+1. **Types Win32** : `DWORD` et `LONG` font 32 bits. Jamais `unsigned long`, qui fait 64 bits sur macOS et Linux.
+2. **Fichiers binaires** : lire chaque valeur avec `compat/binary_reader.h`, jamais une structure entière avec `fread`.
+3. **Accès aux fichiers** : passer par `compat/game_files.h` (casse, `\`, archives `.zgp`). Ne pas appeler `fopen` directement.
+4. **Textes** : sources en UTF-8, données du jeu en CP1252, converties à la lecture. Ne pas modifier les données.
+5. **Données du jeu** : jamais dans Git. `scripts/fetch-assets.sh` les télécharge ; leurs droits sont dans [NOTICE.md](NOTICE.md).
+6. **Positions** : celles du monde valent la case × 0,60 (`WorldModel.SQR_LENGTH`).
+7. **Navigateur** : pas de threads, pour rester publiable sur un hébergement statique.
+8. **Nouveau fichier source** : commencer par `SPDX-License-Identifier: GPL-3.0-or-later`.
+
+## Reprendre le développement
+
+1. `./scripts/fetch-assets.sh`, puis compiler et tester avec le preset du système (`macos`, `linux`, `windows-msvc`), par exemple `cmake --preset macos && cmake --build --preset macos && ctest --preset macos`.
+2. Pour un changement de mémoire ou de chargement, relancer les tests avec `macos-asan` ou `linux-headless-asan`.
+3. `tests/test_golden.cpp` compare des images de référence : si elles changent, vérifier d'abord que c'est voulu.
+4. Un écart volontaire avec le jeu d'origine s'ajoute au tableau ci-dessus.
+
+Reste à faire : essai et intégration continue sous Windows, paquets à télécharger pour les trois systèmes, essais du navigateur sur Safari et Firefox, contrôles tactiles.
