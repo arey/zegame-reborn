@@ -21,6 +21,13 @@ struct ActionInfo {
     SDL_GamepadButton button = SDL_GAMEPAD_BUTTON_INVALID;
 };
 
+#ifdef __EMSCRIPTEN__
+// Not Ctrl: with the jump, on W in AZERTY, it would close the browser tab.
+constexpr SDL_Scancode kHitKeys[] = {SDL_SCANCODE_X, SDL_SCANCODE_UNKNOWN};
+#else
+constexpr SDL_Scancode kHitKeys[] = {SDL_SCANCODE_LCTRL, SDL_SCANCODE_X};
+#endif
+
 // The keys of 1999 come first. In the order of Action.
 constexpr ActionInfo kActions[] = {
     {"MoveUp", "Haut", SDL_SCANCODE_UP, {}, SDL_GAMEPAD_BUTTON_DPAD_UP},
@@ -35,7 +42,7 @@ constexpr ActionInfo kActions[] = {
     {"KeypadSW", "Pavé : sud-ouest", SDL_SCANCODE_KP_1},
     {"KeypadW", "Pavé : ouest", SDL_SCANCODE_KP_4},
     {"KeypadNW", "Pavé : nord-ouest", SDL_SCANCODE_KP_7},
-    {"Hit", "Frapper", SDL_SCANCODE_LCTRL, SDL_SCANCODE_X, SDL_GAMEPAD_BUTTON_WEST},
+    {"Hit", "Frapper", kHitKeys[0], kHitKeys[1], SDL_GAMEPAD_BUTTON_WEST},
     {"Run", "Courir", SDL_SCANCODE_LSHIFT, {}, SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER},
     {"WalkSlowly", "Marcher lentement", SDL_SCANCODE_LALT, {}, SDL_GAMEPAD_BUTTON_LEFT_SHOULDER},
     {"Use", "Utiliser, fouiller, parler", SDL_SCANCODE_SPACE, {}, SDL_GAMEPAD_BUTTON_EAST},

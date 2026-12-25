@@ -1,0 +1,55 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZeGame</title>
+<style>
+html, body { margin: 0; height: 100%; overflow: hidden; background: #000; color: #eee; font: 16px/1.6 system-ui, sans-serif; }
+canvas { display: block; width: 100vw; height: 100vh; outline: none; }
+main { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; background: #000; }
+main[hidden] { display: none; }
+h1 { margin: 0; }
+button { padding: 12px 40px; border: 0; border-radius: 6px; background: #c8781e; color: #000; font: 600 20px system-ui, sans-serif; cursor: pointer; }
+button:disabled { background: #444; color: #ccc; cursor: default; }
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0"></canvas>
+<main id="home">
+<h1>ZeGame</h1>
+<button id="play" disabled>Chargement…</button>
+<div>Flèches : se déplacer · Maj gauche : courir · X : frapper · W (à droite de Maj gauche) : sauter<br>
+Espace : utiliser, parler · 1, 2, 3 : armes · Échap : menu</div>
+</main>
+<script>
+// The browser only allows sound after a click: the game starts from the button.
+const play = document.getElementById("play");
+var Module = {
+    canvas: document.getElementById("canvas"),
+    noInitialRun: true,
+    setStatus(text) {
+        const progress = /\((\d+)\/(\d+)\)/.exec(text);
+        if (progress && play.disabled) {
+            play.textContent = `Chargement… ${Math.floor(100 * progress[1] / progress[2])} %`;
+        }
+    },
+    onRuntimeInitialized() {
+        play.disabled = false;
+        play.textContent = "Jouer";
+    },
+    onAbort() {
+        play.textContent = "Le jeu n'a pas pu démarrer";
+    },
+};
+play.addEventListener("click", () => {
+    document.getElementById("home").hidden = true;
+    Module.canvas.focus();
+    // Options of the game in the address, such as ?a=--level&a=big.niv
+    Module.callMain(["--windowed", ...new URLSearchParams(location.search).getAll("a")]);
+});
+</script>
+{{{ SCRIPT }}}
+</body>
+</html>
