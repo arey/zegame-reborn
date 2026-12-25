@@ -4,56 +4,246 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ZeGame</title>
-<style>
-html, body { margin: 0; height: 100%; overflow: hidden; background: #000; color: #eee; font: 16px/1.6 system-ui, sans-serif; }
-canvas { display: block; width: 100vw; height: 100vh; outline: none; }
-main { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; background: #000; }
-main[hidden] { display: none; }
-h1 { margin: 0; }
-button { padding: 12px 40px; border: 0; border-radius: 6px; background: #c8781e; color: #000; font: 600 20px system-ui, sans-serif; cursor: pointer; }
-button:disabled { background: #444; color: #ccc; cursor: default; }
-</style>
+<title>ZeGame, un jeu de rôle français né en 1998</title>
+<meta name="description" content="Le jeu de rôle ZeGame revient dans le navigateur : des mines, des moines alchimistes et des ogres écervelés, sans rien installer.">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <canvas id="canvas" tabindex="0"></canvas>
 <main id="home">
-<h1>ZeGame</h1>
-<button id="play" disabled>Chargement…</button>
-<div>Flèches : se déplacer · Maj gauche : courir · X : frapper · W (à droite de Maj gauche) : sauter<br>
-Espace : utiliser, parler · 1, 2, 3 : armes · Échap : menu</div>
+<section class="hero" aria-label="Accueil">
+<div class="hero-text">
+<img class="logo" src="images/logo.webp" alt="Nains, le logo du jeu : un nain grimaçant à bonnet rouge" width="600" height="550">
+<h1>Les nains ont rallumé la vapeur</h1>
+<p class="lead on-computer">Un jeu de rôle français né en 1998, dans un monde de mines, de moines alchimistes et d’ogres écervelés. Il revient dans votre navigateur, sans rien installer.</p>
+<p class="lead on-phone">Un jeu de rôle français né en 1998, de retour dans le navigateur.</p>
+<div class="actions on-computer">
+<button type="button" class="play" disabled>Chargement…</button>
+<a class="button download" hidden></a>
+</div>
+<p class="note on-computer">Au clavier ou à la manette. Pensez au son. <a class="other-systems" href="#telecharger" hidden>Autres systèmes</a></p>
+<div class="actions on-phone">
+<a class="button main" href="https://www.youtube.com/watch?v=GshG8zWdSPc">Voir la vidéo</a>
+<button type="button" class="button share">M’envoyer le lien</button>
+<p class="note">Pour jouer, ouvrez cette page sur un ordinateur, avec un clavier ou une manette.</p>
+</div>
+</div>
+<div class="keys on-computer">
+<ul>
+<li><span><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></span>Se déplacer</li>
+<li><span><kbd class="jump">W</kbd></span>Sauter</li>
+<li><span><kbd>X</kbd></span>Frapper</li>
+<li><span><kbd>Espace</kbd></span>Parler, fouiller</li>
+<li><span><kbd>Échap</kbd></span>Menu</li>
+</ul>
+<a href="#commandes">Toutes les commandes <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v11M3 8l5 5 5-5"/></svg></a>
+</div>
+</section>
+
+<div class="book">
+<section id="commandes" class="on-computer">
+<div class="heading">
+<h2>Prendre le héros en main</h2>
+<div class="layouts" role="group" aria-label="Clavier">
+<button type="button" data-jump="W" aria-pressed="true">AZERTY</button>
+<button type="button" data-jump="Z" aria-pressed="false">QWERTY</button>
+</div>
+</div>
+<div class="columns">
+<table>
+<thead><tr><th scope="col">Action</th><th scope="col">Clavier</th><th scope="col">Manette</th></tr></thead>
+<tbody>
+<tr><th scope="row">Se déplacer</th><td><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></td><td>Stick, croix</td></tr>
+<tr><th scope="row">Courir</th><td><kbd>Maj gauche</kbd></td><td>RB</td></tr>
+<tr><th scope="row">Sauter</th><td><kbd class="jump">W</kbd></td><td>A</td></tr>
+<tr><th scope="row">Frapper</th><td><kbd>X</kbd></td><td>X</td></tr>
+<tr><th scope="row">Parler, fouiller, utiliser</th><td><kbd>Espace</kbd></td><td>B</td></tr>
+<tr><th scope="row">Mains nues, épée, pétoire</th><td><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></td><td>Y</td></tr>
+<tr><th scope="row">Pause</th><td><kbd>P</kbd></td><td>Back</td></tr>
+<tr><th scope="row">Aide</th><td><kbd>F1</kbd></td><td></td></tr>
+<tr><th scope="row">Menu</th><td><kbd>Échap</kbd></td><td>Start</td></tr>
+</tbody>
+</table>
+<div>
+<h3>Dans le menu <kbd>Échap</kbd></h3>
+<dl>
+<dt>Carte</dt><dd>Changer de carte. La partie recommence.</dd>
+<dt>Affichage</dt><dd>Image large, ou 4:3 comme en 1999, plein écran, luminosité.</dd>
+<dt>Son</dt><dd>Volume de la musique et des bruitages.</dd>
+<dt>Touches et boutons</dt><dd>Chaque commande se change, au clavier et à la manette.</dd>
+<dt>Quitter le jeu</dt><dd>Vous ramène sur cette page.</dd>
+</dl>
+</div>
+</div>
+</section>
+
+<section>
+<h2><span class="on-computer">Trois cartes à explorer</span><span class="on-phone">Ce qui vous attend</span></h2>
+<div class="maps">
+<figure><img src="images/map-new.webp" alt="La carte New dans le jeu" width="960" height="540" loading="lazy"><figcaption><strong>New</strong>La carte de départ : une locomotive à vapeur, des nains et un cochon.</figcaption></figure>
+<figure><img src="images/map-big.webp" alt="La carte Big dans le jeu" width="960" height="540" loading="lazy"><figcaption><strong>Big</strong>Un laboratoire aux bocaux verts, gardé par des ogres.</figcaption></figure>
+<figure class="on-computer"><img src="images/map-milia.webp" alt="La carte Milia dans le jeu" width="960" height="540" loading="lazy"><figcaption><strong>Milia</strong>Du nom du salon de Cannes où le jeu fut montré en février 2000.</figcaption></figure>
+</div>
+</section>
+
+<section class="on-computer">
+<h2>Ceux que Jojotonic a dessinés</h2>
+<ul class="characters">
+<li><picture><source media="(prefers-reduced-motion: reduce)" srcset="images/hero.png"><img src="images/hero.gif" alt="" width="106" height="172" loading="lazy"></picture><strong>Le héros</strong>Un jeune humain. C’est vous.</li>
+<li><picture><source media="(prefers-reduced-motion: reduce)" srcset="images/dwarf.png"><img src="images/dwarf.gif" alt="" width="170" height="155" loading="lazy"></picture><strong>Le nain</strong>Savant, mécanicien, bonnet rouge.</li>
+<li><picture><source media="(prefers-reduced-motion: reduce)" srcset="images/renegade.png"><img src="images/renegade.gif" alt="" width="100" height="132" loading="lazy"></picture><strong>Le renégat</strong>Un nain passé de l’autre côté.</li>
+<li><picture><source media="(prefers-reduced-motion: reduce)" srcset="images/robot.png"><img src="images/robot.gif" alt="" width="177" height="183" loading="lazy"></picture><strong>Le robot nain</strong>Conduit par un nain, à l’intérieur.</li>
+<li><picture><source media="(prefers-reduced-motion: reduce)" srcset="images/pig.png"><img src="images/pig.gif" alt="" width="128" height="136" loading="lazy"></picture><strong>Le cochon</strong>Il se promène. C’est tout.</li>
+</ul>
+</section>
+
+<section id="telecharger" class="on-computer" hidden>
+<h2>Installer le jeu sur votre ordinateur</h2>
+<ul class="systems"></ul>
+<p>Par nostalgie : <a href="https://github.com/arey/zegame/releases/tag/v1.75">la version 1.75 pour Windows</a>, telle que publiée en 2001.</p>
+</section>
+
+<section>
+<div class="columns">
+<div>
+<h2>Trois passionnés, trois ans, un jeu</h2>
+<p>De 1998 à 2001, Antoine Rey écrit le code, Joël « Jojotonic » Mouclier dessine et Guy-Roger Duvert compose la musique. Le jeu ne tournait que sous Windows. Ce portage le fait revivre sur macOS, Windows, Linux et dans le navigateur, sans changer les règles d’origine.</p>
+</div>
+<nav aria-label="Liens">
+<a href="https://github.com/arey/zegame-reborn"><strong>zegame-reborn sur GitHub</strong>Le portage en C++20 et SDL3, à lire ou à compiler.</a>
+<a href="https://github.com/arey/zegame"><strong>zegame sur GitHub</strong>Les sources, les éditeurs et le jeu Windows d’origine.</a>
+<a href="https://arey.github.io/zegame/"><strong>Le site d’époque</strong>Captures, dessins et journal du projet.</a>
+<a href="https://www.youtube.com/watch?v=GshG8zWdSPc"><strong>La vidéo</strong>Le jeu d’origine en mouvement.</a>
+<a href="https://github.com/arey/zegame-reborn/issues"><strong>Signaler un problème</strong>Un bug, une idée : écrivez-nous.</a>
+</nav>
+</div>
+</section>
+
+<footer>
+<button type="button" class="play on-computer" disabled>Chargement…</button>
+<p>Code sous licence GPL-3.0. Graphismes et musiques : tous droits réservés à leurs auteurs.</p>
+</footer>
+</div>
 </main>
 <script>
-// The browser only allows sound after a click: the game starts from the button.
-const play = document.getElementById("play");
+const home = document.getElementById("home");
+const playButtons = document.querySelectorAll(".play");
+
+function setPlay(text, disabled) {
+    for (const button of playButtons) {
+        button.textContent = text;
+        button.disabled = disabled;
+    }
+}
+
 var Module = {
     canvas: document.getElementById("canvas"),
     noInitialRun: true,
     setStatus(text) {
         const progress = /\((\d+)\/(\d+)\)/.exec(text);
-        if (progress && play.disabled) {
-            play.textContent = `Chargement… ${Math.floor(100 * progress[1] / progress[2])} %`;
+        if (progress && playButtons[0].disabled) {
+            setPlay(`Chargement… ${Math.floor(100 * progress[1] / progress[2])} %`, true);
         }
     },
     onRuntimeInitialized() {
-        play.disabled = false;
-        play.textContent = "Jouer";
+        setPlay("Jouer", false);
     },
     onExit() {
         // Back to the start page, once the browser has stored the settings.
         setTimeout(() => location.reload(), 500);
     },
     onAbort() {
-        play.textContent = "Le jeu n'a pas pu démarrer";
+        setPlay("Le jeu n'a pas pu démarrer", true);
     },
 };
-play.addEventListener("click", () => {
-    document.getElementById("home").hidden = true;
-    Module.canvas.focus();
-    // Options of the game in the address, such as ?a=--level&a=big.niv
-    Module.callMain(["--windowed", ...new URLSearchParams(location.search).getAll("a")]);
+
+// The browser only allows sound after a click: the game starts from the button.
+for (const button of playButtons) {
+    button.addEventListener("click", () => {
+        document.body.classList.add("playing");
+        home.hidden = true;
+        Module.canvas.focus();
+        // Options of the game in the address, such as ?a=--level&a=big.niv
+        Module.callMain(["--windowed", ...new URLSearchParams(location.search).getAll("a")]);
+    });
+}
+
+// The jump is the key right of the left shift: W in AZERTY, Z in QWERTY.
+const layouts = document.querySelectorAll(".layouts button");
+function setJump(key) {
+    for (const button of layouts) {
+        button.setAttribute("aria-pressed", String(button.dataset.jump === key));
+    }
+    for (const label of document.querySelectorAll(".jump")) {
+        label.textContent = key;
+    }
+}
+for (const button of layouts) {
+    button.addEventListener("click", () => setJump(button.dataset.jump));
+}
+navigator.keyboard?.getLayoutMap?.().then((map) => {
+    if (map.get("KeyZ") === "z") {
+        setJump("Z");
+    }
+}).catch(() => {});
+
+document.querySelector(".share").addEventListener("click", () => {
+    const url = location.origin + location.pathname;
+    if (navigator.share) {
+        navigator.share({ title: document.title, url }).catch(() => {});
+    } else {
+        location.href = `mailto:?subject=${encodeURIComponent(document.title)}&body=${encodeURIComponent(url)}`;
+    }
 });
+
+// The downloads of the latest GitHub release, found by the system in their name: ZeGame-macos.zip...
+// Without a release, the page does not mention them.
+async function showDownloads() {
+    const response = await fetch("https://api.github.com/repos/arey/zegame-reborn/releases/latest");
+    if (!response.ok) {
+        return;
+    }
+    const { assets } = await response.json();
+    const platform = navigator.userAgent;
+    const systems = [
+        { name: "macOS", file: /mac/i, here: /Macintosh/.test(platform) },
+        { name: "Windows", file: /win/i, here: /Windows/.test(platform) },
+        { name: "Linux", file: /linux/i, here: /Linux/.test(platform) },
+    ];
+    for (const system of systems) {
+        const asset = assets.find(({ name }) => system.file.test(name));
+        if (!asset) {
+            continue;
+        }
+        const link = document.createElement("a");
+        link.href = asset.browser_download_url;
+        const title = document.createElement("strong");
+        title.textContent = system.name;
+        link.append(title, `${Math.ceil(asset.size / 1e6)} Mo`);
+        const item = document.createElement("li");
+        item.append(link);
+        document.querySelector(".systems").append(item);
+        document.getElementById("telecharger").hidden = false;
+        document.querySelector(".other-systems").hidden = false;
+        if (system.here) {
+            const here = document.createElement("em");
+            here.textContent = "Votre ordinateur";
+            link.append(here);
+            const button = document.querySelector(".download");
+            button.href = asset.browser_download_url;
+            button.textContent = `Télécharger pour ${system.name}`;
+            button.hidden = false;
+        }
+    }
+}
 </script>
-{{{ SCRIPT }}}
+<template id="game">{{{ SCRIPT }}}</template>
+<script>
+// A phone has no keys to play with: it does not download the game. Same condition as in style.css.
+if (!matchMedia("(hover: none) and (pointer: coarse)").matches) {
+    document.body.append(document.importNode(document.getElementById("game").content, true));
+    showDownloads().catch(() => {});
+}
+</script>
 </body>
 </html>

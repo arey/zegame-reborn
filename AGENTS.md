@@ -40,7 +40,7 @@ Pour comparer une fonction avec l'original, chercher le même nom de fichier dan
 2. **Fichiers binaires** : lire chaque valeur avec `compat/binary_reader.h`, jamais une structure entière avec `fread`.
 3. **Accès aux fichiers** : passer par `compat/game_files.h` (casse, `\`, archives `.zgp`). Ne pas appeler `fopen` directement.
 4. **Textes** : sources en UTF-8, données du jeu en CP1252, converties à la lecture. Ne pas modifier les données.
-5. **Données du jeu** : jamais dans Git. `scripts/fetch-assets.sh` les télécharge ; leurs droits sont dans [NOTICE.md](NOTICE.md).
+5. **Données du jeu** : jamais dans Git. `scripts/fetch-assets.sh` les télécharge ; leurs droits sont dans [NOTICE.md](NOTICE.md). Seule exception, les images de la page d'accueil, dans `web/images/`.
 6. **Positions** : celles du monde valent la case × 0,60 (`WorldModel.SQR_LENGTH`).
 7. **Navigateur** : pas de threads, pour rester publiable sur un hébergement statique.
 8. **Nouveau fichier source** : commencer par `SPDX-License-Identifier: GPL-3.0-or-later`.
