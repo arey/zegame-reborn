@@ -154,6 +154,64 @@ TEST_CASE("The scripts of the level create characters and set them to work", "[c
     CHECK(states.count(COUPHACHE1) == 1); // a dwarf cuts wood
 }
 
+// In v1.75 nothing triggers the script that sends the ogres for a walk.
+TEST_CASE("The two ogres wander and stay on the map", "[checklist][assets]") {
+    ZG_NEED_GAME_DATA();
+    for (const char* level : {"New.niv", "Milia.niv", "big.niv"}) {
+        CAPTURE(level);
+        Session session(level, 1);
+        TMap& walls = *MapNiveau->PrincEtage->LayerDecors;
+        for (const int index : {1, 2}) { // the hero comes first
+            CAPTURE(index);
+            Personnage* ogre = LGP.getPersoAtIndex(index);
+            REQUIRE(ogre->ModelePersoType == OGRE1);
+            std::set<std::pair<int, int>> tiles;
+            int outside = 0;
+            int insideWalls = 0;
+            for (int i = 0; i < 4000; ++i) { // two minutes
+                session.run(1);
+                if (ogre->PersoNivU < 0 || ogre->PersoNivV < 0 || ogre->peU >= walls.MapWidth ||
+                    ogre->peV >= walls.MapHeight) {
+                    ++outside;
+                    continue;
+                }
+                tiles.emplace(ogre->peU, ogre->peV);
+                insideWalls += walls.Carte[ogre->peU][ogre->peV].isAccessible() ? 0 : 1;
+            }
+            CHECK(tiles.size() > 20);
+            CHECK(outside == 0);
+            CHECK(insideWalls == 0);
+        }
+    }
+}
+
+TEST_CASE("An ogre killed while walking or turning dies on the spot", "[checklist][assets]") {
+    ZG_NEED_GAME_DATA();
+    for (const bool turning : {false, true}) {
+        CAPTURE(turning);
+        Session session("New.niv", 1);
+        Personnage* ogre = LGP.getPersoAtIndex(1);
+        const auto ready = [&] {
+            return turning ? ogre->peFutDirection != ogre->peDirection : ogre->peEtat == MARCHE1;
+        };
+        for (int i = 0; i < 4000 && !ready(); ++i) {
+            session.run(1);
+        }
+        REQUIRE(ready());
+        while (ogre->isAlive()) {
+            ogre->hitBy(Hero);
+        }
+        LGP.Update(); // as in the game, where the hero hits before the others move
+        session.run(100);
+        CHECK(ogre->peEtat == MORT1);
+        const double x = ogre->PersoNivX;
+        const double y = ogre->PersoNivY;
+        session.run(200);
+        CHECK(ogre->peEtat == MORT1);
+        CHECK(std::hypot(ogre->PersoNivX - x, ogre->PersoNivY - y) < 0.01);
+    }
+}
+
 TEST_CASE("The demo hero walks on their own", "[checklist][assets]") {
     ZG_NEED_GAME_DATA();
     Session session("New.niv", 1, false, true);

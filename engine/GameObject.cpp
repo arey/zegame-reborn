@@ -270,6 +270,10 @@ void GameObject::EventManager()
 			}
 		}
 
+		// 4) Le declencheur SCENARIO est evalue a chaque fois, comme dans la v1.62. Depuis la v1.70
+		//    plus rien n'envoyait cet evenement, et les ogres du script OgreKiSeBallade restaient immobiles.
+		pScript->LaunchScript(SCN_TRIGGER_SCENARIO, this, NULL);
+
 		EventsList->ClearNewEvents();
 	}
 }
