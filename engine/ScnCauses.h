@@ -122,9 +122,7 @@ class TCause_LevelMemoryNo : public TCause_MemoryNo
 class TCause_CharactZoneIn : public TCause
 { protected: 	
 	int iCharID;		// N° du personnage
-	Personnage* perso;	// Ptr vers ce personnage
 	int iZoneID;		// N° de la zone
-	MapZone* zone;		// Ptr vers cette zone
   public:
   	TCause_CharactZoneIn(int charID, int zoneID);		// Constructeur
     virtual ~TCause_CharactZoneIn();					// Destructeur

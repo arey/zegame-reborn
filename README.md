@@ -106,7 +106,9 @@ Le jeu démarre en plein écran, comme le demande `ZeGame.ini`. Les options util
 
 ## Changer de carte
 
-Trois cartes sont livrées dans `assets/Levels/` : `New.niv` (celle par défaut), `Milia.niv` et `big.niv`. La carte se choisit au lancement, elle ne se change pas en cours de partie :
+Trois cartes sont livrées dans `assets/Levels/` : `New.niv` (celle par défaut), `Milia.niv` et `big.niv`. Pour en changer en cours de partie, ouvrir le menu (Échap, ou Start à la manette) et choisir sous « Carte ». La partie recommence sur la nouvelle carte. Ce choix n'est pas retenu au lancement suivant.
+
+Pour démarrer directement sur une carte :
 
 ```bash
 ./build/macos/game/zegame --level Milia.niv

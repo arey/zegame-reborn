@@ -198,5 +198,25 @@ void GestFile_UnloadFrames()
 	{	delete STLModelePersos[i];
 		STLModelePersos[i] = NULL;
 	}
+	// Et leurs images superposées (plusieurs Mo) : le jeu d'origine ne chargeait qu'un niveau,
+	// alors que le menu permet d'en changer
+	for (int i=0 ; i < NbCharacters; i++)
+	{	if (ListeCharacters[i] == NULL) continue;
+		delete ListeCharacters[i]->FrameSuperpList;
+		delete ListeCharacters[i]->STLFrameSuperp;
+		delete ListeCharacters[i];
+		ListeCharacters[i] = NULL;
+	}
+	for (int i=0 ; i < NbMaxTileDecors; i++)
+	{	if (ListeObjetsDecors[i] == NULL) continue;
+		delete ListeObjetsDecors[i]->FrameSuperpList;
+		delete ListeObjetsDecors[i]->STLFrameSuperp;
+		delete ListeObjetsDecors[i]->STLObjets;
+		delete ListeObjetsDecors[i];
+		ListeObjetsDecors[i] = NULL;
+	}
+	delete[] ListeObjetsDecors;
+	ListeObjetsDecors = NULL;
+	NbMaxTileDecors = 0;
 }
 //----------------------------------------------------------------------------//

@@ -1,0 +1,18 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// Leaves a level for another one while the game runs. The original could only choose its level
+// before starting, in ZeGame.ini.
+#pragma once
+
+#include <array>
+
+namespace zg {
+
+// The maps of the game data. The engine compares "New.niv" with its case, to place the hero.
+inline constexpr std::array<const char*, 3> kLevels{"New.niv", "Milia.niv", "big.niv"};
+
+// Starts 'level' afresh: hero, characters and objects. To be called between two frames, once
+// the engine has started a level.
+void changeLevel(const char* level);
+
+} // namespace zg

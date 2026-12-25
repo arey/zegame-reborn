@@ -13,6 +13,7 @@
 #include "D3DLib.h"
 #include "FixedStep.h"
 #include "Input.h"
+#include "LevelChange.h"
 #include "MapLib.h"
 #include "Overlay.h"
 #include "ScreenResize.h"
@@ -281,6 +282,14 @@ SDL_AppResult SDL_AppIterate(void*) {
     // Saved once the menu is closed, however it was.
     if (!zg::overlay::menuOpen() && !(app.settings == app.saved)) {
         save();
+    }
+    if (const std::string level = zg::overlay::takeLevelRequest(); !level.empty()) {
+        if (zg::findDataFile("Levels/" + level).empty()) {
+            SDL_Log("ZeGame: unknown level: %s", level.c_str());
+        } else {
+            zg::changeLevel(level.c_str());
+            app.step.reset(); // the time of the loading is not to be caught up
+        }
     }
     // The window or the menu may ask for another size of picture.
     const zg::video::Size size = zg::video::windowFrameSize();
