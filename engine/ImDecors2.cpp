@@ -54,6 +54,40 @@ int NbMaxTileDecors;
 // Fonctions Annexes														  //
 ////////////////////////////////////////////////////////////////////////////////
 
+//== Découpe une barrière ou un mur en une lamelle par case ==================//
+// Ces décors ont des lamelles dans leur .dec, mais la conversion 0.97 -> 0.98 a remis TotalDraw à
+// vrai : trié en entier sur sa case la plus basse, le décors cachait le perso placé devant lui.
+static void DecoupeEnLamelles(TileDecors *tile)
+{	bool ligneU = true, ligneV = true, lamelles = false;
+	for (int i=0; i < tile->NbTrapeze; i++)
+	{	const Trapeze &trap = tile->TrapezTab[i];
+		if (trap.TrapU != 0) ligneV = false;
+		if (trap.TrapV != 0) ligneU = false;
+		if (trap.DrawTrapezekey && (trap.lamX2 > trap.lamX1)) lamelles = true;
+	}
+	if (!tile->TotalDraw || !lamelles || (tile->NbTrapeze < 2) || (!ligneU && !ligneV)) return;
+
+	int gauche = 0, droite = 0;		// n° des cases aux 2 bouts de la ligne, de gauche à droite de l'écran
+	for (int i=0; i < tile->NbTrapeze; i++)
+	{	int col = tile->TrapezTab[i].TrapU - tile->TrapezTab[i].TrapV;
+		gauche = std::min(gauche, col);
+		droite = std::max(droite, col);
+	}
+	for (int i=0; i < tile->NbTrapeze; i++)
+	{	Trapeze &trap = tile->TrapezTab[i];
+		int col = trap.TrapU - trap.TrapV;
+		int bord = tile->TrapPrincX + col*ISO_WIDTH_HALF - ISO_WIDTH_HALF/2;
+		trap.DrawTrapezekey = true;
+		trap.lamX1 = (col == gauche) ? 0 : bord;
+		trap.lamX2 = (col == droite) ? tile->Width : bord + ISO_WIDTH_HALF;
+		trap.lamY1 = 0;
+		trap.lamY2 = tile->Height;
+	}
+	tile->TotalDraw = false;
+}
+//----------------------------------------------------------------------------//
+
+
 //== Charge un *.dec dans le TileDecors spécifié =============================//
 void LoadTileDecors(TileDecors *TileLoading, char Name[30])
 {
@@ -165,8 +199,8 @@ void LoadTileDecors(TileDecors *TileLoading, char Name[30])
 		zg::readLE(*file, TileLoading->TrapezTab[i].Accessible);
 		zg::readLE(*file, terrain);
 		TileLoading->TrapezTab[i].TrapCollide = (eTrapCOLLIDE) terrain;		
-		zg::skipBytes(*file, 2);	// alignement de Borland
 		zg::readLE(*file, TileLoading->TrapezTab[i].DrawTrapezekey);
+		zg::skipBytes(*file, 2);	// alignement de Borland : lu avant la clef dans la v1.75, qui la perdait
 		zg::readLE(*file, TileLoading->TrapezTab[i].lamX1);
 		zg::readLE(*file, TileLoading->TrapezTab[i].lamY1);
 		zg::readLE(*file, TileLoading->TrapezTab[i].lamX2);
@@ -200,6 +234,8 @@ void LoadTileDecors(TileDecors *TileLoading, char Name[30])
     zg::readLE(*file, TileLoading->reserved);
     fcloseFV(file); // fin de lecture du fichier
 	#endif	// NEW_FILE_MANAGER
+
+	DecoupeEnLamelles(TileLoading);
 };
 //----------------------------------------------------------------------------//
 

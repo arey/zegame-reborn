@@ -7,6 +7,7 @@
 #include "WorldSimulation.h"
 
 #include <cmath>
+#include <cstdint>
 #include <set>
 #include <vector>
 
@@ -68,6 +69,30 @@ double distanceWalked(Session& session, SDL_Scancode modifier) {
         key(modifier, false);
     }
     return std::hypot(Hero->peX - x, Hero->peY - y);
+}
+
+// How many pixels of the hero show on the picture.
+int visiblePixels(Session& session) {
+    const auto picture = [&session] {
+        session.run(1);
+        const zg::SoftwareSurface& back = *zg::surfaceOf(DS->pDDSBack);
+        std::vector<std::uint32_t> pixels;
+        for (int y = back.height() / 2 - 100; y < back.height() / 2 + 50; ++y) {
+            for (int x = back.width() / 2 - 40; x < back.width() / 2 + 40; ++x) {
+                pixels.push_back(back.row(y)[x] & 0x00FFFFFF);
+            }
+        }
+        return pixels;
+    };
+    const auto with = picture();
+    Hero->SetVisible(false);
+    const auto without = picture();
+    Hero->SetVisible(true);
+    int count = 0;
+    for (std::size_t i = 0; i < with.size(); ++i) {
+        count += with[i] != without[i];
+    }
+    return count;
 }
 
 } // namespace
@@ -307,6 +332,36 @@ TEST_CASE("A dead ogre neither bars the way nor shields the others", "[checklist
     session.press(SDL_SCANCODE_DOWN, 40);
     CHECK(dead->peEtat == MORT1); // still there
     CHECK(Hero->PersoNivX > x + 1.4);
+}
+
+// The fence was sorted as a whole on its lowest tile, and hid the hero standing before its high
+// end.
+TEST_CASE("A fence hides the hero behind it, not the one in front", "[checklist][assets]") {
+    ZG_NEED_GAME_DATA();
+    Session session("big.niv", 1, false);
+    const auto walkFrom = [&session](double u, double v, SDL_Scancode direction) {
+        double x = 0;
+        double y = 0;
+        ConvNivUV2XY(u, v, x, y);
+        Hero->SetPosition(x, y);
+        session.run(40);
+        session.press(direction, 40, 2); // up to the fence, which stops the hero
+        return visiblePixels(session);
+    };
+    // This fence lies on the tiles 93 to 97 of the row 22.
+    REQUIRE_FALSE(MapNiveau->PrincEtage->LayerDecors->Carte[95][22].isAccessible());
+    const int behind = walkFrom(94.5, 20.6, SDL_SCANCODE_DOWN);
+    CHECK(Hero->PersoNivV < 22);
+    const int inFront = walkFrom(95.5, 24.8, SDL_SCANCODE_UP);
+    CHECK(Hero->PersoNivV > 23);
+    CHECK(Hero->PersoNivV < 24);
+
+    backToStart(session);
+    session.press(SDL_SCANCODE_UP, 10, 40);
+    const int inTheOpen = visiblePixels(session);
+    CAPTURE(behind, inFront, inTheOpen);
+    CHECK(inFront > inTheOpen * 0.95);
+    CHECK(behind < inTheOpen * 0.95);
 }
 
 TEST_CASE("The demo hero walks on their own", "[checklist][assets]") {
