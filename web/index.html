@@ -39,6 +39,10 @@ var Module = {
         play.disabled = false;
         play.textContent = "Jouer";
     },
+    onExit() {
+        // Back to the start page, once the browser has stored the settings.
+        setTimeout(() => location.reload(), 500);
+    },
     onAbort() {
         play.textContent = "Le jeu n'a pas pu démarrer";
     },

@@ -90,6 +90,8 @@ python3 -m http.server -d build/web/game   # puis ouvrir http://localhost:8000
 
 Avec `cmake --preset web -DZG_WEB_SINGLE_FILE=ON`, `build/web/game/index.html` contient tout le jeu et s'ouvre par un double-clic. Seul Chromium a été essayé de façon automatique.
 
+À chaque changement de `main`, `.github/workflows/web.yml` publie cette version sur <https://arey.github.io/zegame-reborn/>, une fois le dépôt public et GitHub Pages réglé sur « GitHub Actions ».
+
 Dans le navigateur, frapper est sur X seulement : `Ctrl` avec W (sauter) fermerait l'onglet.
 
 ## Lancer

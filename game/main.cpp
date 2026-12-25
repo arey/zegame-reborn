@@ -23,6 +23,10 @@
 #include "ZeGameMain.h"
 #include "game_files.h"
 
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#endif
+
 #include <charconv>
 #include <string>
 #include <string_view>
@@ -350,4 +354,8 @@ void SDL_AppQuit(void*, SDL_AppResult result) {
     }
     zg::input::closeGamepads();
     zg::video::close();
+#ifdef __EMSCRIPTEN__
+    // The page is told that the game is over (Module.onExit), which exit() alone does not do.
+    emscripten_force_exit(result == SDL_APP_SUCCESS ? 0 : 1);
+#endif
 }
