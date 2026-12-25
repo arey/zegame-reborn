@@ -24,13 +24,14 @@ Portage de [ZeGame v1.75](https://github.com/arey/zegame) (1998-2001, Windows, D
 | Échap | Quitte le jeu | Ouvre un menu (options, carte, touches, quitter) |
 | Alt gauche | Marche lente | Marche lente et change d'arme, comme l'annonçait l'aide |
 | Carte | Choisie au lancement | Peut aussi être changée depuis le menu |
+| Ogres | Immobiles : depuis la v1.70, rien ne déclenche leur script `OgreKiSeBallade` | Se promènent au hasard, comme dans les sources de la v1.62, sans sortir de la carte |
 | Cadence | Boucle liée à l'affichage | Logique à pas fixe de 33 Hz, affichage au rythme de l'écran |
 | Réglages | `ZeGame.ini` du jeu | Copie dans le dossier des préférences du joueur |
 | Fenêtre de démarrage, multijoueur, éditeurs | Présents | Absents (`ZG_MULTIPLAYER=OFF`) |
 
 Corrections du code d'origine : débordements mémoire (sortie de carte, recherche de chemin, défilement, noms de sons), fuites, héros figé par Espace après une pause, scripts de début envoyés au seul premier niveau.
 
-Défauts d'origine gardés : 2 bruitages mal nommés restent muets, les deux ogres ne bougent pas, le pavé numérique fait tourner sans avancer, F5 et F6 sont bloquées.
+Défauts d'origine gardés : 2 bruitages mal nommés restent muets, le pavé numérique fait tourner sans avancer, F5 et F6 sont bloquées.
 
 Pour comparer une fonction avec l'original, chercher le même nom de fichier dans `legacy/` ou dans `sources/ZeGame/Sources` du dépôt d'origine. Les sources ont été converties de CP1252/CRLF en UTF-8/LF.
 

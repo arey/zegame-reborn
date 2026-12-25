@@ -39,6 +39,8 @@ class PersoPNJ : public Personnage
      PFStatistics PFStats;                // Statistiques résultantes de ce chemin
      double correctdx, correctdy;         // Correcteur à ajouter aux coordonnées lorsque le perso se déplace
      int NbCorrect;
+     int etapeDirX, etapeDirY;            // Sens de l'étape en cours sur la carte : -1, 0 ou 1
+     bool IsPast(GridCoord gc);           // Vrai si le perso a dépassé cette case dans le sens de l'étape
 
    private:
      PersoPNJ();    // Constructeur par défaut à ne pas appeler directement

@@ -7,6 +7,7 @@
 
 //----------------------------------------------------------- fichiers à inclure
 #include <math.h>
+#include <algorithm>
 #include "ZeNain.h"			// Fichier commun à tout le projet
 #include "WorldSimulation.h"
 #include "Animall.h"
@@ -33,6 +34,8 @@ PersoPNJ::PersoPNJ(int persoType)
 {  PNJAction = PASSIF;       // Perso inactif au début
    PNJDeplac = INACTIF;      // Aucun déplacement en cours
    correctdx = correctdy = 0;
+   NbCorrect = 0;
+   etapeDirX = etapeDirY = 0;
 
    //--- Variables d'état changeant par rapport au personnage joueur ---
    peAllCollisions = false;  // Désactive les collisions !
@@ -57,7 +60,18 @@ bool PersoPNJ::LetsGo(int DestU, int DestV)
 
 //=== Gère PROVISOIREMENT l'IA du PNJ ========================================//
 void PersoPNJ::Update()
-{  // Si le perso est inactif, on essaye de le faire aller quelque part
+{  // Un perso mort ne se déplace plus : l'état de marche demandé plus bas l'empêchait de finir de mourir
+   if (!isAlive())
+   { if (PNJAction == DEPLACEMENT)
+     { peFutDirection = peDirection;
+       if (peFutEtat != MEURT1) peFutEtat = ARRET1;
+     }
+     PNJAction = PASSIF;
+     PNJDeplac = INACTIF;
+     return;
+   }
+
+   // Si le perso est inactif, on essaye de le faire aller quelque part
    if (PNJAction == PASSIF)
    { if ((peEtat==ARRET1) && (peFutEtat==ARRET1))
      {  if ((rand()  %  120)== 0)
@@ -133,9 +147,13 @@ void PersoPNJ::Update()
             double distY = ((double)gArr.y+0.5)*WorldModel.SQR_LENGTH - PersoNivY;
             double longueur = sqrt(distX*distX + distY*distY);
 
-            NbCorrect = (int) longueur*10;
+            // Au moins une correction, même pour une étape d'une seule case : sans elle les écarts
+            // s'accumulaient et le perso finissait par manquer sa case
+            NbCorrect = std::max(1, (int) (longueur*10));
             correctdx = diffX / NbCorrect;
             correctdy = diffY / NbCorrect;
+            etapeDirX = (gArr.x > gDep.x) - (gArr.x < gDep.x);
+            etapeDirY = (gArr.y > gDep.y) - (gArr.y < gDep.y);
          }
        } break;
        case (AVANCE):
@@ -153,7 +171,8 @@ void PersoPNJ::Update()
          // Attention : On fait çà grossièrement pour l'instant
          //if ((peU == gArr.x) && (peV == gArr.y))
          //double longueur = peSpeed * 2 *3/ peNbSprite;
-         if (IsHere(gArr,0.2))
+         // Une case dépassée compte comme atteinte : sinon le perso continuait tout droit, hors de la carte
+         if (IsHere(gArr,0.2) || IsPast(gArr))
          {
             peFutEtat = ARRET1;
             peEtat = ARRET1;
@@ -216,6 +235,14 @@ bool PersoPNJ::IsHere(GridCoord gc, double diam)
   double dim = sqrt((PersoNivX-midleNivX)*(PersoNivX-midleNivX)+(PersoNivY-midleNivY)*(PersoNivY-midleNivY));
 
   return (dim < diam);
+}
+//----------------------------------------------------------------------------//
+
+bool PersoPNJ::IsPast(GridCoord gc)
+{ double midleNivX = ((double)gc.x+0.5)*WorldModel.SQR_LENGTH;
+  double midleNivY = ((double)gc.y+0.5)*WorldModel.SQR_LENGTH;
+
+  return ((PersoNivX-midleNivX)*etapeDirX + (PersoNivY-midleNivY)*etapeDirY >= 0);
 }
 //----------------------------------------------------------------------------//
 
