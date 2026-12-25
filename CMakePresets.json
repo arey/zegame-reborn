@@ -50,6 +50,18 @@
       }
     },
     {
+      "name": "web",
+      "displayName": "Browser (Emscripten, needs the EMSDK environment variable)",
+      "inherits": "base",
+      "generator": "Ninja",
+      "toolchainFile": "$env{EMSDK}/upstream/emscripten/cmake/Modules/Platform/Emscripten.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "BUILD_TESTING": "OFF",
+        "SDL_EMSCRIPTEN_PERSISTENT_PATH": "/zegame"
+      }
+    },
+    {
       "name": "windows-msvc",
       "displayName": "Windows (Visual Studio 2022, x64)",
       "inherits": "base",
@@ -64,6 +76,7 @@
     { "name": "linux", "configurePreset": "linux", "jobs": 8 },
     { "name": "linux-headless", "configurePreset": "linux-headless", "jobs": 8 },
     { "name": "linux-headless-asan", "configurePreset": "linux-headless-asan", "jobs": 8 },
+    { "name": "web", "configurePreset": "web", "jobs": 8 },
     { "name": "windows-msvc", "configurePreset": "windows-msvc", "configuration": "RelWithDebInfo" }
   ],
   "testPresets": [

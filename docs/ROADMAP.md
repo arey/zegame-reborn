@@ -35,6 +35,9 @@
   - `test_checklist.cpp` vérifie les actions du joueur, `test_golden.cpp` l'empreinte de 4 images. Comme dans l'original : le pavé numérique fait tourner sans avancer, Espace n'a pas d'animation, les deux ogres restent sur place (rien n'envoie le déclencheur `SCENARIO` de leur script, ni celui des vases).
   - Corrigées : une fuite à chaque image jouée (`DetectObjet_Rayon`), puis les tuiles de décor, les zones de collision des sprites et les index de sprites. Il reste environ 4 Ko à la fermeture (chaînes des planches de sprites, animations, scénario). Les presets ASan désactivent leur détection. Rien n'est validé à l'écran ni à l'oreille sur un Mac, ni comparé à la vidéo.
 - [ ] **S8** : CI sur 3 systèmes, paquets et releases
+- [ ] **Version navigateur** (hors phase 1)
+  - Le preset `web` compile le jeu avec Emscripten, sans threads (`cmake/Web.cmake`, page `web/index.html`). Frapper y est sur X seulement, car Ctrl+W ferme l'onglet. Essayée dans Chromium, et à la main sur le Mac d'Antoine.
+  - Reste à faire : bouton « Quitter le jeu » (laisse une page noire), essais sur Safari et Firefox, CI, mise en ligne, contrôles tactiles.
 
 ---
 

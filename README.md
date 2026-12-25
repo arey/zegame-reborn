@@ -81,6 +81,21 @@ La première compilation est la plus longue, car elle construit aussi les biblio
 
 Le build Windows n'a pas encore été essayé : il le sera avec l'intégration continue et les paquets (S8).
 
+### Version navigateur
+
+Il faut aussi [Ninja](https://ninja-build.org/) et [Emscripten](https://emscripten.org/docs/getting_started/downloads.html) (essayé avec la 7.0.5), dont `emsdk_env.sh` définit la variable `EMSDK` :
+
+```bash
+source /chemin/vers/emsdk/emsdk_env.sh
+cmake --preset web
+cmake --build --preset web
+python3 -m http.server -d build/web/game   # puis ouvrir http://localhost:8000
+```
+
+Avec `cmake --preset web -DZG_WEB_SINGLE_FILE=ON`, `build/web/game/index.html` contient tout le jeu et s'ouvre par un double-clic. Seul Chromium a été essayé de façon automatique.
+
+Dans le navigateur, frapper est sur X seulement : `Ctrl` avec W (sauter) fermerait l'onglet.
+
 ## Lancer
 
 Depuis la racine du dépôt, pour que le jeu trouve `assets/` (sinon, indiquer le dossier avec `--data`) :
