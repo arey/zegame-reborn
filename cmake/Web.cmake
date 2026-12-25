@@ -14,6 +14,12 @@ target_link_options(zegame PRIVATE
     -sEXPORTED_RUNTIME_METHODS=callMain
     -lidbfs.js
     "SHELL:--shell-file ${ZG_WEB_PAGE}")
+# The style, pictures and fonts of the page go next to it.
+add_custom_target(web_page ALL
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different ${PROJECT_SOURCE_DIR}/web/style.css $<TARGET_FILE_DIR:zegame>/style.css
+    COMMAND ${CMAKE_COMMAND} -E copy_directory ${PROJECT_SOURCE_DIR}/web/images $<TARGET_FILE_DIR:zegame>/images
+    COMMAND ${CMAKE_COMMAND} -E copy_directory ${PROJECT_SOURCE_DIR}/web/fonts $<TARGET_FILE_DIR:zegame>/fonts
+    VERBATIM)
 if(ZG_WEB_SINGLE_FILE)
     target_link_options(zegame PRIVATE -sSINGLE_FILE=1
         "SHELL:--embed-file ${PROJECT_SOURCE_DIR}/assets@/assets")
