@@ -1462,7 +1462,7 @@ void TYBuffer::Clear()
 //=== Ajoute à la liste un décors ============================================//
 void TYBuffer::AddDecors(int cY, DecorsObjet* pDecors)
 {  // Regarde si l'objet doit s'afficher entièrement ou en lamelles
-   if (pDecors->DecTileObj->TotalDraw)  // Affichage entier
+   if (pDecors->DecTileObj->TotalDraw || pDecors->DecorsAnime)  // Affichage entier
    {  YFile.insert(std::make_pair(cY,tObjetAffichable(pDecors)));
    }
    else // Affichage en lamelles verticales
@@ -1471,6 +1471,8 @@ void TYBuffer::AddDecors(int cY, DecorsObjet* pDecors)
       { if (pDecors->DecTileObj->TrapezTab[i].DrawTrapezekey)  // On en a trouvé un
         { // Calcul le Y de ce trapèze
           int newcY = cY + ViewMap->TransUVtoY(pDecors->DecTileObj->TrapezTab[i].TrapU,pDecors->DecTileObj->TrapezTab[i].TrapV);
+          // Le perso est devant la lamelle à partir du bas de sa case, et non du haut
+          newcY += ISO_HEIGHT_HALF * 3 / 4;
           YFile.insert(std::make_pair(newcY,tObjetAffichable(pDecors,i)));
         }
       }

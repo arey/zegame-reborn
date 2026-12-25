@@ -28,6 +28,7 @@ Portage de [ZeGame v1.75](https://github.com/arey/zegame) (1998-2001, Windows, D
 | Tir | Fait seulement du bruit depuis la v1.70 | Touche le personnage ou l'objet juste devant soi, comme en v1.62, avec les dégâts des autres armes |
 | Attaque au contact | Bloquée tant que la touche reste enfoncée, si le héros vient de buter contre un personnage ou si un ogre le bouscule | Part normalement, avec toutes les armes |
 | Corps d'un ogre mort | Barre le passage jusqu'à sa disparition, environ 17 secondes | Se traverse, et ne protège plus des coups l'ogre vivant à côté |
+| Barrières et longs murs | Cachent le héros placé devant leur partie haute ; un pan de mur de `maison2` n'est pas dessiné | Dessinés case par case, dans le bon ordre et en entier |
 | Cadence | Boucle liée à l'affichage | Logique à pas fixe de 33 Hz, affichage au rythme de l'écran |
 | Réglages | `ZeGame.ini` du jeu | Copie dans le dossier des préférences du joueur |
 | Fenêtre de démarrage, multijoueur, éditeurs | Présents | Absents (`ZG_MULTIPLAYER=OFF`) |
