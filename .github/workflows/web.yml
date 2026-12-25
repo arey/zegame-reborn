@@ -1,0 +1,58 @@
+# Compiles the browser version, and publishes it on GitHub Pages from main.
+# GitHub Pages needs a public repository, with "GitHub Actions" as the source in Settings > Pages:
+# until then, nothing is published.
+name: web
+
+on:
+  pull_request:
+    paths-ignore: ["**.md", "legacy/**"]
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "legacy/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  EMSDK_VERSION: 7.0.5
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: ./scripts/fetch-assets.sh
+      - name: Install Emscripten
+        run: |
+          git clone --quiet --depth 1 --branch "$EMSDK_VERSION" https://github.com/emscripten-core/emsdk.git "$RUNNER_TEMP/emsdk"
+          "$RUNNER_TEMP/emsdk/emsdk" install "$EMSDK_VERSION"
+          "$RUNNER_TEMP/emsdk/emsdk" activate "$EMSDK_VERSION"
+          echo "EMSDK=$RUNNER_TEMP/emsdk" >> "$GITHUB_ENV"
+      - run: cmake --preset web
+      - run: cmake --build --preset web
+      - uses: actions/upload-pages-artifact@v5
+        if: github.ref == 'refs/heads/main' && !github.event.repository.private
+        with:
+          path: build/web/game
+
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/main' && !github.event.repository.private
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
