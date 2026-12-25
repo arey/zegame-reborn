@@ -4,6 +4,7 @@
 #include "ZeNain.h" // first: the other engine headers need it
 
 #include "Consts.h"
+#include "LevelChange.h"
 #include "TextOverlay.h"
 #include "Video.h"
 
@@ -13,6 +14,7 @@
 
 #include <algorithm>
 #include <string>
+#include <utility>
 
 namespace zg::overlay {
 namespace {
@@ -26,6 +28,7 @@ struct Menu {
     int capturing = -1; // action whose key or button is awaited
     bool capturingButton = false;
     bool justOpened = false;
+    std::string level; // the map chosen, until the program takes it
 };
 Menu menu;
 
@@ -203,6 +206,19 @@ void drawMenu(const ImVec2& display) {
             menu.quit = true;
         }
 
+        ImGui::SeparatorText("Carte");
+        for (const char* level : kLevels) {
+            std::string label = level;
+            label.resize(label.rfind('.'));
+            const bool current = SDL_strcasecmp(static_cast<const char*>(LevelName), level) == 0;
+            if (ImGui::RadioButton(label.c_str(), current) && !current) {
+                menu.level = level;
+                setMenuOpen(false);
+            }
+            ImGui::SameLine();
+        }
+        ImGui::TextDisabled("(la partie recommence)");
+
         const Settings before = settings;
         ImGui::SeparatorText("Affichage");
         if (ImGui::RadioButton("Large (16:9)", !settings.classic)) {
@@ -292,6 +308,10 @@ void setMenuOpen(bool open) {
 
 bool quitRequested() {
     return menu.quit;
+}
+
+std::string takeLevelRequest() {
+    return std::exchange(menu.level, {});
 }
 
 bool handleEvent(const SDL_Event& event) {
