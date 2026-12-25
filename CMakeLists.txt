@@ -40,6 +40,10 @@ target_include_directories(zegame PRIVATE platform/sdl3)
 zg_strict_warnings(game/main.cpp)
 set_target_properties(zegame PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/game)
 
+if(EMSCRIPTEN)
+    include(cmake/Web.cmake)
+endif()
+
 add_subdirectory(tools/zgpak)
 
 if(BUILD_TESTING)
