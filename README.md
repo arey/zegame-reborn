@@ -33,24 +33,92 @@ build/macos/tools/zgpak/zgpak list assets/PakWorld.zgp
 build/macos/tools/zgpak/zgpak extract assets/PakWorld.zgp /tmp/PakWorld
 ```
 
-## Compiler
+## Prérequis
+
+- **CMake 3.25** ou plus récent.
+- Un compilateur **C++20** :
+  - macOS : les outils en ligne de commande d'Xcode (`xcode-select --install`), puis CMake avec `brew install cmake` ;
+  - Linux : GCC (voir les paquets ci-dessous) ;
+  - Windows : Visual Studio 2022 avec « Développement Desktop en C++ », et [Git pour Windows](https://gitforwindows.org/) pour lancer le script des données dans Git Bash.
+- `curl` et `unzip`, utilisés par `scripts/fetch-assets.sh`.
+- Une connexion Internet à la première configuration : CMake télécharge miniaudio, Dear ImGui, ainsi que SDL3 et Catch2 s'ils ne sont pas installés.
+
+Sur Debian ou Ubuntu, les paquets nécessaires pour compiler SDL3 avec la fenêtre et le son :
 
 ```bash
+sudo apt-get install build-essential cmake pkg-config curl unzip \
+  libasound2-dev libpulse-dev libpipewire-0.3-dev \
+  libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxfixes-dev libxi-dev libxss-dev libxtst-dev \
+  libxkbcommon-dev libwayland-dev libdecor-0-dev libdrm-dev libgbm-dev \
+  libgl1-mesa-dev libegl1-mesa-dev libdbus-1-dev libudev-dev
+```
+
+## Compiler
+
+Depuis la racine du dépôt, récupérer les données du jeu (une seule fois), puis configurer et compiler :
+
+```bash
+./scripts/fetch-assets.sh
+
+# macOS
 cmake --preset macos
 cmake --build --preset macos
-ctest --preset macos
+
+# Linux
+cmake --preset linux
+cmake --build --preset linux
+
+# Windows (les deux commandes cmake fonctionnent dans PowerShell)
+cmake --preset windows-msvc
+cmake --build --preset windows-msvc
 ```
+
+La première compilation est la plus longue, car elle construit aussi les bibliothèques téléchargées. Pour lancer les tests : `ctest --preset macos` (ou `linux`, `windows-msvc`).
+
+Le build Windows n'a pas encore été essayé : il le sera avec l'intégration continue et les paquets.
 
 ## Lancer
 
-Depuis la racine du dépôt, pour que le jeu trouve `assets/` :
+Depuis la racine du dépôt, pour que le jeu trouve `assets/` (sinon, indiquer le dossier avec `--data`) :
 
 ```bash
-./build/macos/game/zegame            # plein écran, comme le demande ZeGame.ini
-./build/macos/game/zegame --windowed --demo   # dans une fenêtre, le héros se promène seul
+./build/macos/game/zegame                            # macOS
+./build/linux/game/zegame                            # Linux
+./build/windows-msvc/game/RelWithDebInfo/zegame.exe  # Windows
 ```
 
-`zegame --help` liste les autres options (`--4-3`, `--height 540`, `--level big.niv`...).
+Le jeu démarre en plein écran, comme le demande `ZeGame.ini`. Les options utiles :
+
+| Option | Effet |
+|---|---|
+| `--windowed`, `--fullscreen` | dans une fenêtre ou en plein écran |
+| `--level NOM` | niveau à charger (voir ci-dessous) |
+| `--demo` | le héros se promène seul |
+| `--4-3` | image 4:3 d'origine |
+| `--height 480\|540` | hauteur de l'image du jeu |
+| `--data DOSSIER` | dossier des données |
+
+`zegame --help` affiche la liste complète.
+
+## Changer de carte
+
+Trois cartes sont livrées dans `assets/Levels/` : `New.niv` (celle par défaut), `Milia.niv` et `big.niv`. La carte se choisit au lancement, elle ne se change pas en cours de partie :
+
+```bash
+./build/macos/game/zegame --level Milia.niv
+./build/macos/game/zegame --level big.niv
+```
+
+Pour changer la carte par défaut, modifier cette ligne de `ZeGame.ini` :
+
+```ini
+[Game]
+DefaultLevel = big.niv
+```
+
+Le fichier à modifier est celui du dossier des préférences s'il existe (voir [Réglages](#réglages)), sinon `assets/ZeGame.ini`.
+
+Écrire `New.niv` avec sa majuscule : le jeu s'en sert pour placer le héros à son point de départ sur cette carte.
 
 ## Jouer
 
@@ -70,7 +138,15 @@ Les positions des touches sont les mêmes en AZERTY et en QWERTY. `Alt+Entrée` 
 
 Sur Mac, les touches F1 à F12 demandent `fn`, et `Ctrl` + flèches change de bureau (Mission Control) : frappez avec X, ou changez la touche dans le menu.
 
-Les réglages sont écrits dans un `ZeGame.ini` du dossier des préférences (`~/Library/Application Support/arey/ZeGame/` sur Mac), sections `[Options]`, `[Audio]`, `[Keys]` et `[Gamepad]`. Le supprimer rétablit les réglages d'origine.
+## Réglages
+
+Les réglages faits dans le menu sont écrits dans une copie de `ZeGame.ini`, dans le dossier des préférences :
+
+- macOS : `~/Library/Application Support/arey/ZeGame/`
+- Linux : `~/.local/share/arey/ZeGame/`
+- Windows : `%APPDATA%\arey\ZeGame\`
+
+Dès qu'elle existe, cette copie remplace `assets/ZeGame.ini`. La supprimer rétablit les réglages d'origine.
 
 ## Licence
 
