@@ -25,6 +25,7 @@ Portage de [ZeGame v1.75](https://github.com/arey/zegame) (1998-2001, Windows, D
 | Alt gauche | Marche lente | Marche lente et change d'arme, comme l'annonçait l'aide |
 | Carte | Choisie au lancement | Peut aussi être changée depuis le menu |
 | Ogres | Immobiles : depuis la v1.70, rien ne déclenche leur script `OgreKiSeBallade` | Se promènent au hasard, comme dans les sources de la v1.62, sans sortir de la carte |
+| Tir | Fait seulement du bruit depuis la v1.70 | Touche le personnage ou l'objet juste devant soi, comme en v1.62, avec les dégâts des autres armes |
 | Cadence | Boucle liée à l'affichage | Logique à pas fixe de 33 Hz, affichage au rythme de l'écran |
 | Réglages | `ZeGame.ini` du jeu | Copie dans le dossier des préférences du joueur |
 | Fenêtre de démarrage, multijoueur, éditeurs | Présents | Absents (`ZG_MULTIPLAYER=OFF`) |

@@ -733,7 +733,8 @@ void Personnage::ResultAction(void)
        };
 
 	// Prévient son adversaire qu'il l'a touché
-	if (    ((peEtat == DONNECOUP1) || (peEtat == COUPEPEE1))
+	// Le tir touche de nouveau comme dans la v1.62 : depuis la v1.70 il ne faisait plus que du bruit
+	if (    ((peEtat == DONNECOUP1) || (peEtat == COUPEPEE1) || (peEtat == TIRER1))
 		 && (peNumSprite == 10) )	// [ACF]
 	{
 		unsigned int lastActionHit = uLastActionHit;

@@ -212,6 +212,35 @@ TEST_CASE("An ogre killed while walking or turning dies on the spot", "[checklis
     }
 }
 
+// Since v1.70, a shot only made noise.
+TEST_CASE("Every weapon hits the ogre in front of the hero, the gun too", "[checklist][assets]") {
+    ZG_NEED_GAME_DATA();
+    for (const auto weaponKey : {SDL_SCANCODE_1, SDL_SCANCODE_2, SDL_SCANCODE_3}) {
+        CAPTURE(weaponKey);
+        bool hit = false;
+        // Another seed when the ogre has set off for a walk: it would leave before the blow.
+        for (unsigned seed = 1; seed <= 30 && !hit; ++seed) {
+            Session session("New.niv", seed);
+            session.press(weaponKey, 3, 5);
+            backToStart(session);
+            session.press(SDL_SCANCODE_DOWN, 10, 20); // the hero now faces the bottom of the screen
+            REQUIRE(Hero->peDirection == or_S);
+            Personnage* ogre = LGP.getPersoAtIndex(1);
+            if (ogre->peEtat != ARRET1 || ogre->peFutEtat != ARRET1) {
+                continue;
+            }
+            // South of the screen is a diagonal of the map.
+            ogre->SetPosition(Hero->PersoNivX + 0.7, Hero->PersoNivY + 0.7);
+            key(SDL_SCANCODE_LCTRL, true);
+            for (int i = 0; i < 15; ++i) {
+                session.run(1);
+                hit = hit || ogre->peEtat == PRENDCOUP1;
+            }
+        }
+        CHECK(hit);
+    }
+}
+
 TEST_CASE("The demo hero walks on their own", "[checklist][assets]") {
     ZG_NEED_GAME_DATA();
     Session session("New.niv", 1, false, true);
