@@ -14,10 +14,10 @@ target_link_options(zegame PRIVATE
     -sEXPORTED_RUNTIME_METHODS=callMain
     -lidbfs.js
     "SHELL:--shell-file ${ZG_WEB_PAGE}")
-# The style, icon (the one of the original game), pictures and fonts of the page go next to it.
+# The style, icon, pictures and fonts of the page go next to it.
 add_custom_target(web_page ALL
     COMMAND ${CMAKE_COMMAND} -E copy_if_different ${PROJECT_SOURCE_DIR}/web/style.css $<TARGET_FILE_DIR:zegame>/style.css
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different ${PROJECT_SOURCE_DIR}/game/icons/Nains.ico $<TARGET_FILE_DIR:zegame>/favicon.ico
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different ${PROJECT_SOURCE_DIR}/web/favicon.ico $<TARGET_FILE_DIR:zegame>/favicon.ico
     COMMAND ${CMAKE_COMMAND} -E copy_directory ${PROJECT_SOURCE_DIR}/web/images $<TARGET_FILE_DIR:zegame>/images
     COMMAND ${CMAKE_COMMAND} -E copy_directory ${PROJECT_SOURCE_DIR}/web/fonts $<TARGET_FILE_DIR:zegame>/fonts
     VERBATIM)
