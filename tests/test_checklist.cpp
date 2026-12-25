@@ -1,0 +1,217 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// The checklist of the port: what the player can do, as the original help lists it.
+#include "game_session.h"
+
+#include "Animall.h"
+#include "WorldSimulation.h"
+
+#include <cmath>
+#include <set>
+#include <vector>
+
+using zg::test::key;
+using zg::test::Session;
+
+namespace {
+
+// The middle of an open square of New.niv: nothing to walk into within a few tiles.
+void backToStart(Session& session) {
+    static const std::pair<int, int> open = [] {
+        TMap& walls = *MapNiveau->PrincEtage->LayerDecors;
+        constexpr int kHalf = 5;
+        for (int u = kHalf; u < MapNiveau->NivWidth - kHalf; ++u) {
+            for (int v = kHalf; v < MapNiveau->NivHeight - kHalf; ++v) {
+                bool free = true;
+                for (int du = -kHalf; du <= kHalf && free; ++du) {
+                    for (int dv = -kHalf; dv <= kHalf && free; ++dv) {
+                        free = walls.Carte[u + du][v + dv].isAccessible();
+                    }
+                }
+                if (free) {
+                    return std::pair{u, v};
+                }
+            }
+        }
+        FAIL("No open ground in the map");
+        return std::pair{0, 0};
+    }();
+    // Positions are in the units of the world, SQR_LENGTH per tile.
+    Hero->SetPosition((open.first + 0.5) * WorldModel.SQR_LENGTH,
+                      (open.second + 0.5) * WorldModel.SQR_LENGTH);
+    session.run(40); // stop and stand
+}
+
+// Holds a key and notes the states the hero goes through.
+std::set<int> statesWhile(Session& session, SDL_Scancode scancode, int held, int after = 20) {
+    std::set<int> states;
+    key(scancode, true);
+    for (int i = 0; i < held + after; ++i) {
+        if (i == held) {
+            key(scancode, false);
+        }
+        session.run(1);
+        states.insert(Hero->peEtat);
+    }
+    return states;
+}
+
+double distanceWalked(Session& session, SDL_Scancode modifier) {
+    backToStart(session);
+    const double x = Hero->peX;
+    const double y = Hero->peY;
+    if (modifier != SDL_SCANCODE_UNKNOWN) {
+        key(modifier, true);
+    }
+    session.press(SDL_SCANCODE_DOWN, 30);
+    if (modifier != SDL_SCANCODE_UNKNOWN) {
+        key(modifier, false);
+    }
+    return std::hypot(Hero->peX - x, Hero->peY - y);
+}
+
+} // namespace
+
+TEST_CASE("The hero moves in the eight directions, walking or running", "[checklist][assets]") {
+    ZG_NEED_GAME_DATA();
+    Session session("New.niv", 1, false);
+
+    // The arrows, two at a time for the diagonals. The numeric pad only turns the hero, as in the
+    // original: the line that made them walk is commented out in PersoLib.cpp.
+    struct Move {
+        SDL_Scancode first, second;
+        int direction, x, y; // signs of the move on the screen
+    };
+    constexpr SDL_Scancode kNone = SDL_SCANCODE_UNKNOWN;
+    constexpr SDL_Scancode kUp = SDL_SCANCODE_UP;
+    constexpr SDL_Scancode kDown = SDL_SCANCODE_DOWN;
+    constexpr SDL_Scancode kLeft = SDL_SCANCODE_LEFT;
+    constexpr SDL_Scancode kRight = SDL_SCANCODE_RIGHT;
+    // Turning by 45 degrees at each step.
+    for (const Move& move : {Move{kDown, kNone, or_S, 0, 1}, {kDown, kLeft, or_SO, -1, 1},
+                             {kLeft, kNone, or_O, -1, 0}, {kUp, kLeft, or_NO, -1, -1},
+                             {kUp, kNone, or_N, 0, -1}, {kUp, kRight, or_NE, 1, -1},
+                             {kRight, kNone, or_E, 1, 0}, {kDown, kRight, or_SE, 1, 1}}) {
+        CAPTURE(move.direction);
+        backToStart(session);
+        const int x = Hero->peX;
+        const int y = Hero->peY;
+        key(move.first, true);
+        if (move.second != kNone) {
+            key(move.second, true);
+        }
+        session.run(40);
+        const int dx = Hero->peX - x;
+        const int dy = Hero->peY - y;
+        CHECK(Hero->peDirection == move.direction);
+        CHECK((dx > 8) - (dx < -8) == move.x);
+        CHECK((dy > 8) - (dy < -8) == move.y);
+        key(move.first, false);
+        if (move.second != kNone) {
+            key(move.second, false);
+        }
+    }
+
+    const double slowly = distanceWalked(session, SDL_SCANCODE_LALT);
+    const double walking = distanceWalked(session, SDL_SCANCODE_UNKNOWN);
+    const double running = distanceWalked(session, SDL_SCANCODE_LSHIFT);
+    CHECK(slowly < walking);
+    CHECK(running > walking * 1.3);
+}
+
+TEST_CASE("The hero jumps, hits, uses, dies and comes back", "[checklist][assets]") {
+    ZG_NEED_GAME_DATA();
+    Session session("New.niv", 1, false);
+    backToStart(session);
+
+    CHECK(statesWhile(session, SDL_SCANCODE_Z, 5).count(SAUTE1) == 1);
+
+    for (const auto& [weaponKey, blow] : {std::pair{SDL_SCANCODE_1, DONNECOUP1},
+                                          {SDL_SCANCODE_2, COUPEPEE1},
+                                          {SDL_SCANCODE_3, TIRER1}}) {
+        CAPTURE(blow);
+        session.press(weaponKey, 3, 5);
+        CHECK(statesWhile(session, SDL_SCANCODE_LCTRL, 15).count(blow) == 1);
+    }
+
+    session.press(SDL_SCANCODE_K, 2, 60);
+    CHECK(Hero->peEtat == MORT1);
+    CHECK(statesWhile(session, SDL_SCANCODE_K, 2, 80).count(RESSUSCITE1) == 1);
+    CHECK(Hero->peEtat != MORT1);
+}
+
+TEST_CASE("The scripts of the level create characters and set them to work", "[checklist][assets]") {
+    ZG_NEED_GAME_DATA();
+    Session session("New.niv", 1); // as the game starts, with its two ogres
+    std::set<int> states;
+    for (int i = 0; i < 1500; ++i) {
+        session.run(1);
+        for (int n = 1; n < LGP.getCharacterCount(); ++n) {
+            states.insert(LGP.getPersoAtIndex(n)->peEtat);
+        }
+    }
+    CHECK(LGP.getCharacterCount() > 3); // the hero, the ogres and those of NewLevelScenario.zfs
+    CHECK(states.count(COUPHACHE1) == 1); // a dwarf cuts wood
+}
+
+TEST_CASE("The demo hero walks on their own", "[checklist][assets]") {
+    ZG_NEED_GAME_DATA();
+    Session session("New.niv", 1, false, true);
+    const int x = Hero->peX;
+    const int y = Hero->peY;
+    session.run(1500);
+    CHECK(std::hypot(Hero->peX - x, Hero->peY - y) > 8);
+}
+
+TEST_CASE("The keys of the display change what is drawn", "[checklist][assets]") {
+    ZG_NEED_GAME_DATA();
+    Session session("New.niv", 1, false);
+    const auto tap = [&session](SDL_Scancode scancode) { session.press(scancode, 2, 2); };
+
+    tap(SDL_SCANCODE_F8);
+    CHECK(PERIODE_MODE == PERIODE_JOUR_NUIT);
+    tap(SDL_SCANCODE_F8);
+    CHECK(PERIODE_MODE == PERIODE_JOUR);
+    tap(SDL_SCANCODE_F4);
+    CHECK(AFFICH_MODE == LAYER_SOL);
+    tap(SDL_SCANCODE_F4);
+    tap(SDL_SCANCODE_F4);
+    CHECK(AFFICH_MODE == LAYER_ALL);
+    tap(SDL_SCANCODE_F1);
+    CHECK(FONCTION_HELP);
+    tap(SDL_SCANCODE_F2);
+    CHECK(FRAME_RATE);
+    tap(SDL_SCANCODE_KP_PLUS);
+    CHECK(REFRESH_FPS == 34);
+    tap(SDL_SCANCODE_KP_MINUS);
+    CHECK(REFRESH_FPS == 33);
+    tap(SDL_SCANCODE_PAUSE);
+    CHECK(bGamePause);
+    tap(SDL_SCANCODE_PAUSE);
+    CHECK_FALSE(bGamePause);
+}
+
+// Hero.ina lacks some ways out of the idle fidget (STAND1) and all of them out of PRENDCOUP1:
+// the original hero stayed frozen.
+TEST_CASE("The hero is never stuck after standing still", "[checklist][assets]") {
+    ZG_NEED_GAME_DATA();
+    Session session("New.niv", 1, false);
+    // Before the first arrow: nothing, Use, Jump, and the arrow opposite to the way they face.
+    for (const SDL_Scancode first :
+         {SDL_SCANCODE_UNKNOWN, SDL_SCANCODE_SPACE, SDL_SCANCODE_Z, SDL_SCANCODE_UP}) {
+        CAPTURE(first);
+        backToStart(session);
+        session.press(SDL_SCANCODE_DOWN, 3, 20); // face south
+        for (int i = 0; i < 3000 && Hero->peEtat != STAND1; ++i) {
+            session.run(1);
+        }
+        REQUIRE(Hero->peEtat == STAND1);
+        if (first != SDL_SCANCODE_UNKNOWN) {
+            session.press(first, 10, 30);
+        }
+        const int x = Hero->peX;
+        const int y = Hero->peY;
+        session.press(SDL_SCANCODE_LEFT, 40, 20);
+        CHECK(std::hypot(Hero->peX - x, Hero->peY - y) > 8);
+    }
+}

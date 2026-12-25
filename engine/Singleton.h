@@ -31,7 +31,7 @@ template <typename S>
 class Singleton
 { // --------------------------------------------------------- Attributs priivés
   protected:
-	static S* ms_Singleton;			// Ptr sur l'unique instance de la classe singleton
+	static Singleton* ms_Singleton;	// Ptr sur l'unique instance de la classe singleton
 	
 	// -------------------------------------------------------- Méthodes publiques
   public:
@@ -47,15 +47,15 @@ class Singleton
 
 
 //--------------------------------------------------------------------- Variables 
-template <typename S> S* Singleton <S>::ms_Singleton = NULL;
+template <typename S> Singleton<S>* Singleton <S>::ms_Singleton = NULL;
 
 //---------------------------------------------------------------------- Methodes 
 
 //=== Constructeur par defaut =================================================//
 template <typename S> Singleton <S>::Singleton()
-{	// La classe derivee de Singleton peut deriver d'autres classes (heritage multiple) :
-	// static_cast corrige alors l'ecart entre le this de Singleton<S> et celui de S
-	ms_Singleton = static_cast<S*>(this);
+{	// S n'est pas encore construite ici : la conversion vers S* se fait a la lecture.
+	// static_cast corrige l'ecart entre Singleton<S> et S en cas d'heritage multiple
+	ms_Singleton = this;
 }
 //-----------------------------------------------------------------------------//
 
@@ -67,13 +67,13 @@ template <typename S> Singleton <S>::~Singleton()
 
 //=== Recupere une reference sur le singleton =================================//
 template <typename S> S& Singleton<S>::getSingleton()
-{	return *ms_Singleton;
+{	return *static_cast<S*>(ms_Singleton);
 }
 //-----------------------------------------------------------------------------//
 
 //=== Recupere un pointeur sur le singleton ===================================//
 template <typename S> S* Singleton<S>::getSingletonPtr()
-{	return ms_Singleton;
+{	return static_cast<S*>(ms_Singleton);
 }
 //-----------------------------------------------------------------------------//
 

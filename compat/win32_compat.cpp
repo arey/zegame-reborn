@@ -28,8 +28,28 @@ int MessageBoxA(HWND, const char* text, const char* title, UINT) {
     return 1; // IDOK
 }
 
+namespace {
+
+bool manualClock = false;
+DWORD manualTime = 0;
+
+} // namespace
+
+namespace zg {
+
+void useManualClock(bool manual) {
+    manualClock = manual;
+    manualTime = static_cast<DWORD>(SDL_GetTicks());
+}
+
+void advanceManualClock(DWORD milliseconds) {
+    manualTime += milliseconds;
+}
+
+} // namespace zg
+
 DWORD GetTickCount() {
-    return static_cast<DWORD>(SDL_GetTicks());
+    return manualClock ? manualTime : static_cast<DWORD>(SDL_GetTicks());
 }
 
 char* itoa(int value, char* buffer, int radix) {
