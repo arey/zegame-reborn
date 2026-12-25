@@ -47,7 +47,7 @@ kbd + kbd { margin-left: 4px; }
 
 /* Title screen */
 .hero { position: relative; display: flex; flex-direction: column; box-sizing: border-box; min-height: max(100vh, 760px); overflow: hidden; font: 400 18px/1.45 var(--sans); }
-.hero::before { content: ""; position: absolute; top: 0; right: 0; width: min(100%, max(1100px, 70vw)); aspect-ratio: 4 / 3; background: linear-gradient(90deg, var(--night) 1%, rgb(7 5 4 / .92) 22%, rgb(7 5 4 / 0) 48%), linear-gradient(0deg, var(--night) 8%, rgb(7 5 4 / 0) 30%), url(images/mine.webp) center / cover; }
+.hero::before { content: ""; position: absolute; top: 0; right: 0; width: min(100%, max(1100px, 70vw)); aspect-ratio: 4 / 3; background: linear-gradient(90deg, var(--night) 1%, rgb(7 5 4 / .92) 22%, rgb(7 5 4 / 0) 48%), linear-gradient(0deg, var(--night) 8%, rgb(7 5 4 / 0) 30%), url(images/mine.avif) center / cover; }
 .hero-text { position: relative; flex: 1 0 auto; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 20px; box-sizing: border-box; width: 100%; max-width: 1280px; margin: 0 auto; padding: 40px var(--side) 32px; }
 .logo { width: 270px; height: auto; }
 h1 { max-width: 560px; font-size: clamp(44px, 7vw, 76px); line-height: .98; }
@@ -103,7 +103,7 @@ footer { display: flex; flex-direction: column; align-items: center; gap: 28px; 
     .on-computer { display: none !important; }
     .on-phone { display: revert !important; }
     .hero { min-height: 0; }
-    .hero::before { left: 0; width: auto; height: 440px; aspect-ratio: auto; background: linear-gradient(0deg, var(--night) 3%, rgb(7 5 4 / 0) 42%), url(images/mine-phone.webp) 0% center / cover; }
+    .hero::before { left: 0; width: auto; height: 440px; aspect-ratio: auto; background: linear-gradient(0deg, var(--night) 3%, rgb(7 5 4 / 0) 42%), url(images/mine-phone.avif) 0% center / cover; }
     .hero-text { max-width: 520px; padding: 216px 24px 32px; gap: 16px; }
     .logo { width: 180px; }
     h1 { font-size: 46px; }
