@@ -213,8 +213,7 @@ bool TCause_LevelMemoryNo::isCauseRealized(TScriptManager* SptMgr)
 
 //=== Constructeur  ==========================================================//
 TCause_CharactZoneIn::TCause_CharactZoneIn(int charID, int zoneID):
-   	iCharID(charID), iZoneID(zoneID),
-	perso(NULL), zone(NULL) 
+   	iCharID(charID), iZoneID(zoneID)
 { 	iCauseType = CAUSE_TYPE_PERSO_ZONE_IN;
 }
 //----------------------------------------------------------------------------//
@@ -227,11 +226,11 @@ TCause_CharactZoneIn::~TCause_CharactZoneIn()
 //=== Renvoi vrai si le personnage "iCharID" est actuellement dans la ========//
 //    zone "iZoneID" 
 bool TCause_CharactZoneIn::isCauseRealized(TScriptManager* SptMgr)
-{	if ((perso == NULL) || (zone == NULL))
-	{	perso = (Personnage*) LGP.GetPersonnage(iCharID);
-		zone = GameZoneManager->GetZoneList()->GetZone(iZoneID);
-	}
-	return perso->isCharacterInZone(zone);
+{	// Cherchés à chaque fois : les scripts survivent au niveau, pas ses persos ni ses zones
+	Personnage* perso = (Personnage*) LGP.GetPersonnage(iCharID);
+	MapZoneList* zones = GameZoneManager->GetZoneList();
+	MapZone* zone = zones->IsZone(iZoneID) ? zones->GetZone(iZoneID) : NULL;
+	return (perso != NULL) && (zone != NULL) && perso->isCharacterInZone(zone);
 }
 //----------------------------------------------------------------------------//
 ///////////////// Fin de la classe CAUSE_TYPE_PERSO_ZONE_IN ////////////////////

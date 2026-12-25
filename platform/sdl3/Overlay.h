@@ -8,6 +8,8 @@
 
 #include <SDL3/SDL.h>
 
+#include <string>
+
 namespace zg::overlay {
 
 // The window must be open. The menu edits 'settings' and applies every change at once.
@@ -20,6 +22,8 @@ bool handleEvent(const SDL_Event& event);
 bool menuOpen();
 void setMenuOpen(bool open);
 bool quitRequested(); // "Quitter" was chosen
+// The map chosen in the menu, once; empty when none was.
+std::string takeLevelRequest();
 
 // Draws over what zg::video::compose() prepared. The picture of the game is frameWidth by
 // frameHeight pixels.
