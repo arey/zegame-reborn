@@ -241,6 +241,48 @@ TEST_CASE("Every weapon hits the ogre in front of the hero, the gun too", "[chec
     }
 }
 
+// Walking into an ogre stops the hero dead: with the key held, no attack started from there.
+TEST_CASE("The hero attacks the ogre they have just walked into", "[checklist][assets]") {
+    ZG_NEED_GAME_DATA();
+    for (const auto& [weaponKey, attack] : {std::pair{SDL_SCANCODE_1, DONNECOUP1},
+                                            {SDL_SCANCODE_2, COUPEPEE1},
+                                            {SDL_SCANCODE_3, TIRER1}}) {
+        CAPTURE(weaponKey);
+        Session session("New.niv", 1);
+        session.press(weaponKey, 3, 5);
+        backToStart(session);
+        Personnage* ogre = LGP.getPersoAtIndex(1);
+        key(SDL_SCANCODE_DOWN, true);
+        for (int i = 0; i < 60 && Hero->peEtat != STOPNET1; ++i) {
+            // Always just in front, a diagonal of the map, whether the ogre walks or not.
+            ogre->SetPosition(Hero->PersoNivX + 0.7, Hero->PersoNivY + 0.7);
+            session.run(1);
+        }
+        REQUIRE(Hero->peEtat == STOPNET1);
+        key(SDL_SCANCODE_LCTRL, true);
+        session.run(5);
+        CHECK(Hero->peEtat == attack);
+    }
+}
+
+TEST_CASE("An ogre walking into the hero does not stop a blow", "[checklist][assets]") {
+    ZG_NEED_GAME_DATA();
+    Session session("New.niv", 1);
+    session.press(SDL_SCANCODE_3, 3, 5);
+    backToStart(session);
+    Personnage* ogre = LGP.getPersoAtIndex(1);
+    key(SDL_SCANCODE_LCTRL, true);
+    session.run(2);
+    REQUIRE(Hero->peEtat == TIRER1);
+    for (int i = 0; i < 40; ++i) {
+        ogre->SetPosition(Hero->PersoNivX + 0.7, Hero->PersoNivY + 0.7);
+        ogre->peSpeed = 1;
+        session.run(1);
+        REQUIRE(Hero->peEtat == TIRER1);
+        REQUIRE(Hero->peFutEtat == TIRER1);
+    }
+}
+
 TEST_CASE("The demo hero walks on their own", "[checklist][assets]") {
     ZG_NEED_GAME_DATA();
     Session session("New.niv", 1, false, true);

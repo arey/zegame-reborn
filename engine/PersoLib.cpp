@@ -611,6 +611,17 @@ void Personnage::Fut2PresEtat(void)
         peNumSpriteInterm = 0;
         peChangeAnim = true;
     }
+
+    // De meme, Hero.ina n'a aucune attaque apres un arret net (STOPNET1) : le heros colle contre
+    // un ogre n'attaquait plus tant que la touche restait enfoncee. Il repasse a l'arret.
+    if (!sort && ModelePersoType==HERO1 && peEtat==STOPNET1
+        && (peFutEtat==DONNECOUP1 || peFutEtat==COUPEPEE1 || peFutEtat==TIRER1))
+    {   peOldEtat = peEtat;
+        peEtat = ARRET1;
+        peNumSprite = 0;
+        peNumSpriteInterm = 0;
+        peChangeAnim = true;
+    }
 };
 //----------------------------------------------------------------------------//
 
@@ -1249,7 +1260,9 @@ void Personnage::DeplacementRealist(void)
         }
 
 		// 3.2) Detection des collisions avecd d'autres personnages
-		if (!Collision)
+		// Un coup porté sur place n'est pas arrêté : un ogre en marche l'annulait, puis le bloquait
+		bool bAttaque = (peEtat == DONNECOUP1) || (peEtat == COUPEPEE1) || (peEtat == TIRER1);
+		if (!Collision && !bAttaque)
 		{	Collision = DetectColis_Personnages(newPersoNivX, newPersoNivY, newPersoNivU, newPersoNivV, newPeX, newPeY, newPeU, newPeV);	
 		}
 
