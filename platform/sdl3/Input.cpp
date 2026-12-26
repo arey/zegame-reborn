@@ -82,6 +82,10 @@ struct State {
     std::array<bool, SDL_GAMEPAD_BUTTON_COUNT> tappedButtons{};
     std::array<int, SDL_GAMEPAD_AXIS_COUNT> axes{};
     std::vector<SDL_Gamepad*> gamepads;
+    std::array<bool, kActionCount> touched{};
+    std::array<bool, kActionCount> tappedTouch{};
+    int touchX = 0;
+    int touchY = 0;
 };
 State state;
 
@@ -243,6 +247,26 @@ void releaseAll() {
     state.buttons = {};
     state.tappedButtons = {};
     state.axes = {};
+    state.touched = {};
+    state.tappedTouch = {};
+    state.touchX = 0;
+    state.touchY = 0;
+}
+
+void setTouchStick(int x, int y) {
+    state.touchX = x;
+    state.touchY = y;
+}
+
+bool setTouchAction(std::string_view key, bool down) {
+    for (int i = 0; i < kActionCount; ++i) {
+        if (key == kActions[i].key) {
+            state.touched[i] = down;
+            state.tappedTouch[i] = state.tappedTouch[i] || down;
+            return true;
+        }
+    }
+    return false;
 }
 
 void applyStick(int x, int y, Snapshot& snapshot) {
@@ -290,13 +314,23 @@ Snapshot poll(bool useGamepad) {
             (state.buttons[button] || state.tappedButtons[button])) {
             snapshot.down[i] = true;
         }
+        if (state.touched[i] || state.tappedTouch[i]) {
+            snapshot.down[i] = true;
+        }
     }
     state.tappedKeys = {};
     state.tappedButtons = {};
+    state.tappedTouch = {};
+    // The arrows and the d-pad have priority over the sticks, as in the original.
+    const auto moving = [&snapshot] {
+        return snapshot.pressed(Action::Up) || snapshot.pressed(Action::Down) ||
+               snapshot.pressed(Action::Left) || snapshot.pressed(Action::Right);
+    };
+    if (!moving()) {
+        applyStick(state.touchX, state.touchY, snapshot);
+    }
     if (useGamepad) {
-        // The arrows and the d-pad have priority over the stick, as in the original.
-        if (!snapshot.pressed(Action::Up) && !snapshot.pressed(Action::Down) &&
-            !snapshot.pressed(Action::Left) && !snapshot.pressed(Action::Right)) {
+        if (!moving()) {
             applyStick(state.axes[SDL_GAMEPAD_AXIS_LEFTX] * 1000 / 32767,
                        state.axes[SDL_GAMEPAD_AXIS_LEFTY] * 1000 / 32767, snapshot);
         }

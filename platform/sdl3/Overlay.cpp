@@ -12,7 +12,12 @@
 #include <imgui_impl_sdl3.h>
 #include <imgui_impl_sdlrenderer3.h>
 
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#endif
+
 #include <algorithm>
+#include <cmath>
 #include <string>
 #include <utility>
 
@@ -29,8 +34,73 @@ struct Menu {
     bool capturingButton = false;
     bool justOpened = false;
     std::string level; // the map chosen, until the program takes it
+    bool touch = false; // used with a finger
+    float scroll = 0;   // asked by a finger since the last frame, in points
 };
 Menu menu;
+
+// A finger on the menu. SDL also tells its moves as those of a mouse, but these would change the
+// setting under the finger that scrolls: they are held back until the finger's intent is known.
+struct Finger {
+    enum class Use { None, Unknown, Scroll, Mouse } use = Use::None;
+    SDL_Event press{}; // the button event held back
+    float y = 0;
+};
+Finger finger;
+constexpr float kFingerSlack = 10; // points that a finger may move and still tap
+
+// True when the event must not reach ImGui.
+bool filterFinger(const SDL_Event& event) {
+    const bool press = event.type == SDL_EVENT_MOUSE_BUTTON_DOWN;
+    const bool release = event.type == SDL_EVENT_MOUSE_BUTTON_UP;
+    if (press || release) {
+        if (event.button.which != SDL_TOUCH_MOUSEID) {
+            menu.touch = menu.touch && !press; // a real mouse
+            return false;
+        }
+        if (press) {
+            menu.touch = true;
+            finger = {Finger::Use::Unknown, event, event.button.y};
+            return true;
+        }
+        const Finger::Use use = std::exchange(finger.use, Finger::Use::None);
+        if (use == Finger::Use::Unknown) {
+            ImGui_ImplSDL3_ProcessEvent(&finger.press); // a tap
+        }
+        return use == Finger::Use::Scroll;
+    }
+    if (event.type != SDL_EVENT_MOUSE_MOTION || event.motion.which != SDL_TOUCH_MOUSEID) {
+        return false;
+    }
+    if (finger.use == Finger::Use::Unknown) {
+        const float x = std::abs(event.motion.x - finger.press.button.x);
+        const float y = std::abs(event.motion.y - finger.press.button.y);
+        if (std::max(x, y) < kFingerSlack) {
+            return true;
+        }
+        if (y > x) {
+            finger.use = Finger::Use::Scroll;
+        } else {
+            finger.use = Finger::Use::Mouse; // sideways: a slider
+            ImGui_ImplSDL3_ProcessEvent(&finger.press);
+        }
+    }
+    if (finger.use == Finger::Use::Scroll) {
+        menu.scroll += finger.y - event.motion.y;
+        finger.y = event.motion.y;
+        return true;
+    }
+    return false;
+}
+
+void styleMenu() {
+    const ImGuiStyle normal;
+    ImGuiStyle& style = ImGui::GetStyle();
+    style.FramePadding = menu.touch ? ImVec2(12, 10) : normal.FramePadding;
+    style.ItemSpacing = menu.touch ? ImVec2(12, 8) : normal.ItemSpacing;
+    style.ScrollbarSize = menu.touch ? 20 : normal.ScrollbarSize;
+    style.GrabMinSize = menu.touch ? 28 : normal.GrabMinSize;
+}
 
 // The keys that the help lists, in its order.
 constexpr Action kHelp[] = {
@@ -198,6 +268,7 @@ void drawMenu(const ImVec2& display) {
             ImGui::SetKeyboardFocusHere(); // for the arrows and the gamepad
             menu.justOpened = false;
         }
+        ImGui::SetScrollY(ImGui::GetScrollY() + std::exchange(menu.scroll, 0.0f));
         if (ImGui::Button("Reprendre")) {
             setMenuOpen(false);
         }
@@ -235,7 +306,9 @@ void drawMenu(const ImVec2& display) {
         if (ImGui::RadioButton("540 lignes", settings.frameHeight == 540)) {
             settings.frameHeight = 540;
         }
-        ImGui::Checkbox("Plein écran", &settings.fullscreen);
+        if (!menu.touch) { // the page of the browser does it, with the touch controls
+            ImGui::Checkbox("Plein écran", &settings.fullscreen);
+        }
         ImGui::SliderInt("Luminosité", &settings.brightness, 50, 150, "%d %%");
         ImGui::SeparatorText("Son");
         ImGui::SliderInt("Musique", &settings.music, 0, 100, "%d %%");
@@ -285,6 +358,7 @@ void shutdown() {
     ImGui_ImplSDL3_Shutdown();
     ImGui::DestroyContext();
     menu = {};
+    finger = {};
 }
 
 bool menuOpen() {
@@ -298,12 +372,23 @@ void setMenuOpen(bool open) {
     menu.open = open;
     menu.justOpened = open;
     menu.capturing = -1;
+    menu.scroll = 0;
+    finger = {};
     input::releaseAll();
+#ifdef __EMSCRIPTEN__
+    // The page hides its touch controls behind the menu.
+    EM_ASM({ if (Module["onMenu"]) Module["onMenu"](!!$0); }, open);
+#endif
     if (open || !video::isFullscreen()) {
         SDL_ShowCursor();
     } else {
         SDL_HideCursor();
     }
+}
+
+void openTouchMenu() {
+    menu.touch = true;
+    setMenuOpen(true);
 }
 
 bool quitRequested() {
@@ -340,6 +425,9 @@ bool handleEvent(const SDL_Event& event) {
         setMenuOpen(!menu.open);
         return true;
     }
+    if (menu.open && filterFinger(event)) {
+        return true;
+    }
     ImGui_ImplSDL3_ProcessEvent(&event);
     if (!menu.open) {
         return false;
@@ -359,6 +447,7 @@ void render(int frameWidth, int frameHeight) {
     ImGui_ImplSDL3_NewFrame();
     const ImVec2 display = ImGui::GetIO().DisplaySize; // in points
     ImGui::GetStyle().FontScaleMain = std::max(1.0f, display.y / 720.0f);
+    styleMenu();
     ImGui::NewFrame();
 
     int width = 0;

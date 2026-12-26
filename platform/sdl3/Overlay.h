@@ -21,6 +21,8 @@ bool handleEvent(const SDL_Event& event);
 
 bool menuOpen();
 void setMenuOpen(bool open);
+// The menu, with rows large enough for a finger.
+void openTouchMenu();
 bool quitRequested(); // "Quitter" was chosen
 // The map chosen in the menu, once; empty when none was.
 std::string takeLevelRequest();

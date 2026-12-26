@@ -20,7 +20,7 @@ Portage de [ZeGame v1.75](https://github.com/arey/zegame) (1998-2001, Windows, D
 | Affichage | DirectDraw et Direct3D, 16 bits, assembleur x86 | Rendu logiciel 32 bits `XRGB8888` en C++. La couleur transparente se compare toujours en 5:6:5. |
 | Image | 4:3 | 16:9 par défaut, 4:3 en option, hauteur 480 ou 540 |
 | Son | DirectSound et mpglib | miniaudio ; `Muzic` et `MusicVolume` de `ZeGame.ini` sont pris en compte |
-| Contrôles | DirectInput | SDL3, touches et manette modifiables. X frappe aussi ; dans le navigateur, X seul (Ctrl+W ferme l'onglet). |
+| Contrôles | DirectInput | SDL3, touches et manette modifiables. X frappe aussi ; dans le navigateur, X seul (Ctrl+W ferme l'onglet), et commandes tactiles sur téléphone et tablette. |
 | Échap | Quitte le jeu | Ouvre un menu (options, carte, touches, quitter) |
 | Alt gauche | Marche lente | Marche lente et change d'arme, comme l'annonçait l'aide |
 | Carte | Choisie au lancement | Peut aussi être changée depuis le menu |
@@ -57,4 +57,4 @@ Pour comparer une fonction avec l'original, chercher le même nom de fichier dan
 3. `tests/test_golden.cpp` compare des images de référence : si elles changent, vérifier d'abord que c'est voulu.
 4. Un écart volontaire avec le jeu d'origine s'ajoute au tableau ci-dessus.
 
-Reste à faire : essai et intégration continue sous Windows, paquets à télécharger pour les trois systèmes, essais du navigateur sur Safari et Firefox, contrôles tactiles.
+Reste à faire : essai et intégration continue sous Windows, paquets à télécharger pour les trois systèmes, essais du navigateur sur Safari (iPhone compris) et Firefox.

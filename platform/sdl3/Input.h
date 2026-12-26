@@ -83,13 +83,17 @@ bool buttonFromText(std::string_view text, Binding& binding);
 
 // Feeds the state of the devices. Gamepads are opened as they are plugged in.
 void handleEvent(const SDL_Event& event);
+// The touch controls of the browser version. The stick is as for applyStick(), and an action is
+// named as in ZeGame.ini; false when the name is unknown.
+void setTouchStick(int x, int y);
+bool setTouchAction(std::string_view key, bool down);
 // Forgets every key held: the window lost the focus or a menu took the keyboard.
 void releaseAll();
 
 // What the player asks for during one logic frame.
 struct Snapshot {
     std::array<bool, kActionCount> down{};
-    // The stick, when it (and neither the arrows nor the d-pad) moves the hero.
+    // A stick, when it (and neither the arrows nor the d-pad) moves the hero.
     bool analog = false;
     int analogPercent = 100; // walking speed
     bool pressed(Action action) const { return down[static_cast<int>(action)]; }

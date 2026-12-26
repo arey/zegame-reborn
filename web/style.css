@@ -27,6 +27,21 @@ body.playing { overflow: hidden; }
 .playing canvas { display: block; position: fixed; inset: 0; width: 100vw !important; height: 100vh !important; outline: none; background: #000; }
 [hidden] { display: none !important; }
 
+/* Its touch controls, see touch.js */
+#touch, #turn { position: fixed; inset: 0; z-index: 1; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#touch { --edge-left: max(20px, env(safe-area-inset-left)); --edge-right: max(20px, env(safe-area-inset-right)); --edge-bottom: max(14px, env(safe-area-inset-bottom)); touch-action: none; pointer-events: none; }
+.stick-zone { position: absolute; left: 0; bottom: 0; width: 45%; height: 80%; pointer-events: auto; touch-action: none; }
+.stick { position: absolute; left: calc(var(--edge-left) + 66px); top: calc(100% - var(--edge-bottom) - 66px); box-sizing: border-box; width: 120px; height: 120px; margin: -60px; border: 2px solid rgb(255 255 255 / .5); border-radius: 50%; background: rgb(0 0 0 / .25); }
+.knob { position: absolute; inset: 32px; border-radius: 50%; background: rgb(255 255 255 / .6); }
+#touch button { position: absolute; right: var(--edge-right); width: 68px; height: 68px; padding: 0; border: 2px solid rgb(255 255 255 / .5); border-radius: 50%; background: rgb(0 0 0 / .45); color: #fff; font: 700 15px var(--sans); pointer-events: auto; touch-action: none; -webkit-tap-highlight-color: transparent; }
+#touch .pressed { background: var(--red); }
+#touch .open-menu { top: max(14px, env(safe-area-inset-top)); width: 56px; height: 56px; }
+#touch [data-action="Jump"] { bottom: var(--edge-bottom); }
+#touch [data-action="Use"] { bottom: var(--edge-bottom); right: calc(var(--edge-right) + 80px); }
+#touch [data-action="Hit"] { bottom: calc(var(--edge-bottom) + 80px); }
+#touch [data-action="ChangeWeapon"] { bottom: calc(var(--edge-bottom) + 80px); right: calc(var(--edge-right) + 80px); }
+#turn { display: none; align-items: center; justify-content: center; padding: 24px; background: rgb(7 5 4 / .92); color: var(--cream); font: 700 26px var(--title); text-align: center; }
+
 /* Common */
 main { color: var(--cream); }
 h1, h2, h3, dl, dd, p, ul, figure { margin: 0; }
@@ -98,7 +113,10 @@ nav strong { color: var(--blood); font-size: 20px; text-decoration: underline; }
 nav a:hover strong { color: var(--ink); }
 footer { display: flex; flex-direction: column; align-items: center; gap: 28px; text-align: center; font-size: 17px; }
 
-/* Light version for phones. Same condition as in index.html. */
+/* Phones and tablets, played with the fingers. Same condition as in index.html. */
+@media (hover: none) and (pointer: coarse) and (orientation: portrait) {
+    .playing #turn { display: flex; z-index: 2; }
+}
 @media (hover: none) and (pointer: coarse) {
     .on-computer { display: none !important; }
     .on-phone { display: revert !important; }
@@ -109,7 +127,8 @@ footer { display: flex; flex-direction: column; align-items: center; gap: 28px; 
     h1 { font-size: 46px; }
     .lead { font-size: 19px; }
     .actions.on-phone { display: flex !important; flex-direction: column; align-self: stretch; margin: 0; }
-    .actions .button { min-height: 56px; }
+    .actions .play, .actions .button { min-height: 56px; }
+    .actions .play { padding: 0 24px; font-size: 26px; }
     .book { border: 0; padding-bottom: 32px; background: var(--night); color: var(--cream); font: 400 18px/1.45 var(--sans); }
     .book section, footer { max-width: 520px; padding: 32px 24px 0; }
     .book h2, nav strong { color: var(--gold); }
