@@ -974,6 +974,8 @@ void LoadMapNiveau(TMapNiveau *MapNiv, AnsiString NivName)
 		strcpy(MapNiv->DTLibName, LPCSTR(DULib->Nom));
 		#endif
 
+        DULib->AjouterTilesAnims();
+
         // Puis alloue les surfaces DDraw et charge les bitmaps dedans
         DULib->AlloueDDSurface();
 

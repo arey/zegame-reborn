@@ -279,6 +279,7 @@ class TLevelTileLib
 
     // Nouveau depuis le 05/05/99
     TileDecors* getTileDecors(int numID);     // Renvoie un pointeur sur le Tile ayant ce n°ID
+    void AjouterTilesAnims();                 // Ajoute les tiles que les anims des décors réclament et que le *.LiL a oubliés
 };
 
 extern TLevelTileLib *DULib;	       	// librairie sélectionnée des décors utilisé ds l'éditeur

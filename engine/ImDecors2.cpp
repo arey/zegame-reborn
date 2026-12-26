@@ -744,6 +744,32 @@ TileDecors* TLevelTileLib::getTileDecors(int numID)
 }
 //----------------------------------------------------------------------------//
 
+//== Ajoute les tiles que réclament les anims des décors de la Lib ===========//
+// big.LiL a oublié BOCALBRK2, un vase cassé : le jeu plantait dès qu'on brisait ce vase
+void TLevelTileLib::AjouterTilesAnims()
+{
+    for (int i=0; i < cNbTypeTiles; i++)
+     {  for (TileDecors *tile = TileMiniLibList[i]; tile!=NULL; tile = tile->Suiv)
+         {  TAnimTileDecors *element = getAnimTileDecors(tile->DecorsNum);
+            if (element==NULL) continue;
+            for (int anm=0; anm < element->peNbAnim; anm++)
+             {  AnimSprite *anim = element->AnimSpriteLib[anm];
+                if ((anim->Type!=0) || (getTileDecors(anim->FirstSprite)!=NULL)) continue;
+                // Le fichier porte le nom de l'ID et se trouve dans le même répertoire
+                AnsiString fichier = tile->TilePath + IDTiles->CleID(anim->FirstSprite) + ".dec";
+                TFileVirtual *test = fopenFV((char*) LPCSTR(cPathTiles + fichier));
+                if (test==NULL) continue;
+                fcloseFV(test);
+                TileDecors *nouveau = new TileDecors;
+                nouveau->TilePath = tile->TilePath;
+                LoadTileDecors(nouveau, (char*) LPCSTR(fichier));
+                Ajouter(nouveau, i);	// en tête de la liste : la boucle n'est pas perturbée
+             }
+         }
+     }
+}
+//----------------------------------------------------------------------------//
+
 //== Sauvegarde ds un fichier *.LiL toute la Lib du Level ====================//
 //  => fichier au format binaire pour plus de compréhensions /*.LiD
 void TLevelTileLib::SaveToFile()
@@ -1014,10 +1040,12 @@ void DecorsObjet::ResultAction()
                if (peChangeAnim)
                {  peOldTileDecorsAssoc = peTileDecorsAssoc;
                   peTileDecorsAssoc = Element->AnimInfos[anm].numTileDecorsAssoc;
-                  if (peOldTileDecorsAssoc!=peTileDecorsAssoc)
+                  TileDecors *tile = DULib->getTileDecors(Element->AnimSpriteLib[anm]->FirstSprite);
+                  // Sans image pour ce nouvel état, le décor garde l'ancienne
+                  if ((peOldTileDecorsAssoc!=peTileDecorsAssoc) && (tile!=NULL))
                   { // Place le TileDecors correspondant dans 'SecondTile'
                     OldSecondTile = SecondTile;
-                    SecondTile = DULib->getTileDecors(Element->AnimSpriteLib[anm]->FirstSprite);
+                    SecondTile = tile;
                     // Modifie les coordonnées du trap. principale du TileDecors
                     //if (peEtat!=ARRET1)
                     {  peOldPosU = PosU; peOldPosV = PosV;
