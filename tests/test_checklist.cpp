@@ -468,3 +468,20 @@ TEST_CASE("Every scripted vase breaks, whether it is used or hit", "[checklist][
         }
     }
 }
+
+// A machine stands before the vase of big.niv: being the closest, it took all the blows.
+TEST_CASE("The hero reaches a vase behind another piece of scenery", "[checklist][assets]") {
+    ZG_NEED_GAME_DATA();
+    Session session("big.niv", 1, false);
+    const DecorsObjet* vase = MapNiveau->PrincEtage->LayerDecors->Carte[7][2].ptrObjet;
+    REQUIRE(vase != nullptr);
+    for (const int u : {7, 8}) {
+        for (const int direction : {or_N, or_NE, or_NO}) {
+            CAPTURE(u, direction);
+            Hero->SetPosition((u + 0.5) * WorldModel.SQR_LENGTH, 3.5 * WorldModel.SQR_LENGTH);
+            Hero->peDirection = Hero->peFutDirection = direction;
+            session.run(1);
+            CHECK(Hero->FrontObject.decors == vase);
+        }
+    }
+}

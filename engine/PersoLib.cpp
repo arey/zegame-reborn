@@ -2099,13 +2099,17 @@ bool Personnage::DetectObjet_Rayon(int rayon, CaseOccupee& BlocObjet)
         }
     }
 
-    // 5) On recherche le décors le plus proche du perso
+    // 5) On recherche le décors le plus proche du perso, d'abord parmi ceux qui ont un script :
+    //    un simple élément de décor posé devant un vase empêchait de le briser
     int indice = -1;
+    bool scriptmin = false;
     float distmin = -1;
     for (int i=0; i < NbCases ; i++)
     {	if (cases[i].occupee)
-    	{	if ((distmin==-1) || ( cases[i].dist < distmin))
+    	{	bool script = (cases[i].decors->GetScriptID() != 0);
+    		if ((indice==-1) || (script && !scriptmin) || ((script==scriptmin) && (cases[i].dist < distmin)))
         	{	indice = i;
+            	scriptmin = script;
             	distmin = (float) cases[i].dist;
             }
         }
