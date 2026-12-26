@@ -5,6 +5,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 #include <cmath>
+#include <algorithm>
 #include <math.h>
 #include "ZeNain.h"
 #include "MapLib.h"
@@ -20,6 +21,7 @@
 #include "MapZone.h"			// Zones au sol
 #include "PNJLib.h"				// Gestion des PNJ
 #include "SoundEffect.h"		// Designe le bruitage approprie suivant la situation
+#include "SoundEffectID.h"		// ID de tous les effets sonores disponibles
 #include "MemLib.h"				// Lib. d'outils de communications (semaphores...)
 #include "ForceFeedbackEffectManager.h"	// Rassemble tous les effets pour joystick a retour de force
 #ifdef CBUILDER
@@ -280,6 +282,9 @@ Personnage::Personnage(int PersoType):
 
 	uLastCollisionTime = 0;		
 	uTimeIntCollision = 5000;	// 5 sec
+
+	uLastHurtTime = uLastHealTime = 0;
+	bKeyKDown = false;
 }
 //----------------------------------------------------------------------------//
 
@@ -295,8 +300,18 @@ void Personnage::SetPosition(double x, double y)
 // Correspondance Clavier / Etats --------------------------------------------//
 void Personnage::Keyb2FutEtat(void)
 {
+    // Une pression sur K ne compte qu'une fois : maintenue, elle retuait le héros à peine relevé
+    // Utiliser le relève aussi : K n'a pas d'équivalent sur la manette
+    bool bKeyK = (Key_K || ((peEtat == MORT1) && Key_SPACE)) && !bKeyKDown;
+    bKeyKDown = Key_K || Key_SPACE;
+    // Rien n'empêche le héros de mourir : frapper au même moment l'en sauvait
+    if ((peFutEtat == MEURT1) || (peEtat == MEURT1))
+    {	peFutEtat = MEURT1; peFutDirection = peDirection;
+		return;
+    }
+
     // ** Nouvelles positions demandées
-    if ((Key_K) && (peFutEtat != MEURT1) && (peEtat != MEURT1))
+    if ((bKeyK) && (peFutEtat != MEURT1) && (peEtat != MEURT1))
     {	if ((peFutEtat != MORT1) && (peEtat != MORT1))
 		{	peFutEtat = MEURT1; peFutDirection = peDirection; 
 		} else
@@ -610,6 +625,16 @@ void Personnage::Fut2PresEtat(void)
         peNumSprite = 0;
         peNumSpriteInterm = 0;
         peChangeAnim = true;
+    }
+
+    // Ni de quoi mourir pendant un saut, un arret net ou un coup recu
+    if (!sort && ModelePersoType==HERO1 && peFutEtat==MEURT1 && peEtat!=MEURT1 && peEtat!=MORT1)
+    {   peOldEtat = peEtat;
+        peEtat = MEURT1;
+        peNumSprite = 0;
+        peNumSpriteInterm = 0;
+        peChangeAnim = true;
+        sort = TRUE;
     }
 
     // De meme, Hero.ina n'a aucune attaque apres un arret net (STOPNET1) : le heros colle contre
@@ -1090,6 +1115,10 @@ void Personnage::ChangementAnim(void)
 		  peAccelerate = false;
 		  peSpeedTrans = true;
 	   } 
+       // Des sauts enchaînés s'ajoutaient sans fin : le héros finissait hors de la carte et le jeu plantait
+       if (peEtat==SAUTE1)
+       {  peSpeed = std::min(peSpeed, WorldModel.PAS_HOMME_COURSE*1.5);
+       }
        //peOldEtat = peEtat;    // Changement effectué
     } else
 	// Si aucune animation n'a changee, c'est peut-etre seulement la vitesse
@@ -1262,7 +1291,7 @@ void Personnage::DeplacementRealist(void)
 		// 3.2) Detection des collisions avecd d'autres personnages
 		// Un coup porté sur place n'est pas arrêté : un ogre en marche l'annulait, puis le bloquait
 		bool bAttaque = (peEtat == DONNECOUP1) || (peEtat == COUPEPEE1) || (peEtat == TIRER1);
-		if (!Collision && !bAttaque)
+		if (!Collision && !bAttaque && isAlive())
 		{	Collision = DetectColis_Personnages(newPersoNivX, newPersoNivY, newPersoNivU, newPersoNivV, newPeX, newPeY, newPeU, newPeV);	
 		}
 
@@ -1600,6 +1629,7 @@ void Personnage::Update()
 
    // Transforme ses désirs en réalité (du moins essaye ...)
    Fut2PresEtat();
+   updateLife();
 
    // Le fait avancer <=> peBouge();
    // Transfert des informations de l'action courante vers le perso
@@ -1895,6 +1925,10 @@ bool Personnage::DetectColis_Personnages(double &newPersoNivX, double &newPersoN
 			// en collision avec ce personnage
 			if (perso->isInsideCircle(newPersoNivX, newPersoNivY, rayon))
 			{	bool collision = false;
+				// On peut toujours s'eloigner : sinon un ogre au contact retenait le heros
+				double oldX = PersoNivX - perso->PersoNivX, oldY = PersoNivY - perso->PersoNivY;
+				double newX = newPersoNivX - perso->PersoNivX, newY = newPersoNivY - perso->PersoNivY;
+				if (newX*newX + newY*newY > oldX*oldX + oldY*oldY) continue;
 				// Si ils sont tous les 2 a l'arret -> pas de collision
 				// -> ca permet au personnage de quand-meme tourner sur lui-meme
 				collision = !((peSpeed==0) && (perso->peSpeed==0));
@@ -2261,6 +2295,42 @@ void Personnage::hitBy(Personnage* opponent)
 		if (bDead)
 		{	CreateEvent(EVENTS_STATUS_DIRECT, EVENTS_TYPE_JOUEUR, SCN_TRIGGER_PERSO_DEAD, this);
 		}
+	} else
+	// Le héros encaisse de 10 à 20 points par coup d'ogre
+	if ((ModelePersoType == HERO1) && isAlive())
+	{	iLife -= 10 + (rand() % 11);
+		uLastHurtTime = uLastHealTime = GameHistory->GetTime();
+		if (iLife <= 0)
+		{	iLife = 0;
+			bDead = true;
+			peFutEtat = MEURT1; peFutDirection = peDirection;
+			GameSoundEffectManager->playSoundFrom(ID_SOUNDEFFECT_DEATH_SCREAMS_1, PersoNivX, PersoNivY);
+		}
+	}
+}
+//----------------------------------------------------------------------------//
+
+//=== Fait mourir, revivre et se remettre de ses blessures le héros ==========//
+void Personnage::updateLife(void)
+{	const unsigned int TPS_REPOS = 5000;	// Tps (en ms) sans coup avant de se remettre
+	const unsigned int TPS_POINT = 200;		// Tps (en ms) pour regagner 1 point de vie
+	unsigned int curentTime = GameHistory->GetTime();
+
+	// Tué par un ogre, par le robot ou par la touche K
+	if ((peEtat == MEURT1) || (peEtat == MORT1))
+	{	iLife = 0;
+		bDead = true;
+		peSpeed = 0;
+		peSpeedTrans = false;
+	} else
+	if (peEtat == RESSUSCITE1)
+	{	iLife = 100;
+		bDead = false;
+	} else
+	if (isAlive() && (iLife < 100) && (curentTime - uLastHurtTime >= TPS_REPOS)
+		&& (curentTime - uLastHealTime >= TPS_POINT))
+	{	iLife++;
+		uLastHealTime = curentTime;
 	}
 }
 //----------------------------------------------------------------------------//

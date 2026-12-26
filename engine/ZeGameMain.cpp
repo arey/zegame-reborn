@@ -381,6 +381,7 @@ void ClosePack_EndLevel()
 
 	//--- On vide la liste de tous les GameObject du Jeu ---
 	CloseGame_GameObjectList();
+	Hero = NULL;	// L'affichage de sa vie s'arrête là
 
 	//--- Désaloue toutes fonctionnalités liées au Scénario du jeu ---
 	CloseGame_GameScenario();

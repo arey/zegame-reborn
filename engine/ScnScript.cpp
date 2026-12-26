@@ -1100,6 +1100,24 @@ bool TScript::LoadScript(char *scriptname)
 	} while (!endOfScript);
 
 	if (strcmp(Name, "VaseKiSeBrise3") == 0) AddBreakLines();
+
+	// Le robot de New.niv « tue notre héros une fois sur 3 », dit son script, mais il le tuait à
+	// chaque fois. AddScriptLine a retiré la mort de sa riposte : elle suit ici son propre hasard,
+	// une fois finies les 15 images du coup.
+	if (strcmp(Name, "RobotDesNains3") == 0)
+	{	static char conditions[] = "DontKnow(ROBOT_DONNE_COUP_AU_HERO) & Random(3)";
+		static char actions[] = "Sleep(450) & NewState(ZEHERO, MEURT1) & PlaySound(DEATH_SCREAMS_1)";
+		AddLine(SCN_TRIGGER_PLAYER_FRAPPER, conditions, actions);
+	}
+
+	// La table piégée de Milia.niv attend OGRES_CALLED, que rien ne mémorisait : 3 ogres de plus
+	// arrivaient toutes les 3 secondes tant qu'un personnage restait à côté.
+	if (strcmp(Name, "DwarfTable") == 0)
+	{	static char actions[] = "NewMemory(OGRES_CALLED)";
+		for (ScriptLine* line : vScript[SCN_TRIGGER_PERSO_DSZONE])
+		{	line->EncodeActions(actions);
+		}
+	}
     
     return true;
 }
@@ -1113,15 +1131,21 @@ void TScript::AddBreakLines()
 	static char actions[] = "NewMemory(NAIN_SORTI) & NewState(BRISE1)! & WaitEnd(0) & Sleep(160)"
 							" & CreateNPC(OGRE1) & perso.SetScript(OgreKiSeBallade)";
 	for (int trigger : {SCN_TRIGGER_PLAYER_UTILISER, SCN_TRIGGER_PLAYER_FRAPPER})
-	{	ScriptLine* line = new ScriptLine();
-		if (    (line->EncodeCauses(conditions) != SCRIPT_NOERROR)
-			 || (line->EncodeActions(actions) != SCRIPT_NOERROR))
-		{	ZG_WARN(Name, "AddBreakLines");
-			delete line;
-			return;
-		}
-		vScript[trigger].push_back(line);
+	{	AddLine(trigger, conditions, actions);
 	}
+}
+//----------------------------------------------------------------------------//
+
+//=== Ajoute une ligne absente des données d'origine =========================//
+void TScript::AddLine(int trigger, char* conditions, char* actions)
+{	ScriptLine* line = new ScriptLine();
+	if (    (line->EncodeCauses(conditions) != SCRIPT_NOERROR)
+		 || (line->EncodeActions(actions) != SCRIPT_NOERROR))
+	{	ZG_WARN(Name, "AddLine");
+		delete line;
+		return;
+	}
+	vScript[trigger].push_back(line);
 }
 //----------------------------------------------------------------------------//
 
@@ -1139,6 +1163,12 @@ bool TScript::AddScriptLine(TINILib &script, char* scriptLine)
 		// Récupère les scripts de conditions
 		if (script.GetScriptProfile(scriptLine, "Conditions", sConditions) == -1) return false;
 		if (script.GetScriptProfile(scriptLine, "Actions", sActions) == -1) return false;
+
+		// Voir LoadScript : la mort du héros ne suit plus chaque coup du robot
+		if (strcmp(Name, "RobotDesNains3") == 0)
+		{	char* mort = strstr(sActions, "& NewState(ZEHERO");
+			if (mort != NULL) *mort = '\0';
+		}
 		
 		// Crée le bloc-ligne de script et compile les conditions et les actions
 		line = new ScriptLine();

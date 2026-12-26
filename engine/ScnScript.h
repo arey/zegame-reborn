@@ -197,6 +197,7 @@ class TScript
   private:
 	bool AddScriptLine(TINILib &script, char* scriptLine);	// Ajoute une ligne de script
 	void AddBreakLines();				// Laisse le joueur briser lui-même un vase du piège
+	void AddLine(int trigger, char* conditions, char* actions);	// Ajoute une ligne absente des données
 	inline void setFlag(int flag);		// Rajoute une option
 
 };

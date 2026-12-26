@@ -250,7 +250,8 @@ TEST_CASE("The game loads its characters, scripts and three maps", "[assets]") {
     }
     // 45 in the files. VaseKiSeBrise.zfs lacks a closing brace: the original also ignored its line.
     // The engine adds two to VaseKiSeBrise3, for the vases that only the trap could break.
-    CHECK(lines == 44 + 2);
+    // It also adds the death of the hero, one time in three, to RobotDesNains3.
+    CHECK(lines == 44 + 2 + 1);
 
     struct Level {
         const char* file;

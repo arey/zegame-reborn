@@ -28,14 +28,21 @@ Portage de [ZeGame v1.75](https://github.com/arey/zegame) (1998-2001, Windows, D
 | Tir | Fait seulement du bruit depuis la v1.70 | Touche le personnage ou l'objet juste devant soi, comme en v1.62, avec les dégâts des autres armes |
 | Attaque au contact | Bloquée tant que la touche reste enfoncée, si le héros vient de buter contre un personnage ou si un ogre le bouscule | Part normalement, avec toutes les armes |
 | Corps d'un ogre mort | Barre le passage jusqu'à sa disparition, environ 17 secondes | Se traverse, et ne protège plus des coups l'ogre vivant à côté |
+| Ogres sortis de certains vases | Sans script : tués, ils restent debout pour toujours | Tombent et disparaissent comme les autres, et se promènent |
+| Table piégée de `Milia.niv` | 3 ogres de plus toutes les 3 secondes tant qu'on reste à côté | 3 ogres, une seule fois |
+| Combat | À sens unique : rien ne lance le coup de l'ogre, déjà dessiné, et le héros ne perd jamais de vie | Un ogre frappé riposte (10 à 20 points sur 100) et suit le héros sur 6 mètres au plus, jusqu'à 5 secondes après le dernier coup (`PersoPNJ::Riposte`). Jauge de vie, voile rouge à chaque coup, vie qui remonte après 5 secondes de répit. |
+| Mort du héros | Touche K, sans indication | Aussi sous les coups des ogres. Le jeu propose de revivre : K, Utiliser, ou un bouton sur téléphone |
+| Robot invincible de `New.niv` | Tue à chaque coup reçu, alors que son script annonce une fois sur 3 | Une fois sur 3 |
+| Quitter le contact d'un ogre | Impossible tant qu'il marche | Toujours possible |
+| Vent et second bruit d'épée | Muets : `SoundFiles.ini` les nomme mal | Joués |
 | Barrières et longs murs | Cachent le héros placé devant leur partie haute ; un pan de mur de `maison2` n'est pas dessiné | Dessinés case par case, dans le bon ordre et en entier |
 | Cadence | Boucle liée à l'affichage | Logique à pas fixe de 33 Hz, affichage au rythme de l'écran |
 | Réglages | `ZeGame.ini` du jeu | Copie dans le dossier des préférences du joueur |
 | Fenêtre de démarrage, multijoueur, éditeurs | Présents | Absents (`ZG_MULTIPLAYER=OFF`) |
 
-Corrections du code d'origine : débordements mémoire (sortie de carte, recherche de chemin, défilement, noms de sons), fuites, héros figé par Espace après une pause, scripts de début envoyés au seul premier niveau.
+Corrections du code d'origine : débordements mémoire (sortie de carte, recherche de chemin, défilement, noms de sons), fuites, héros figé par Espace après une pause, sauts enchaînés qui accéléraient sans fin jusqu'au plantage, scripts de début envoyés au seul premier niveau.
 
-Défauts d'origine gardés : 2 bruitages mal nommés restent muets, le pavé numérique fait tourner sans avancer, F5 et F6 sont bloquées.
+Défauts d'origine gardés : le pavé numérique fait tourner sans avancer, F5 et F6 sont bloquées.
 
 Pour comparer une fonction avec l'original, chercher le même nom de fichier dans `legacy/` ou dans `sources/ZeGame/Sources` du dépôt d'origine. Les sources ont été converties de CP1252/CRLF en UTF-8/LF.
 

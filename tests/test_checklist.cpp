@@ -4,8 +4,10 @@
 #include "game_session.h"
 
 #include "Animall.h"
+#include "MapZone.h"
 #include "WorldSimulation.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <set>
@@ -18,30 +20,8 @@ using zg::test::Session;
 
 namespace {
 
-// The middle of an open square of New.niv: nothing to walk into within a few tiles.
 void backToStart(Session& session) {
-    static const std::pair<int, int> open = [] {
-        TMap& walls = *MapNiveau->PrincEtage->LayerDecors;
-        constexpr int kHalf = 5;
-        for (int u = kHalf; u < MapNiveau->NivWidth - kHalf; ++u) {
-            for (int v = kHalf; v < MapNiveau->NivHeight - kHalf; ++v) {
-                bool free = true;
-                for (int du = -kHalf; du <= kHalf && free; ++du) {
-                    for (int dv = -kHalf; dv <= kHalf && free; ++dv) {
-                        free = walls.Carte[u + du][v + dv].isAccessible();
-                    }
-                }
-                if (free) {
-                    return std::pair{u, v};
-                }
-            }
-        }
-        FAIL("No open ground in the map");
-        return std::pair{0, 0};
-    }();
-    // Positions are in the units of the world, SQR_LENGTH per tile.
-    Hero->SetPosition((open.first + 0.5) * WorldModel.SQR_LENGTH,
-                      (open.second + 0.5) * WorldModel.SQR_LENGTH);
+    zg::test::toOpenGround();
     session.run(40); // stop and stand
 }
 
@@ -165,6 +145,25 @@ TEST_CASE("The hero jumps, hits, uses, dies and comes back", "[checklist][assets
     CHECK(Hero->peEtat == MORT1);
     CHECK(statesWhile(session, SDL_SCANCODE_K, 2, 80).count(RESSUSCITE1) == 1);
     CHECK(Hero->peEtat != MORT1);
+}
+
+// Each jump added half of the speed: the hero ended out of the map, and the game crashed.
+TEST_CASE("Jumping again and again does not speed the hero up without end", "[checklist][assets]") {
+    ZG_NEED_GAME_DATA();
+    Session session("New.niv", 1, false);
+    zg::test::toOpenGround();
+    double fastest = 0;
+    key(SDL_SCANCODE_LSHIFT, true);
+    for (int i = 0; i < 1500; ++i) {
+        // Back and forth, so as not to stop against something.
+        key(SDL_SCANCODE_DOWN, i % 60 < 30);
+        key(SDL_SCANCODE_UP, i % 60 >= 30);
+        key(SDL_SCANCODE_Z, i % 7 != 0);
+        session.run(1);
+        fastest = std::max(fastest, Hero->peSpeed);
+    }
+    CHECK(fastest > WorldModel.PAS_HOMME_COURSE);
+    CHECK(fastest <= WorldModel.PAS_HOMME_COURSE * 1.5);
 }
 
 TEST_CASE("The scripts of the level create characters and set them to work", "[checklist][assets]") {
@@ -497,6 +496,52 @@ TEST_CASE("A vase broken by the player is empty when the trap springs", "[checkl
     goToVase(session, {13, 45}); // the trap, which breaks the vases around
     session.press(SDL_SCANCODE_SPACE, 15, 150);
     CHECK(LGP.getCharacterCount() == characters + 9); // one ogre for each of the nine vases
+}
+
+// Some vases, and the table of Milia.niv, call ogres without a script: they died standing.
+TEST_CASE("Every ogre out of a vase falls when it dies, then goes away", "[checklist][assets]") {
+    ZG_NEED_GAME_DATA();
+    for (const char* level : {"New.niv", "big.niv"}) {
+        for (const auto& vase : frontVases(level)) {
+            CAPTURE(level, vase.first, vase.second);
+            Session session(level, 1, false);
+            session.run(60);
+            const int before = LGP.getCharacterCount();
+            goToVase(session, vase);
+            session.press(SDL_SCANCODE_SPACE, 15, 150);
+            for (int i = before; i < static_cast<int>(LGP.getCharacterCount()); ++i) {
+                Personnage* ogre = LGP.getPersoAtIndex(i);
+                REQUIRE(ogre != nullptr);
+                while (ogre->ModelePersoType == OGRE1 && ogre->isAlive()) {
+                    ogre->hitBy(Hero);
+                }
+            }
+            session.run(100);
+            for (int i = before; i < static_cast<int>(LGP.getCharacterCount()); ++i) {
+                const Personnage* ogre = LGP.getPersoAtIndex(i);
+                CHECK((ogre->ModelePersoType != OGRE1 || ogre->peEtat == MORT1));
+            }
+            session.run(600); // the body stays for 17 seconds
+            for (int i = before; i < static_cast<int>(LGP.getCharacterCount()); ++i) {
+                const Personnage* ogre = LGP.getPersoAtIndex(i);
+                CHECK((ogre == nullptr || ogre->ModelePersoType != OGRE1));
+            }
+        }
+    }
+}
+
+TEST_CASE("The table of Milia.niv calls its three ogres only once", "[checklist][assets]") {
+    ZG_NEED_GAME_DATA();
+    Session session("Milia.niv", 1, false);
+    session.run(10);
+    const int before = LGP.getCharacterCount();
+    MapZone* zone = MapNiveau->pMapZoneList->GetMapZonesMap().begin()->second;
+    double x = 24.9;
+    double y = 2.4;
+    REQUIRE(zone->isPointInZone(x, y));
+    Hero->SetPosition(x, y);
+    session.run(700); // the zones are looked at every 3 seconds
+    CHECK(LGP.getCharacterCount() == before + 3);
 }
 
 // A machine stands before the vase of big.niv: being the closest, it took all the blows.

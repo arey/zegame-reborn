@@ -41,6 +41,7 @@ body.playing { overflow: hidden; }
 #touch [data-action="Use"] { bottom: var(--edge-bottom); right: calc(var(--edge-right) + 80px); }
 #touch [data-action="Hit"] { bottom: calc(var(--edge-bottom) + 80px); }
 #touch [data-action="ChangeWeapon"] { bottom: calc(var(--edge-bottom) + 80px); right: calc(var(--edge-right) + 80px); }
+#touch [data-action="Die"] { bottom: 22%; right: 50%; width: auto; height: 60px; padding: 0 32px; border-radius: 30px; background: var(--red); font-size: 20px; transform: translateX(50%); }
 #turn { display: none; align-items: center; justify-content: center; padding: 24px; background: rgb(7 5 4 / .92); color: var(--cream); font: 700 26px var(--title); text-align: center; }
 
 /* Common */
