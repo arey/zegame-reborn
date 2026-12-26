@@ -36,6 +36,7 @@ body.playing { overflow: hidden; }
 #touch button { position: absolute; right: var(--edge-right); width: 68px; height: 68px; padding: 0; border: 2px solid rgb(255 255 255 / .5); border-radius: 50%; background: rgb(0 0 0 / .45); color: #fff; font: 700 15px var(--sans); pointer-events: auto; touch-action: none; -webkit-tap-highlight-color: transparent; }
 #touch .pressed { background: var(--red); }
 #touch .open-menu { top: max(14px, env(safe-area-inset-top)); width: 56px; height: 56px; }
+#touch .fullscreen { top: max(14px, env(safe-area-inset-top)); right: calc(var(--edge-right) + 68px); display: grid; place-items: center; width: 56px; height: 56px; }
 #touch [data-action="Jump"] { bottom: var(--edge-bottom); }
 #touch [data-action="Use"] { bottom: var(--edge-bottom); right: calc(var(--edge-right) + 80px); }
 #touch [data-action="Hit"] { bottom: calc(var(--edge-bottom) + 80px); }

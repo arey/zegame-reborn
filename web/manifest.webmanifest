@@ -1,0 +1,12 @@
+{
+  "name": "ZeGame",
+  "lang": "fr",
+  "start_url": "./",
+  "display": "fullscreen",
+  "background_color": "#070504",
+  "theme_color": "#070504",
+  "icons": [
+    { "src": "images/touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "images/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

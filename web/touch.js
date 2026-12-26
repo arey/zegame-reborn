@@ -72,10 +72,25 @@ Module.onMenu = (open) => {
     touchControls.hidden = open;
 };
 
-function startTouchControls() {
-    touchControls.hidden = false;
-    // Refused by Safari on iPhone: the game is then played in the page.
+// The whole page, not the canvas alone: the controls are over it.
+function enterFullscreen() {
     document.documentElement.requestFullscreen?.({ navigationUI: "hide" })
         .then(() => screen.orientation.lock("landscape"))
         .catch(() => {});
 }
+// Back to full screen for a player who left it. Safari on iPhone has no full screen for a page.
+const fullscreenButton = touchControls.querySelector(".fullscreen");
+function showFullscreenButton() {
+    fullscreenButton.hidden = !document.fullscreenEnabled || document.fullscreenElement !== null;
+}
+showFullscreenButton();
+document.addEventListener("fullscreenchange", showFullscreenButton);
+fullscreenButton.addEventListener("click", enterFullscreen);
+
+// Called by the game once its window is open: before that, SDL would leave the full screen.
+Module.onGameStart = () => {
+    if (isTouch) {
+        touchControls.hidden = false;
+        enterFullscreen();
+    }
+};
