@@ -19,6 +19,7 @@
 #include "DDLibAsm.h"
 #include "GameDebug.h"
 #include "GameObjectList.h"		// Liste de tous les GameObject du jeu
+#include "ScnScript.h"			// Scripts du jeu
 #include "MapZone.h"			// Zone sur la carte
 #include "binary_reader.h"		// Lecture des valeurs binaires, champ par champ
 #include "game_files.h"			// Recherche des fichiers du jeu
@@ -1100,6 +1101,11 @@ void LoadMapNiveau(TMapNiveau *MapNiv, AnsiString NivName)
              // Paramètres spéciaux pour objets animés à initialiser
              ptr->peTileDecorsAssoc = ptr->Element->AnimInfos[ptr->peNumAnim].numTileDecorsAssoc;
              ptr->SecondTile = DULib->getTileDecors(ptr->Element->AnimSpriteLib[ptr->peNumAnim]->FirstSprite);
+             // Un vase de big.niv n'a pas de script dans les données d'origine : il se brise comme les autres
+             if ((ptr->GetScriptID()==0) && (IDTiles->CleID(ptr->DecTileObj->DecorsNum)=="BOCAL1"))
+             { CString script = "VaseKiSeBrise3";
+               if (GameScripts->GetScriptMap()->IsCle(script)) ptr->SetScriptID(GameScripts->GetScriptMap()->NumID(script));
+             }
            }
         }
 
