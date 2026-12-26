@@ -3,7 +3,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ZeGame, un jeu de rôle français né en 1998</title>
 <meta name="description" content="Le jeu de rôle ZeGame revient dans le navigateur : des mines, des moines alchimistes et des ogres écervelés, sans rien installer.">
 <link rel="stylesheet" href="style.css">
@@ -13,6 +13,15 @@
 </head>
 <body>
 <canvas id="canvas" tabindex="0"></canvas>
+<div id="touch" hidden>
+<div class="stick-zone"><div class="stick"><div class="knob"></div></div></div>
+<button type="button" class="open-menu">Menu</button>
+<button type="button" data-action="ChangeWeapon">Arme</button>
+<button type="button" data-action="Hit">Frapper</button>
+<button type="button" data-action="Use">Utiliser</button>
+<button type="button" data-action="Jump">Sauter</button>
+</div>
+<p id="turn">Tournez votre téléphone pour jouer</p>
 <main id="home">
 <section class="hero" aria-label="Accueil">
 <div class="hero-text">
@@ -26,9 +35,9 @@
 </div>
 <p class="note on-computer">Au clavier ou à la manette. Pensez au son. <a class="other-systems" href="#telecharger" hidden>Autres systèmes</a></p>
 <div class="actions on-phone">
-<a class="button main" href="https://www.youtube.com/watch?v=GshG8zWdSPc">Voir la vidéo</a>
-<button type="button" class="button share">M’envoyer le lien</button>
-<p class="note">Pour jouer, ouvrez cette page sur un ordinateur, avec un clavier ou une manette.</p>
+<button type="button" class="play load">Charger le jeu (11 Mo)</button>
+<a class="button" href="https://www.youtube.com/watch?v=GshG8zWdSPc">Voir la vidéo</a>
+<p class="note">Se joue avec les pouces, téléphone à l’horizontale : le joystick à gauche, les boutons à droite. Poussez le joystick à fond pour courir.</p>
 </div>
 </div>
 <div class="keys on-computer">
@@ -130,7 +139,9 @@
 </main>
 <script>
 const home = document.getElementById("home");
-const playButtons = document.querySelectorAll(".play");
+// A phone or a tablet, without a mouse. Same condition as in style.css.
+const isTouch = matchMedia("(hover: none) and (pointer: coarse)").matches;
+const playButtons = document.querySelectorAll(isTouch ? ".on-phone .play" : ".play.on-computer, .on-computer .play");
 
 function setPlay(text, disabled) {
     for (const button of playButtons) {
@@ -139,6 +150,7 @@ function setPlay(text, disabled) {
     }
 }
 
+let gameReady = false;
 var Module = {
     canvas: document.getElementById("canvas"),
     noInitialRun: true,
@@ -149,6 +161,7 @@ var Module = {
         }
     },
     onRuntimeInitialized() {
+        gameReady = true;
         setPlay("Jouer", false);
     },
     onExit() {
@@ -160,11 +173,19 @@ var Module = {
     },
 };
 
-// The browser only allows sound after a click: the game starts from the button.
+// The browser only allows sound after a click: the game starts from the button, which a phone
+// first uses to download it.
 for (const button of playButtons) {
     button.addEventListener("click", () => {
+        if (!gameReady) {
+            loadGame();
+            return;
+        }
         document.body.classList.add("playing");
         home.hidden = true;
+        if (isTouch) {
+            startTouchControls();
+        }
         Module.canvas.focus();
         // Options of the game in the address, such as ?a=--level&a=big.niv
         Module.callMain(["--windowed", ...new URLSearchParams(location.search).getAll("a")]);
@@ -189,15 +210,6 @@ navigator.keyboard?.getLayoutMap?.().then((map) => {
         setJump("Z");
     }
 }).catch(() => {});
-
-document.querySelector(".share").addEventListener("click", () => {
-    const url = location.origin + location.pathname;
-    if (navigator.share) {
-        navigator.share({ title: document.title, url }).catch(() => {});
-    } else {
-        location.href = `mailto:?subject=${encodeURIComponent(document.title)}&body=${encodeURIComponent(url)}`;
-    }
-});
 
 // The downloads of the latest GitHub release, found by the system in their name: ZeGame-macos.zip...
 // Without a release, the page does not mention them.
@@ -242,11 +254,16 @@ async function showDownloads() {
 </script>
 <template id="game">{{{ SCRIPT }}}</template>
 <script>
-// A phone has no keys to play with: it does not download the game. Same condition as in style.css.
-if (!matchMedia("(hover: none) and (pointer: coarse)").matches) {
+// A phone may pay for its data: it downloads the game when the player asks for it.
+function loadGame() {
+    setPlay("Chargement…", true);
     document.body.append(document.importNode(document.getElementById("game").content, true));
+}
+if (!isTouch) {
+    loadGame();
     showDownloads().catch(() => {});
 }
 </script>
+<script src="touch.js"></script>
 </body>
 </html>

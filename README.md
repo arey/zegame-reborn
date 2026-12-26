@@ -88,11 +88,11 @@ cmake --build --preset web
 python3 -m http.server -d build/web/game   # puis ouvrir http://localhost:8000
 ```
 
-Avec `cmake --preset web -DZG_WEB_SINGLE_FILE=ON`, `build/web/game/index.html` contient tout le jeu et s'ouvre par un double-clic (garder à côté `style.css`, `images/` et `fonts/`). Seul Chromium a été essayé de façon automatique.
+Avec `cmake --preset web -DZG_WEB_SINGLE_FILE=ON`, `build/web/game/index.html` contient tout le jeu et s'ouvre par un double-clic (garder à côté `style.css`, `touch.js`, `images/` et `fonts/`). Seul Chromium a été essayé de façon automatique.
 
 À chaque changement de `main`, `.github/workflows/web.yml` publie cette version sur <https://arey.github.io/zegame-reborn/>, une fois le dépôt public et GitHub Pages réglé sur « GitHub Actions ».
 
-La page d'accueil est dans `web/`. Sur un téléphone, elle s'allège et ne charge pas le jeu. Elle propose les téléchargements de la dernière release GitHub quand il y en a une : le nom de chaque fichier doit contenir `mac`, `win` ou `linux`.
+La page d'accueil est dans `web/`. Sur un téléphone ou une tablette, elle s'allège, ne télécharge le jeu qu'à la demande et ajoute un joystick et des boutons tactiles (`web/touch.js`), à utiliser à l'horizontale. Elle propose les téléchargements de la dernière release GitHub quand il y en a une : le nom de chaque fichier doit contenir `mac`, `win` ou `linux`.
 
 Dans le navigateur, frapper est sur X seulement : `Ctrl` avec W (sauter) fermerait l'onglet.
 

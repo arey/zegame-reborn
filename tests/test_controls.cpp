@@ -203,6 +203,38 @@ TEST_CASE("Keys and buttons reach the engine's variables", "[controls]") {
     input::releaseAll();
 }
 
+TEST_CASE("The touch controls act like a stick and buttons", "[controls]") {
+    input::releaseAll();
+    CHECK(input::setTouchAction("Jump", true));
+    CHECK_FALSE(input::setTouchAction("jump!", true));
+    input::setTouchStick(700, 0);
+    input::Snapshot now = input::poll(false); // without a gamepad
+    CHECK(now.pressed(Action::Jump)); // while walking
+    CHECK(now.pressed(Action::Right));
+    CHECK(now.analog);
+    CHECK_FALSE(now.pressed(Action::Run));
+
+    input::setTouchStick(0, -1000);
+    now = input::poll(true);
+    CHECK(now.pressed(Action::Up));
+    CHECK(now.pressed(Action::Run));
+
+    // The arrows have priority, and a quick tap still counts once.
+    key(SDL_SCANCODE_LEFT, true);
+    input::setTouchAction("Jump", false);
+    input::setTouchAction("Hit", true);
+    input::setTouchAction("Hit", false);
+    now = input::poll(true);
+    CHECK(now.pressed(Action::Left));
+    CHECK_FALSE(now.pressed(Action::Up));
+    CHECK_FALSE(now.pressed(Action::Jump));
+    CHECK(now.pressed(Action::Hit));
+    CHECK_FALSE(input::poll(true).pressed(Action::Hit));
+
+    input::releaseAll();
+    CHECK_FALSE(input::poll(true).pressed(Action::Up));
+}
+
 TEST_CASE("The hero walks, changes weapon and jumps with the keyboard", "[controls][assets]") {
     if (!hasAssets()) {
         if (std::getenv("ZG_REQUIRE_ASSETS") != nullptr) {
@@ -322,6 +354,57 @@ TEST_CASE("The menu takes the keys and binds the one chosen", "[controls][assets
     event.key.scancode = SDL_SCANCODE_ESCAPE;
     CHECK(zg::overlay::handleEvent(event));
     CHECK_FALSE(zg::overlay::menuOpen());
+
+    DS = nullptr; // still that of the game closed by another test
+    // With a finger: up and down scrolls and changes nothing, sideways moves a slider.
+    SDL_SetWindowSize(zg::video::window(), 844, 390); // a phone: the menu is higher than that
+    zg::overlay::openTouchMenu();
+    picture("menu-touch.bmp");
+    const zg::Settings before = settings;
+    const auto drag = [&picture](float x, float y, float toX, float toY) {
+        SDL_Event touch{};
+        touch.type = SDL_EVENT_MOUSE_MOTION;
+        touch.motion.windowID = SDL_GetWindowID(zg::video::window());
+        touch.motion.which = SDL_TOUCH_MOUSEID;
+        touch.motion.x = x;
+        touch.motion.y = y;
+        zg::overlay::handleEvent(touch);
+        SDL_Event press{};
+        press.type = SDL_EVENT_MOUSE_BUTTON_DOWN;
+        press.button.windowID = touch.motion.windowID;
+        press.button.which = SDL_TOUCH_MOUSEID;
+        press.button.button = SDL_BUTTON_LEFT;
+        press.button.down = true;
+        press.button.x = x;
+        press.button.y = y;
+        zg::overlay::handleEvent(press);
+        picture("menu-touch-drag.bmp");
+        touch.motion.x = toX;
+        touch.motion.y = toY;
+        zg::overlay::handleEvent(touch);
+        picture("menu-touch-drag.bmp");
+        press.type = SDL_EVENT_MOUSE_BUTTON_UP;
+        press.button.down = false;
+        press.button.x = toX;
+        press.button.y = toY;
+        zg::overlay::handleEvent(press);
+        picture("menu-touch-drag.bmp");
+    };
+    int width = 0;
+    int height = 0;
+    SDL_GetWindowSize(zg::video::window(), &width, &height);
+    const auto x = static_cast<float>(width) / 2;
+    const std::string shots = (fs::path(ZG_RENDER_DIR) / "menu-touch").string();
+    for (float y = static_cast<float>(height) * 0.9f; y > static_cast<float>(height) * 0.2f; y -= 20) {
+        drag(x, y, x, y - 60);
+    }
+    CHECK(settings == before);
+    const bool scrolled = content(shots + ".bmp") != content(shots + "-drag.bmp");
+    CHECK(scrolled);
+    for (float y = static_cast<float>(height) * 0.9f; y > static_cast<float>(height) * 0.2f; y -= 20) {
+        drag(x, y, x - 60, y);
+    }
+    CHECK_FALSE(settings == before);
 
     zg::overlay::shutdown();
     zg::video::close();

@@ -188,6 +188,21 @@ bool saveScreenshot(const std::string& path) {
 
 } // namespace
 
+#ifdef __EMSCRIPTEN__
+// Called by the touch controls of the page (web/touch.js).
+extern "C" {
+EMSCRIPTEN_KEEPALIVE void zg_touch_stick(int x, int y) {
+    zg::input::setTouchStick(x, y);
+}
+EMSCRIPTEN_KEEPALIVE void zg_touch_action(const char* key, int down) {
+    zg::input::setTouchAction(key, down != 0);
+}
+EMSCRIPTEN_KEEPALIVE void zg_touch_menu() {
+    zg::overlay::openTouchMenu();
+}
+}
+#endif
+
 SDL_AppResult SDL_AppInit(void**, int argc, char** argv) {
     SDL_SetAppMetadata(kTitle, ZG_VERSION, "com.javaetmoi.zegame");
     if (argc == 2 && std::string_view(argv[1]) == "--help") {

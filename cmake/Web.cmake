@@ -11,12 +11,13 @@ set_target_properties(zegame PROPERTIES OUTPUT_NAME index SUFFIX .html LINK_DEPE
 target_link_options(zegame PRIVATE
     -sALLOW_MEMORY_GROWTH=1
     -sSTACK_SIZE=1MB
-    -sEXPORTED_RUNTIME_METHODS=callMain
+    -sEXPORTED_RUNTIME_METHODS=callMain,ccall
     -lidbfs.js
     "SHELL:--shell-file ${ZG_WEB_PAGE}")
-# The style, icon, pictures and fonts of the page go next to it.
+# The style, script, icon, pictures and fonts of the page go next to it.
 add_custom_target(web_page ALL
     COMMAND ${CMAKE_COMMAND} -E copy_if_different ${PROJECT_SOURCE_DIR}/web/style.css $<TARGET_FILE_DIR:zegame>/style.css
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different ${PROJECT_SOURCE_DIR}/web/touch.js $<TARGET_FILE_DIR:zegame>/touch.js
     COMMAND ${CMAKE_COMMAND} -E copy_if_different ${PROJECT_SOURCE_DIR}/web/favicon.ico $<TARGET_FILE_DIR:zegame>/favicon.ico
     COMMAND ${CMAKE_COMMAND} -E copy_directory ${PROJECT_SOURCE_DIR}/web/images $<TARGET_FILE_DIR:zegame>/images
     COMMAND ${CMAKE_COMMAND} -E copy_directory ${PROJECT_SOURCE_DIR}/web/fonts $<TARGET_FILE_DIR:zegame>/fonts
