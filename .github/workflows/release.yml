@@ -1,0 +1,145 @@
+# Builds the packages for the players: .dmg (macOS), .zip (Windows) and AppImage (Linux).
+# A tag such as v2.0.0 also publishes them as a GitHub release, which the web page then offers.
+# The tag must match the version of CMakeLists.txt; v2.0.0-rc1 publishes a pre-release.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
+      - .github/release-notes.md
+      - cmake/**
+      - game/icons/**
+      - game/package/**
+      - CMakeLists.txt
+      - CMakePresets.json
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  version:
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Compare the tag with the version of the game
+        run: |
+          version="$(sed -nE 's/^project\(ZeGameReborn VERSION ([0-9.]+).*/\1/p' CMakeLists.txt)"
+          tag="${GITHUB_REF_NAME#v}"
+          if [[ "${tag%%-*}" != "$version" ]]; then
+            echo "::error::Tag $GITHUB_REF_NAME, but CMakeLists.txt says $version"
+            exit 1
+          fi
+
+  package:
+    needs: version
+    if: ${{ !failure() && !cancelled() }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { system: macos, os: macos-26 }
+          - { system: windows, os: windows-2022 }
+          # An older system than the runner, so that the game also starts on older systems.
+          - { system: linux, os: ubuntu-24.04, container: "debian:12" }
+    runs-on: ${{ matrix.os }}
+    container: ${{ matrix.container }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    env:
+      SDL_VIDEO_DRIVER: dummy
+      SDL_AUDIO_DRIVER: dummy
+    steps:
+      - name: Install the compiler and the libraries of SDL
+        if: matrix.system == 'linux'
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends \
+            build-essential ca-certificates cmake curl file git pkg-config unzip \
+            libasound2-dev libpulse-dev libpipewire-0.3-dev \
+            libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxfixes-dev libxi-dev libxss-dev \
+            libxtst-dev libxkbcommon-dev libwayland-dev libdecor-0-dev libdrm-dev libgbm-dev \
+            libgl1-mesa-dev libegl1-mesa-dev libdbus-1-dev libudev-dev
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: ./scripts/fetch-assets.sh
+      - run: cmake --workflow --preset package-${{ matrix.system }}
+
+      # Each package is opened and its game started, away from the sources and their assets/.
+      - name: Try the .dmg
+        if: matrix.system == 'macos'
+        run: |
+          hdiutil attach -readonly -mountpoint "$RUNNER_TEMP/dmg" build/package-macos/packages/*.dmg
+          cp -R "$RUNNER_TEMP/dmg/ZeGame.app" "$RUNNER_TEMP/"
+          hdiutil detach "$RUNNER_TEMP/dmg"
+          cd "$RUNNER_TEMP"
+          codesign --verify --deep --strict --verbose=2 ZeGame.app
+          lipo ZeGame.app/Contents/MacOS/ZeGame -verify_arch arm64 x86_64
+          otool -L ZeGame.app/Contents/MacOS/ZeGame
+          ./ZeGame.app/Contents/MacOS/ZeGame --windowed --frames 30 --screenshot game.bmp
+          test -s game.bmp
+      - name: Try the .zip
+        if: matrix.system == 'windows'
+        run: |
+          package="$PWD/$(echo build/package-windows/packages/*.zip)"
+          mkdir "$RUNNER_TEMP/Jeux d'été" && cd "$RUNNER_TEMP/Jeux d'été"
+          unzip -q "$package"
+          cd ZeGame-*
+          ls
+          ./ZeGame.exe --windowed --frames 30 --screenshot game.bmp
+          test -s game.bmp
+      - name: Try the AppImage
+        if: matrix.system == 'linux'
+        run: |
+          package="$PWD/$(echo build/package-linux/packages/*.AppImage)"
+          cd "$RUNNER_TEMP"
+          "$package" --appimage-extract-and-run --windowed --frames 30 --screenshot game.bmp
+          test -s game.bmp
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.system }}
+          path: |
+            build/package-*/packages/*.dmg
+            build/package-*/packages/*.zip
+            build/package-*/packages/*.AppImage
+          if-no-files-found: error
+
+  publish:
+    needs: package
+    if: ${{ github.event_name == 'push' && !failure() && !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          path: packages
+          merge-multiple: true
+      - name: Publish the release
+        run: |
+          options=(--verify-tag --title "ZeGame ${GITHUB_REF_NAME#v}" --notes-file .github/release-notes.md)
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then
+            options+=(--prerelease)
+          fi
+          gh release create "$GITHUB_REF_NAME" packages/* "${options[@]}"

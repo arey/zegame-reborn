@@ -7,6 +7,8 @@ if(ZG_MULTIPLAYER)
     message(FATAL_ERROR "ZG_MULTIPLAYER is not ported yet: keep it OFF.")
 endif()
 
+option(ZG_PACKAGE "Build the game as it is distributed: see cmake/Package.cmake" OFF)
+
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -40,8 +42,15 @@ target_include_directories(zegame PRIVATE platform/sdl3)
 zg_strict_warnings(game/main.cpp)
 set_target_properties(zegame PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/game)
 
+if(WIN32)
+    configure_file(game/package/zegame.rc.in zegame.rc @ONLY)
+    target_sources(zegame PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/zegame.rc game/package/zegame.manifest)
+endif()
+
 if(EMSCRIPTEN)
     include(cmake/Web.cmake)
+elseif(ZG_PACKAGE)
+    include(cmake/Package.cmake)
 endif()
 
 add_subdirectory(tools/zgpak)

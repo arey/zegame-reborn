@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=ZeGame
+Comment=Isometric role-playing game from 2001
+Comment[fr]=Jeu de rôle en 3D isométrique de 2001
+Exec=zegame
+Icon=com.javaetmoi.zegame
+Categories=Game;RolePlaying;
