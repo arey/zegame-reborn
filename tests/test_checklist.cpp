@@ -9,6 +9,8 @@
 #include <cmath>
 #include <cstdint>
 #include <set>
+#include <string_view>
+#include <utility>
 #include <vector>
 
 using zg::test::key;
@@ -426,47 +428,75 @@ TEST_CASE("The hero is never stuck after standing still", "[checklist][assets]")
     }
 }
 
-// The tile library of big.niv lacks one of the broken vases, which crashed the game.
-TEST_CASE("Every scripted vase breaks, whether it is used or hit", "[checklist][assets]") {
-    ZG_NEED_GAME_DATA();
-    struct Vase {
-        const char* level;
-        int u;
-        int v;
-    };
-    for (const Vase& vase : {Vase{"New.niv", 31, 26}, Vase{"New.niv", 31, 32}, Vase{"New.niv", 13, 45},
-                             Vase{"big.niv", 7, 2}}) {
-        for (const SDL_Scancode action : {SDL_SCANCODE_SPACE, SDL_SCANCODE_LCTRL}) {
-            CAPTURE(vase.level, vase.u, vase.v, action);
-            Session session(vase.level, 1, false);
-            session.run(60); // the hero waits a moment between two actions
-            const TMap& map = *MapNiveau->PrincEtage->LayerDecors;
-            DecorsObjet* decor = map.Carte[vase.u][vase.v].ptrObjet;
-            REQUIRE(decor != nullptr);
-
-            bool facing = false;
-            for (int i = 0; i < 25 * 8 && !facing; ++i) {
-                const int u = vase.u + i / 8 % 5 - 2;
-                const int v = vase.v + i / 8 / 5 - 2;
-                if (u < 0 || v < 0 || !map.Carte[u][v].isAccessible()) {
-                    continue;
-                }
-                Hero->SetPosition((u + 0.5) * WorldModel.SQR_LENGTH,
-                                  (v + 0.5) * WorldModel.SQR_LENGTH);
-                Hero->peDirection = Hero->peFutDirection = i % 8;
-                session.run(1);
-                facing = Hero->FrontObject.decors == decor;
-            }
-            REQUIRE(facing);
-
-            const int characters = LGP.getCharacterCount();
-            session.press(action, 15, 150);
-            CHECK((decor->peEtat == CASSER1 || decor->peEtat == CASSER2));
-            REQUIRE(decor->SecondTile != nullptr);
-            CHECK(decor->SecondTile != decor->DecTileObj); // the picture of the broken vase
-            CHECK(LGP.getCharacterCount() > characters);   // someone was inside
+// The front-facing vases, the only ones with a picture of the broken vase. In the original data only
+// four of them have a script that listens to the player.
+std::vector<std::pair<int, int>> frontVases(const char* level) {
+    Session session(level, 1, false);
+    std::vector<std::pair<int, int>> vases;
+    for (const DecorsObjet* decor = DOLib->DecorsObjList; decor != nullptr; decor = decor->Suiv) {
+        if (std::string_view(decor->DecTileObj->Nom) == "bocal1") {
+            vases.emplace_back(decor->PosU, decor->PosV);
         }
     }
+    return vases;
+}
+
+// Puts the hero next to a vase, looking at it.
+DecorsObjet* goToVase(Session& session, std::pair<int, int> vase) {
+    const TMap& map = *MapNiveau->PrincEtage->LayerDecors;
+    DecorsObjet* decor = map.Carte[vase.first][vase.second].ptrObjet;
+    REQUIRE(decor != nullptr);
+    for (int i = 0; i < 25 * 8; ++i) {
+        const int u = vase.first + i / 8 % 5 - 2;
+        const int v = vase.second + i / 8 / 5 - 2;
+        if (u < 0 || v < 0 || !map.Carte[u][v].isAccessible()) {
+            continue;
+        }
+        Hero->SetPosition((u + 0.5) * WorldModel.SQR_LENGTH, (v + 0.5) * WorldModel.SQR_LENGTH);
+        Hero->peDirection = Hero->peFutDirection = i % 8;
+        session.run(1);
+        if (Hero->FrontObject.decors == decor) {
+            return decor;
+        }
+    }
+    FAIL("The hero cannot face the vase");
+    return nullptr;
+}
+
+// The tile library of big.niv lacks one of the broken vases, which crashed the game.
+TEST_CASE("Every front-facing vase breaks, whether it is used or hit", "[checklist][assets]") {
+    ZG_NEED_GAME_DATA();
+    for (const auto& [level, count] : {std::pair{"New.niv", 11}, {"Milia.niv", 0}, {"big.niv", 2}}) {
+        const auto vases = frontVases(level);
+        CHECK(vases.size() == static_cast<std::size_t>(count));
+        for (const auto& vase : vases) {
+            for (const SDL_Scancode action : {SDL_SCANCODE_SPACE, SDL_SCANCODE_LCTRL}) {
+                CAPTURE(level, vase.first, vase.second, action);
+                Session session(level, 1, false);
+                session.run(60); // the hero waits a moment between two actions
+                const DecorsObjet* decor = goToVase(session, vase);
+                const int characters = LGP.getCharacterCount();
+                session.press(action, 15, 150);
+                CHECK((decor->peEtat == CASSER1 || decor->peEtat == CASSER2));
+                REQUIRE(decor->SecondTile != nullptr);
+                CHECK(decor->SecondTile != decor->DecTileObj); // the picture of the broken vase
+                CHECK(LGP.getCharacterCount() > characters);   // someone was inside
+            }
+        }
+    }
+}
+
+TEST_CASE("A vase broken by the player is empty when the trap springs", "[checklist][assets]") {
+    ZG_NEED_GAME_DATA();
+    Session session("New.niv", 1, false);
+    session.run(60);
+    const int characters = LGP.getCharacterCount();
+    goToVase(session, {12, 38});
+    session.press(SDL_SCANCODE_SPACE, 15, 150);
+    CHECK(LGP.getCharacterCount() == characters + 1);
+    goToVase(session, {13, 45}); // the trap, which breaks the vases around
+    session.press(SDL_SCANCODE_SPACE, 15, 150);
+    CHECK(LGP.getCharacterCount() == characters + 9); // one ogre for each of the nine vases
 }
 
 // A machine stands before the vase of big.niv: being the closest, it took all the blows.

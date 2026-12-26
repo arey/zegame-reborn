@@ -1098,8 +1098,30 @@ bool TScript::LoadScript(char *scriptname)
 		}
 		numScriptLigne++;
 	} while (!endOfScript);
+
+	if (strcmp(Name, "VaseKiSeBrise3") == 0) AddBreakLines();
     
     return true;
+}
+//----------------------------------------------------------------------------//
+
+//=== Laisse le joueur briser lui-même un vase du piège ======================//
+// Dans les données d'origine, seul le piège de New.niv brise les vases de ce script.
+// NAIN_SORTI empêche le piège d'en faire sortir un second ogre.
+void TScript::AddBreakLines()
+{	static char conditions[] = "DontKnow(NAIN_SORTI)";
+	static char actions[] = "NewMemory(NAIN_SORTI) & NewState(BRISE1)! & WaitEnd(0) & Sleep(160)"
+							" & CreateNPC(OGRE1) & perso.SetScript(OgreKiSeBallade)";
+	for (int trigger : {SCN_TRIGGER_PLAYER_UTILISER, SCN_TRIGGER_PLAYER_FRAPPER})
+	{	ScriptLine* line = new ScriptLine();
+		if (    (line->EncodeCauses(conditions) != SCRIPT_NOERROR)
+			 || (line->EncodeActions(actions) != SCRIPT_NOERROR))
+		{	ZG_WARN(Name, "AddBreakLines");
+			delete line;
+			return;
+		}
+		vScript[trigger].push_back(line);
+	}
 }
 //----------------------------------------------------------------------------//
 
