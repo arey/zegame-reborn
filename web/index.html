@@ -10,12 +10,17 @@
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="images/touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ZeGame">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 <body>
 <canvas id="canvas" tabindex="0"></canvas>
 <div id="touch" hidden>
 <div class="stick-zone"><div class="stick"><div class="knob"></div></div></div>
 <button type="button" class="open-menu">Menu</button>
+<button type="button" class="fullscreen" aria-label="Plein écran"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M2 8V2h6M14 2h6v6M20 14v6h-6M8 20H2v-6"/></svg></button>
 <button type="button" data-action="ChangeWeapon">Arme</button>
 <button type="button" data-action="Hit">Frapper</button>
 <button type="button" data-action="Use">Utiliser</button>
@@ -38,6 +43,7 @@
 <button type="button" class="play load">Charger le jeu (11 Mo)</button>
 <a class="button" href="https://www.youtube.com/watch?v=GshG8zWdSPc">Voir la vidéo</a>
 <p class="note">Se joue avec les pouces, téléphone à l’horizontale : le joystick à gauche, les boutons à droite. Poussez le joystick à fond pour courir.</p>
+<p class="note home-screen" hidden>Sur iPhone, pour jouer sans la barre du navigateur : touchez Partager, puis « Sur l’écran d’accueil », et lancez ZeGame depuis son icône.</p>
 </div>
 </div>
 <div class="keys on-computer">
@@ -183,9 +189,6 @@ for (const button of playButtons) {
         }
         document.body.classList.add("playing");
         home.hidden = true;
-        if (isTouch) {
-            startTouchControls();
-        }
         Module.canvas.focus();
         // Options of the game in the address, such as ?a=--level&a=big.niv
         Module.callMain(["--windowed", ...new URLSearchParams(location.search).getAll("a")]);
@@ -258,6 +261,10 @@ async function showDownloads() {
 function loadGame() {
     setPlay("Chargement…", true);
     document.body.append(document.importNode(document.getElementById("game").content, true));
+}
+// An iPhone has no full screen for a page, except when it is opened from the home screen.
+if (isTouch && !document.fullscreenEnabled && !matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches) {
+    document.querySelector(".home-screen").hidden = false;
 }
 if (!isTouch) {
     loadGame();

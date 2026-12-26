@@ -92,7 +92,7 @@ Avec `cmake --preset web -DZG_WEB_SINGLE_FILE=ON`, `build/web/game/index.html` c
 
 À chaque changement de `main`, `.github/workflows/web.yml` publie cette version sur <https://arey.github.io/zegame-reborn/>, une fois le dépôt public et GitHub Pages réglé sur « GitHub Actions ».
 
-La page d'accueil est dans `web/`. Sur un téléphone ou une tablette, elle s'allège, ne télécharge le jeu qu'à la demande et ajoute un joystick et des boutons tactiles (`web/touch.js`), à utiliser à l'horizontale. Elle propose les téléchargements de la dernière release GitHub quand il y en a une : le nom de chaque fichier doit contenir `mac`, `win` ou `linux`.
+La page d'accueil est dans `web/`. Sur un téléphone ou une tablette, elle s'allège, ne télécharge le jeu qu'à la demande et ajoute un joystick et des boutons tactiles (`web/touch.js`), à utiliser à l'horizontale et en plein écran. Safari sur iPhone n'a pas de plein écran : la page conseille de l'ajouter à l'écran d'accueil. Elle propose les téléchargements de la dernière release GitHub quand il y en a une : le nom de chaque fichier doit contenir `mac`, `win` ou `linux`.
 
 Dans le navigateur, frapper est sur X seulement : `Ctrl` avec W (sauter) fermerait l'onglet.
 

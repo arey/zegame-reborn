@@ -259,6 +259,10 @@ SDL_AppResult SDL_AppInit(void**, int argc, char** argv) {
     zg::applySettings(app.settings);
     zg::video::setDeferred(true);
     SDL_SetRenderVSync(zg::video::renderer(), 1); // not available everywhere: see SDL_AppIterate
+#ifdef __EMSCRIPTEN__
+    // The page may now ask for the full screen, which SDL leaves when it creates its window.
+    EM_ASM({ if (Module["onGameStart"]) Module["onGameStart"](); });
+#endif
     return SDL_APP_CONTINUE;
 }
 
