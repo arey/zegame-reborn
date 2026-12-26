@@ -72,6 +72,12 @@ Module.onMenu = (open) => {
     touchControls.hidden = open;
 };
 
+// Called by the game when the hero dies and comes back. True when the page shows the button.
+Module.onDeath = (dead) => {
+    touchControls.querySelector('[data-action="Die"]').hidden = !dead;
+    return isTouch;
+};
+
 // The whole page, not the canvas alone: the controls are over it.
 function enterFullscreen() {
     document.documentElement.requestFullscreen?.({ navigationUI: "hide" })

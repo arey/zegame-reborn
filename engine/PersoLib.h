@@ -186,6 +186,11 @@ class  Personnage : public GameObject, public PhysicObject
 		unsigned int	uLastCollisionTime;		// Heure à laquelle le joueur est entre en collision avec quelque chose
 		unsigned int	uTimeIntCollision;		// Temps minimum entre 2 collisions
 
+		//=== Combat à double sens : vie du héros ===
+		unsigned int	uLastHurtTime;			// Heure du dernier coup reçu (0 : aucun)
+		unsigned int	uLastHealTime;			// Heure du dernier point de vie regagné
+		bool			bKeyKDown;				// La touche K était déjà enfoncée
+
 
 	//--- Fonctions & Procédures privées ---
     private:
@@ -201,6 +206,8 @@ class  Personnage : public GameObject, public PhysicObject
         void ChangementAnim(void);
 		// Comportement du joueur en cas de collisions
 		void collisionDetected(void);
+		// Fait mourir, revivre et se remettre de ses blessures le héros
+		void updateLife(void);
 
 		float computeAnimSpeed(int userFutSpeed);
 

@@ -13,12 +13,14 @@
 #include "PNJLib.h"
 #include "PersoLib.h"
 #include "SoftwareSurface.h"
+#include "WorldSimulation.h"
 #include "ZeGameMain.h"
 #include "game_files.h"
 
 #include <catch2/catch_test_macros.hpp>
 #include <cstdlib>
 #include <filesystem>
+#include <utility>
 
 extern ePeriodeMode PERIODE_MODE; // defined in ZeGameMain.cpp
 extern bool DEMO_TOURNANTE;
@@ -105,5 +107,32 @@ public:
         run(after);
     }
 };
+
+// Puts the hero in the middle of an open square of New.niv: nothing to walk into within a few
+// tiles.
+inline void toOpenGround() {
+    static const std::pair<int, int> open = [] {
+        TMap& walls = *MapNiveau->PrincEtage->LayerDecors;
+        constexpr int kHalf = 5;
+        for (int u = kHalf; u < MapNiveau->NivWidth - kHalf; ++u) {
+            for (int v = kHalf; v < MapNiveau->NivHeight - kHalf; ++v) {
+                bool free = true;
+                for (int du = -kHalf; du <= kHalf && free; ++du) {
+                    for (int dv = -kHalf; dv <= kHalf && free; ++dv) {
+                        free = walls.Carte[u + du][v + dv].isAccessible();
+                    }
+                }
+                if (free) {
+                    return std::pair{u, v};
+                }
+            }
+        }
+        FAIL("No open ground in the map");
+        return std::pair{0, 0};
+    }();
+    // Positions are in the units of the world, SQR_LENGTH per tile.
+    Hero->SetPosition((open.first + 0.5) * WorldModel.SQR_LENGTH,
+                      (open.second + 0.5) * WorldModel.SQR_LENGTH);
+}
 
 } // namespace zg::test

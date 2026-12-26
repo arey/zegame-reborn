@@ -13,6 +13,8 @@
 #include "Animall.h"
 #include "Consts.h"			// Constantes globales au projet
 #include "PNJLib.h"			// fichier d'en-tête
+#include "TimeClock.h"		// Horloge du jeu
+#include "SoundEffect.h"	// Bruitages des coups
 
 #ifdef VISUALC
 #pragma warning(disable : 4063)  
@@ -36,6 +38,8 @@ PersoPNJ::PersoPNJ(int persoType)
    correctdx = correctdy = 0;
    NbCorrect = 0;
    etapeDirX = etapeDirY = 0;
+   uFinColere = uProchainChemin = 0;
+   CibleU = CibleV = -1;
 
    //--- Variables d'état changeant par rapport au personnage joueur ---
    peAllCollisions = false;  // Désactive les collisions !
@@ -71,6 +75,9 @@ void PersoPNJ::Update()
      PNJDeplac = INACTIF;
      return;
    }
+
+   // Un ogre frappé ne pense plus qu'à rendre les coups
+   if (Riposte()) return;
 
    // Si le perso est inactif, on essaye de le faire aller quelque part
    if (PNJAction == PASSIF)
@@ -198,6 +205,145 @@ void PersoPNJ::Update()
 void PersoPNJ::Keyb2FutEtat(void)
 {	Update();
 }
+
+////////////////////////////////////////////////////////////////////////////////
+// Riposte des ogres : prévue dès 1999 (animation DONNECOUP1 d'Ogre.ina), jamais écrite
+////////////////////////////////////////////////////////////////////////////////
+
+// Distances en mètres, durées en ms
+const double DISTANCE_ARRET   = 1.15;	// Il s'arrête à cette distance du héros...
+const double DISTANCE_CONTACT = 1.4;	// ... et ne repart que si le héros la dépasse
+const double DISTANCE_COUP    = 1.6;	// Son coup n'atteint pas plus loin
+const double DISTANCE_ABANDON = 6.0;	// Il laisse filer le héros
+const double DISTANCE_OGRES   = 0.9;	// Ecart entre deux ogres qui se suivent
+const unsigned int DUREE_COLERE = 5000;	// Il poursuit le héros ce temps là, compté du dernier coup donné ou reçu
+const unsigned int DUREE_ENTRE_COUPS = 1200;
+const unsigned int DUREE_ENTRE_CHEMINS = 400;
+const int IMAGE_COUP = 5;				// Le bras est tendu sur cette image, l'anim n'en a que 10
+
+//=== Direction à prendre sur la carte pour un déplacement (dx,dy) ===========//
+static int DirectionVers(double dx, double dy)
+{ static const int directions[8] = { Map_E, Map_SE, Map_S, Map_SO, Map_O, Map_NO, Map_N, Map_NE };
+  int secteur = (int) floor(atan2(dy, dx) / (M_PI/4) + 0.5);
+  return directions[(secteur + 8) % 8];
+}
+//----------------------------------------------------------------------------//
+
+//=== Un ogre frappé par le héros se met en colère ===========================//
+void PersoPNJ::hitBy(Personnage* opponent)
+{ Personnage::hitBy(opponent);
+  if ((ModelePersoType == OGRE1) && isAlive() && (opponent != NULL) && (opponent->ModelePersoType == HERO1))
+  { uLastHurtTime = GameHistory->GetTime();
+    uFinColere = uLastHurtTime + DUREE_COLERE;
+  }
+}
+//----------------------------------------------------------------------------//
+
+//=== S'arrête sur place =====================================================//
+void PersoPNJ::Arrete()
+{ PNJAction = PASSIF;
+  PNJDeplac = INACTIF;
+  if ((peEtat == MARCHE1) || (peEtat == DEMITOUR1))
+  { peEtat = ARRET1;
+    peNumSprite = 0;
+    peNumSpriteInterm = 0;
+  }
+  peFutEtat = ARRET1;
+  peSpeed = 0;
+  peSpeedTrans = false;
+}
+//----------------------------------------------------------------------------//
+
+//=== Un autre ogre, plus près du héros, barre-t-il le chemin ? ==============//
+bool PersoPNJ::OgreDevant()
+{ double dist = hypot(Hero->PersoNivX - PersoNivX, Hero->PersoNivY - PersoNivY);
+  for (int i=0; i < LGP.getCharacterCount(); i++)
+  { Personnage* perso = LGP.getPersoAtIndex(i);
+    if ((perso == NULL) || (perso == this) || (perso->ModelePersoType != OGRE1) || (!perso->isAlive())) continue;
+    double autre = hypot(Hero->PersoNivX - perso->PersoNivX, Hero->PersoNivY - perso->PersoNivY);
+    if ((autre < dist) && perso->isInsideCircle(PersoNivX, PersoNivY, DISTANCE_OGRES)) return true;
+  }
+  return false;
+}
+//----------------------------------------------------------------------------//
+
+//=== Suit et frappe le héros ================================================//
+// Renvoie faux si le perso doit suivre son chemin, ou si il n'est pas en colère
+bool PersoPNJ::Riposte()
+{ if (uFinColere == 0) return false;
+
+  unsigned int curentTime = GameHistory->GetTime();
+  double dx = Hero->PersoNivX - PersoNivX;
+  double dy = Hero->PersoNivY - PersoNivY;
+  double dist = hypot(dx, dy);
+  int direction = DirectionVers(dx, dy);
+
+  // Il encaisse un coup : son script demande PRENDCOUP1 à l'image suivante, sans effet si il se tourne
+  if ((peEtat == PRENDCOUP1) || (peFutEtat == PRENDCOUP1) || (curentTime - uLastHurtTime < 100))
+  { PNJAction = PASSIF;
+    PNJDeplac = INACTIF;
+    peFutDirection = peDirection;
+    return true;
+  }
+
+  // Il donne un coup : le héros peut l'esquiver en reculant à temps
+  if (peEtat == DONNECOUP1)
+  { if ((peNumSprite == IMAGE_COUP) && (dist < DISTANCE_COUP) && (direction == peDirection) && Hero->isAlive())
+    { uFinColere = curentTime + DUREE_COLERE;
+      Hero->hitBy(this);
+      GameSoundEffectManager->playFightSoundAttack(this, Hero);
+    }
+    peFutEtat = ARRET1;
+    peFutDirection = peDirection;
+    return true;
+  }
+
+  // Sa colère retombe
+  if (Hero->isDead() || (curentTime >= uFinColere) || (dist > DISTANCE_ABANDON))
+  { uFinColere = 0;
+    Arrete();
+    peFutDirection = peDirection;
+    return true;
+  }
+
+  // Le héros est à portée
+  if (dist < ((PNJAction == DEPLACEMENT) ? DISTANCE_ARRET : DISTANCE_CONTACT))
+  { Arrete();
+    peFutDirection = direction;
+    if ((peDirection == direction) && (peEtat == ARRET1) && (curentTime - uLastActionHit >= DUREE_ENTRE_COUPS))
+    { uLastActionHit = curentTime;
+      peFutEtat = DONNECOUP1;
+    }
+    return true;
+  }
+
+  // Le héros s'éloigne : il le suit
+  bool attend = OgreDevant();
+  if (!attend && (curentTime >= uProchainChemin)
+	  && ((PNJAction != DEPLACEMENT) || (Hero->peU != CibleU) || (Hero->peV != CibleV)))
+  { CibleU = Hero->peU;
+    CibleV = Hero->peV;
+    uProchainChemin = curentTime + DUREE_ENTRE_CHEMINS;
+    // Hors de la carte, la recherche de chemin lirait n'importe où
+    bool trouve = (CibleU >= 0) && (CibleV >= 0) && (CibleU < MapNiveau->NivWidth) && (CibleV < MapNiveau->NivHeight)
+                  && LetsGo(CibleU, CibleV);
+    // Il ne marque un arrêt que pour tourner
+    MapDirection2 dirASuivre = M_NONE;
+    if (trouve) SearchDirection(CheminTrouve.back(), CheminTrouve[CheminTrouve.size()-2], dirASuivre);
+    if (!trouve || (DirectionMap2Vue(dirASuivre) != peDirection)) Arrete();
+    if (trouve)
+    { PNJAction = DEPLACEMENT;
+      PNJDeplac = CHERCHEPOSITION;
+    }
+  }
+  if (attend || (PNJAction != DEPLACEMENT))
+  { Arrete();
+    peFutDirection = direction;
+    return true;
+  }
+  return false;
+}
+//----------------------------------------------------------------------------//
 
 ////////////////////////////////////////////////////////////////////////////////
 // Fonctions Annexes                                                          //

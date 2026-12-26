@@ -3,9 +3,12 @@
 
 #include "ZeNain.h" // first: the other engine headers need it
 
+#include "Animall.h"
 #include "Consts.h"
 #include "LevelChange.h"
+#include "PersoLib.h"
 #include "TextOverlay.h"
+#include "TimeClock.h"
 #include "Video.h"
 
 #include <imgui.h>
@@ -184,6 +187,69 @@ void drawTexts(const SDL_FRect& picture, float scale) {
                       item.utf8.c_str());
         list->AddText(nullptr, size, at, color, item.utf8.c_str());
     }
+}
+
+// The life of the hero, a red flash at each blow, and how to come back from death.
+void drawLife(const SDL_FRect& picture, float scale) {
+    constexpr int kFullLife = 100;
+    constexpr unsigned kFlashMs = 350;
+    ImDrawList* list = ImGui::GetBackgroundDrawList();
+
+    const unsigned sinceBlow = GameHistory->GetTime() - Hero->uLastHurtTime;
+    if (Hero->uLastHurtTime != 0 && sinceBlow < kFlashMs) {
+        const int alpha = static_cast<int>(80 * (kFlashMs - sinceBlow) / kFlashMs);
+        list->AddRectFilled(ImVec2(picture.x, picture.y),
+                            ImVec2(picture.x + picture.w, picture.y + picture.h),
+                            IM_COL32(200, 0, 0, alpha));
+    }
+
+    // At the top in the middle: the corners have the notch of the phones, the frame rate and the
+    // touch buttons.
+    const ImVec2 size(140 * scale, 10 * scale);
+    const ImVec2 from(picture.x + (picture.w - size.x) / 2, picture.y + 12 * scale);
+    const ImVec2 to(from.x + size.x, from.y + size.y);
+    const float life = static_cast<float>(Hero->getLife()) / kFullLife;
+    list->AddRectFilled(from, to, IM_COL32(0, 0, 0, 150), 2 * scale);
+    if (life > 0) {
+        list->AddRectFilled(from, ImVec2(from.x + size.x * life, to.y), IM_COL32(194, 42, 28, 255),
+                            2 * scale);
+    }
+    list->AddRect(from, to, IM_COL32(241, 227, 204, 220), 2 * scale);
+}
+
+// True when the touch controls of the page show their own button to come back to life.
+bool tellPage(bool dead) {
+#ifdef __EMSCRIPTEN__
+    static bool told = false;
+    static bool handled = false;
+    if (dead != told) {
+        told = dead;
+        handled = EM_ASM_INT({ return Module["onDeath"] && Module["onDeath"](!!$0) ? 1 : 0; }, dead);
+    }
+    return handled;
+#else
+    static_cast<void>(dead);
+    return false;
+#endif
+}
+
+void drawDeath(const SDL_FRect& picture, float scale) {
+    const input::Bindings& keys = menu.settings->keys;
+    std::string text = "Appuyez sur " + keyNames(keys[static_cast<int>(Action::Die)]);
+    if (SDL_HasGamepad()) {
+        text += std::string(" (manette : ") +
+                buttonName(keys[static_cast<int>(Action::Use)].button) + ")";
+    }
+    text += " pour revivre";
+    ImDrawList* list = ImGui::GetBackgroundDrawList();
+    const float fontSize = 22 * scale;
+    const ImVec2 size = ImGui::GetFont()->CalcTextSizeA(fontSize, FLT_MAX, 0, text.c_str());
+    const ImVec2 at(picture.x + (picture.w - size.x) / 2, picture.y + picture.h * 0.7f);
+    const float margin = 10 * scale;
+    list->AddRectFilled(ImVec2(at.x - margin, at.y - margin),
+                        ImVec2(at.x + size.x + margin, at.y + size.y + margin),
+                        IM_COL32(0, 0, 0, 170), 4 * scale);
+    list->AddText(nullptr, fontSize, at, IM_COL32(241, 227, 204, 255), text.c_str());
 }
 
 void drawHelp(const ImVec2& display) {
@@ -458,7 +524,16 @@ void render(int frameWidth, int frameHeight) {
     picture = {picture.x / density.x, picture.y / density.y, picture.w / density.x,
                picture.h / density.y};
     if (frameHeight > 0) {
-        drawTexts(picture, picture.h / static_cast<float>(frameHeight));
+        const float scale = picture.h / static_cast<float>(frameHeight);
+        const bool playing = Hero != nullptr && GameHistory != nullptr;
+        const bool dead = playing && Hero->peEtat == MORT1;
+        if (playing) {
+            drawLife(picture, scale);
+        }
+        if (!tellPage(dead) && dead) {
+            drawDeath(picture, scale);
+        }
+        drawTexts(picture, scale);
     }
     if (menu.open) {
         drawMenu(display);

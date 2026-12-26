@@ -64,6 +64,7 @@ class PhysicObject
 	inline int getPhysicID() { return m_iPhysicID; }
 	inline bool isDead()  { return bDead; }									// bDead
 	inline bool isAlive() { return !bDead; }
+	inline int getLife() { return iLife; }									// iLife
 	inline void setName(std::string name) { m_sName = name; }				// Nom
 	inline std::string getName() { return m_sName; }
 	inline void setDescription(std::string desc) { m_sDescription = desc; }	// Description

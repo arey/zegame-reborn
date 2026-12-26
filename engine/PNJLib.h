@@ -23,6 +23,7 @@ class PersoPNJ : public Personnage
      PersoPNJ(int persoType);				// Constructeur
      void Update();							// Gère PROVISOIREMENT l'IA du PNJ
      void Keyb2FutEtat(void);
+     virtual void hitBy(Personnage* opponent);	// Un ogre frappé par le héros se met en colère
 	 bool MoveTo(int DestU, int DestV);		// Déplace le perso sur la case (DestU,DestV)
 
      enum ePNJAction { PASSIF=0,  DEPLACEMENT, ATTENDRE };                   // Action entreprise actuellement par le PNJ
@@ -41,6 +42,14 @@ class PersoPNJ : public Personnage
      int NbCorrect;
      int etapeDirX, etapeDirY;            // Sens de l'étape en cours sur la carte : -1, 0 ou 1
      bool IsPast(GridCoord gc);           // Vrai si le perso a dépassé cette case dans le sens de l'étape
+
+     //--- Riposte d'un ogre ---
+     bool Riposte();                      // Suit et frappe le héros : renvoie vrai si le perso n'a rien d'autre à faire
+     void Arrete();                       // S'arrête sur place
+     bool OgreDevant();                   // Un autre ogre barre-t-il le chemin vers le héros ?
+     unsigned int uFinColere;             // Heure à laquelle sa colère retombe (0 : pas en colère)
+     unsigned int uProchainChemin;        // Heure à laquelle il peut chercher un nouveau chemin
+     int CibleU, CibleV;                  // Case du héros lors de la dernière recherche
 
    private:
      PersoPNJ();    // Constructeur par défaut à ne pas appeler directement
