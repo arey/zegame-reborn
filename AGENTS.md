@@ -30,7 +30,7 @@ Portage de [ZeGame v1.75](https://github.com/arey/zegame) (1998-2001, Windows, D
 | Corps d'un ogre mort | Barre le passage jusqu'à sa disparition, environ 17 secondes | Se traverse, et ne protège plus des coups l'ogre vivant à côté |
 | Ogres sortis de certains vases | Sans script : tués, ils restent debout pour toujours | Tombent et disparaissent comme les autres, et se promènent |
 | Table piégée de `Milia.niv` | 3 ogres de plus toutes les 3 secondes tant qu'on reste à côté | 3 ogres, une seule fois |
-| Combat | À sens unique : rien ne lance le coup de l'ogre, déjà dessiné, et le héros ne perd jamais de vie | Un ogre frappé riposte (10 à 20 points sur 100) et suit le héros sur 6 mètres au plus, jusqu'à 5 secondes après le dernier coup (`PersoPNJ::Riposte`). Jauge de vie, voile rouge à chaque coup, vie qui remonte après 5 secondes de répit. |
+| Combat | À sens unique : rien ne lance le coup de l'ogre, déjà dessiné, et le héros ne perd jamais de vie | Un ogre frappé riposte (10 à 20 points sur 100) et suit le héros sur 6 mètres au plus, jusqu'à 5 secondes après le dernier coup (`PersoPNJ::Riposte`). Jauge de vie quand le héros est blessé, voile rouge à chaque coup, vie qui remonte après 5 secondes de répit. |
 | Mort du héros | Touche K, sans indication | Aussi sous les coups des ogres. Le jeu propose de revivre : K, Utiliser, ou un bouton sur téléphone |
 | Robot invincible de `New.niv` | Tue à chaque coup reçu, alors que son script annonce une fois sur 3 | Une fois sur 3 |
 | Quitter le contact d'un ogre | Impossible tant qu'il marche | Toujours possible |

@@ -203,18 +203,20 @@ void drawLife(const SDL_FRect& picture, float scale) {
                             IM_COL32(200, 0, 0, alpha));
     }
 
-    // At the top in the middle: the corners have the notch of the phones, the frame rate and the
-    // touch buttons.
-    const ImVec2 size(140 * scale, 10 * scale);
-    const ImVec2 from(picture.x + (picture.w - size.x) / 2, picture.y + 12 * scale);
+    // Thin and see-through, and only while the hero is hurt. At the top in the middle: the corners
+    // have the notch of the phones, the frame rate and the touch buttons.
+    if (Hero->getLife() >= kFullLife) {
+        return;
+    }
+    const ImVec2 size(80 * scale, 4 * scale);
+    const ImVec2 from(picture.x + (picture.w - size.x) / 2, picture.y + 10 * scale);
     const ImVec2 to(from.x + size.x, from.y + size.y);
     const float life = static_cast<float>(Hero->getLife()) / kFullLife;
-    list->AddRectFilled(from, to, IM_COL32(0, 0, 0, 150), 2 * scale);
+    list->AddRectFilled(from, to, IM_COL32(0, 0, 0, 110), 2 * scale);
     if (life > 0) {
-        list->AddRectFilled(from, ImVec2(from.x + size.x * life, to.y), IM_COL32(194, 42, 28, 255),
+        list->AddRectFilled(from, ImVec2(from.x + size.x * life, to.y), IM_COL32(194, 42, 28, 190),
                             2 * scale);
     }
-    list->AddRect(from, to, IM_COL32(241, 227, 204, 220), 2 * scale);
 }
 
 // True when the touch controls of the page show their own button to come back to life.
