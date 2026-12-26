@@ -60,7 +60,6 @@ void SoundEffectManager::playFightSoundAttack(Personnage* attacker, Personnage* 
 
 	// Recupere l'armure du defenseur
 	int armorDefender = -1;
-	armorDefender = armorDefender;	// eneleve le warning de visual
 
 	// Suivant les facteurs precedents, on determine le bruitage que l'on peut jouer
 	int soundEffectID = -1;

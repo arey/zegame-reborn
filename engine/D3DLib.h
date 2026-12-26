@@ -76,7 +76,7 @@ class Sprite3DTile : public SpriteTile
      D3DCOLOR cColor, cSpecular;         // Lumières pour tous les points du sprite
      D3DTLVERTEX vSpriteVertices[4];     // Les 4 vertices délimitant le sprite pour le rendu de Direct3D
      LPDIRECT3DDEVICE3 pDevice;          // Pointe vers le device utilisé lors du rendu du sprite 3D
-     LPDIRECT3DTEXTURE2 pTexture;        // Pointe vers la surface utilisée comme texture
+     [[maybe_unused]] LPDIRECT3DTEXTURE2 pTexture;        // Pointe vers la surface utilisée comme texture
 	 DDSurface* pDDSurface;				 // 2nd Pointeur vers la surface DirectDraw associée	
 
      void RefreshVertices();             // Recalcule le tableau des vertices d'aprés la position du sprite sur l'écran

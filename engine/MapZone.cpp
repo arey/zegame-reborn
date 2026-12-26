@@ -522,7 +522,8 @@ MapZone* MapZoneList::GetFirstZoneOn(double &x, double &y)
 //=== Renvoi la zone suivante à celle n°curID se trouvant en (x,y) ===========//
 MapZone* MapZoneList::GetNextZoneOn(double &x, double &y, int curID)
 {   // Parcours du début de la liste jusqu'au curID
-	for (iter = mMapZones.begin(); (iter != mMapZones.end()) && ((*iter).second->GetID() == curID); iter++);
+	for (iter = mMapZones.begin(); (iter != mMapZones.end()) && ((*iter).second->GetID() == curID); iter++)
+		;
 	// On saute cette zone
     iter++;
 	// Puis de là où l'on en est jusqu'à ce qu'on trouve une zone se trouvant sur ce point

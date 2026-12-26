@@ -117,7 +117,7 @@ struct Node
    int gval;        // Coût du chemin déjà parcouru
    int hval;        // Heuristique : coût estimé jusqu'au point final
    // Constructeur
-   Node():gval(0),hval(0),cN(0,0) { };
+   Node():cN(0,0),gval(0),hval(0) { };
 };
 //--- Opérateur de comparaison entre 2 nodes redéfinis ---
 // -> permet de trier les éléments (Node) d'un Container
@@ -231,15 +231,15 @@ class Heuristique1
     //--- Méthodes de la Classe ---
     // Détermine la distance la plus courte entre 2 points de la carte sachant
     // que l'on ne peut pas se déplacer en diagonale
-    inline int Dist(TMap &m, const GridCoord &gc1, const GridCoord &gc2)
+    inline int Dist(TMap & /*m*/, const GridCoord &gc1, const GridCoord &gc2)
     {  return ( abs(gc1.x - gc2.x) + abs(gc1.y - gc2.y) )*StepCout;
     }
 
     // Coût pour avancer d'une case
     // -> doit être supérieur ou égal à la distance entre ces 2 cases
-    inline int Cout(TMap &m, const GridCoord& gc1, int i_d,
+    inline int Cout(TMap &m, const GridCoord& /*gc1*/, int i_d,
                     const GridCoord& gc2, int hd = -1)
-    {  MapDirection d = (MapDirection) i_d;
+    {  [[maybe_unused]] MapDirection d = (MapDirection) i_d;
 	   #ifdef DEBUG
 	   USE_PARAM(d);
 	   #endif
@@ -278,7 +278,7 @@ class Heuristique2
     //--- Méthodes de la Classe ---
     // Détermine la distance la plus courte entre 2 points de la carte sachant
     // que l'on ne peut pas se déplacer en diagonale
-    inline int Dist(TMap &m, const GridCoord &gc1, const GridCoord &gc2)
+    inline int Dist(TMap & /*m*/, const GridCoord &gc1, const GridCoord &gc2)
     {  int dx = abs(gc1.x - gc2.x);
        int dy = abs(gc1.y - gc2.y);
        int dmin = std::min(dx,dy);
@@ -288,7 +288,7 @@ class Heuristique2
 
     // Coût pour avancer d'une case
     // -> doit être supérieur ou égal à la distance entre ces 2 cases
-    inline int Cout(TMap &m, const GridCoord& gc1, int i_d,
+    inline int Cout(TMap &m, const GridCoord& /*gc1*/, int i_d,
                     const GridCoord& gc2, int hd = -1)
     {  MapDirection2 d = (MapDirection2) i_d;
 	   if (hd==-1) hd = HeurDiv;
@@ -305,6 +305,7 @@ class Heuristique2
              case (M_DROITHAUT) : dx = -1; dy = 1;  break;
              case (M_GAUCHBAS)  : dx = 1;  dy = -1;  break;
              case (M_DROITBAS)  : dx = -1; dy = -1; break;
+             default            : break;
           }
           if (   !m.Carte[gc2.x+dx][gc2.y].isAccessible()
               || !m.Carte[gc2.x][gc2.y+dy].isAccessible() )

@@ -55,7 +55,7 @@ class TEvent
 {   //--------------------------------------------------- Attributs de la classe
     int iEventID;			// n°ID de l'évènement unique à chaque évènement
     int iEventStatus;		// Statut de l'évènement auquel on a affaire : direct ou indirect
-    int iEventType;			// Type de l'évènement : indication sur ce qui a déclenché l'évènement
+    [[maybe_unused]] int iEventType;			// Type de l'évènement : indication sur ce qui a déclenché l'évènement
     int iEventTypeInf;		// Sous-Type : précision sur ce qui a déclenché l'évènement
 
     int iSource;			// Type de provenance de l'évènement : d'un objet, d'un type d'objet, du scénario, du joueur
@@ -67,7 +67,7 @@ class TEvent
     GameObject* pDestGO;	// adresse de l'objet/décors/perso à qui l'évènement s'adresse
 
     DWORD dwTimeStart;		// Heure du jeu à laquelle l'évènement à été déclenché
-    DWORD dwTimeDeclench;	// Heure du jeu à laquelle il va falloir déclencher cet évènement
+    [[maybe_unused]] DWORD dwTimeDeclench;	// Heure du jeu à laquelle il va falloir déclencher cet évènement
     DWORD dwTimeLength;		// Durée pendant laquelle l'évènement doit rester dans la file de message
 
 	friend class TEventsManager;

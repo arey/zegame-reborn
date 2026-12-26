@@ -43,7 +43,7 @@ class TCause
 // TCAUSE_STRIKE_BY ////////////////////////////////////////////////////////////
 // Cet Objet/Perso/Décors a été frappé par iPersoID
 class TCause_StrikeBy : public TCause
-{ 	int iThingID;			// ID du Objet/Perso/Décors originaire du coup
+{ 	[[maybe_unused]] int iThingID;			// ID du Objet/Perso/Décors originaire du coup
 
   public:
   	TCause_StrikeBy(int thingID);	// Constructeur
@@ -55,7 +55,7 @@ class TCause_StrikeBy : public TCause
 // TCAUSE_STRIKE_WITH ////////////////////////////////////////////////////////////
 // Cet Objet/Perso/Décors a été frappé avec tel arme/objet
 class TCause_StrikeWith : public TCause
-{ 	int iThingID;			// ID de l'Arme/Objet avec lequel on a frappé
+{ 	[[maybe_unused]] int iThingID;			// ID de l'Arme/Objet avec lequel on a frappé
 
   public:
   	TCause_StrikeWith(int thingID);	// Constructeur

@@ -165,7 +165,7 @@ void LoadFileIna(const char* InaNameTresShort,AnimSprite*** pASL, AnimTransition
     int Etape = 0;			// Etape du fichier
 
     int NbAnim;				// Nombre d'animations ou de transitions ou de ...
-    int NumAnim;			// Curseur pour se repérer dans la Liste
+    int NumAnim = 0;			// Curseur pour se repérer dans la Liste
 
     // Pointers à renvoyés à la fin de la fonction à l'appelante
     AnimSprite **ASL = NULL;
@@ -182,8 +182,7 @@ void LoadFileIna(const char* InaNameTresShort,AnimSprite*** pASL, AnimTransition
         if ((BufLine[0]=='/') && (BufLine[1]=='/')) goto _FinDeLigne;	// Commentaires
 
         // Changement d'étape
-        if ((Etape!=1) || (Etape!=2) || (Etape!=3))
-         if (BufLine[0]=='#')
+        if (BufLine[0]=='#')
           {
             char Entete[128];
             int i=1, curseur;
@@ -659,7 +658,7 @@ void LoadFileIna(const char* InaNameTresShort,AnimSprite*** pASL, AnimTransition
                 AnsiString typeLoadMemory = texte;
 
                 // 5.b) Transforme cette indication en booléen
-                bool loadBmpInMem;
+                bool loadBmpInMem = false;
                 if (typeLoadMemory == "DD") loadBmpInMem = false;
                 else if (typeLoadMemory == "MEM") loadBmpInMem = true;
                 else {
@@ -747,7 +746,7 @@ void LoadFileInaDecors(const char* InaNameTresShort,AnimSprite*** pASL, AnimTran
     int Etape = 0;	     // Etape du fichier
 
     int NbAnim;		     // Nombre d'animations ou de transitions ou de ...
-    int NumAnim;	     // Curseur pour se repérer dans la Liste
+    int NumAnim = 0;	     // Curseur pour se repérer dans la Liste
 
     // Pointers à renvoyés à la fin de la fonction à l'appelante
     AnimSprite **ASL = NULL;
@@ -764,8 +763,7 @@ void LoadFileInaDecors(const char* InaNameTresShort,AnimSprite*** pASL, AnimTran
         if ((BufLine[0]=='/') && (BufLine[1]=='/')) goto _FinDeLigne;	// Commentaires
 
         // Changement d'étape
-        if ((Etape!=1) || (Etape!=2) || (Etape!=3))
-         if (BufLine[0]=='#')
+        if (BufLine[0]=='#')
           {
             char Entete[128];
             int i=1, curseur;
@@ -799,7 +797,7 @@ void LoadFileInaDecors(const char* InaNameTresShort,AnimSprite*** pASL, AnimTran
                 case  2 :     //  #transition
                   if ((ATL = (AnimTransition**) malloc(sizeof(AnimTransition*) * NbAnim)) == NULL)
                     MessageBoxA(NULL,"Problème de mémoire","LoadFileIna",1);
-                    pNbTrans = NbAnim;
+                  pNbTrans = NbAnim;
                     break;
                 case  3 :     //  #frame
                    (*STLObjets)->nbFrames = NbAnim;
@@ -1126,7 +1124,7 @@ void LoadFileInaDecors(const char* InaNameTresShort,AnimSprite*** pASL, AnimTran
                 AnsiString typeLoadMemory = texte;
 
                 // 5.b) Transforme cette indication en booléen
-                bool loadBmpInMem;
+                bool loadBmpInMem = false;
                 if (typeLoadMemory == "DD") loadBmpInMem = false;
                 else if (typeLoadMemory == "MEM") loadBmpInMem = true;
                 else MessageBoxA(NULL,"Type de mémoire (MEM ou DD) invalide à la ligne n° ?", InaNameCommon ,1);
