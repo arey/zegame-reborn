@@ -31,7 +31,8 @@ target_include_directories(zegame_engine PUBLIC compat engine)
 # Same switches as the original Visual C++ project.
 target_compile_definitions(zegame_engine PUBLIC VISUALC=1 MICROSOFT=1 NEW_FILE_MANAGER=1)
 if(MSVC)
-    target_compile_definitions(zegame_engine PUBLIC _USE_MATH_DEFINES) # M_PI
+    # M_PI, and no warning for the standard functions that Microsoft replaced (fopen, strcpy...).
+    target_compile_definitions(zegame_engine PUBLIC _USE_MATH_DEFINES _CRT_SECURE_NO_WARNINGS)
 endif()
 target_link_libraries(zegame_engine PUBLIC SDL3::SDL3 PRIVATE miniaudio imgui)
 zg_engine_warnings(${ZG_ENGINE_SOURCES})

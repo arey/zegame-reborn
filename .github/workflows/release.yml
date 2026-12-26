@@ -100,6 +100,10 @@ jobs:
           cmake -E tar xf "$package"
           cd ZeGame-*
           ls
+          if grep -qai 'vcruntime140.*\.dll' ZeGame.exe; then
+            echo "::error::ZeGame.exe needs the Visual C++ libraries, which players may not have"
+            exit 1
+          fi
           ./ZeGame.exe --windowed --frames 30 --screenshot game.bmp
           test -s game.bmp
       - name: Try the AppImage
