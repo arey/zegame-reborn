@@ -44,13 +44,13 @@ build/macos/tools/zgpak/zgpak extract assets/PakWorld.zgp /tmp/PakWorld
   - macOS : les outils en ligne de commande d'Xcode (`xcode-select --install`), puis CMake avec `brew install cmake` ;
   - Linux : GCC (voir les paquets ci-dessous) ;
   - Windows : Visual Studio 2022 avec « Développement Desktop en C++ », et [Git pour Windows](https://gitforwindows.org/) pour lancer le script des données dans Git Bash.
-- `curl` et `unzip`, utilisés par `scripts/fetch-assets.sh`.
+- `curl`, utilisé par `scripts/fetch-assets.sh`.
 - Une connexion Internet à la première configuration : CMake télécharge miniaudio, Dear ImGui, ainsi que SDL3 et Catch2 s'ils ne sont pas installés.
 
 Sur Debian ou Ubuntu, les paquets nécessaires pour compiler SDL3 avec la fenêtre et le son :
 
 ```bash
-sudo apt-get install build-essential cmake pkg-config curl unzip \
+sudo apt-get install build-essential cmake pkg-config curl \
   libasound2-dev libpulse-dev libpipewire-0.3-dev \
   libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxfixes-dev libxi-dev libxss-dev libxtst-dev \
   libxkbcommon-dev libwayland-dev libdecor-0-dev libdrm-dev libgbm-dev \
