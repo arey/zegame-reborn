@@ -17,7 +17,7 @@ Sprites, animations, tuiles isométriques, décors, interface et artworks conten
 
 L'artiste conserve tous ses droits intellectuels (droit moral et droits patrimoniaux). La distribution est autorisée dans le cadre du jeu ZeGame. Toute extraction, modification commerciale ou réutilisation dans un autre projet demande son autorisation préalable.
 
-Les images de la page web (`web/images/`) viennent de ces graphismes et suivent les mêmes conditions : logo, animations et captures du jeu, et écran de chargement d'origine. Le logo et l'écran de chargement ont été agrandis par des outils d'IA (Real-ESRGAN, SwinIR), puis l'écran de chargement a été retouché (lumière, couleurs). L'icône du site (`favicon.ico`, `favicon.svg`, `touch-icon.png`) a été dessinée pour ce portage, d'après le nain du logo.
+Les images de la page web (`web/images/`) viennent de ces graphismes et suivent les mêmes conditions : logo, animations et captures du jeu, et écran de chargement d'origine. Le logo et l'écran de chargement ont été agrandis par des outils d'IA (Real-ESRGAN, SwinIR), puis l'écran de chargement a été retouché (lumière, couleurs). L'icône du site (`favicon.ico`, `favicon.svg`, `touch-icon.png`) et celle du jeu (`game/icons/App.*`) ont été dessinées pour ce portage, d'après le nain du logo.
 
 ## Polices de la page web
 
@@ -31,4 +31,4 @@ Le compositeur conserve tous ses droits intellectuels (droit moral et droits pat
 
 ## Où sont les données du jeu ?
 
-Les données (`.zgp`, `Levels/`, `Muzik/`) ne sont pas stockées dans ce dépôt. `./scripts/fetch-assets.sh` les récupère depuis la release `v1.75` de <https://github.com/arey/zegame>.
+Les données (`.zgp`, `Levels/`, `Muzik/`) ne sont pas stockées dans ce dépôt. `./scripts/fetch-assets.sh` les récupère depuis la release `v1.75` de <https://github.com/arey/zegame>. Les paquets à télécharger (`.dmg`, `.zip`, AppImage) les contiennent, dans le cadre du jeu et aux conditions ci-dessus.
