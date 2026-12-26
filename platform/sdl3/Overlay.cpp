@@ -8,6 +8,7 @@
 #include "LevelChange.h"
 #include "PersoLib.h"
 #include "TextOverlay.h"
+#include "TouchControls.h"
 #include "TimeClock.h"
 #include "Video.h"
 
@@ -52,6 +53,11 @@ struct Finger {
 Finger finger;
 constexpr float kFingerSlack = 10; // points that a finger may move and still tap
 
+// Android measures its windows in pixels, and the other systems in points.
+float touchScale() {
+    return touch::enabled() ? touch::scale() : 1.0f;
+}
+
 // True when the event must not reach ImGui.
 bool filterFinger(const SDL_Event& event) {
     const bool press = event.type == SDL_EVENT_MOUSE_BUTTON_DOWN;
@@ -78,7 +84,7 @@ bool filterFinger(const SDL_Event& event) {
     if (finger.use == Finger::Use::Unknown) {
         const float x = std::abs(event.motion.x - finger.press.button.x);
         const float y = std::abs(event.motion.y - finger.press.button.y);
-        if (std::max(x, y) < kFingerSlack) {
+        if (std::max(x, y) < kFingerSlack * touchScale()) {
             return true;
         }
         if (y > x) {
@@ -99,10 +105,11 @@ bool filterFinger(const SDL_Event& event) {
 void styleMenu() {
     const ImGuiStyle normal;
     ImGuiStyle& style = ImGui::GetStyle();
-    style.FramePadding = menu.touch ? ImVec2(12, 10) : normal.FramePadding;
-    style.ItemSpacing = menu.touch ? ImVec2(12, 8) : normal.ItemSpacing;
-    style.ScrollbarSize = menu.touch ? 20 : normal.ScrollbarSize;
-    style.GrabMinSize = menu.touch ? 28 : normal.GrabMinSize;
+    const float scale = touchScale();
+    style.FramePadding = menu.touch ? ImVec2(12 * scale, 10 * scale) : normal.FramePadding;
+    style.ItemSpacing = menu.touch ? ImVec2(12 * scale, 8 * scale) : normal.ItemSpacing;
+    style.ScrollbarSize = menu.touch ? 20 * scale : normal.ScrollbarSize;
+    style.GrabMinSize = menu.touch ? 28 * scale : normal.GrabMinSize;
 }
 
 // The keys that the help lists, in its order.
@@ -438,10 +445,12 @@ void setMenuOpen(bool open) {
         return;
     }
     menu.open = open;
+    menu.touch = menu.touch || touch::enabled();
     menu.justOpened = open;
     menu.capturing = -1;
     menu.scroll = 0;
     finger = {};
+    touch::releaseAll();
     input::releaseAll();
 #ifdef __EMSCRIPTEN__
     // The page hides its touch controls behind the menu.
@@ -473,7 +482,8 @@ bool handleEvent(const SDL_Event& event) {
     }
     const bool keyDown = event.type == SDL_EVENT_KEY_DOWN && !event.key.repeat;
     const bool buttonDown = event.type == SDL_EVENT_GAMEPAD_BUTTON_DOWN;
-    const bool escape = keyDown && event.key.scancode == SDL_SCANCODE_ESCAPE;
+    const bool escape = keyDown && (event.key.scancode == SDL_SCANCODE_ESCAPE ||
+                                    event.key.scancode == SDL_SCANCODE_AC_BACK); // Android
     const bool start = buttonDown && event.gbutton.button == SDL_GAMEPAD_BUTTON_START;
 
     if (menu.capturing >= 0 && (keyDown || buttonDown)) {
@@ -514,7 +524,7 @@ void render(int frameWidth, int frameHeight) {
     ImGui_ImplSDLRenderer3_NewFrame();
     ImGui_ImplSDL3_NewFrame();
     const ImVec2 display = ImGui::GetIO().DisplaySize; // in points
-    ImGui::GetStyle().FontScaleMain = std::max(1.0f, display.y / 720.0f);
+    ImGui::GetStyle().FontScaleMain = std::max({1.0f, display.y / 720.0f, touchScale()});
     styleMenu();
     ImGui::NewFrame();
 
@@ -532,7 +542,8 @@ void render(int frameWidth, int frameHeight) {
         if (playing) {
             drawLife(picture, scale);
         }
-        if (!tellPage(dead) && dead) {
+        touch::draw(dead);
+        if (!tellPage(dead) && dead && !touch::enabled()) {
             drawDeath(picture, scale);
         }
         drawTexts(picture, scale);

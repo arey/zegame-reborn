@@ -1,0 +1,83 @@
+plugins {
+    id 'com.android.application'
+}
+
+// The game has one version, in CMakeLists.txt: 2.1.3 becomes the version code 20103.
+def gameVersion = (file('../../CMakeLists.txt').text =~ /project\(ZeGameReborn VERSION (\d+)\.(\d+)\.(\d+)/)
+gameVersion.find()
+def versionParts = (1..3).collect { gameVersion.group(it).toInteger() }
+
+android {
+    namespace = 'com.javaetmoi.zegame'
+    compileSdk 36
+    ndkVersion = '28.2.13676358'
+    defaultConfig {
+        applicationId = 'com.javaetmoi.zegame'
+        minSdk 21
+        targetSdk 36
+        versionCode versionParts[0] * 10000 + versionParts[1] * 100 + versionParts[2]
+        versionName versionParts.join('.')
+        externalNativeBuild {
+            cmake {
+                // SDL3 is a shared library: both must use the same C++ library.
+                arguments '-DANDROID_STL=c++_shared', '-DBUILD_TESTING=OFF'
+                targets 'zegame'
+                // Phones and tablets, then the emulator and Chromebooks.
+                abiFilters 'arm64-v8a', 'x86_64'
+            }
+        }
+    }
+    signingConfigs {
+        // The key of the published APKs, kept out of the repository. Android only updates an
+        // application with an APK signed by the same key.
+        if (System.getenv('ZG_KEYSTORE')) {
+            published {
+                storeFile file(System.getenv('ZG_KEYSTORE'))
+                storePassword System.getenv('ZG_KEYSTORE_PASSWORD')
+                keyAlias 'zegame'
+                keyPassword System.getenv('ZG_KEYSTORE_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            // Without that key, the one of the computer: enough to try the game.
+            signingConfig signingConfigs.findByName('published') ?: signingConfigs.debug
+        }
+    }
+    buildFeatures {
+        prefab true // the C++ part of SDL3
+    }
+    externalNativeBuild {
+        cmake {
+            path '../../CMakeLists.txt'
+            version '3.25.0+'
+        }
+    }
+    sourceSets.main.assets.srcDir layout.buildDirectory.dir('gamedata')
+    androidResources {
+        noCompress 'zgp', 'mp3'
+    }
+}
+
+// The data goes in a folder of its own: SDL would list the private storage of the application
+// instead of the root of the assets.
+tasks.register('gameData', Sync) {
+    doFirst {
+        if (!file('../../assets/Levels').directory) {
+            throw new GradleException('The APK contains the game data: run scripts/fetch-assets.sh first.')
+        }
+    }
+    into layout.buildDirectory.dir('gamedata')
+    from('../../assets') { into 'data' }
+    from('../..') {
+        include 'LICENSE', 'NOTICE.md'
+        into 'licenses'
+    }
+}
+preBuild.dependsOn 'gameData'
+
+dependencies {
+    // Its Java activity and its C++ library: scripts/fetch-sdl-android.sh downloads it.
+    implementation files('libs/SDL3-3.4.22.aar')
+}

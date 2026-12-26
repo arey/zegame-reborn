@@ -32,7 +32,12 @@ target_link_libraries(zegame_engine PUBLIC SDL3::SDL3 PRIVATE miniaudio imgui)
 zg_engine_warnings(${ZG_ENGINE_SOURCES})
 zg_strict_warnings(${ZG_PLATFORM_SOURCES})
 
-add_executable(zegame game/main.cpp)
+if(ANDROID) # loaded by the Java activity of SDL: see android/
+    add_library(zegame SHARED game/main.cpp)
+    set_target_properties(zegame PROPERTIES OUTPUT_NAME main)
+else()
+    add_executable(zegame game/main.cpp)
+endif()
 # Whole archive: a missing engine or platform function fails the build, even if unused so far.
 target_link_libraries(zegame PRIVATE $<LINK_LIBRARY:WHOLE_ARCHIVE,zegame_engine>)
 target_compile_definitions(zegame PRIVATE ZG_VERSION="${PROJECT_VERSION}")

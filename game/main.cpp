@@ -9,6 +9,7 @@
 
 #include "ZeNain.h" // first: the other engine headers need it
 
+#include "AndroidData.h"
 #include "Consts.h"
 #include "D3DLib.h"
 #include "FixedStep.h"
@@ -18,6 +19,7 @@
 #include "Overlay.h"
 #include "ScreenResize.h"
 #include "Settings.h"
+#include "TouchControls.h"
 #include "SoftwareSurface.h"
 #include "Video.h"
 #include "ZeGameMain.h"
@@ -43,6 +45,7 @@ struct Options {
     int frameHeight = 0;    // 0: as ZeGame.ini says
     bool classic = false;
     bool demo = false;
+    bool touch = false; // the touch controls: always on Android
     int frames = 0; // quit after that many frames; 0: run until the player leaves
 };
 
@@ -70,6 +73,7 @@ void printUsage() {
             "  --height 480|540          height of the game picture\n"
             "  --level NAME              level to load, such as New.niv or big.niv\n"
             "  --demo                    the hero walks around on their own\n"
+            "  --touch                   show the touch controls, always there on Android\n"
             "  --data DIR                folder of the .zgp files\n"
             "  --frames N                quit after N frames\n"
             "  --screenshot FILE.bmp     save what the window shows at the end");
@@ -93,6 +97,8 @@ bool parseArguments(int argc, char** argv, Options& options) {
             options.classic = true;
         } else if (name == "--demo") {
             options.demo = true;
+        } else if (name == "--touch") {
+            options.touch = true;
         } else if (name.starts_with("-psn_")) {
             continue; // added by the macOS Finder
         } else if (value == nullptr) {
@@ -213,6 +219,7 @@ SDL_AppResult SDL_AppInit(void**, int argc, char** argv) {
         printUsage();
         return SDL_APP_FAILURE;
     }
+    SDL_SetHint(SDL_HINT_ORIENTATIONS, "LandscapeLeft LandscapeRight"); // phones
     if (!SDL_Init(SDL_INIT_VIDEO)) {
         return fail(std::string("No display: ") + SDL_GetError());
     }
@@ -222,6 +229,11 @@ SDL_AppResult SDL_AppInit(void**, int argc, char** argv) {
     if (!app.options.data.empty()) {
         zg::setDataFolder(app.options.data);
     }
+#ifdef __ANDROID__
+    if (app.options.data.empty() && !zg::installAndroidData(ZG_VERSION)) {
+        return fail(std::string("The game data could not be installed: ") + SDL_GetError());
+    }
+#endif
     if (zg::findDataFile(cIniZeGame).empty()) {
         return fail("The game data is missing. Run scripts/fetch-assets.sh, start ZeGame from the "
                     "folder that holds assets/, or use --data.");
@@ -257,6 +269,11 @@ SDL_AppResult SDL_AppInit(void**, int argc, char** argv) {
         return fail("The menu could not be started.");
     }
     zg::applySettings(app.settings);
+#ifdef __ANDROID__
+    zg::touch::setEnabled(true);
+#else
+    zg::touch::setEnabled(app.options.touch);
+#endif
     zg::video::setDeferred(true);
     SDL_SetRenderVSync(zg::video::renderer(), 1); // not available everywhere: see SDL_AppIterate
 #ifdef __EMSCRIPTEN__
@@ -274,6 +291,9 @@ SDL_AppResult SDL_AppEvent(void*, SDL_Event* event) {
         app.settings.fullscreen = zg::video::isFullscreen();
         return SDL_APP_CONTINUE;
     }
+    if (zg::touch::handleEvent(*event)) {
+        return SDL_APP_CONTINUE;
+    }
     if (zg::overlay::handleEvent(*event)) {
         return SDL_APP_CONTINUE;
     }
@@ -283,6 +303,7 @@ SDL_AppResult SDL_AppEvent(void*, SDL_Event* event) {
     case SDL_EVENT_WINDOW_FOCUS_LOST:
     case SDL_EVENT_WINDOW_MINIMIZED:
         app.inactive = true;
+        zg::touch::releaseAll();
         zg::input::releaseAll();
         updatePause();
         break;

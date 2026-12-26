@@ -1,0 +1,51 @@
+# Builds the Android application. The APK of a pull request is signed with a throwaway key: it can be
+# tried on a phone, but not updated by a published one.
+name: android
+
+on:
+  pull_request:
+    paths-ignore: ["**.md", "legacy/**", "web/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: ./scripts/fetch-assets.sh
+      - run: ./scripts/fetch-sdl-android.sh
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Install the Android SDK
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0" "ndk;28.2.13676358" > /dev/null
+      - run: ./gradlew assembleRelease
+        working-directory: android
+      - name: Check the APK
+        run: |
+          apk=android/app/build/outputs/apk/release/app-release.apk
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/apksigner" verify --min-sdk-version 21 "$apk"
+          "$tools/zipalign" -c -P 16 4 "$apk" # Android 15 has pages of 16 KB
+          "$tools/aapt2" dump badging "$apk"
+          unzip -l "$apk" > files.txt
+          for file in lib/{arm64-v8a,x86_64}/{libmain,libSDL3}.so assets/data/{ZeGame.ini,PakWorld.zgp,Levels/new.niv}; do
+            grep -q " $file\$" files.txt || { echo "::error::$file is missing from the APK"; exit 1; }
+          done
+      - uses: actions/upload-artifact@v7
+        with:
+          name: android
+          path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error

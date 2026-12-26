@@ -12,3 +12,5 @@
 *.[lL][iI][lL] binary
 *.mp3 binary
 *.wav binary
+*.jar binary
+*.bat text eol=crlf

@@ -1,6 +1,6 @@
 # ZeGame Reborn
 
-Renaissance multiplateforme (macOS, Windows, Linux) de **ZeGame v1.75**, un jeu de rôle en 3D isométrique développé entre 1998 et 2001 en C++ et assembleur x86. Le portage vise un jeu iso-fonctionnel en **C++20 + SDL3 + CMake**, sans DirectX, sans MFC et sans assembleur.
+Renaissance multiplateforme (macOS, Windows, Linux, Android) de **ZeGame v1.75**, un jeu de rôle en 3D isométrique développé entre 1998 et 2001 en C++ et assembleur x86. Le portage vise un jeu iso-fonctionnel en **C++20 + SDL3 + CMake**, sans DirectX, sans MFC et sans assembleur.
 
 - Jeu d'origine : <https://github.com/arey/zegame>
 - Référence visuelle : [vidéo du jeu d'origine](https://www.youtube.com/watch?v=GshG8zWdSPc)
@@ -12,7 +12,8 @@ Renaissance multiplateforme (macOS, Windows, Linux) de **ZeGame v1.75**, un jeu 
 | `engine/` | Moteur et logique de jeu d'origine | Compile |
 | `game/` | Exécutable ZeGame et icônes | Jouable |
 | `legacy/` | DirectX, MFC, assembleur, multijoueur et éditeurs d'origine, jamais compilés | Archivé |
-| `scripts/` | Récupération des données du jeu | À jour |
+| `scripts/` | Récupération des données du jeu et de SDL3 pour Android | À jour |
+| `android/` | Application Android (Gradle) | Jouable |
 | `compat/` | Compatibilité Win32 et `CString` | En place |
 | `platform/sdl3/` | Vidéo, audio, contrôles, menus et fichiers avec SDL3 | En place |
 | `tools/zgpak/` | Outil en ligne de commande pour les archives `.zgp` | En place |
@@ -77,6 +78,23 @@ La première compilation est la plus longue, car elle construit aussi les biblio
 
 Le build Windows n'a pas encore été essayé : il le sera avec l'intégration continue et les paquets.
 
+### Version Android
+
+Il faut un JDK 17 ou plus récent et le SDK Android (`ANDROID_HOME`), avec `platforms;android-36`, `build-tools;35.0.0` et `ndk;28.2.13676358`. [Android Studio](https://developer.android.com/studio) installe le tout en ouvrant le dossier `android/`.
+
+```bash
+./scripts/fetch-assets.sh
+./scripts/fetch-sdl-android.sh     # SDL3 compilé pour Android
+cd android && ./gradlew assembleRelease
+adb install app/build/outputs/apk/release/app-release.apk
+```
+
+L'APK contient les données du jeu, copiées dans le stockage privé de l'application au premier lancement de chaque version. Il fonctionne à partir d'Android 5, sur processeur ARM 64 bits ou x86-64. Le jeu dessine lui-même son joystick et ses boutons (`platform/sdl3/TouchControls.cpp`) ; `zegame --touch` les montre aussi sur un ordinateur.
+
+Un APK à publier se signe avec une clé à garder précieusement, car Android refuse de mettre à jour une application signée par une autre : `ZG_KEYSTORE` donne le chemin du fichier, dont la clé s'appelle `zegame`, et `ZG_KEYSTORE_PASSWORD` son mot de passe. Sans elles, l'APK est signé avec la clé de test de l'ordinateur.
+
+`.github/workflows/android.yml` fabrique l'APK à chaque pull request qui touche le code, et le garde parmi les fichiers de l'exécution.
+
 ### Version navigateur
 
 Il faut aussi [Ninja](https://ninja-build.org/) et [Emscripten](https://emscripten.org/docs/getting_started/downloads.html) (essayé avec la 7.0.5), dont `emsdk_env.sh` définit la variable `EMSDK` :
@@ -113,6 +131,7 @@ Le jeu démarre en plein écran, comme le demande `ZeGame.ini`. Les options util
 | `--windowed`, `--fullscreen` | dans une fenêtre ou en plein écran |
 | `--level NOM` | niveau à charger (voir ci-dessous) |
 | `--demo` | le héros se promène seul |
+| `--touch` | joystick et boutons tactiles à l'écran |
 | `--4-3` | image 4:3 d'origine |
 | `--height 480\|540` | hauteur de l'image du jeu |
 | `--data DOSSIER` | dossier des données |
@@ -156,6 +175,8 @@ Le fichier à modifier est celui du dossier des préférences s'il existe (voir 
 | Menu (options, touches, quitter) | Échap | Start |
 
 Les positions des touches sont les mêmes en AZERTY et en QWERTY. `Alt+Entrée` ou `F11` bascule le plein écran.
+
+Sur Android, un joystick et des boutons s'affichent à l'écran, et le bouton Retour ouvre ou ferme le menu.
 
 Sur Mac, les touches F1 à F12 demandent `fn`, et `Ctrl` + flèches change de bureau (Mission Control) : frappez avec X, ou changez la touche dans le menu.
 
