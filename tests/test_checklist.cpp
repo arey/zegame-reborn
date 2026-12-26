@@ -4,6 +4,7 @@
 #include "game_session.h"
 
 #include "Animall.h"
+#include "MapZone.h"
 #include "WorldSimulation.h"
 
 #include <cmath>
@@ -497,6 +498,52 @@ TEST_CASE("A vase broken by the player is empty when the trap springs", "[checkl
     goToVase(session, {13, 45}); // the trap, which breaks the vases around
     session.press(SDL_SCANCODE_SPACE, 15, 150);
     CHECK(LGP.getCharacterCount() == characters + 9); // one ogre for each of the nine vases
+}
+
+// Some vases, and the table of Milia.niv, call ogres without a script: they died standing.
+TEST_CASE("Every ogre out of a vase falls when it dies, then goes away", "[checklist][assets]") {
+    ZG_NEED_GAME_DATA();
+    for (const char* level : {"New.niv", "big.niv"}) {
+        for (const auto& vase : frontVases(level)) {
+            CAPTURE(level, vase.first, vase.second);
+            Session session(level, 1, false);
+            session.run(60);
+            const int before = LGP.getCharacterCount();
+            goToVase(session, vase);
+            session.press(SDL_SCANCODE_SPACE, 15, 150);
+            for (int i = before; i < static_cast<int>(LGP.getCharacterCount()); ++i) {
+                Personnage* ogre = LGP.getPersoAtIndex(i);
+                REQUIRE(ogre != nullptr);
+                while (ogre->ModelePersoType == OGRE1 && ogre->isAlive()) {
+                    ogre->hitBy(Hero);
+                }
+            }
+            session.run(100);
+            for (int i = before; i < static_cast<int>(LGP.getCharacterCount()); ++i) {
+                const Personnage* ogre = LGP.getPersoAtIndex(i);
+                CHECK((ogre->ModelePersoType != OGRE1 || ogre->peEtat == MORT1));
+            }
+            session.run(600); // the body stays for 17 seconds
+            for (int i = before; i < static_cast<int>(LGP.getCharacterCount()); ++i) {
+                const Personnage* ogre = LGP.getPersoAtIndex(i);
+                CHECK((ogre == nullptr || ogre->ModelePersoType != OGRE1));
+            }
+        }
+    }
+}
+
+TEST_CASE("The table of Milia.niv calls its three ogres only once", "[checklist][assets]") {
+    ZG_NEED_GAME_DATA();
+    Session session("Milia.niv", 1, false);
+    session.run(10);
+    const int before = LGP.getCharacterCount();
+    MapZone* zone = MapNiveau->pMapZoneList->GetMapZonesMap().begin()->second;
+    double x = 24.9;
+    double y = 2.4;
+    REQUIRE(zone->isPointInZone(x, y));
+    Hero->SetPosition(x, y);
+    session.run(700); // the zones are looked at every 3 seconds
+    CHECK(LGP.getCharacterCount() == before + 3);
 }
 
 // A machine stands before the vase of big.niv: being the closest, it took all the blows.

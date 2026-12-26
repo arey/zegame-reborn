@@ -54,6 +54,9 @@ SoundManager::SoundManager(bool sound)
 		#endif
 		// Recupere le chemin relatif du bruitage
 		ini.GetStringProfile("Sounds", SoundID, SoundName);
+		// Deux noms de SoundFiles.ini ne correspondent pas aux fichiers de PakSound.zgp
+		if (strcmp(SoundName, "Sword Run through 5.wav") == 0) strcpy(SoundName, "Sword Run through 5.mp3");
+		if (strcmp(SoundName, "Nature\\Wind gushing 1.mp3") == 0) strcpy(SoundName, "Nature\\Wind  gushing 1.mp3");
 		#ifndef NEW_FILE_MANAGER
 		strcpy(SoundpathName, Soundpath);
 		strcat(SoundpathName, cPathSounds);

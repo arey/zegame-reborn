@@ -1100,6 +1100,15 @@ bool TScript::LoadScript(char *scriptname)
 	} while (!endOfScript);
 
 	if (strcmp(Name, "VaseKiSeBrise3") == 0) AddBreakLines();
+
+	// La table piégée de Milia.niv attend OGRES_CALLED, que rien ne mémorisait : 3 ogres de plus
+	// arrivaient toutes les 3 secondes tant qu'un personnage restait à côté.
+	if (strcmp(Name, "DwarfTable") == 0)
+	{	static char actions[] = "NewMemory(OGRES_CALLED)";
+		for (ScriptLine* line : vScript[SCN_TRIGGER_PERSO_DSZONE])
+		{	line->EncodeActions(actions);
+		}
+	}
     
     return true;
 }

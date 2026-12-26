@@ -434,7 +434,12 @@ void TAction_PersosCreate::PlayAction(TRunningScript &RunningAction, GameObject 
 	int scnID = GameScenario->GetNumScriptOfPerso(iPersoID);
 	if (scnID != -1)
 	{	pnj->SetScriptID(scnID);
-	}	
+	} else
+	// Dans les données d'origine, les ogres de certains vases et de la table piégée n'ont aucun
+	// script : tués, ils restaient debout. Un SetScript qui suit dans le script reste prioritaire.
+	if (iPersoType == OGRE1)
+	{	pnj->SetScriptID(14);	// OgreKiSeBallade
+	}
 	
 	LGP.AddPerso(pnj);
 	GOList->AddGameObject(pnj);	// Liste des GameObject  du jeu

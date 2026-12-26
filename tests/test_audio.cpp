@@ -205,14 +205,14 @@ TEST_CASE("The sound effects of the game play and release their scripts", "[audi
     const GameEffects effects;
     REQUIRE(GameSoundManager->isSoundGame());
 
-    // All sounds at once. SoundFiles.ini misnames two of them: silent, as in the original.
+    // All sounds at once, with the two that SoundFiles.ini misnames.
     std::set<std::string> silent;
     for (const auto& [name, id] : IDSoundEffect->MapID) {
         if (!GameSoundManager->playSound(id)) {
             silent.insert(LPCSTR(name));
         }
     }
-    CHECK(silent == std::set<std::string>{"NATURAL_WIND_GUSHING_1", "SWORD_RUN_THROUGH_5"});
+    CHECK(silent == std::set<std::string>{});
     CHECK_FALSE(GameSoundManager->playSound(9999));
     render(60.0);
     GameSoundManager->SoundEffectManage();

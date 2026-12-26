@@ -62,9 +62,10 @@ bool PersoPNJ::LetsGo(int DestU, int DestV)
 void PersoPNJ::Update()
 {  // Un perso mort ne se déplace plus : l'état de marche demandé plus bas l'empêchait de finir de mourir
    if (!isAlive())
-   { if (PNJAction == DEPLACEMENT)
+   { // Tué pendant qu'il se retournait, il oubliait de tomber et restait debout
+     if (peEtat != MORT1)
      { peFutDirection = peDirection;
-       if (peFutEtat != MEURT1) peFutEtat = ARRET1;
+       peFutEtat = MEURT1;
      }
      PNJAction = PASSIF;
      PNJDeplac = INACTIF;
