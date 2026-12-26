@@ -95,7 +95,7 @@ void PersoPNJ::Update()
 
    // On peut faire déplacer le perso si il a un script et si SE_BALLADE_LIBREMENT_SUR_LA_CARTE est présent
    if (   (hasScript() && isInMemory(106))  // SE_BALLADE_LIBREMENT_SUR_LA_CARTE = 106
-	   || (ModelePersoType==HERO1) && (CFG_DEMO_TOURNANTE))
+	   || ((ModelePersoType==HERO1) && (CFG_DEMO_TOURNANTE)))
    {	if (PNJAction == PASSIF)
 		if ((rand() % 100)==0)  // Une chance sur 100 de se déplacer
 		{ // On récupère un point au hazard sur la map
@@ -218,10 +218,11 @@ int DirectionMap2Vue(MapDirection2 mp)
 }
 int DirectionMap2Vue(MapDirection mp)
 { switch (mp)
-  { case (M_GAUCHE) : return or_NO;
-    case (M_HAUT)   : return or_NE;
-    case (M_DROITE) : return or_SE;
-    case (M_BAS)    : return or_SO;
+  { case (G_GAUCHE) : return or_NO;
+    case (G_HAUT)   : return or_NE;
+    case (G_DROITE) : return or_SE;
+    case (G_BAS)    : return or_SO;
+    case (G_NONE)   : break;
   }
   return -1;
 }

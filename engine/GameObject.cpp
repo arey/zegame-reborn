@@ -366,7 +366,7 @@ int Dec2GObj(int decID)		//		"		 "	  DecorsObject en GameObjet
 {	
 	#ifdef DEBUG	// Vérifie si c'est bien un n° de DecorsObjet
 	if ((decID < START_ID_DECORS) || (decID >= START_ID_DECORS + MAX_ID_DECORS )) return -1;
-	#endif goID
+	#endif // goID
 	return decID + START_ID_DECORS;
 }
 int GObj2Per(int goID)		//		"		 "	  GameObject en Personnage
@@ -376,6 +376,6 @@ int Per2GObj(int perID)		//		"		 "	  Personnage en GameObjet
 {	
 	#ifdef DEBUG	// Vérifie si c'est bien un n° de DecorsObjet
 	if ((perID < START_ID_PERSOS) || (perID >= START_ID_PERSOS + MAX_ID_PERSOS )) return -1;
-	#endif goID
+	#endif // goID
 	return perID + START_ID_PERSOS;
 }

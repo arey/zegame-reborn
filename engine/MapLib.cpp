@@ -1032,7 +1032,7 @@ void LoadMapNiveau(TMapNiveau *MapNiv, AnsiString NivName)
 				  GOList->AddGameObject(ptr);	// des GameObject 
 
 				  // on remplit la Map des indications de l'objet suivant l'Etage & le Layer auquel il appartient
-                  TEtage *Etage;		// On détermine l'étage
+                  TEtage *Etage = nullptr;		// On détermine l'étage
                   switch (ptr->ObjEtage)
                    {
 						case (Etage_PRINCIPAL) : Etage = MapNiv->PrincEtage; break;
@@ -1043,7 +1043,7 @@ void LoadMapNiveau(TMapNiveau *MapNiv, AnsiString NivName)
 							ZG_BREAK();
 							#endif
                    };
-                   TMap *pMap;			// puis le Layer
+                   TMap *pMap = nullptr;			// puis le Layer
                   switch (ptr->ObjLayer)
                    {
                     case (Layer_DECORS): pMap = Etage->LayerDecors; break;

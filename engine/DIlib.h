@@ -63,7 +63,7 @@ class TDirectInput
     	LPDIRECTINPUT		 pDI;   	// Objet Direct Input
     private:
         //--- Gestion du clavier ---
-      	LPDIRECTINPUTDEVICE      pDIKeyBoard;	// Objet référencant le Clavier
+      	[[maybe_unused]] LPDIRECTINPUTDEVICE      pDIKeyBoard;	// Objet référencant le Clavier
         char Keys[256];				// Buffer de l'activation des touches du clavier
         bool bKeyBoard;	  			// Utilise-t-on un clavier ?
         bool bKeyboardActif;                    // Est-il actif ?
@@ -74,14 +74,14 @@ class TDirectInput
         bool bJoypad;                           // Utilise-t-on un Joypad ?
         bool bJoypadActif;                      // Est-il actif
 		bool bForceFeedback;					// Est-ce un joy a retour de force ?
-       	long axeX, axeY, axeZ;                  // Etat des 3 axes du joystick
+       	[[maybe_unused]] long axeX, axeY, axeZ;                  // Etat des 3 axes du joystick
 		BYTE joyButtons[32];                    // Etat des 32 boutons du joystick
         BYTE JoyBoutonsPlus(BYTE Bouton, BYTE BoutonConst);
-		int iGranularityX, iGranularityY;		// Granularite des 2 axes
+		[[maybe_unused]] int iGranularityX, iGranularityY;		// Granularite des 2 axes
 		bool bAnalogic;							// Indique si on a affaire a un joy analogique (computed d'apres la granularite)
 		int iAnalogicPercent;					// % de la vitesse
 
-        HWND  DIHandle;   // Donne accès au handle de fenêtre de la fiche (fenêtre) principale
+        [[maybe_unused]] HWND  DIHandle;   // Donne accès au handle de fenêtre de la fiche (fenêtre) principale
 
 	// FONCTIONS
     public:

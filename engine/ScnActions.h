@@ -208,7 +208,7 @@ class TAction_PersosDelete : public TAction
 // Rmq : possibililté par la suite d'assigner tel niveau
 class TAction_ScenarioNewLevelMemory : public TAction
 { 	int iMemoryID;		// ID de la mémoire que l'on va rajouter
-	int iLevelID;		// ID du Level auquel il va falloir rajouter cette mémoire
+	[[maybe_unused]] int iLevelID;		// ID du Level auquel il va falloir rajouter cette mémoire
 	
   public:
   	TAction_ScenarioNewLevelMemory(int memID, int levelID = 0); // Constructeur
@@ -221,7 +221,7 @@ class TAction_ScenarioNewLevelMemory : public TAction
 // Supprime un memory au Niveau
 class TAction_ScenarioDelLevelMemory : public TAction
 { 	int iMemoryID;		// ID de la mémoire que l'on va rajouter
-	int iLevelID;		// ID du Level auquel il va falloir effacer cette mémoire
+	[[maybe_unused]] int iLevelID;		// ID du Level auquel il va falloir effacer cette mémoire
 	
   public:
   	TAction_ScenarioDelLevelMemory(int memID, int levelID = 0); // Constructeur

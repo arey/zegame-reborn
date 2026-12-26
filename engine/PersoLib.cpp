@@ -2013,7 +2013,7 @@ bool Personnage::DetectObjet_Rayon(int rayon, CaseOccupee& BlocObjet)
         case Map_SO : difU = 0; difV = 1; IncU =-1;  IncV = 1; diag = true; break;
         case Map_SE : difU = 1; difV = 0; IncU = 1;  IncV = 1; diag = true; break;
         case Map_NE : difU = 0; difV =-1; IncU = 1;  IncV =-1; diag = true; break;
-        case Map_NO : difU =-1; difV = 0; IncU =-1;  IncV =- 1; diag = true; break;
+        case Map_NO : difU =-1; difV = 0; IncU =-1;  IncV =-1; diag = true; break;
         // Déplacements horizontaux
         case Map_E : IncU = rayon;  IncV = 3; difU = 1; difV =-1; break;
         case Map_O : IncU =-rayon;  IncV =-3; difU =-1; difV = 1; break;

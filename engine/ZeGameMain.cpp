@@ -511,7 +511,7 @@ void SpecialKeys()
     if (Key_F2==1) FRAME_RATE = !FRAME_RATE;             // Affichage des frames rate
     if (Key_F1==1)  FONCTION_HELP = !FONCTION_HELP;	  // Affichage de l'aide
     if (Key_F3==1)										 // chgt de mode de rafraichissement
-      if (REFRESH_MODE == REFRESH_FIXED)   // fixé
+    { if (REFRESH_MODE == REFRESH_FIXED)   // fixé
          { REFRESH_MODE = REFRESH_MAX;
            FlipRefresh->RefreshFixed = FALSE;
          }
@@ -519,6 +519,7 @@ void SpecialKeys()
 		{  REFRESH_MODE = REFRESH_FIXED;
            FlipRefresh->RefreshFixed = TRUE;
          }
+    }
     if (Key_F4==1)										// Affichage des layers modifié
        switch (AFFICH_MODE)
         {
