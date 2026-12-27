@@ -7,6 +7,8 @@ if(ZG_MULTIPLAYER)
     message(FATAL_ERROR "ZG_MULTIPLAYER is not ported yet: keep it OFF.")
 endif()
 
+option(ZG_PACKAGE "Build the game as it is distributed: see cmake/Package.cmake" OFF)
+
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -28,6 +30,10 @@ add_library(zegame_engine STATIC ${ZG_ENGINE_SOURCES} ${ZG_PLATFORM_SOURCES})
 target_include_directories(zegame_engine PUBLIC compat engine)
 # Same switches as the original Visual C++ project.
 target_compile_definitions(zegame_engine PUBLIC VISUALC=1 MICROSOFT=1 NEW_FILE_MANAGER=1)
+if(MSVC)
+    # M_PI, and no warning for the standard functions that Microsoft replaced (fopen, strcpy...).
+    target_compile_definitions(zegame_engine PUBLIC _USE_MATH_DEFINES _CRT_SECURE_NO_WARNINGS)
+endif()
 target_link_libraries(zegame_engine PUBLIC SDL3::SDL3 PRIVATE miniaudio imgui)
 zg_engine_warnings(${ZG_ENGINE_SOURCES})
 zg_strict_warnings(${ZG_PLATFORM_SOURCES})
@@ -40,8 +46,15 @@ target_include_directories(zegame PRIVATE platform/sdl3)
 zg_strict_warnings(game/main.cpp)
 set_target_properties(zegame PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/game)
 
+if(WIN32)
+    configure_file(game/package/zegame.rc.in zegame.rc @ONLY)
+    target_sources(zegame PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/zegame.rc game/package/zegame.manifest)
+endif()
+
 if(EMSCRIPTEN)
     include(cmake/Web.cmake)
+elseif(ZG_PACKAGE)
+    include(cmake/Package.cmake)
 endif()
 
 add_subdirectory(tools/zgpak)

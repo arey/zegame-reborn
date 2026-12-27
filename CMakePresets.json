@@ -68,6 +68,35 @@
       "generator": "Visual Studio 17 2022",
       "architecture": "x64",
       "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" }
+    },
+    {
+      "name": "package",
+      "hidden": true,
+      "cacheVariables": {
+        "ZG_PACKAGE": "ON",
+        "BUILD_TESTING": "OFF",
+        "FETCHCONTENT_TRY_FIND_PACKAGE_MODE": "NEVER"
+      }
+    },
+    {
+      "name": "package-macos",
+      "displayName": "Package for macOS (.dmg, Apple Silicon and Intel)",
+      "inherits": ["package", "macos"],
+      "cacheVariables": {
+        "CMAKE_OSX_ARCHITECTURES": "arm64;x86_64",
+        "CMAKE_OSX_DEPLOYMENT_TARGET": "11.0"
+      }
+    },
+    {
+      "name": "package-linux",
+      "displayName": "Package for Linux (AppImage)",
+      "inherits": ["package", "linux"]
+    },
+    {
+      "name": "package-windows",
+      "displayName": "Package for Windows (.zip)",
+      "inherits": ["package", "windows-msvc"],
+      "cacheVariables": { "CMAKE_MSVC_RUNTIME_LIBRARY": "MultiThreaded" }
     }
   ],
   "buildPresets": [
@@ -77,7 +106,10 @@
     { "name": "linux-headless", "configurePreset": "linux-headless", "jobs": 8 },
     { "name": "linux-headless-asan", "configurePreset": "linux-headless-asan", "jobs": 8 },
     { "name": "web", "configurePreset": "web", "jobs": 8 },
-    { "name": "windows-msvc", "configurePreset": "windows-msvc", "configuration": "RelWithDebInfo" }
+    { "name": "windows-msvc", "configurePreset": "windows-msvc", "configuration": "RelWithDebInfo" },
+    { "name": "package-macos", "configurePreset": "package-macos", "jobs": 8 },
+    { "name": "package-linux", "configurePreset": "package-linux", "jobs": 8 },
+    { "name": "package-windows", "configurePreset": "package-windows", "configuration": "RelWithDebInfo" }
   ],
   "testPresets": [
     { "name": "macos", "configurePreset": "macos", "output": { "outputOnFailure": true } },
@@ -88,5 +120,36 @@
     { "name": "linux-headless-asan", "configurePreset": "linux-headless-asan", "output": { "outputOnFailure": true },
       "environment": { "ASAN_OPTIONS": "detect_leaks=0" } },
     { "name": "windows-msvc", "configurePreset": "windows-msvc", "configuration": "RelWithDebInfo", "output": { "outputOnFailure": true } }
+  ],
+  "packagePresets": [
+    { "name": "package-macos", "configurePreset": "package-macos" },
+    { "name": "package-linux", "configurePreset": "package-linux" },
+    { "name": "package-windows", "configurePreset": "package-windows", "configurations": ["RelWithDebInfo"] }
+  ],
+  "workflowPresets": [
+    {
+      "name": "package-macos",
+      "steps": [
+        { "type": "configure", "name": "package-macos" },
+        { "type": "build", "name": "package-macos" },
+        { "type": "package", "name": "package-macos" }
+      ]
+    },
+    {
+      "name": "package-linux",
+      "steps": [
+        { "type": "configure", "name": "package-linux" },
+        { "type": "build", "name": "package-linux" },
+        { "type": "package", "name": "package-linux" }
+      ]
+    },
+    {
+      "name": "package-windows",
+      "steps": [
+        { "type": "configure", "name": "package-windows" },
+        { "type": "build", "name": "package-windows" },
+        { "type": "package", "name": "package-windows" }
+      ]
+    }
   ]
 }

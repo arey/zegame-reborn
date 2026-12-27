@@ -5,6 +5,10 @@ Renaissance multiplateforme (macOS, Windows, Linux) de **ZeGame v1.75**, un jeu 
 - Jeu d'origine : <https://github.com/arey/zegame>
 - Référence visuelle : [vidéo du jeu d'origine](https://www.youtube.com/watch?v=GshG8zWdSPc)
 
+## Télécharger le jeu
+
+La [dernière release](https://github.com/arey/zegame-reborn/releases/latest) contient le jeu prêt à lancer, avec ses données : `.dmg` pour macOS, `.zip` pour Windows, AppImage pour Linux. Il se joue aussi [dans le navigateur](https://arey.github.io/zegame-reborn/). La suite de ce document concerne la compilation.
+
 ## Organisation du dépôt
 
 | Dossier | Contenu | État |
@@ -40,13 +44,13 @@ build/macos/tools/zgpak/zgpak extract assets/PakWorld.zgp /tmp/PakWorld
   - macOS : les outils en ligne de commande d'Xcode (`xcode-select --install`), puis CMake avec `brew install cmake` ;
   - Linux : GCC (voir les paquets ci-dessous) ;
   - Windows : Visual Studio 2022 avec « Développement Desktop en C++ », et [Git pour Windows](https://gitforwindows.org/) pour lancer le script des données dans Git Bash.
-- `curl` et `unzip`, utilisés par `scripts/fetch-assets.sh`.
+- `curl`, utilisé par `scripts/fetch-assets.sh`.
 - Une connexion Internet à la première configuration : CMake télécharge miniaudio, Dear ImGui, ainsi que SDL3 et Catch2 s'ils ne sont pas installés.
 
 Sur Debian ou Ubuntu, les paquets nécessaires pour compiler SDL3 avec la fenêtre et le son :
 
 ```bash
-sudo apt-get install build-essential cmake pkg-config curl unzip \
+sudo apt-get install build-essential cmake pkg-config curl \
   libasound2-dev libpulse-dev libpipewire-0.3-dev \
   libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxfixes-dev libxi-dev libxss-dev libxtst-dev \
   libxkbcommon-dev libwayland-dev libdecor-0-dev libdrm-dev libgbm-dev \
@@ -75,7 +79,26 @@ cmake --build --preset windows-msvc
 
 La première compilation est la plus longue, car elle construit aussi les bibliothèques téléchargées. Pour lancer les tests : `ctest --preset macos` (ou `linux`, `windows-msvc`).
 
-Le build Windows n'a pas encore été essayé : il le sera avec l'intégration continue et les paquets.
+À chaque pull request, `.github/workflows/build.yml` compile et teste le jeu sur les trois systèmes.
+
+### Paquets et releases
+
+Chaque paquet se fabrique sur son propre système, après `./scripts/fetch-assets.sh`, et arrive dans `build/package-*/packages/` :
+
+```bash
+cmake --workflow --preset package-macos     # .dmg, Apple Silicon et Intel
+cmake --workflow --preset package-windows   # .zip, à extraire puis lancer
+cmake --workflow --preset package-linux     # AppImage x86-64
+```
+
+Pour publier une version :
+
+1. Mettre à jour `VERSION` dans `CMakeLists.txt`, et au besoin `.github/release-notes.md`.
+2. Pousser le tag correspondant : `git tag v2.0.0 && git push origin v2.0.0`.
+
+`.github/workflows/release.yml` fabrique alors les trois paquets, démarre le jeu depuis chacun, puis publie la release. Un tag comme `v2.0.0-rc1` publie une préversion, que la page web ne propose pas. Lancé à la main (« Run workflow ») ou par une pull request, il fabrique les paquets sans rien publier.
+
+Les paquets n'ont pas de signature payante (Apple, Microsoft) : `.github/release-notes.md` explique au joueur comment les ouvrir.
 
 ### Version navigateur
 

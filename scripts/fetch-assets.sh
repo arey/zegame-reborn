@@ -57,8 +57,12 @@ if [[ "${actual}" != "${SHA256}" ]]; then
     exit 1
 fi
 
+# CMake is needed anyway, whereas Git Bash on Windows no longer comes with unzip.
+mkdir "${tmp_dir}/data"
+(cd "${tmp_dir}/data" && cmake -E tar xf ../ZeGame-v1.75.zip)
+rm -rf "${tmp_dir}/data/__MACOSX" "${tmp_dir}/data/ZeGame.exe"
 mkdir -p "${ASSETS_DIR}"
-unzip -q -o "${archive}" -d "${ASSETS_DIR}" -x '__MACOSX/*' 'ZeGame.exe'
+cp -R "${tmp_dir}/data/." "${ASSETS_DIR}/"
 
 missing="$(missing_assets)"
 if [[ -n "${missing}" ]]; then

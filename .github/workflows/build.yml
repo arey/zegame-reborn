@@ -23,8 +23,12 @@ jobs:
         include:
           - { os: macos-26, preset: macos }
           - { os: ubuntu-24.04, preset: linux-headless }
+          - { os: windows-2022, preset: windows-msvc }
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
     env:
       ZG_REQUIRE_ASSETS: 1 # the tests on the game data fail instead of being skipped
     steps:

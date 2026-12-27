@@ -10,6 +10,7 @@ Portage de [ZeGame v1.75](https://github.com/arey/zegame) (1998-2001, Windows, D
 | `platform/sdl3/` | Nouvelle implémentation des interfaces d'origine (`DDlib.h`, `DIlib.h`, `DSLib.h`...). |
 | `compat/` | Types Win32, `CString`, lecture binaire, accès aux fichiers. |
 | `game/`, `web/`, `cmake/` | Programme principal, page du navigateur, compilation. |
+| `cmake/Package.cmake`, `game/package/` | Paquets pour les joueurs (`.dmg`, `.zip`, AppImage), publiés par `.github/workflows/release.yml` quand un tag `v*` est poussé. |
 | `tests/`, `tools/zgpak/` | Tests Catch2, outil pour les archives `.zgp`. |
 | `legacy/` | Archive de référence du code remplacé. Lecture seule, jamais compilée. |
 
@@ -64,4 +65,4 @@ Pour comparer une fonction avec l'original, chercher le même nom de fichier dan
 3. `tests/test_golden.cpp` compare des images de référence : si elles changent, vérifier d'abord que c'est voulu.
 4. Un écart volontaire avec le jeu d'origine s'ajoute au tableau ci-dessus.
 
-Reste à faire : essai et intégration continue sous Windows, paquets à télécharger pour les trois systèmes, essais du navigateur sur Safari (iPhone compris) et Firefox.
+Reste à faire : essai du jeu sur un vrai Windows, essais du navigateur sur Safari (iPhone compris) et Firefox.

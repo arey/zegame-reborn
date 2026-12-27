@@ -12,7 +12,8 @@ endfunction()
 function(zg_engine_warnings)
     if(MSVC)
         # char* parameters receive string literals everywhere: not const-correct yet.
-        set(flags /W3 /wd4996 /Zc:strictStrings-)
+        # Same noise left out as below: unused variables (4101), size_t kept in an int (4244, 4267).
+        set(flags /W3 /wd4101 /wd4244 /wd4267 /Zc:strictStrings-)
     else()
         # char* parameters receive string literals everywhere: not const-correct yet.
         # The rest is style (unused variables, signed counters...), noise in 25-year-old code.
