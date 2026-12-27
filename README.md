@@ -20,7 +20,7 @@ La [dernière release](https://github.com/arey/zegame-reborn/releases/latest) co
 | `android/` | Application Android (Gradle) | Jouable |
 | `compat/` | Compatibilité Win32 et `CString` | En place |
 | `platform/sdl3/` | Vidéo, audio, contrôles, menus et fichiers avec SDL3 | En place |
-| `editor/` | Éditeur de cartes, `zegame-editor` | En place, sans les zones ni les scripts des décors |
+| `editor/` | Éditeur de cartes, `zegame-editor` | En place |
 | `tools/zgpak/` | Outil en ligne de commande pour les archives `.zgp` | En place |
 | `tests/` | Tests Catch2, dont le chargement de toutes les données | En place |
 

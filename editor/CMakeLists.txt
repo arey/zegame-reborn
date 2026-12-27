@@ -3,16 +3,18 @@ add_library(zegame_editor STATIC EXCLUDE_FROM_ALL
     EditorWindow.cpp
     LevelLibrary.cpp
     MapCanvas.cpp
+    MapChecks.cpp
     MapDocument.cpp
     MapFile.cpp
     MapScene.cpp
+    Scripts.cpp
     TileCatalog.cpp
 )
 target_include_directories(zegame_editor PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}
                            ${PROJECT_SOURCE_DIR}/platform/sdl3)
 target_link_libraries(zegame_editor PUBLIC zegame_engine PRIVATE imgui)
-zg_strict_warnings(EditorWindow.cpp LevelLibrary.cpp MapCanvas.cpp MapDocument.cpp MapFile.cpp
-                   MapScene.cpp TileCatalog.cpp)
+zg_strict_warnings(EditorWindow.cpp LevelLibrary.cpp MapCanvas.cpp MapChecks.cpp
+                   MapDocument.cpp MapFile.cpp MapScene.cpp Scripts.cpp TileCatalog.cpp)
 
 # Not in the browser nor on phones.
 if(NOT EMSCRIPTEN AND NOT ANDROID)

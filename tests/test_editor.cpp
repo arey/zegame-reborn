@@ -7,7 +7,11 @@
 #include "LevelChange.h"
 #include "LevelLibrary.h"
 #include "MapCanvas.h"
+#include "MapChecks.h"
 #include "MapDocument.h"
+#include "ScnEvents.h"
+#include "ScnScript.h"
+#include "Scripts.h"
 #include "SoftwareSurface.h"
 #include "TileCatalog.h"
 
@@ -893,6 +897,330 @@ TEST_CASE("The mouse places, moves and removes the characters", "[editor]") {
         ui.drag(18, 18, 18, 18);
         CHECK(document.map().characters.size() == 1);
         CHECK(document.map().objects.empty());
+    }
+    zg::setConfigFolder(settings);
+}
+
+namespace {
+
+GroundZone rectangle(double u, double v, double width, double height) {
+    GroundZone zone;
+    zone.geometry = {u * kSquareSide, v * kSquareSide, width * kSquareSide, height * kSquareSide};
+    return zone;
+}
+
+bool tells(const std::vector<Problem>& problems, std::string_view text, bool serious) {
+    return std::ranges::any_of(problems, [&](const Problem& problem) {
+        return problem.serious == serious && problem.text.find(text) != std::string::npos;
+    });
+}
+
+// Grass and a hero.
+void meadow(MapDocument& document, const char* name, int side) {
+    std::string error;
+    REQUIRE(document.create(name, side, side, error));
+    document.fill(tile("1tilesolherb"));
+    REQUIRE(document.placeCharacter(zg::CharacterKind::Hero, side / 2, side / 2));
+}
+
+} // namespace
+
+TEST_CASE("The editor knows the scripts of the game", "[editor]") {
+    ZG_NEED_GAME_DATA();
+    const zg::test::Session session("big.niv", 1, false);
+    for (const Script& script : scripts()) {
+        CAPTURE(script.title);
+        REQUIRE(GameScripts->GetScript(script.id) != nullptr);
+        CHECK((*script.tile == '\0' || gameTiles().find(std::string_view(script.tile)) != nullptr));
+    }
+}
+
+TEST_CASE("A zone covers what the game thinks it does", "[editor]") {
+    GroundZone zone = rectangle(4, 5, 3, 2);
+    CHECK(zone.contains(4.5, 5.5));
+    CHECK_FALSE(zone.contains(7.5, 5.5));
+    zone.geometry = {zone.geometry[0], zone.geometry[1], -3 * kSquareSide, -2 * kSquareSide};
+    CHECK(zone.contains(1.5, 3.5));
+    CHECK_FALSE(zone.contains(4.5, 5.5));
+    CHECK(std::abs(zone.centreU() - 2.5) < 1e-9);
+    zone.shape = GroundZone::Shape::Circle;
+    zone.geometry = {6, 6, 1.2, 0}; // two squares around (10, 10)
+    CHECK(zone.contains(11.9, 10));
+    CHECK_FALSE(zone.contains(11.5, 11.5));
+}
+
+TEST_CASE("The zones are linked to objects", "[editor]") {
+    ZG_NEED_GAME_DATA();
+    Folder folder("zones");
+    MapDocument document(gameTiles());
+    meadow(document, "zones", 30);
+    REQUIRE(document.place(tile("Chene"), 20, 20));
+    const std::size_t oak = document.map().objects.size() - 1;
+    REQUIRE(document.place(tile("robot"), 8, 8));
+    const std::size_t robot = document.map().objects.size() - 1;
+    const MapFile before = document.map();
+
+    REQUIRE(document.addZone(rectangle(5, 5, 3, 3)) == 0);
+    REQUIRE(document.addZone(rectangle(4, 4, 8, 8)) == 1);
+    CHECK(document.map().zones[0].id != document.map().zones[1].id);
+    CHECK(document.map().zones[1].name.str() == "Zone 2");
+    CHECK(document.zoneAt(6, 6) == 0U); // the smallest
+    CHECK(document.zoneAt(10, 10) == 1U);
+    CHECK_FALSE(document.zoneAt(20, 20).has_value());
+
+    document.setScript(robot, 4);
+    REQUIRE(document.link(0, robot));
+    CHECK_FALSE(document.link(0, robot));
+    CHECK(document.map().objects[robot].fixedId());
+    CHECK(document.zonesOf(robot) == std::vector<std::size_t>{0});
+    // The script of the tree only looks at one zone: the game finds it by its ID.
+    REQUIRE(document.link(1, oak));
+    CHECK(document.map().objects[oak].id != document.map().objects[robot].id);
+    document.setScript(oak, 7);
+    CHECK(document.map().zones[1].id == 100);
+    CHECK(document.map().zones[0].id != 100);
+
+    std::string error;
+    REQUIRE(document.save(folder.path / "zones.niv", error));
+    MapDocument again(gameTiles());
+    REQUIRE(again.open(folder.path / "zones.niv", error));
+    CHECK(again.map() == document.map());
+
+    const MapFile linked = document.map();
+    document.remove(robot); // the zone forgets it
+    CHECK(document.map().zones[0].objects.empty());
+    document.undo();
+    CHECK(document.map() == linked);
+    document.unlink(0, linked.objects[robot].id);
+    CHECK(document.zonesOf(robot).empty());
+    document.removeZone(1);
+    document.removeZone(0);
+    CHECK(document.map().zones.empty());
+    while (document.canUndo() && !document.map().zones.empty()) {
+        document.undo();
+    }
+    while (document.canUndo() && !(document.map() == before)) {
+        document.undo();
+    }
+    CHECK(document.map() == before);
+}
+
+TEST_CASE("The checks tell what would not work", "[editor]") {
+    ZG_NEED_GAME_DATA();
+    MapDocument document(gameTiles());
+    meadow(document, "saine", 30);
+    CHECK(checkMap(document, gameTiles()).empty());
+
+    const auto add = [&](const char* name, int u, int v, int script) {
+        REQUIRE(document.place(tile(name), u, v));
+        document.setScript(document.map().objects.size() - 1, script);
+        return document.map().objects.size() - 1;
+    };
+    const std::size_t robot = add("robot", 8, 8, 4);
+    CHECK(tells(checkMap(document, gameTiles()), "il lui faut une zone", true));
+    const std::size_t zone = document.addZone(rectangle(9, 9, 3, 3));
+    CHECK(tells(checkMap(document, gameTiles()), "aucun décor n'y est relié", false));
+    REQUIRE(document.link(zone, robot));
+    CHECK(checkMap(document, gameTiles()).empty());
+
+    add("caillou1", 20, 20, 3);
+    CHECK(tells(checkMap(document, gameTiles()), "ne marche qu'avec le décor bocal1", true));
+    document.undo();
+    document.undo();
+    add("bocal1", 20, 20, kFollowingVase);
+    CHECK(tells(checkMap(document, gameTiles()), "vase piégé", true));
+    add("bocal1", 22, 20, kTrappedVase);
+    CHECK(checkMap(document, gameTiles()).empty());
+
+    // One zone for each script that names its own.
+    for (const int u : {4, 24}) {
+        const std::size_t oak = add("Chene", u, 24, 7);
+        const std::size_t around = document.addZone(rectangle(u + 1, 25, 2, 2));
+        document.link(around, oak);
+    }
+    CHECK(tells(checkMap(document, gameTiles()), "une seule zone par carte", true));
+
+    // Someone built a wall over the hero.
+    MapDocument walled(gameTiles());
+    meadow(walled, "mur", 30);
+    REQUIRE(walled.place(wideTile(), 15, 15));
+    const auto problems = checkMap(walled, gameTiles());
+    REQUIRE(tells(problems, "sa case est prise", false));
+    CHECK(problems.front().layer == Layer::Characters);
+
+    // The maps of the game: a lot is known of them, and nothing stops the test.
+    for (const char* name : {"new.niv", "Milia.niv", "big.niv"}) {
+        std::string error;
+        REQUIRE(document.open(kLevels / name, error));
+        for (const Problem& problem : checkMap(document, gameTiles())) {
+            UNSCOPED_INFO(name << (problem.serious ? " ! " : " - ") << problem.text);
+        }
+        CHECK(document.map().width > 0);
+    }
+}
+
+TEST_CASE("The mouse draws, moves and resizes the zones", "[editor]") {
+    ZG_NEED_GAME_DATA();
+    Folder folder("mouse_zones");
+    const fs::path settings = zg::configFolder();
+    zg::setConfigFolder(folder.path);
+    {
+        MapDocument map(gameTiles());
+        std::string error;
+        meadow(map, "essai", 30);
+        REQUIRE(map.place(tile("robot"), 12, 12));
+        const std::size_t robot = map.map().objects.size() - 1;
+        REQUIRE(map.save(folder.path / "essai.niv", error));
+        Editor ui;
+        ui.editor->open(folder.path / "essai.niv");
+        ui.frames();
+        ui.editor->look(15, 15, 1);
+        const MapDocument& document = ui.editor->document();
+
+        ui.editor->chooseLayer(Layer::Zones);
+        ui.editor->choose(Tool::Place);
+        ui.drag(17, 16, 14, 18); // from any corner
+        REQUIRE(document.map().zones.size() == 1);
+        const auto is = [&](double u, double v, double width, double height) {
+            const GroundZone expected = rectangle(u, v, width, height);
+            const GroundZone& zone = document.map().zones[0];
+            for (std::size_t i = 0; i < 4; ++i) {
+                CHECK(std::abs(zone.geometry[i] - expected.geometry[i]) < 1e-9);
+            }
+        };
+        is(14, 16, 4, 3);
+        CHECK(ui.editor->selected() == 0U);
+
+        ui.drag(15, 17, 16, 15); // the tool is back to the selection
+        is(15, 14, 4, 3);
+        ui.drag(18.5, 16.5, 20.5, 19.5); // its corner (19, 17), to (21, 20)
+        is(15, 14, 6, 6);
+        ui.drag(14.5, 13.5, 25.5, 25.5); // the opposite one stays, and so does a square
+        is(20, 19, 1, 1);
+        ui.key(SDLK_DELETE);
+        CHECK(document.map().zones.empty());
+
+        ui.editor->chooseShape(GroundZone::Shape::Circle);
+        ui.editor->choose(Tool::Place);
+        ui.drag(15, 15, 17, 15);
+        REQUIRE(document.map().zones.size() == 1);
+        CHECK(document.map().zones[0].shape == GroundZone::Shape::Circle);
+        CHECK(std::abs(document.map().zones[0].geometry[2] - 2.5 * kSquareSide) < 1e-9);
+        ui.editor->choose(Tool::Erase);
+        ui.drag(16, 15, 16, 15);
+        CHECK(document.map().zones.empty());
+        CHECK(document.map().objects.size() == robot + 1);
+    }
+    zg::setConfigFolder(settings);
+}
+
+TEST_CASE("The game plays the zones and the scripts of the editor", "[editor]") {
+    ZG_NEED_GAME_DATA();
+    Folder folder("scripts");
+    const fs::path settings = zg::configFolder();
+    zg::setConfigFolder(folder.path);
+    fs::create_directories(folder.path / "Levels");
+    std::string error;
+    const auto save = [&](MapDocument& document) {
+        const std::string name = document.map().name.str();
+        REQUIRE(document.save(folder.path / "Levels" / (name + ".niv"), error));
+        return name + ".niv";
+    };
+    const auto walk = [](zg::test::Session& session, double u, double v, int frames = 200) {
+        Hero->SetPosition(u * WorldModel.SQR_LENGTH, v * WorldModel.SQR_LENGTH);
+        session.run(frames); // the game looks at the zones every three seconds
+    };
+    {
+        // The ogres of the trap come once the hero is in the zone.
+        MapDocument document(gameTiles());
+        meadow(document, "piege", 40);
+        REQUIRE(document.place(tile("tablenain"), 30, 30));
+        const std::size_t table = document.map().objects.size() - 1;
+        document.setScript(table, kOgreTrap);
+        REQUIRE(document.link(document.addZone(rectangle(31, 25, 4, 4)), table));
+        CHECK(checkMap(document, gameTiles()).empty());
+        zg::test::Session session(save(document).c_str(), 1);
+        session.run(250);
+        CHECK(LGP.getCharacterCount() == 1);
+        walk(session, 33, 27);
+        CHECK(LGP.getCharacterCount() == 4);
+    }
+    {
+        // The column, whose script names its zone.
+        MapDocument document(gameTiles());
+        meadow(document, "colonne", 40);
+        REQUIRE(document.place(tile("colone"), 20, 28));
+        const std::size_t column = document.map().objects.size() - 1;
+        GroundZone zone;
+        zone.shape = GroundZone::Shape::Circle;
+        zone.geometry = {20 * kSquareSide, 28 * kSquareSide, 4 * kSquareSide, 0};
+        REQUIRE(document.link(document.addZone(zone), column));
+        document.setScript(column, 11);
+        CHECK(checkMap(document, gameTiles()).empty());
+        zg::test::Session session(save(document).c_str(), 1);
+        session.run(250);
+        CHECK(LGP.getCharacterCount() == 1);
+        walk(session, 22.5, 28.5);
+        CHECK(LGP.getCharacterCount() == 9);
+    }
+    {
+        // A zone whose object is gone, as another editor could leave it.
+        MapFile map;
+        MapDocument document(gameTiles());
+        meadow(document, "absent", 20);
+        document.addZone(rectangle(5, 5, 10, 10));
+        const fs::path path = folder.path / "Levels" / save(document);
+        REQUIRE(readMap(path, map, error));
+        map.zones[0].objects = {1'100'000};
+        REQUIRE(writeFile(path, encodeMap(map)));
+        REQUIRE(document.open(path, error));
+        CHECK(tells(checkMap(document, gameTiles()), "n'existe plus", true));
+        zg::test::Session session("absent.niv", 1);
+        session.run(250);
+        CHECK(LGP.getCharacterCount() == 1);
+    }
+    zg::setConfigFolder(settings);
+}
+
+TEST_CASE("The vases of a map of the player break", "[editor]") {
+    ZG_NEED_GAME_DATA();
+    Folder folder("vases");
+    const fs::path settings = zg::configFolder();
+    zg::setConfigFolder(folder.path);
+    fs::create_directories(folder.path / "Levels");
+    {
+        std::string error;
+        MapDocument document(gameTiles());
+        meadow(document, "vases", 40);
+        const std::array vases{3, kRenegadeVase, kRenegadeVase, kTrappedVase, kFollowingVase};
+        for (std::size_t i = 0; i < vases.size(); ++i) {
+            REQUIRE(document.place(tile("bocal1"), 24 + 3 * static_cast<int>(i), 30));
+            document.setScript(document.map().objects.size() - 1, vases[i]);
+        }
+        REQUIRE(document.save(folder.path / "Levels" / "vases.niv", error));
+        zg::test::Session session("vases.niv", 1);
+        session.run(100);
+        CHECK(LGP.getCharacterCount() == 1); // no monk
+        std::vector<DecorsObjet*> found(vases.size());
+        for (DecorsObjet* object = DOLib->DecorsObjList; object != nullptr; object = object->Suiv) {
+            if (object->GetScriptID() != 0) {
+                found[static_cast<std::size_t>(object->PosU - 24) / 3] = object;
+            }
+        }
+        const auto strike = [&](std::size_t vase) {
+            Hero->CreateEvent(EVENTS_STATUS_DIRECT, EVENTS_TYPE_JOUEUR, SCN_TRIGGER_PLAYER_FRAPPER,
+                              found[vase]);
+            session.run(250);
+        };
+        strike(0);
+        CHECK(LGP.getCharacterCount() == 2);
+        strike(1);
+        strike(2);
+        CHECK(LGP.getCharacterCount() == 4);
+        strike(1);
+        strike(2); // its dwarf has the same name as the one that just died
+        strike(3);
+        CHECK(LGP.getCharacterCount() >= 5); // with the ogre of the vase that follows
     }
     zg::setConfigFolder(settings);
 }

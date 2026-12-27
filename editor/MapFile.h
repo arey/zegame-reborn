@@ -16,9 +16,10 @@ namespace zg::editor {
 
 inline constexpr float kMapVersion = 2.5F; // the version the game reads and the editor writes
 inline constexpr int kMaxMapSide = 500;
+inline constexpr double kSquareSide = 0.60; // of a square, in the units of the world
 
-// The characters are never in the .niv.
-enum class Layer { Ground = 1, Scenery = 2, Characters = 3 };
+// The characters are never in the .niv, and the zones are apart from its objects.
+enum class Layer { Ground = 1, Scenery = 2, Characters = 3, Zones = 4 };
 
 struct MapObject {
     int tile = 0; // number of the tile
@@ -29,11 +30,12 @@ struct MapObject {
     // What the scripts know of the object (GameObject.h). The game numbers those without an ID.
     int id = 0;
     int type = 2;  // GAMEOBJECT_DECORS
-    int style = 2; // GAMEOBJECT_ANY; 1 (GAMEOBJECT_FIXED) when the ID was chosen
+    int style = 2; // GAMEOBJECT_ANY; 1 (GAMEOBJECT_FIXED) when the ID was chosen: see fixedId()
     std::vector<int> states;
     std::vector<int> memory;
     int script = 0;
 
+    bool fixedId() const { return style == 1; }
     bool operator==(const MapObject&) const = default;
 };
 
@@ -47,6 +49,11 @@ struct GroundZone {
     std::vector<int> objects; // IDs of the objects told when someone walks in
     // Rectangle: x, y, width, height, the last two possibly negative. Circle: x, y, radius.
     std::array<double, 4> geometry{};
+
+    // In squares. Same rules as the game (engine/MapZone.cpp).
+    bool contains(double u, double v) const;
+    double centreU() const;
+    double centreV() const;
 
     bool operator==(const GroundZone&) const = default;
 };

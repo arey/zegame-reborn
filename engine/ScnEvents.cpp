@@ -168,6 +168,11 @@ void TEventsManager::DispatchEvent(TEvent* event)
 		if (event->pDestGO == NULL)
 		{ event->pDestGO = GOList->GetGameObject(event->iDestID);
 		}
+		// Une zone peut citer un objet absent de la carte : le jeu d'origine plantait
+		if (event->pDestGO == NULL)
+		{ delete event;
+		  return;
+		}
 		event->pDestGO->AddEvent(event);		
 	} else
 	// Evènement n'ayant pas de cible particulière que l'on range ds la map générale

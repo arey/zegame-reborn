@@ -255,6 +255,7 @@ void TAction_DecorsPlaySupAnim::PlayAction(TRunningScript &RunningAction, GameOb
 	}
 
 	// Joue l'anim superposée si elle n'est pas déjà lancée
+    if ((decors == NULL) || (decors->Element == NULL)) return;	// Décors sans animation
     int index = decors->Element->GetClassikAnimIndex(iAnimID);
     if (index==-1) return;	// Anim superposable non trouvée
     if (decors->peNumClassikAnim[index] == -1)
@@ -297,6 +298,7 @@ void TAction_DecorsNewState::PlayAction(TRunningScript &RunningAction, GameObjec
 	// Changement d'état d'un autre perso
 	{	obj = GOList->GetGameObject(iDecorsID);
 	}
+	if (obj == NULL) return;	// déjà supprimé : deux vases peuvent partager le même nain
 
 	switch (obj->GetObjectType())
 	{	case (GAMEOBJECT_PERSO):
@@ -345,6 +347,7 @@ void TAction_DecorsForceNewState::PlayAction(TRunningScript &RunningAction, Game
 	// Changement d'état d'un autre perso
 	{	obj = GOList->GetGameObject(iDecorsID);
 	}
+	if (obj == NULL) return;	// déjà supprimé : deux vases peuvent partager le même nain
 
 	switch (obj->GetObjectType())
 	{	case (GAMEOBJECT_PERSO):
