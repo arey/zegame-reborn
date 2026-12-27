@@ -324,7 +324,10 @@ void AEtoile<Heuristik>::ChercheChemin(std::vector<GridCoord>& chemin, bool line
 
 //=== Fonction de RechercheChemin ============================================//
 PFStatistics  RechercheChemin(TMap &map, GridCoord gc1, GridCoord gc2, PathVector& path, bool linearise)
-{  // On utilise l'heuristique (1)
+{  // Les ogres et les persos du scénario sont créés aux mêmes cases sur toutes les cartes : une petite
+   // carte les laisse dehors, et la recherche écrivait alors hors du tableau
+   if (!PFMap->inMap(gc1)) return PFStatistics();	// aucun chemin
+   // On utilise l'heuristique (1)
    Heuristique2 H;
    // On crée une instance de A*
    AEtoile<Heuristique2> Expert(gc1, gc2, map, H);

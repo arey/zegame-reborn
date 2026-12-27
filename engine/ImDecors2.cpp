@@ -57,7 +57,7 @@ int NbMaxTileDecors;
 //== Découpe une barrière ou un mur en une lamelle par case ==================//
 // Ces décors ont des lamelles dans leur .dec, mais la conversion 0.97 -> 0.98 a remis TotalDraw à
 // vrai : trié en entier sur sa case la plus basse, le décors cachait le perso placé devant lui.
-static void DecoupeEnLamelles(TileDecors *tile)
+void DecoupeEnLamelles(TileDecors *tile)
 {	bool ligneU = true, ligneV = true, lamelles = false;
 	for (int i=0; i < tile->NbTrapeze; i++)
 	{	const Trapeze &trap = tile->TrapezTab[i];

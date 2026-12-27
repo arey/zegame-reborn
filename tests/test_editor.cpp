@@ -3,17 +3,25 @@
 // The core of the map editor: files, tiles, changes and undo.
 #include "game_session.h"
 
+#include "EditorWindow.h"
+#include "LevelChange.h"
 #include "LevelLibrary.h"
+#include "MapCanvas.h"
 #include "MapDocument.h"
+#include "SoftwareSurface.h"
 #include "TileCatalog.h"
 
 #include <catch2/catch_test_macros.hpp>
 
 #include <algorithm>
+#include <cstdint>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
+#include <memory>
 #include <string>
+#include <utility>
+#include <vector>
 
 namespace fs = std::filesystem;
 using namespace zg::editor;
@@ -213,7 +221,7 @@ TEST_CASE("Objects follow the placement rules of the original editor", "[editor]
 
     REQUIRE(document.place(wide, 10, 10));
     CHECK(document.placement(wide, 10, 10) == Placement::Occupied);
-    CHECK_FALSE(document.place(wide, 10, 10, true));
+    CHECK_FALSE(document.place(wide, 10, 10, PlaceMode::Overlap));
     for (const Tile::Square& square : wide.squares) {
         CHECK(document.objectAt(Layer::Scenery, 10 + square.u, 10 + square.v) == 0);
     }
@@ -222,7 +230,7 @@ TEST_CASE("Objects follow the placement rules of the original editor", "[editor]
     const int v = 10 + wide.squares[1].v;
     CHECK(document.placement(wide, u, v) == Placement::Overlaps);
     CHECK_FALSE(document.place(wide, u, v));
-    CHECK(document.place(wide, u, v, true));
+    CHECK(document.place(wide, u, v, PlaceMode::Overlap));
     // Ground and scenery do not get in the way of each other.
     CHECK(document.placement(ground, 10, 10) == Placement::Free);
     // On one of the edges, a part of the object sticks out.
@@ -239,6 +247,41 @@ TEST_CASE("Objects follow the placement rules of the original editor", "[editor]
     CHECK_FALSE(document.objectAt(Layer::Scenery, 10, 10).has_value());
     document.remove(0); // nothing left
     CHECK(document.map().objects.empty());
+}
+
+TEST_CASE("Objects move, and the ground is filled and replaced", "[editor]") {
+    ZG_NEED_GAME_DATA();
+    MapDocument document(gameTiles());
+    std::string error;
+    REQUIRE(document.create("test", 20, 20, error));
+    const Tile& square = tile("1tilesolherb");
+    const Tile& wide = tile("solherblo");
+    CHECK(document.fill(square) == 400);
+    CHECK(document.fill(square) == 0);
+    CHECK_FALSE(document.place(wide, 10, 10));
+    REQUIRE(document.place(wide, 10, 10, PlaceMode::Replace));
+    const std::size_t replaced = wide.squares.size();
+    CHECK(document.map().objects.size() == 400 - replaced + 1);
+    for (const Tile::Square& part : wide.squares) {
+        const auto object = document.objectAt(Layer::Ground, 10 + part.u, 10 + part.v);
+        REQUIRE(object.has_value());
+        CHECK(document.map().objects[*object].tile == wide.number);
+    }
+    document.undo();
+    CHECK(document.map().objects.size() == 400);
+
+    // An object may overlap its own old place, but not another one.
+    const Tile& stone = tile("caillou1");
+    const Tile& building = wideTile();
+    REQUIRE(document.place(building, 10, 10));
+    REQUIRE(document.place(stone, 1, 18));
+    const std::size_t moved = document.map().objects.size() - 2;
+    const Tile::Square& next = building.squares[1];
+    CHECK(document.move(moved, 10 + next.u, 10 + next.v));
+    CHECK_FALSE(document.move(moved + 1, 10 + next.u, 10 + next.v));
+    CHECK_FALSE(document.move(moved + 1, -1, 0));
+    CHECK(document.map().objects[moved + 1].u == 1);
+    CHECK_FALSE(document.accessible(20, 0));
 }
 
 TEST_CASE("Every change can be undone and done again", "[editor]") {
@@ -377,4 +420,221 @@ TEST_CASE("The game plays a map made by the editor", "[editor]") {
         session.run(5);
     }
     zg::setDataFolder(ZG_ASSETS_DIR);
+}
+
+TEST_CASE("The editor draws the maps as the game does", "[editor]") {
+    ZG_NEED_GAME_DATA();
+    MapDocument document(gameTiles());
+    std::string error;
+    REQUIRE(document.open(kLevels / "new.niv", error));
+    const Scene scene = buildScene(document, gameTiles());
+
+    SDL_Surface* picture = SDL_CreateSurface(640, 480, SDL_PIXELFORMAT_XRGB8888);
+    SDL_Renderer* renderer = SDL_CreateSoftwareRenderer(picture);
+    REQUIRE(renderer != nullptr);
+    {
+        MapCanvas canvas(renderer);
+        zg::test::Session session("New.niv", 1, false);
+        zg::startAt(99, 99); // out of the pictures
+        // Fields, machines and rocks, houses, and the edge of the map.
+        for (const auto& [u, v] : {std::pair(20, 30), std::pair(60, 25), std::pair(45, 75),
+                                   std::pair(80, 20), std::pair(0, 50)}) {
+            INFO(u << ", " << v);
+            const Point middle = toPixels(u, v);
+            ViewMap->OldScreenX = ViewMap->ScreenX = static_cast<int>(middle.x) - 320;
+            ViewMap->OldScreenY = ViewMap->ScreenY = static_cast<int>(middle.y) - 240;
+            ViewMap->BlitMode = RECALCULE;
+            ViewMap->AfficheViewCamera();
+            canvas.draw(scene, SDL_FRect{0, 0, 640, 480}, Point{middle.x - 320, middle.y - 240}, 1,
+                        {});
+            SDL_FlushRenderer(renderer);
+
+            const zg::SoftwareSurface& expected = *zg::surfaceOf(DS->pDDSBack);
+            // The game draws the ground in the order it meets it from the corner of the screen:
+            // near the edges, two tiles that overlap may be the other way round.
+            int different = 0;
+            for (int y = 60; y < 480; ++y) {
+                const auto* line = reinterpret_cast<const std::uint32_t*>(
+                    static_cast<const std::uint8_t*>(picture->pixels) + y * picture->pitch);
+                for (int x = 100; x < 540; ++x) {
+                    const std::uint32_t a = line[x];
+                    const std::uint32_t b = expected.row(y)[x];
+                    for (const int shift : {0, 8, 16}) { // the shadows are rounded otherwise
+                        const int gap = static_cast<int>(a >> shift & 0xFF) -
+                                        static_cast<int>(b >> shift & 0xFF);
+                        if (gap < -2 || gap > 2) {
+                            ++different;
+                            break;
+                        }
+                    }
+                }
+            }
+            CHECK(different == 0);
+        }
+    }
+    SDL_DestroyRenderer(renderer);
+    SDL_DestroySurface(picture);
+}
+
+namespace {
+
+// The window of the editor, with a mouse and without a display.
+struct Editor {
+    SDL_Window* window = nullptr;
+    SDL_Renderer* renderer = nullptr;
+    std::unique_ptr<EditorWindow> editor;
+
+    Editor() {
+        SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "dummy");
+        REQUIRE(SDL_InitSubSystem(SDL_INIT_VIDEO));
+        REQUIRE(SDL_CreateWindowAndRenderer("test", 1000, 700, 0, &window, &renderer));
+        editor = std::make_unique<EditorWindow>(window, renderer, gameTiles());
+    }
+    ~Editor() {
+        editor.reset();
+        SDL_DestroyRenderer(renderer);
+        SDL_DestroyWindow(window);
+        SDL_QuitSubSystem(SDL_INIT_VIDEO);
+    }
+    Editor(const Editor&) = delete;
+    Editor& operator=(const Editor&) = delete;
+
+    void frames(int count = 2) {
+        for (int i = 0; i < count; ++i) {
+            editor->frame();
+        }
+    }
+    void move(double u, double v) {
+        const SDL_FPoint at = editor->onScreen(u + 0.5, v + 0.5);
+        SDL_Event event{};
+        event.type = SDL_EVENT_MOUSE_MOTION;
+        event.motion.windowID = SDL_GetWindowID(window);
+        event.motion.x = at.x;
+        event.motion.y = at.y;
+        editor->handleEvent(event);
+        frames();
+    }
+    void button(bool down) {
+        SDL_Event event{};
+        event.type = down ? SDL_EVENT_MOUSE_BUTTON_DOWN : SDL_EVENT_MOUSE_BUTTON_UP;
+        event.button.windowID = SDL_GetWindowID(window);
+        event.button.button = SDL_BUTTON_LEFT;
+        event.button.down = down;
+        editor->handleEvent(event);
+        frames();
+    }
+    void drag(double u, double v, double toU, double toV) {
+        move(u, v);
+        button(true);
+        move(toU, toV);
+        button(false);
+    }
+    void key(SDL_Keycode code, SDL_Keymod mod = SDL_KMOD_NONE) {
+        for (const bool down : {true, false}) {
+            SDL_Event event{};
+            event.type = down ? SDL_EVENT_KEY_DOWN : SDL_EVENT_KEY_UP;
+            event.key.windowID = SDL_GetWindowID(window);
+            event.key.key = code;
+            event.key.scancode = SDL_GetScancodeFromKey(code, nullptr);
+            event.key.mod = down ? mod : SDL_KMOD_NONE;
+            event.key.down = down;
+            editor->handleEvent(event);
+            frames();
+        }
+    }
+};
+
+} // namespace
+
+TEST_CASE("The mouse places, moves and removes objects", "[editor]") {
+    ZG_NEED_GAME_DATA();
+    Folder folder("window");
+    MapDocument empty(gameTiles());
+    std::string error;
+    REQUIRE(empty.create("essai", 30, 30, error));
+    REQUIRE(empty.save(folder.path / "essai.niv", error));
+
+    Editor ui;
+    ui.editor->open(folder.path / "essai.niv");
+    ui.frames();
+    ui.editor->look(15, 15, 1);
+    const MapDocument& document = ui.editor->document();
+    const Tile& ground = tile("1tilesolherb"); // one square
+    REQUIRE(ground.squares.size() == 1);
+
+    // A stroke of the brush, even too fast to stop on each square.
+    ui.editor->choose(Tool::Place, &ground);
+    ui.drag(12, 15, 18, 15);
+    CHECK(document.map().objects.size() == 7);
+    CHECK(document.objectAt(Layer::Ground, 15, 15).has_value());
+
+    ui.editor->choose(Tool::Place, &tile("caillou1"));
+    ui.drag(14, 14, 14, 14);
+    REQUIRE(document.map().objects.size() == 8);
+    CHECK(document.map().objects[7].u == 14);
+    ui.drag(14, 14, 14, 14); // the square is taken
+    CHECK(document.map().objects.size() == 8);
+    CHECK_FALSE(ui.editor->message().empty());
+
+    ui.editor->choose(Tool::Select);
+    ui.drag(14, 14, 16, 17);
+    CHECK(document.map().objects[7].u == 16);
+    CHECK(document.map().objects[7].v == 17);
+    CHECK_FALSE(document.objectAt(Layer::Scenery, 14, 14).has_value());
+
+    ui.key(SDLK_Z, SDL_KMOD_LCTRL);
+#ifndef __APPLE__ // Cmd there
+    CHECK(document.map().objects[7].u == 14);
+    ui.key(SDLK_Z, SDL_KMOD_LCTRL);
+    CHECK(document.map().objects.size() == 7);
+    ui.key(SDLK_Z, SDL_KMOD_LCTRL);
+    CHECK(document.map().objects.empty()); // the whole stroke
+    CHECK_FALSE(document.modified());
+#endif
+}
+
+TEST_CASE("The game tries the map of the editor", "[editor]") {
+    ZG_NEED_GAME_DATA();
+    Folder folder("try");
+    const fs::path settings = zg::configFolder();
+    zg::setConfigFolder(folder.path);
+    {
+        std::vector<std::string> arguments;
+        {
+            Editor ui;
+            ui.editor->open(kLevels / "big.niv");
+            ui.frames();
+            ui.editor->look(20, 30, 1);
+            REQUIRE(ui.editor->prepareTest(arguments));
+            CHECK(ui.editor->document().map().name.str() == "big");
+        }
+        CHECK(std::ranges::count(arguments, "_essai.niv") == 1);
+        CHECK(fs::exists(folder.path / "Levels" / "_essai.LiL"));
+        // The game finds the map in the folder of the player, with its tiles.
+        zg::test::Session session("_essai.niv", 1, true);
+        zg::startAt(20, 30);
+        session.run(5);
+        CHECK(MapNiveau->NivWidth > 30);
+        CHECK(DULib->getTileDecors(tile("solherblo").number) != nullptr);
+    }
+    {
+        // A small map: the characters that the scripts add on every map are outside of it.
+        MapDocument small(gameTiles());
+        std::string error;
+        REQUIRE(small.create("petite", 8, 8, error));
+        small.fill(tile("1tilesolherb"));
+        REQUIRE(small.save(folder.path / "Levels" / "petite.niv", error));
+        zg::test::Session session("petite.niv", 1, true);
+        zg::startAt(4, 4);
+        session.run(60);
+        for (const SDL_Scancode arrow :
+             {SDL_SCANCODE_UP, SDL_SCANCODE_LEFT, SDL_SCANCODE_DOWN, SDL_SCANCODE_RIGHT}) {
+            session.press(arrow, 60);
+        }
+        CHECK(Hero->PersoNivU >= 0);
+        CHECK(Hero->PersoNivU < 8);
+        CHECK(Hero->PersoNivV >= 0);
+        CHECK(Hero->PersoNivV < 8);
+    }
+    zg::setConfigFolder(settings);
 }
