@@ -7,7 +7,7 @@ Renaissance multiplateforme (macOS, Windows, Linux, Android) de **ZeGame v1.75**
 
 ## Télécharger le jeu
 
-La [dernière release](https://github.com/arey/zegame-reborn/releases/latest) contient le jeu prêt à lancer, avec ses données : `.dmg` pour macOS, `.zip` pour Windows, AppImage pour Linux. Il se joue aussi [dans le navigateur](https://arey.github.io/zegame-reborn/). La suite de ce document concerne la compilation.
+La [dernière release](https://github.com/arey/zegame-reborn/releases/latest) contient le jeu prêt à lancer, avec ses données : `.dmg` pour macOS, `.zip` pour Windows, AppImage pour Linux, `.apk` pour Android. Il se joue aussi [dans le navigateur](https://arey.github.io/zegame-reborn/). La suite de ce document concerne la compilation.
 
 ## Organisation du dépôt
 
@@ -97,7 +97,7 @@ Pour publier une version :
 1. Mettre à jour `VERSION` dans `CMakeLists.txt`, et au besoin `.github/release-notes.md`.
 2. Pousser le tag correspondant : `git tag v2.0.0 && git push origin v2.0.0`.
 
-`.github/workflows/release.yml` fabrique alors les trois paquets, démarre le jeu depuis chacun, puis publie la release. Un tag comme `v2.0.0-rc1` publie une préversion, que la page web ne propose pas. Lancé à la main (« Run workflow ») ou par une pull request, il fabrique les paquets sans rien publier.
+`.github/workflows/release.yml` fabrique alors les trois paquets, démarre le jeu depuis chacun, ajoute l'APK Android, puis publie la release. Un tag comme `v2.0.0-rc1` publie une préversion, que la page web ne propose pas. Lancé à la main (« Run workflow ») ou par une pull request, il fabrique les paquets sans rien publier.
 
 Les paquets n'ont pas de signature payante (Apple, Microsoft) : `.github/release-notes.md` explique au joueur comment les ouvrir.
 

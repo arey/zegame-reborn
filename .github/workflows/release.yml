@@ -1,4 +1,4 @@
-# Builds the packages for the players: .dmg (macOS), .zip (Windows) and AppImage (Linux).
+# Builds the packages for the players: .dmg (macOS), .zip (Windows), AppImage (Linux) and .apk (Android).
 # A tag such as v2.0.0 also publishes them as a GitHub release, which the web page then offers.
 # The tag must match the version of CMakeLists.txt; v2.0.0-rc1 publishes a pre-release.
 name: release
@@ -123,8 +123,15 @@ jobs:
             build/package-*/packages/*.AppImage
           if-no-files-found: error
 
+  # On a pull request, android.yml already builds the APK.
+  android:
+    needs: version
+    if: ${{ github.event_name != 'pull_request' && !failure() && !cancelled() }}
+    uses: ./.github/workflows/android.yml
+    secrets: inherit
+
   publish:
-    needs: package
+    needs: [package, android]
     if: ${{ github.event_name == 'push' && !failure() && !cancelled() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
