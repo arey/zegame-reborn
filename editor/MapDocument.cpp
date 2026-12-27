@@ -1,0 +1,264 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "MapDocument.h"
+
+#include "LevelLibrary.h"
+#include "game_files.h"
+
+#include <algorithm>
+#include <system_error>
+#include <utility>
+
+namespace fs = std::filesystem;
+
+namespace zg::editor {
+namespace {
+
+constexpr std::size_t kMaxUndo = 100;
+constexpr const char* kBadName =
+    "Le nom de la carte doit avoir 1 à 14 caractères : lettres sans accent, chiffres, - et _.";
+
+std::string utf8(const fs::path& path) {
+    const std::u8string text = path.u8string();
+    return {text.begin(), text.end()};
+}
+
+// The file of a library in a folder, whatever the case of its name. Empty when there is none.
+fs::path findLibrary(const fs::path& folder, const std::string& name) {
+    std::error_code error;
+    for (const auto& entry : fs::directory_iterator(folder, error)) {
+        if (pakKey(utf8(entry.path().filename())) == pakKey(name + ".LiL")) {
+            return entry.path();
+        }
+    }
+    return {};
+}
+
+} // namespace
+
+bool validMapName(std::string_view name) {
+    return !name.empty() && name.size() <= 14 && std::ranges::all_of(name, [](char c) {
+        return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') ||
+               c == '-' || c == '_';
+    });
+}
+
+bool MapDocument::create(std::string_view name, int width, int height, std::string& error) {
+    if (!validMapName(name)) {
+        error = kBadName;
+        return false;
+    }
+    if (width < 1 || width > kMaxMapSide || height < 1 || height > kMaxMapSide) {
+        error = "Les dimensions vont de 1 à " + std::to_string(kMaxMapSide) + " cases.";
+        return false;
+    }
+    MapFile map;
+    map.name.set(name);
+    map.library.set(name);
+    map.width = width;
+    map.height = height;
+    replace(std::move(map));
+    return true;
+}
+
+bool MapDocument::open(const fs::path& path, std::string& error) {
+    MapFile map;
+    if (!readMap(path, map, error)) {
+        return false;
+    }
+    replace(std::move(map));
+    return true;
+}
+
+bool MapDocument::save(const fs::path& path, std::string& error) {
+    const std::string name = utf8(path.stem());
+    if (!validMapName(name)) {
+        error = kBadName;
+        return false;
+    }
+    MapFile map = map_;
+    if (pakKey(map.name.str()) != pakKey(name)) {
+        map.name.set(name);
+    }
+
+    std::vector<const Tile*> tiles;
+    for (const int number : usedTiles(map)) {
+        // A tile the catalog does not know is left alone: the game ignores its objects.
+        if (const Tile* tile = catalog_.find(number)) {
+            tiles.push_back(tile);
+        }
+    }
+    const fs::path folder = path.parent_path().empty() ? fs::path(".") : path.parent_path();
+    LevelLibrary library;
+    const bool complete =
+        readLibrary(findLibrary(folder, map.library.str()), library) &&
+        std::ranges::all_of(tiles, [&](const Tile* tile) { return library.contains(*tile); });
+    if (!complete) {
+        // Another map may use the library that has this name: it only grows.
+        fs::path file = findLibrary(folder, name);
+        library = {};
+        if (file.empty()) {
+            file = folder / (name + ".LiL");
+        } else if (!readLibrary(file, library)) {
+            error = "Le fichier " + utf8(file.filename()) +
+                    " est illisible : la carte n'a pas été enregistrée.";
+            return false;
+        }
+        library.name.set(utf8(file.stem()));
+        for (const Tile* tile : tiles) {
+            library.add(*tile);
+        }
+        if (!writeFile(file, encodeLibrary(library))) {
+            error = "La liste des décors de la carte n'a pas pu être enregistrée.";
+            return false;
+        }
+        map.library.set(library.name.str());
+    }
+    if (!writeFile(path, encodeMap(map))) {
+        error = "La carte n'a pas pu être enregistrée.";
+        return false;
+    }
+    map_ = map;
+    saved_ = std::move(map);
+    return true;
+}
+
+bool MapDocument::inside(int u, int v) const {
+    return u >= 0 && v >= 0 && u < map_.width && v < map_.height;
+}
+
+const MapDocument::Square& MapDocument::square(Layer layer, int u, int v) const {
+    const std::vector<Square>& squares = layer == Layer::Ground ? ground_ : scenery_;
+    return squares[static_cast<std::size_t>(v) * static_cast<std::size_t>(map_.width) +
+                   static_cast<std::size_t>(u)];
+}
+
+Placement MapDocument::placement(const Tile& tile, int u, int v) const {
+    bool overlaps = false;
+    for (const Tile::Square& part : tile.squares) {
+        if (!inside(u + part.u, v + part.v)) {
+            return Placement::Outside;
+        }
+        overlaps = overlaps || square(tile.layer(), u + part.u, v + part.v).object >= 0;
+    }
+    if (square(tile.layer(), u, v).main) {
+        return Placement::Occupied;
+    }
+    return overlaps ? Placement::Overlaps : Placement::Free;
+}
+
+bool MapDocument::place(const Tile& tile, int u, int v, bool overlap) {
+    const Placement result = placement(tile, u, v);
+    if (result != Placement::Free && !(overlap && result == Placement::Overlaps)) {
+        return false;
+    }
+    remember();
+    MapObject& object = map_.objects.emplace_back();
+    object.tile = tile.number;
+    object.u = u;
+    object.v = v;
+    object.layer = tile.layer();
+    cover(map_.objects.size() - 1);
+    return true;
+}
+
+void MapDocument::remove(std::size_t object) {
+    if (object >= map_.objects.size()) {
+        return;
+    }
+    remember();
+    map_.objects.erase(map_.objects.begin() + static_cast<std::ptrdiff_t>(object));
+    updateSquares();
+}
+
+std::optional<std::size_t> MapDocument::objectAt(Layer layer, int u, int v) const {
+    if (!inside(u, v) || square(layer, u, v).object < 0) {
+        return std::nullopt;
+    }
+    return static_cast<std::size_t>(square(layer, u, v).object);
+}
+
+void MapDocument::beginStroke() {
+    inStroke_ = true;
+    strokeRemembered_ = false;
+}
+
+void MapDocument::endStroke() {
+    inStroke_ = false;
+}
+
+void MapDocument::undo() {
+    restore(undo_, redo_);
+}
+
+void MapDocument::redo() {
+    restore(redo_, undo_);
+}
+
+void MapDocument::replace(MapFile map) {
+    map_ = std::move(map);
+    saved_ = map_;
+    undo_.clear();
+    redo_.clear();
+    inStroke_ = false;
+    updateSquares();
+}
+
+// Called before each change. A map weighs some 200 KB: keeping whole ones is simple and enough.
+void MapDocument::remember() {
+    if (inStroke_ && strokeRemembered_) {
+        return;
+    }
+    strokeRemembered_ = inStroke_;
+    redo_.clear();
+    undo_.push_back(map_);
+    if (undo_.size() > kMaxUndo) {
+        undo_.pop_front();
+    }
+}
+
+void MapDocument::restore(std::deque<MapFile>& from, std::deque<MapFile>& to) {
+    if (from.empty()) {
+        return;
+    }
+    inStroke_ = false;
+    to.push_back(std::move(map_));
+    map_ = std::move(from.back());
+    from.pop_back();
+    updateSquares();
+}
+
+// Same order and same rules as LoadMapNiveau (engine/MapLib.cpp): the main square of an object
+// always wins over the other squares.
+void MapDocument::cover(std::size_t index) {
+    const MapObject& object = map_.objects[index];
+    const Tile* tile = catalog_.find(object.tile);
+    if (tile == nullptr) {
+        return;
+    }
+    std::vector<Square>& squares = object.layer == Layer::Ground ? ground_ : scenery_;
+    for (std::size_t i = 0; i < tile->squares.size(); ++i) {
+        const int u = object.u + tile->squares[i].u;
+        const int v = object.v + tile->squares[i].v;
+        if (!inside(u, v)) {
+            continue;
+        }
+        Square& square =
+            squares[static_cast<std::size_t>(v) * static_cast<std::size_t>(map_.width) +
+                    static_cast<std::size_t>(u)];
+        if (i == 0 || !square.main) {
+            square = {static_cast<int>(index), i == 0};
+        }
+    }
+}
+
+void MapDocument::updateSquares() {
+    const std::size_t count =
+        static_cast<std::size_t>(map_.width) * static_cast<std::size_t>(map_.height);
+    ground_.assign(count, {});
+    scenery_.assign(count, {});
+    for (std::size_t i = 0; i < map_.objects.size(); ++i) {
+        cover(i);
+    }
+}
+
+} // namespace zg::editor

@@ -7,6 +7,7 @@ add_executable(zegame_tests
     test_combat.cpp
     test_compat.cpp
     test_controls.cpp
+    test_editor.cpp
     test_engine.cpp
     test_files.cpp
     test_gameplay.cpp
@@ -15,13 +16,14 @@ add_executable(zegame_tests
     test_render.cpp
     test_video.cpp
 )
-target_link_libraries(zegame_tests PRIVATE zegame_engine Catch2::Catch2WithMain)
+target_link_libraries(zegame_tests PRIVATE zegame_editor zegame_engine Catch2::Catch2WithMain)
 # The renderer tests look inside the software surfaces.
 target_include_directories(zegame_tests PRIVATE ${PROJECT_SOURCE_DIR}/platform/sdl3)
 # The tests on the real data are skipped when assets/ is empty: see scripts/fetch-assets.sh.
 target_compile_definitions(zegame_tests PRIVATE ZG_ASSETS_DIR="${PROJECT_SOURCE_DIR}/assets"
                                                 ZG_RENDER_DIR="${CMAKE_CURRENT_BINARY_DIR}/render")
-zg_strict_warnings(test_assets.cpp test_audio.cpp test_checklist.cpp test_combat.cpp test_compat.cpp test_controls.cpp test_engine.cpp
+zg_strict_warnings(test_assets.cpp test_audio.cpp test_checklist.cpp test_combat.cpp test_compat.cpp test_controls.cpp
+                   test_editor.cpp test_engine.cpp
                    test_files.cpp test_gameplay.cpp test_golden.cpp test_levels.cpp
                    test_render.cpp test_video.cpp)
 catch_discover_tests(zegame_tests)

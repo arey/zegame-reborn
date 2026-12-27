@@ -52,8 +52,9 @@ class Session {
 public:
     static constexpr int kFrameMs = 30; // 33 frames per second, as the game
 
-    Session(const char* level, unsigned seed, bool characters = true, bool demo = false) {
-        zg::setDataFolder(ZG_ASSETS_DIR);
+    Session(const char* level, unsigned seed, bool characters = true, bool demo = false,
+            const std::filesystem::path& data = ZG_ASSETS_DIR) {
+        zg::setDataFolder(data);
         zg::input::releaseAll();
         zg::input::bindings() = zg::input::defaultBindings();
         zg::useManualClock(true);

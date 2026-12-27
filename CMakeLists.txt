@@ -64,6 +64,8 @@ endif()
 
 add_subdirectory(tools/zgpak)
 
+add_subdirectory(editor)
+
 if(BUILD_TESTING)
     add_subdirectory(tests)
 endif()

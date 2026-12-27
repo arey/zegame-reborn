@@ -11,6 +11,7 @@ Portage de [ZeGame v1.75](https://github.com/arey/zegame) (1998-2001, Windows, D
 | `compat/` | Types Win32, `CString`, lecture binaire, accès aux fichiers. |
 | `game/`, `web/`, `cmake/` | Programme principal, page du navigateur, compilation. |
 | `cmake/Package.cmake`, `game/package/` | Paquets pour les joueurs (`.dmg`, `.zip`, AppImage), publiés avec l'APK par `.github/workflows/release.yml` quand un tag `v*` est poussé. |
+| `editor/` | Cœur de l'éditeur de cartes, sans fenêtre : `.niv`, `.LiL`, tuiles, placement, annulation. Il n'utilise pas les variables globales du moteur ; ses règles de placement sont celles de `sources/MapEditor` du dépôt d'origine. |
 | `tests/`, `tools/zgpak/` | Tests Catch2, outil pour les archives `.zgp`. |
 | `legacy/` | Archive de référence du code remplacé. Lecture seule, jamais compilée. |
 | `android/` | Application Android : projet Gradle autour du même code. |
@@ -40,7 +41,8 @@ Portage de [ZeGame v1.75](https://github.com/arey/zegame) (1998-2001, Windows, D
 | Barrières et longs murs | Cachent le héros placé devant leur partie haute ; un pan de mur de `maison2` n'est pas dessiné | Dessinés case par case, dans le bon ordre et en entier |
 | Cadence | Boucle liée à l'affichage | Logique à pas fixe de 33 Hz, affichage au rythme de l'écran |
 | Réglages | `ZeGame.ini` du jeu | Copie dans le dossier des préférences du joueur |
-| Fenêtre de démarrage, multijoueur, éditeurs | Présents | Absents (`ZG_MULTIPLAYER=OFF`) |
+| Fenêtre de démarrage, multijoueur, éditeurs | Présents | Absents (`ZG_MULTIPLAYER=OFF`), sauf l'éditeur de cartes, en cours de portage |
+| Liste des décors d'une carte (`.LiL`) | Remplie à la main dans l'éditeur | Tenue par l'éditeur à l'enregistrement, d'après les objets de la carte |
 
 Corrections du code d'origine : débordements mémoire (sortie de carte, recherche de chemin, défilement, noms de sons), fuites, héros figé par Espace après une pause, sauts enchaînés qui accéléraient sans fin jusqu'au plantage, scripts de début envoyés au seul premier niveau.
 
