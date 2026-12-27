@@ -16,7 +16,7 @@ add_executable(zegame_tests
     test_render.cpp
     test_video.cpp
 )
-target_link_libraries(zegame_tests PRIVATE zegame_editor zegame_engine Catch2::Catch2WithMain)
+target_link_libraries(zegame_tests PRIVATE zegame_editor zegame_engine imgui Catch2::Catch2WithMain)
 # The renderer tests look inside the software surfaces.
 target_include_directories(zegame_tests PRIVATE ${PROJECT_SOURCE_DIR}/platform/sdl3)
 # The tests on the real data are skipped when assets/ is empty: see scripts/fetch-assets.sh.
