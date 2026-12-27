@@ -1,13 +1,13 @@
 # ZeGame Reborn
 
-Renaissance multiplateforme (macOS, Windows, Linux) de **ZeGame v1.75**, un jeu de rôle en 3D isométrique développé entre 1998 et 2001 en C++ et assembleur x86. Le portage vise un jeu iso-fonctionnel en **C++20 + SDL3 + CMake**, sans DirectX, sans MFC et sans assembleur.
+Renaissance multiplateforme (macOS, Windows, Linux, Android) de **ZeGame v1.75**, un jeu de rôle en 3D isométrique développé entre 1998 et 2001 en C++ et assembleur x86. Le portage vise un jeu iso-fonctionnel en **C++20 + SDL3 + CMake**, sans DirectX, sans MFC et sans assembleur.
 
 - Jeu d'origine : <https://github.com/arey/zegame>
 - Référence visuelle : [vidéo du jeu d'origine](https://www.youtube.com/watch?v=GshG8zWdSPc)
 
 ## Télécharger le jeu
 
-La [dernière release](https://github.com/arey/zegame-reborn/releases/latest) contient le jeu prêt à lancer, avec ses données : `.dmg` pour macOS, `.zip` pour Windows, AppImage pour Linux. Il se joue aussi [dans le navigateur](https://arey.github.io/zegame-reborn/). La suite de ce document concerne la compilation.
+La [dernière release](https://github.com/arey/zegame-reborn/releases/latest) contient le jeu prêt à lancer, avec ses données : `.dmg` pour macOS, `.zip` pour Windows, AppImage pour Linux, `.apk` pour Android. Il se joue aussi [dans le navigateur](https://arey.github.io/zegame-reborn/). La suite de ce document concerne la compilation.
 
 ## Organisation du dépôt
 
@@ -16,7 +16,8 @@ La [dernière release](https://github.com/arey/zegame-reborn/releases/latest) co
 | `engine/` | Moteur et logique de jeu d'origine | Compile |
 | `game/` | Exécutable ZeGame et icônes | Jouable |
 | `legacy/` | DirectX, MFC, assembleur, multijoueur et éditeurs d'origine, jamais compilés | Archivé |
-| `scripts/` | Récupération des données du jeu | À jour |
+| `scripts/` | Récupération des données du jeu et de SDL3 pour Android | À jour |
+| `android/` | Application Android (Gradle) | Jouable |
 | `compat/` | Compatibilité Win32 et `CString` | En place |
 | `platform/sdl3/` | Vidéo, audio, contrôles, menus et fichiers avec SDL3 | En place |
 | `tools/zgpak/` | Outil en ligne de commande pour les archives `.zgp` | En place |
@@ -96,9 +97,34 @@ Pour publier une version :
 1. Mettre à jour `VERSION` dans `CMakeLists.txt`, et au besoin `.github/release-notes.md`.
 2. Pousser le tag correspondant : `git tag v2.0.0 && git push origin v2.0.0`.
 
-`.github/workflows/release.yml` fabrique alors les trois paquets, démarre le jeu depuis chacun, puis publie la release. Un tag comme `v2.0.0-rc1` publie une préversion, que la page web ne propose pas. Lancé à la main (« Run workflow ») ou par une pull request, il fabrique les paquets sans rien publier.
+`.github/workflows/release.yml` fabrique alors les trois paquets, démarre le jeu depuis chacun, ajoute l'APK Android, puis publie la release. Un tag comme `v2.0.0-rc1` publie une préversion, que la page web ne propose pas. Lancé à la main (« Run workflow ») ou par une pull request, il fabrique les paquets sans rien publier.
 
 Les paquets n'ont pas de signature payante (Apple, Microsoft) : `.github/release-notes.md` explique au joueur comment les ouvrir.
+
+### Version Android
+
+Il faut un JDK 17 ou plus récent et le SDK Android (`ANDROID_HOME`), avec `platforms;android-36`, `build-tools;35.0.0` et `ndk;28.2.13676358`. [Android Studio](https://developer.android.com/studio) installe le tout en ouvrant le dossier `android/`.
+
+```bash
+./scripts/fetch-assets.sh
+./scripts/fetch-sdl-android.sh     # SDL3 compilé pour Android
+cd android && ./gradlew assembleRelease
+adb install app/build/outputs/apk/release/app-release.apk
+```
+
+L'APK contient les données du jeu, copiées dans le stockage privé de l'application au premier lancement de chaque version. Il fonctionne à partir d'Android 5, sur processeur ARM 64 bits ou x86-64. Le jeu dessine lui-même son joystick et ses boutons (`platform/sdl3/TouchControls.cpp`) ; `zegame --touch` les montre aussi sur un ordinateur.
+
+`.github/workflows/android.yml` fabrique l'APK à chaque pull request qui touche le code, et le garde parmi les fichiers de l'exécution. Il est signé avec une clé de test.
+
+Les APK publiés se signent avec une clé à garder précieusement : Android refuse de mettre à jour une application signée par une autre. La créer une seule fois, puis la confier aux secrets du dépôt :
+
+```bash
+keytool -genkeypair -v -keystore ~/zegame.keystore -alias zegame -keyalg RSA -keysize 4096 -validity 10000
+base64 < ~/zegame.keystore | gh secret set ZG_KEYSTORE_BASE64 -R arey/zegame-reborn
+gh secret set ZG_KEYSTORE_PASSWORD -R arey/zegame-reborn   # demande le mot de passe
+```
+
+En local, les variables `ZG_KEYSTORE` (chemin du fichier) et `ZG_KEYSTORE_PASSWORD` font de même.
 
 ### Version navigateur
 
@@ -115,7 +141,7 @@ Avec `cmake --preset web -DZG_WEB_SINGLE_FILE=ON`, `build/web/game/index.html` c
 
 À chaque changement de `main`, `.github/workflows/web.yml` publie cette version sur <https://arey.github.io/zegame-reborn/>, une fois le dépôt public et GitHub Pages réglé sur « GitHub Actions ».
 
-La page d'accueil est dans `web/`. Sur un téléphone ou une tablette, elle s'allège, ne télécharge le jeu qu'à la demande et ajoute un joystick et des boutons tactiles (`web/touch.js`), à utiliser à l'horizontale et en plein écran. Safari sur iPhone n'a pas de plein écran : la page conseille de l'ajouter à l'écran d'accueil. Elle propose les téléchargements de la dernière release GitHub quand il y en a une : le nom de chaque fichier doit contenir `mac`, `win` ou `linux`.
+La page d'accueil est dans `web/`. Sur un téléphone ou une tablette, elle s'allège, ne télécharge le jeu qu'à la demande et ajoute un joystick et des boutons tactiles (`web/touch.js`), à utiliser à l'horizontale et en plein écran. Safari sur iPhone n'a pas de plein écran : la page conseille de l'ajouter à l'écran d'accueil. Elle propose les téléchargements de la dernière release GitHub quand il y en a une : le nom de chaque fichier doit contenir `mac`, `win`, `linux` ou `android`.
 
 Dans le navigateur, frapper est sur X seulement : `Ctrl` avec W (sauter) fermerait l'onglet.
 
@@ -136,6 +162,7 @@ Le jeu démarre en plein écran, comme le demande `ZeGame.ini`. Les options util
 | `--windowed`, `--fullscreen` | dans une fenêtre ou en plein écran |
 | `--level NOM` | niveau à charger (voir ci-dessous) |
 | `--demo` | le héros se promène seul |
+| `--touch` | joystick et boutons tactiles à l'écran |
 | `--4-3` | image 4:3 d'origine |
 | `--height 480\|540` | hauteur de l'image du jeu |
 | `--data DOSSIER` | dossier des données |
@@ -179,6 +206,8 @@ Le fichier à modifier est celui du dossier des préférences s'il existe (voir 
 | Menu (options, touches, quitter) | Échap | Start |
 
 Les positions des touches sont les mêmes en AZERTY et en QWERTY. `Alt+Entrée` ou `F11` bascule le plein écran.
+
+Sur Android, un joystick et des boutons s'affichent à l'écran, et le bouton Retour ouvre ou ferme le menu.
 
 Sur Mac, les touches F1 à F12 demandent `fn`, et `Ctrl` + flèches change de bureau (Mission Control) : frappez avec X, ou changez la touche dans le menu.
 

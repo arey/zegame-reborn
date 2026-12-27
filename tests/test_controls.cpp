@@ -13,6 +13,7 @@
 #include "PersoLib.h"
 #include "Settings.h"
 #include "SoftwareSurface.h"
+#include "TouchControls.h"
 #include "Video.h"
 #include "ZeGameMain.h"
 #include "game_files.h"
@@ -410,4 +411,64 @@ TEST_CASE("The menu takes the keys and binds the one chosen", "[controls][assets
     zg::video::close();
     SDL_QuitSubSystem(SDL_INIT_VIDEO);
     input::bindings() = input::defaultBindings();
+}
+
+// The controls that the game draws on Android.
+TEST_CASE("Each finger keeps its own touch control", "[controls]") {
+    SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "dummy");
+    REQUIRE(SDL_InitSubSystem(SDL_INIT_VIDEO));
+    zg::video::WindowOptions options;
+    options.hidden = true;
+    REQUIRE(zg::video::open(options));
+    SDL_SetWindowSize(zg::video::window(), 800, 400);
+    input::releaseAll();
+    const auto finger = [](Uint32 type, SDL_FingerID id, float x, float y) {
+        SDL_Event event{};
+        event.type = type;
+        event.tfinger.fingerID = id;
+        event.tfinger.x = x / 800;
+        event.tfinger.y = y / 400;
+        return zg::touch::handleEvent(event);
+    };
+    constexpr float kJumpX = 746;
+    constexpr float kJumpY = 352;
+
+    CHECK_FALSE(finger(SDL_EVENT_FINGER_DOWN, 1, kJumpX, kJumpY)); // not enabled
+    zg::touch::setEnabled(true);
+
+    // The stick comes under the thumb: only its moves count.
+    CHECK(finger(SDL_EVENT_FINGER_DOWN, 1, 150, 250));
+    CHECK_FALSE(input::poll(false).pressed(Action::Right));
+    CHECK(finger(SDL_EVENT_FINGER_MOTION, 1, 250, 250));
+    CHECK(finger(SDL_EVENT_FINGER_DOWN, 2, kJumpX, kJumpY));
+    input::Snapshot now = input::poll(false);
+    CHECK(now.pressed(Action::Right));
+    CHECK(now.pressed(Action::Run));
+    CHECK(now.pressed(Action::Jump));
+    CHECK_FALSE(now.pressed(Action::Hit));
+
+    // The thumb leaves the button without letting go: still pressed, and the other one still walks.
+    CHECK(finger(SDL_EVENT_FINGER_MOTION, 2, 500, 100));
+    CHECK(input::poll(false).pressed(Action::Jump));
+    CHECK(finger(SDL_EVENT_FINGER_UP, 2, 500, 100));
+    now = input::poll(false);
+    CHECK_FALSE(now.pressed(Action::Jump));
+    CHECK(now.pressed(Action::Right));
+    CHECK(finger(SDL_EVENT_FINGER_CANCELED, 1, 250, 250)); // taken back by the system
+    CHECK_FALSE(input::poll(false).pressed(Action::Right));
+
+    // Nothing under the finger, nor the hidden button to come back to life.
+    CHECK_FALSE(finger(SDL_EVENT_FINGER_DOWN, 3, 400, 300));
+    CHECK_FALSE(finger(SDL_EVENT_FINGER_UP, 3, 400, 300));
+
+    // The window loses the focus: a finger still down does nothing until it is put down again.
+    CHECK(finger(SDL_EVENT_FINGER_DOWN, 4, 150, 250));
+    zg::touch::releaseAll();
+    input::releaseAll();
+    CHECK_FALSE(finger(SDL_EVENT_FINGER_MOTION, 4, 250, 250));
+    CHECK_FALSE(input::poll(false).pressed(Action::Right));
+
+    zg::touch::setEnabled(false);
+    zg::video::close();
+    SDL_QuitSubSystem(SDL_INIT_VIDEO);
 }

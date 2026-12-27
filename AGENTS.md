@@ -1,6 +1,6 @@
 # ZeGame Reborn : guide de reprise
 
-Portage de [ZeGame v1.75](https://github.com/arey/zegame) (1998-2001, Windows, DirectX 6) sur macOS, Windows, Linux et navigateur, en **C++20 + SDL3 + CMake**. Le jeu doit rester le même : on remplace la plateforme, pas la logique de jeu. Compilation, options et touches : voir le [README](README.md).
+Portage de [ZeGame v1.75](https://github.com/arey/zegame) (1998-2001, Windows, DirectX 6) sur macOS, Windows, Linux, Android et navigateur, en **C++20 + SDL3 + CMake**. Le jeu doit rester le même : on remplace la plateforme, pas la logique de jeu. Compilation, options et touches : voir le [README](README.md).
 
 ## Où trouver quoi
 
@@ -10,9 +10,10 @@ Portage de [ZeGame v1.75](https://github.com/arey/zegame) (1998-2001, Windows, D
 | `platform/sdl3/` | Nouvelle implémentation des interfaces d'origine (`DDlib.h`, `DIlib.h`, `DSLib.h`...). |
 | `compat/` | Types Win32, `CString`, lecture binaire, accès aux fichiers. |
 | `game/`, `web/`, `cmake/` | Programme principal, page du navigateur, compilation. |
-| `cmake/Package.cmake`, `game/package/` | Paquets pour les joueurs (`.dmg`, `.zip`, AppImage), publiés par `.github/workflows/release.yml` quand un tag `v*` est poussé. |
+| `cmake/Package.cmake`, `game/package/` | Paquets pour les joueurs (`.dmg`, `.zip`, AppImage), publiés avec l'APK par `.github/workflows/release.yml` quand un tag `v*` est poussé. |
 | `tests/`, `tools/zgpak/` | Tests Catch2, outil pour les archives `.zgp`. |
 | `legacy/` | Archive de référence du code remplacé. Lecture seule, jamais compilée. |
+| `android/` | Application Android : projet Gradle autour du même code. |
 
 ## Différences avec le jeu d'origine
 
@@ -21,7 +22,7 @@ Portage de [ZeGame v1.75](https://github.com/arey/zegame) (1998-2001, Windows, D
 | Affichage | DirectDraw et Direct3D, 16 bits, assembleur x86 | Rendu logiciel 32 bits `XRGB8888` en C++. La couleur transparente se compare toujours en 5:6:5. |
 | Image | 4:3 | 16:9 par défaut, 4:3 en option, hauteur 480 ou 540 |
 | Son | DirectSound et mpglib | miniaudio ; `Muzic` et `MusicVolume` de `ZeGame.ini` sont pris en compte |
-| Contrôles | DirectInput | SDL3, touches et manette modifiables. X frappe aussi ; dans le navigateur, X seul (Ctrl+W ferme l'onglet), et commandes tactiles sur téléphone et tablette. |
+| Contrôles | DirectInput | SDL3, touches et manette modifiables. X frappe aussi ; dans le navigateur, X seul (Ctrl+W ferme l'onglet), et commandes tactiles sur téléphone et tablette (`web/touch.js` dans le navigateur, `platform/sdl3/TouchControls.cpp` sur Android, à garder semblables). |
 | Échap | Quitte le jeu | Ouvre un menu (options, carte, touches, quitter) |
 | Alt gauche | Marche lente | Marche lente et change d'arme, comme l'annonçait l'aide |
 | Carte | Choisie au lancement | Peut aussi être changée depuis le menu |
@@ -56,7 +57,8 @@ Pour comparer une fonction avec l'original, chercher le même nom de fichier dan
 5. **Données du jeu** : jamais dans Git. `scripts/fetch-assets.sh` les télécharge ; leurs droits sont dans [NOTICE.md](NOTICE.md). Seule exception, les images de la page d'accueil, dans `web/images/`.
 6. **Positions** : celles du monde valent la case × 0,60 (`WorldModel.SQR_LENGTH`).
 7. **Navigateur** : pas de threads, pour rester publiable sur un hébergement statique.
-8. **Nouveau fichier source** : commencer par `SPDX-License-Identifier: GPL-3.0-or-later`.
+8. **Android** : la version de SDL3 est à la fois dans `cmake/Dependencies.cmake`, `scripts/fetch-sdl-android.sh` et `android/app/build.gradle`. Un fichier de l'APK ne s'ouvre pas avec `fopen` : `AndroidData.cpp` copie les données au premier lancement.
+9. **Nouveau fichier source** : commencer par `SPDX-License-Identifier: GPL-3.0-or-later`.
 
 ## Reprendre le développement
 

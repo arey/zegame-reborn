@@ -16,3 +16,12 @@ Thumbs.db
 .idea/
 *.swp
 *~
+
+# Android (SDL3 comes from scripts/fetch-sdl-android.sh)
+/android/.gradle/
+/android/build/
+/android/local.properties
+/android/app/build/
+/android/app/.cxx/
+/android/app/libs/
+/android/packages/

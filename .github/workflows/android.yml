@@ -1,0 +1,79 @@
+# Builds the Android application. The APK of a pull request is signed with a throwaway key: it can be
+# tried on a phone, but not updated by a published one.
+# The release calls this workflow with the key of the published APKs, from two secrets of the
+# repository: ZG_KEYSTORE_BASE64 (the file, in base64) and ZG_KEYSTORE_PASSWORD.
+name: android
+
+on:
+  pull_request:
+    paths-ignore: ["**.md", "legacy/**", "web/**"]
+  workflow_dispatch:
+  workflow_call:
+    secrets:
+      ZG_KEYSTORE_BASE64:
+        required: false
+      ZG_KEYSTORE_PASSWORD:
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: ./scripts/fetch-assets.sh
+      - run: ./scripts/fetch-sdl-android.sh
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Install the Android SDK
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0" "ndk;28.2.13676358" > /dev/null
+      - name: Get the key of the published APKs
+        if: github.event_name != 'pull_request'
+        env:
+          KEYSTORE: ${{ secrets.ZG_KEYSTORE_BASE64 }}
+          PASSWORD: ${{ secrets.ZG_KEYSTORE_PASSWORD }}
+        run: |
+          if [[ -n "$KEYSTORE" && -n "$PASSWORD" ]]; then
+            base64 -d <<< "$KEYSTORE" > "$RUNNER_TEMP/zegame.keystore"
+            echo "ZG_KEYSTORE=$RUNNER_TEMP/zegame.keystore" >> "$GITHUB_ENV"
+          elif [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            echo "::error::A release needs the secrets ZG_KEYSTORE_BASE64 and ZG_KEYSTORE_PASSWORD: see README.md"
+            exit 1
+          fi
+      - name: Build the APK
+        working-directory: android
+        env:
+          ZG_KEYSTORE_PASSWORD: ${{ secrets.ZG_KEYSTORE_PASSWORD }}
+        run: |
+          ./gradlew assembleRelease
+          version="$(sed -nE 's/^project\(ZeGameReborn VERSION ([0-9.]+).*/\1/p' ../CMakeLists.txt)"
+          mkdir -p packages
+          cp app/build/outputs/apk/release/app-release.apk "packages/ZeGame-$version-android.apk"
+      - name: Check the APK
+        run: |
+          apk="$(echo android/packages/*.apk)"
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/apksigner" verify --min-sdk-version 21 "$apk"
+          "$tools/zipalign" -c -P 16 4 "$apk" # Android 15 has pages of 16 KB
+          "$tools/aapt2" dump badging "$apk"
+          unzip -l "$apk" > files.txt
+          for file in lib/{arm64-v8a,x86_64}/{libmain,libSDL3}.so assets/data/{ZeGame.ini,PakWorld.zgp,Levels/new.niv}; do
+            grep -q " $file\$" files.txt || { echo "::error::$file is missing from the APK"; exit 1; }
+          done
+      - uses: actions/upload-artifact@v7
+        with:
+          name: android
+          path: android/packages/*.apk
+          if-no-files-found: error

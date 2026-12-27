@@ -42,6 +42,7 @@
 <p class="note on-computer">Au clavier ou à la manette. Pensez au son. <a class="other-systems" href="#telecharger" hidden>Autres systèmes</a></p>
 <div class="actions on-phone">
 <button type="button" class="play load">Charger le jeu (11 Mo)</button>
+<a class="button install" hidden></a>
 <a class="button" href="https://www.youtube.com/watch?v=GshG8zWdSPc">Voir la vidéo</a>
 <p class="note">Se joue avec les pouces, téléphone à l’horizontale : le joystick à gauche, les boutons à droite. Poussez le joystick à fond pour courir.</p>
 <p class="note home-screen" hidden>Sur iPhone, pour jouer sans la barre du navigateur : touchez Partager, puis « Sur l’écran d’accueil », et lancez ZeGame depuis son icône.</p>
@@ -227,7 +228,8 @@ async function showDownloads() {
     const systems = [
         { name: "macOS", file: /mac/i, here: /Macintosh/.test(platform) },
         { name: "Windows", file: /win/i, here: /Windows/.test(platform) },
-        { name: "Linux", file: /linux/i, here: /Linux/.test(platform) },
+        { name: "Linux", file: /linux/i, here: /Linux(?!; Android)/.test(platform) },
+        { name: "Android", file: /android/i, here: /Android/.test(platform) },
     ];
     for (const system of systems) {
         const asset = assets.find(({ name }) => system.file.test(name));
@@ -248,9 +250,9 @@ async function showDownloads() {
             const here = document.createElement("em");
             here.textContent = "Votre ordinateur";
             link.append(here);
-            const button = document.querySelector(".download");
+            const button = document.querySelector(isTouch ? ".install" : ".download");
             button.href = asset.browser_download_url;
-            button.textContent = `Télécharger pour ${system.name}`;
+            button.textContent = isTouch ? "Installer l’application" : `Télécharger pour ${system.name}`;
             button.hidden = false;
         }
     }
@@ -269,8 +271,8 @@ if (isTouch && !document.fullscreenEnabled && !matchMedia("(display-mode: standa
 }
 if (!isTouch) {
     loadGame();
-    showDownloads().catch(() => {});
 }
+showDownloads().catch(() => {});
 </script>
 <script src="touch.js"></script>
 </body>

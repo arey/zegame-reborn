@@ -13,6 +13,10 @@ FetchContent_Declare(
     FIND_PACKAGE_ARGS 3.4)
 FetchContent_MakeAvailable(SDL3)
 
+if(ANDROID AND NOT SDL3_FOUND)
+    message(FATAL_ERROR "Run scripts/fetch-sdl-android.sh first, then build with Gradle, in android/.")
+endif()
+
 # miniaudio ships as sources without a CMake package we can rely on: download it and build the
 # single C file ourselves. SOURCE_SUBDIR points nowhere so that its own CMakeLists is ignored.
 FetchContent_Declare(
