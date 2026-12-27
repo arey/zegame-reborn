@@ -379,7 +379,7 @@ bool EditorWindow::drawTile(const Tile& tile, bool chosen) {
     const ImVec2 from = ImGui::GetCursorScreenPos();
     const bool clicked =
         ImGui::Selectable("##tuile", chosen && tool_ == Tool::Place, 0,
-                          ImVec2(kTileSide, kTileSide + ImGui::GetTextLineHeight()));
+                          ImVec2(kTileSide, kTileSide + ImGui::GetTextLineHeightWithSpacing()));
     if (ImGui::IsItemVisible()) {
         const auto width = static_cast<float>(tile.width);
         const auto height = static_cast<float>(tile.height);
@@ -391,7 +391,8 @@ bool EditorWindow::drawTile(const Tile& tile, bool chosen) {
             static_cast<ImTextureID>(reinterpret_cast<std::uintptr_t>(canvas_.picture(tile))), at,
             ImVec2(at.x + width * scale, at.y + height * scale));
         list->PushClipRect(
-            from, ImVec2(from.x + kTileSide, from.y + kTileSide + ImGui::GetTextLineHeight()),
+            from,
+            ImVec2(from.x + kTileSide, from.y + kTileSide + ImGui::GetTextLineHeightWithSpacing()),
             true);
         list->AddText(ImVec2(from.x, from.y + kTileSide), ImGui::GetColorU32(ImGuiCol_Text),
                       tile.name.c_str());
