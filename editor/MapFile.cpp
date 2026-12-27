@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "MapFile.h"
 
+#include <algorithm>
+#include <cmath>
 #include <fstream>
 #include <system_error>
 #include <utility>
@@ -85,6 +87,25 @@ void write(BinaryWriter& writer, const std::vector<int>& values) {
 }
 
 } // namespace
+
+bool GroundZone::contains(double u, double v) const {
+    const double x = u * kSquareSide;
+    const double y = v * kSquareSide;
+    if (shape == Shape::Circle) {
+        return std::hypot(x - geometry[0], y - geometry[1]) < geometry[2];
+    }
+    const auto [left, right] = std::minmax({geometry[0], geometry[0] + geometry[2]});
+    const auto [top, bottom] = std::minmax({geometry[1], geometry[1] + geometry[3]});
+    return x >= left && x <= right && y >= top && y <= bottom;
+}
+
+double GroundZone::centreU() const {
+    return (geometry[0] + (shape == Shape::Rectangle ? geometry[2] / 2 : 0)) / kSquareSide;
+}
+
+double GroundZone::centreV() const {
+    return (geometry[1] + (shape == Shape::Rectangle ? geometry[3] / 2 : 0)) / kSquareSide;
+}
 
 bool writeFile(const fs::path& path, std::string_view data) {
     fs::path temporary = path;

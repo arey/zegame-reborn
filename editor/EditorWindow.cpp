@@ -2,6 +2,7 @@
 #include "EditorWindow.h"
 
 #include "Programs.h"
+#include "Scripts.h"
 #include "game_files.h"
 
 #include <imgui.h>
@@ -10,6 +11,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <numbers>
 #include <system_error>
 #include <utility>
 
@@ -20,8 +22,8 @@ namespace {
 
 constexpr double kMinZoom = 0.2;
 constexpr double kMaxZoom = 4;
-constexpr float kPanelWidth = 330;
-constexpr float kPropertiesHeight = 170;
+constexpr float kPanelWidth = 380;
+constexpr float kHandle = 7;    // half of the side of those of a zone, in points
 constexpr float kTileSide = 88; // in the palette
 constexpr const char* kNoRoom = "Un personnage doit être sur une case libre, où l'on peut marcher.";
 constexpr const char* kTestMap = "_essai"; // the names in "_" are not listed
@@ -49,9 +51,55 @@ const char* label(Layer layer) {
         return "Sols";
     case Layer::Scenery:
         return "Décors";
-    default:
+    case Layer::Characters:
         return "Personnages";
+    default:
+        return "Zones";
     }
+}
+
+// The names of the zones are in CP1252, as every text of the game. Only its characters that have
+// the same number in Unicode can be typed.
+int onlyLatin(ImGuiInputTextCallbackData* data) {
+    return data->EventChar >= 0xA0 && data->EventChar <= 0xFF ? 0 : data->EventChar >= 0x7F;
+}
+
+std::string latinToCp1252(std::string_view text) {
+    std::string result;
+    for (std::size_t i = 0; i < text.size(); ++i) {
+        const auto byte = static_cast<unsigned char>(text[i]);
+        if (byte >= 0xC2 && byte <= 0xC3 && i + 1 < text.size()) {
+            const auto next = static_cast<unsigned char>(text[++i]);
+            result += static_cast<char>((byte & 0x03) << 6 | (next & 0x3F));
+        } else if (byte < 0x80) {
+            result += text[i];
+        }
+    }
+    return result;
+}
+
+std::string nameOf(const GroundZone& zone) {
+    return cp1252ToUtf8(zone.name.str());
+}
+
+double rounded(double value, double step) {
+    return std::round(value / step) * step;
+}
+
+// From corner to corner, or from the centre to the edge. In squares.
+GroundZone zoneBetween(GroundZone::Shape shape, Point from, Point to) {
+    GroundZone zone;
+    zone.shape = shape;
+    if (shape == GroundZone::Shape::Circle) {
+        zone.geometry = {
+            from.x * kSquareSide, from.y * kSquareSide,
+            std::max(0.5, rounded(std::hypot(to.x - from.x, to.y - from.y), 0.5)) * kSquareSide, 0};
+    } else {
+        zone.geometry = {std::min(from.x, to.x) * kSquareSide, std::min(from.y, to.y) * kSquareSide,
+                         std::abs(to.x - from.x) * kSquareSide,
+                         std::abs(to.y - from.y) * kSquareSide};
+    }
+    return zone;
 }
 
 } // namespace
@@ -133,7 +181,8 @@ void EditorWindow::frame() {
         Square square = mouse_;
         if (tool_ == Tool::Place && !pressed_) {
             tile = brush();
-        } else if (tool_ == Tool::Select && pressed_ && selected_ && !(*pressed_ == mouse_)) {
+        } else if (tool_ == Tool::Select && layer_ != Layer::Zones && pressed_ && selected_ &&
+                   !(*pressed_ == mouse_)) {
             const Square from = squareOf(*selected_);
             tile = tileOf(*selected_);
             square = {from.u + mouse_.u - pressed_->u, from.v + mouse_.v - pressed_->v};
@@ -209,6 +258,7 @@ void EditorWindow::drawMenus() {
         ImGui::MenuItem("Sols", nullptr, &showGround_);
         ImGui::MenuItem("Décors", nullptr, &showScenery_);
         ImGui::MenuItem("Personnages", nullptr, &showCharacters_);
+        ImGui::MenuItem("Zones", nullptr, &showZones_);
         ImGui::MenuItem("Grille", "G", &showGrid_);
         ImGui::MenuItem("Cases où l'on ne passe pas", "B", &showBlocked_);
         ImGui::Separator();
@@ -286,6 +336,12 @@ void EditorWindow::drawTools() {
         tryMap(true);
     }
     ImGui::SetItemTooltip("Lance le jeu, le héros au milieu de ce qui est affiché");
+    ImGui::SameLine();
+    if (ImGui::Button("Vérifier (F6)")) {
+        testing_.reset();
+        show(Dialog::Checks);
+    }
+    ImGui::SetItemTooltip("Cherche ce qui ne marcherait pas dans le jeu");
     area_.x = 0;
     area_.y += ImGui::GetWindowSize().y;
     area_.w = std::max(1.0f, display.x - kPanelWidth);
@@ -295,17 +351,22 @@ void EditorWindow::drawTools() {
 
 void EditorWindow::drawPalette() {
     ImGui::SetNextWindowPos(ImVec2(area_.x + area_.w, area_.y));
-    ImGui::SetNextWindowSize(ImVec2(kPanelWidth, std::max(1.0f, area_.h - kPropertiesHeight)));
+    ImGui::SetNextWindowSize(ImVec2(kPanelWidth, std::max(1.0f, area_.h - propertiesHeight())));
     ImGui::Begin("Palette", nullptr, kPanel);
-    for (const Layer layer : {Layer::Scenery, Layer::Ground, Layer::Characters}) {
+    for (const Layer layer : {Layer::Scenery, Layer::Ground, Layer::Characters, Layer::Zones}) {
         if (ImGui::RadioButton(label(layer), layer_ == layer)) {
-            layer_ = layer;
-            selected_.reset();
+            chooseLayer(layer);
         }
         ImGui::SetItemTooltip("Les outils ne touchent qu'à ce calque");
-        if (layer != Layer::Characters) {
+        if (layer != Layer::Zones) {
             ImGui::SameLine();
         }
+    }
+    if (layer_ == Layer::Zones) {
+        ImGui::Separator();
+        drawZones();
+        ImGui::End();
+        return;
     }
     if (layer_ == Layer::Characters) {
         ImGui::Separator();
@@ -407,42 +468,192 @@ bool EditorWindow::drawTile(const Tile& tile, bool chosen) {
     return clicked;
 }
 
+float EditorWindow::propertiesHeight() const {
+    const bool detailed = selected_ && layer_ != Layer::Characters;
+    return std::min(detailed ? 330.0f : 170.0f, area_.h / 2);
+}
+
+void EditorWindow::drawZones() {
+    ImGui::TextWrapped("Une zone prévient les décors qui lui sont reliés quand quelqu'un y marche. "
+                       "Tirer avec la souris pour la dessiner.");
+    ImGui::Spacing();
+    for (const auto& [shape, name] : {std::pair(GroundZone::Shape::Rectangle, "Rectangle"),
+                                      std::pair(GroundZone::Shape::Circle, "Cercle")}) {
+        if (ImGui::RadioButton(name, tool_ == Tool::Place && shape_ == shape)) {
+            const auto object = linkTo_; // only its shape changes
+            chooseShape(shape);
+            choose(Tool::Place);
+            linkTo_ = object;
+        }
+        if (shape == GroundZone::Shape::Rectangle) {
+            ImGui::SameLine();
+        }
+    }
+    const std::vector<GroundZone>& zones = document_.map().zones;
+    ImGui::SeparatorText("Zones de la carte");
+    if (zones.empty()) {
+        ImGui::TextDisabled("Aucune pour l'instant");
+    }
+    if (ImGui::BeginChild("zones")) {
+        for (std::size_t i = 0; i < zones.size(); ++i) {
+            ImGui::PushID(static_cast<int>(i));
+            if (ImGui::Selectable(nameOf(zones[i]).c_str(), selected_ == i)) {
+                go(Layer::Zones, i);
+            }
+            ImGui::PopID();
+        }
+    }
+    ImGui::EndChild();
+}
+
 void EditorWindow::drawProperties() {
-    ImGui::SetNextWindowPos(ImVec2(area_.x + area_.w, area_.y + area_.h - kPropertiesHeight));
-    ImGui::SetNextWindowSize(ImVec2(kPanelWidth, kPropertiesHeight));
+    const float height = propertiesHeight();
+    ImGui::SetNextWindowPos(ImVec2(area_.x + area_.w, area_.y + area_.h - height));
+    ImGui::SetNextWindowSize(ImVec2(kPanelWidth, height));
     ImGui::Begin("Propriétés", nullptr, kPanel);
-    if (selected_ && layer_ == Layer::Characters) {
+    if (!selected_) {
+        drawMapSummary();
+    } else if (layer_ == Layer::Zones) {
+        drawZone();
+    } else if (layer_ == Layer::Characters) {
         const Square square = squareOf(*selected_);
         ImGui::Text("%s, case %d, %d", tileOf(*selected_)->name.c_str(), square.u, square.v);
         if (ImGui::Button("Supprimer")) {
             removeSelection();
         }
-    } else if (selected_) {
-        const MapObject& object = document_.map().objects[*selected_];
-        const Tile* tile = catalog_.find(object.tile);
-        ImGui::Text("%s, case %d, %d", tile != nullptr ? tile->name.c_str() : "?", object.u,
-                    object.v);
-        if (object.style == 1) { // GAMEOBJECT_FIXED
-            ImGui::Text("Identifiant %d", object.id);
-        }
-        if (object.script != 0) {
-            ImGui::Text("Script %d", object.script);
-        }
-        if (ImGui::Button("Supprimer")) {
-            removeSelection();
-        }
     } else {
-        const MapFile& map = document_.map();
-        ImGui::Text("Carte %s", map.name.str().c_str());
-        ImGui::Text("%d x %d cases", map.width, map.height);
-        ImGui::Text("%zu objets, %zu zones", map.objects.size(), map.zones.size());
-        ImGui::Text("%zu personnage%s", map.characters.size(),
-                    map.characters.size() > 1 ? "s" : "");
-        if (!document_.hero()) {
-            ImGui::TextWrapped("Le départ du héros n'est pas choisi.");
-        }
+        drawObject();
     }
     ImGui::End();
+}
+
+void EditorWindow::drawMapSummary() {
+    const MapFile& map = document_.map();
+    ImGui::Text("Carte %s", map.name.str().c_str());
+    ImGui::Text("%d x %d cases", map.width, map.height);
+    ImGui::Text("%zu objets, %zu zone%s", map.objects.size(), map.zones.size(),
+                map.zones.size() > 1 ? "s" : "");
+    ImGui::Text("%zu personnage%s", map.characters.size(), map.characters.size() > 1 ? "s" : "");
+    if (!document_.hero()) {
+        ImGui::TextWrapped("Le départ du héros n'est pas choisi.");
+    }
+}
+
+void EditorWindow::drawObject() {
+    const std::size_t index = *selected_;
+    const MapObject object = document_.map().objects[index];
+    const Tile* tile = catalog_.find(object.tile);
+    const std::string name = tile != nullptr ? tile->name : "?";
+    ImGui::Text("%s, case %d, %d", name.c_str(), object.u, object.v);
+    if (object.fixedId()) {
+        ImGui::TextDisabled("Identifiant %d", object.id);
+    }
+    const Script* script = findScript(object.script);
+    const std::string unknown = "Script " + std::to_string(object.script);
+    const char* current = object.script == 0  ? "Aucune"
+                          : script != nullptr ? script->title
+                                              : unknown.c_str();
+    ImGui::SeparatorText("Action");
+    ImGui::SetNextItemWidth(-1);
+    if (ImGui::BeginCombo("##action", current)) {
+        if (ImGui::Selectable("Aucune", object.script == 0)) {
+            document_.setScript(index, 0);
+        }
+        for (const Script& one : scripts()) {
+            if (suits(one, name)) {
+                if (ImGui::Selectable(one.title, object.script == one.id)) {
+                    document_.setScript(index, one.id);
+                }
+                ImGui::SetItemTooltip("%s", one.help);
+            }
+        }
+        ImGui::EndCombo();
+    }
+    if (script != nullptr) {
+        ImGui::TextWrapped("%s", script->help);
+    }
+    const std::vector<std::size_t> zones = document_.zonesOf(index);
+    std::optional<std::size_t> shown;
+    for (const std::size_t zone : zones) {
+        ImGui::PushID(static_cast<int>(zone));
+        if (ImGui::Button(nameOf(document_.map().zones[zone]).c_str())) {
+            shown = zone;
+        }
+        ImGui::SetItemTooltip("Montrer la zone");
+        ImGui::PopID();
+    }
+    const bool draws = script != nullptr && script->zone == NeedsZone::Yes && zones.empty() &&
+                       ImGui::Button("Dessiner sa zone");
+    if (ImGui::Button("Supprimer")) {
+        removeSelection();
+    } else if (draws) {
+        drawZoneFor(index);
+    } else if (shown) {
+        go(Layer::Zones, *shown);
+    }
+}
+
+void EditorWindow::drawZone() {
+    const std::size_t index = *selected_;
+    GroundZone zone = document_.map().zones[index];
+    if (namedZone_ != index || !ImGui::IsAnyItemActive()) {
+        const std::string name = nameOf(zone);
+        zoneName_.fill('\0');
+        std::copy_n(name.begin(), std::min(name.size(), zoneName_.size() - 1), zoneName_.begin());
+        namedZone_ = index;
+    }
+    ImGui::SetNextItemWidth(200);
+    ImGui::InputText("Nom", zoneName_.data(), zoneName_.size(),
+                     ImGuiInputTextFlags_CallbackCharFilter, onlyLatin);
+    if (ImGui::IsItemDeactivatedAfterEdit() && zoneName_.front() != '\0') {
+        zone.name.set(latinToCp1252(zoneName_.data()));
+        document_.changeZone(index, zone);
+    }
+    if (zone.shape == GroundZone::Shape::Circle) {
+        ImGui::Text("Cercle, rayon de %.1f cases", zone.geometry[2] / kSquareSide);
+    } else {
+        ImGui::Text("Rectangle, %.0f x %.0f cases", std::abs(zone.geometry[2]) / kSquareSide,
+                    std::abs(zone.geometry[3]) / kSquareSide);
+    }
+    ImGui::SeparatorText("Décors reliés");
+    std::optional<std::size_t> shown;
+    std::optional<int> removed;
+    for (const int id : zone.objects) {
+        ImGui::PushID(id);
+        const auto object = document_.objectWithId(id);
+        std::string name = "Objet absent";
+        if (object) {
+            const Tile* tile = catalog_.find(document_.map().objects[*object].tile);
+            const Script* script = findScript(document_.map().objects[*object].script);
+            name = (tile != nullptr ? tile->name : "?") + std::string(" : ") +
+                   (script != nullptr ? script->title : "sans action");
+        }
+        if (ImGui::SmallButton("x")) {
+            removed = id;
+        }
+        ImGui::SetItemTooltip("Ne plus relier");
+        ImGui::SameLine();
+        if (ImGui::Selectable(name.c_str()) && object) {
+            shown = object;
+        }
+        ImGui::PopID();
+    }
+    if (linking_) {
+        ImGui::TextWrapped("Cliquez sur le décor à relier, sur la carte.");
+        if (ImGui::Button("Abandonner")) {
+            linking_ = false;
+        }
+    } else if (ImGui::Button("Relier un décor")) {
+        choose(Tool::Select);
+        linking_ = true;
+    }
+    if (ImGui::Button("Supprimer la zone")) {
+        removeSelection();
+    } else if (removed) {
+        document_.unlink(index, *removed);
+    } else if (shown) {
+        go(document_.map().objects[*shown].layer, *shown);
+    }
 }
 
 void EditorWindow::drawStatus() {
@@ -546,15 +757,21 @@ void EditorWindow::useMouse(bool hovered) {
 
     const Point pixel = mapPoint(at);
     const Point square = toSquares(pixel.x, pixel.y);
+    spot_ = square;
     mouse_ = {static_cast<int>(std::floor(square.x)), static_cast<int>(std::floor(square.y))};
     mouseOnMap_ = (hovered || pressed_) && document_.inside(mouse_.u, mouse_.v);
 
-    if (hovered && !pressed_ && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
+    const bool clicked = hovered && !pressed_ && ImGui::IsMouseClicked(ImGuiMouseButton_Left);
+    if (layer_ == Layer::Zones) {
+        useZones(clicked);
+        return;
+    }
+    if (clicked) {
         message_.clear();
         pressed_ = last_ = mouse_;
         document_.beginStroke();
         if (tool_ == Tool::Select) {
-            selected_ = itemUnderMouse();
+            selected_ = itemUnderMouse(layer_);
         } else {
             apply(mouse_, false);
         }
@@ -591,6 +808,175 @@ void EditorWindow::useMouse(bool hovered) {
     pressed_.reset();
 }
 
+void EditorWindow::useZones(bool clicked) {
+    if (clicked) {
+        message_.clear();
+        if (linking_) {
+            linkUnderMouse();
+            return;
+        }
+        if (tool_ == Tool::Erase) {
+            if (const auto zone = document_.zoneAt(spot_.x, spot_.y)) {
+                removeItem(*zone);
+            }
+            return;
+        }
+        if (tool_ == Tool::Place && !mouseOnMap_) {
+            return;
+        }
+        pressed_ = mouse_;
+        handle_.reset();
+        if (tool_ == Tool::Select) {
+            if (selected_) {
+                const auto corners = handles(document_.map().zones[*selected_]);
+                const ImVec2 at = ImGui::GetIO().MousePos;
+                for (std::size_t i = 0; i < corners.size(); ++i) {
+                    const ImVec2 corner = screenPoint(corners[i].x, corners[i].y);
+                    if (std::abs(at.x - corner.x) <= kHandle + 2 &&
+                        std::abs(at.y - corner.y) <= kHandle + 2) {
+                        handle_ = i;
+                    }
+                }
+            }
+            if (!handle_) {
+                selected_ = document_.zoneAt(spot_.x, spot_.y);
+            }
+        }
+    }
+    if (!pressed_ || ImGui::IsMouseDown(ImGuiMouseButton_Left)) {
+        return;
+    }
+    if (const auto zone = draft()) {
+        if (!document_.inside(static_cast<int>(std::floor(zone->centreU())),
+                              static_cast<int>(std::floor(zone->centreV())))) {
+            tell("La zone serait hors de la carte.");
+        } else if (tool_ == Tool::Place) {
+            const auto object = std::exchange(linkTo_, std::nullopt);
+            document_.beginStroke();
+            const std::size_t added = document_.addZone(*zone);
+            if (object) {
+                document_.link(added, *object);
+            }
+            document_.endStroke();
+            choose(Tool::Select);
+            selected_ = added;
+            tell(object ? "Zone reliée au décor."
+                        : "Zone ajoutée : reliez-lui un décor, qui réagira.");
+        } else {
+            document_.changeZone(*selected_, *zone);
+        }
+    }
+    handle_.reset();
+    pressed_.reset();
+}
+
+std::vector<Point> EditorWindow::handles(const GroundZone& zone) const {
+    const double left = zone.geometry[0] / kSquareSide;
+    const double top = zone.geometry[1] / kSquareSide;
+    const double width = zone.geometry[2] / kSquareSide; // or the radius
+    if (zone.shape == GroundZone::Shape::Circle) {
+        return {{left + width, top}};
+    }
+    const double height = zone.geometry[3] / kSquareSide;
+    return {{left, top}, {left + width, top}, {left + width, top + height}, {left, top + height}};
+}
+
+std::optional<GroundZone> EditorWindow::draft() const {
+    if (layer_ != Layer::Zones || !pressed_) {
+        return std::nullopt;
+    }
+    const auto square = [&](Square at) { // on the map
+        return Square{std::clamp(at.u, 0, document_.map().width - 1),
+                      std::clamp(at.v, 0, document_.map().height - 1)};
+    };
+    if (tool_ == Tool::Place) {
+        const Square from = *pressed_;
+        const Square to = square(mouse_);
+        if (shape_ == GroundZone::Shape::Circle) {
+            // Up to the middle of the square under the mouse, and a little more.
+            const double radius = std::hypot(to.u - from.u, to.v - from.v) + 0.5;
+            return zoneBetween(shape_, {from.u + 0.5, from.v + 0.5},
+                               {from.u + 0.5 + radius, from.v + 0.5});
+        }
+        return zoneBetween(shape_,
+                           {static_cast<double>(std::min(from.u, to.u)),
+                            static_cast<double>(std::min(from.v, to.v))},
+                           {std::max(from.u, to.u) + 1.0, std::max(from.v, to.v) + 1.0});
+    }
+    if (tool_ != Tool::Select || !selected_) {
+        return std::nullopt;
+    }
+    GroundZone zone = document_.map().zones[*selected_];
+    if (!handle_) {
+        zone.geometry[0] += (mouse_.u - pressed_->u) * kSquareSide;
+        zone.geometry[1] += (mouse_.v - pressed_->v) * kSquareSide;
+        return *pressed_ == mouse_ ? std::nullopt : std::optional(zone);
+    }
+    if (zone.shape == GroundZone::Shape::Circle) {
+        zone.geometry = zoneBetween(zone.shape, {zone.centreU(), zone.centreV()}, spot_).geometry;
+        return zone;
+    }
+    const Point fixed = handles(zone)[(*handle_ + 2) % 4];
+    const Point moved = handles(zone)[*handle_];
+    // At least one square, on the same side.
+    const auto along = [](double from, double old, double now) {
+        const double wanted = std::round(now);
+        return old >= from ? std::max(wanted, from + 1) : std::min(wanted, from - 1);
+    };
+    zone.geometry =
+        zoneBetween(zone.shape, fixed,
+                    {along(fixed.x, moved.x,
+                           std::clamp(spot_.x, 0.0, static_cast<double>(document_.map().width))),
+                     along(fixed.y, moved.y,
+                           std::clamp(spot_.y, 0.0, static_cast<double>(document_.map().height)))})
+            .geometry;
+    return zone;
+}
+
+void EditorWindow::drawZoneFor(std::size_t object) {
+    chooseLayer(Layer::Zones);
+    choose(Tool::Place);
+    linkTo_ = object;
+    tell("Tirez avec la souris sur la carte pour dessiner la zone.");
+}
+
+void EditorWindow::linkUnderMouse() {
+    const auto object = itemUnderMouse(Layer::Scenery);
+    if (!object || !selected_) {
+        tell("Pas de décor ici. Échap pour abandonner.");
+        return;
+    }
+    linking_ = false;
+    if (!document_.link(*selected_, *object)) {
+        tell("Ce décor est déjà relié à la zone.");
+        return;
+    }
+    tell(document_.map().objects[*object].script != 0
+             ? "Décor relié."
+             : "Décor relié : cliquez sur son nom pour choisir son action.");
+}
+
+void EditorWindow::go(Layer layer, std::size_t item) {
+    chooseLayer(layer);
+    choose(Tool::Select);
+    selected_ = item;
+    if (layer == Layer::Zones) {
+        const GroundZone& zone = document_.map().zones[item];
+        look(zone.centreU(), zone.centreV(), zoom_);
+    } else {
+        const Square square = squareOf(item);
+        look(square.u + 0.5, square.v + 0.5, zoom_);
+    }
+}
+
+const std::vector<Problem>& EditorWindow::problems() {
+    if (problemsRevision_ != document_.revision()) {
+        problems_ = checkMap(document_, catalog_);
+        problemsRevision_ = document_.revision();
+    }
+    return problems_;
+}
+
 void EditorWindow::apply(Square square, bool dragging) {
     if (tool_ == Tool::Place) {
         placeAt(square, dragging);
@@ -598,7 +984,7 @@ void EditorWindow::apply(Square square, bool dragging) {
     }
     std::optional<std::size_t> item;
     if (!dragging) {
-        item = itemUnderMouse();
+        item = itemUnderMouse(layer_);
     } else if (layer_ == Layer::Characters) {
         item = document_.characterAt(square.u, square.v);
     } else {
@@ -625,7 +1011,9 @@ EditorWindow::Square EditorWindow::squareOf(std::size_t item) const {
 }
 
 void EditorWindow::removeItem(std::size_t item) {
-    if (layer_ == Layer::Characters) {
+    if (layer_ == Layer::Zones) {
+        document_.removeZone(item);
+    } else if (layer_ == Layer::Characters) {
         document_.removeCharacter(item);
     } else {
         document_.remove(item);
@@ -677,9 +1065,9 @@ void EditorWindow::placeAt(Square square, bool dragging) {
     }
 }
 
-std::optional<std::size_t> EditorWindow::itemUnderMouse() const {
-    if (layer_ == Layer::Ground) {
-        return document_.objectAt(layer_, mouse_.u, mouse_.v);
+std::optional<std::size_t> EditorWindow::itemUnderMouse(Layer layer) const {
+    if (layer == Layer::Ground) {
+        return document_.objectAt(layer, mouse_.u, mouse_.v);
     }
     // What is seen, not the square: the top of a tree is far above it.
     const ImVec2 at = ImGui::GetIO().MousePos;
@@ -687,7 +1075,7 @@ std::optional<std::size_t> EditorWindow::itemUnderMouse() const {
     const int x = static_cast<int>(std::floor(point.x));
     const int y = static_cast<int>(std::floor(point.y));
     for (auto sprite = scene_.scenery.rbegin(); sprite != scene_.scenery.rend(); ++sprite) {
-        const int item = layer_ == Layer::Characters ? sprite->character : sprite->object;
+        const int item = layer == Layer::Characters ? sprite->character : sprite->object;
         if (item < 0) {
             continue;
         }
@@ -704,7 +1092,7 @@ std::optional<std::size_t> EditorWindow::itemUnderMouse() const {
         }
     }
     // Between the feet, the square of the character is as good.
-    return layer_ == Layer::Characters ? document_.characterAt(mouse_.u, mouse_.v) : std::nullopt;
+    return layer == Layer::Characters ? document_.characterAt(mouse_.u, mouse_.v) : std::nullopt;
 }
 
 void EditorWindow::drawOverlays() {
@@ -749,6 +1137,9 @@ void EditorWindow::drawOverlays() {
     list->AddQuad(screenPoint(0, 0), screenPoint(map.width, 0), screenPoint(map.width, map.height),
                   screenPoint(0, map.height), IM_COL32(255, 200, 80, 180), 1.5f);
 
+    if (showZones_ || layer_ == Layer::Zones) {
+        drawZoneShapes();
+    }
     if (layer_ == Layer::Characters) { // even behind a house
         for (const MapCharacter& character : map.characters) {
             diamond(character.u, character.v,
@@ -757,7 +1148,7 @@ void EditorWindow::drawOverlays() {
                     false);
         }
     }
-    if (selected_) {
+    if (selected_ && layer_ != Layer::Zones) {
         const Square square = squareOf(*selected_);
         if (const Tile* tile = tileOf(*selected_)) {
             footprint(*tile, square.u, square.v, IM_COL32(255, 230, 0, 255), false);
@@ -784,6 +1175,79 @@ void EditorWindow::drawOverlays() {
         footprint(*tile, mouse_.u, mouse_.v, colour, true);
     } else {
         diamond(mouse_.u, mouse_.v, IM_COL32(255, 255, 255, 160), false);
+    }
+}
+
+void EditorWindow::drawShape(const GroundZone& zone, unsigned line, unsigned inside,
+                             float thickness) {
+    std::vector<ImVec2> points;
+    if (zone.shape == GroundZone::Shape::Circle) {
+        constexpr int kPoints = 48;
+        for (int i = 0; i < kPoints; ++i) {
+            const double angle = 2 * std::numbers::pi * i / kPoints;
+            const double radius = zone.geometry[2] / kSquareSide;
+            points.push_back(screenPoint(zone.centreU() + radius * std::cos(angle),
+                                         zone.centreV() + radius * std::sin(angle)));
+        }
+    } else {
+        for (const Point& corner : handles(zone)) {
+            points.push_back(screenPoint(corner.x, corner.y));
+        }
+    }
+    ImDrawList* list = ImGui::GetWindowDrawList();
+    list->AddConvexPolyFilled(points.data(), static_cast<int>(points.size()), inside);
+    list->AddPolyline(points.data(), static_cast<int>(points.size()), line, thickness,
+                      ImDrawFlags_Closed);
+}
+
+void EditorWindow::drawZoneShapes() {
+    ImDrawList* list = ImGui::GetWindowDrawList();
+    const MapFile& map = document_.map();
+    const bool active = layer_ == Layer::Zones;
+    constexpr ImU32 kChosen = IM_COL32(255, 230, 0, 255);
+    const auto shown = draft();
+    std::vector<std::size_t> highlighted; // those of the selected object
+    if (selected_ && (layer_ == Layer::Scenery || layer_ == Layer::Ground)) {
+        highlighted = document_.zonesOf(*selected_);
+    }
+    for (std::size_t i = 0; i < map.zones.size(); ++i) {
+        const bool chosen = active && selected_ == i;
+        const GroundZone& zone = chosen && shown ? *shown : map.zones[i];
+        const bool bright = chosen || std::ranges::count(highlighted, i) > 0;
+        drawShape(zone, bright ? kChosen : IM_COL32(200, 130, 255, active ? 255 : 150),
+                  IM_COL32(170, 90, 255, active ? 60 : 25), bright ? 3.0f : 2.0f);
+        const ImVec2 centre = screenPoint(zone.centreU(), zone.centreV());
+        if (bright) { // what it triggers
+            for (const int id : zone.objects) {
+                if (const auto object = document_.objectWithId(id)) {
+                    const ImVec2 to =
+                        screenPoint(map.objects[*object].u + 0.5, map.objects[*object].v + 0.5);
+                    list->AddLine(centre, to, kChosen, 2);
+                    list->AddCircleFilled(to, 5, kChosen);
+                }
+            }
+        }
+        if (active || bright) {
+            const std::string name = nameOf(zone);
+            const ImVec2 size = ImGui::CalcTextSize(name.c_str());
+            const ImVec2 at(centre.x - size.x / 2, centre.y - size.y / 2);
+            list->AddRectFilled(ImVec2(at.x - 4, at.y - 2),
+                                ImVec2(at.x + size.x + 4, at.y + size.y + 2),
+                                IM_COL32(20, 10, 30, 190), 4);
+            list->AddText(at, IM_COL32_WHITE, name.c_str());
+        }
+        if (chosen && tool_ == Tool::Select) {
+            for (const Point& corner : handles(zone)) {
+                const ImVec2 at = screenPoint(corner.x, corner.y);
+                list->AddRectFilled(ImVec2(at.x - kHandle, at.y - kHandle),
+                                    ImVec2(at.x + kHandle, at.y + kHandle), IM_COL32_WHITE);
+                list->AddRect(ImVec2(at.x - kHandle, at.y - kHandle),
+                              ImVec2(at.x + kHandle, at.y + kHandle), IM_COL32_BLACK);
+            }
+        }
+    }
+    if (shown && tool_ == Tool::Place) {
+        drawShape(*shown, kChosen, IM_COL32(170, 90, 255, 90), 3);
     }
 }
 
@@ -847,6 +1311,9 @@ void EditorWindow::drawDialogs() {
     case Dialog::Unsaved:
         drawUnsaved();
         break;
+    case Dialog::Checks:
+        drawChecks();
+        break;
     case Dialog::Help:
         ImGui::TextUnformatted("Défilement ou clic droit tiré : parcourir la carte\n"
                                "Ctrl (Cmd sur Mac) + défilement, + et - : zoom\n"
@@ -857,7 +1324,10 @@ void EditorWindow::drawDialogs() {
                                "G : grille, B : cases où l'on ne passe pas\n"
                                "1 : taille réelle, 0 : toute la carte\n"
                                "F5 : tester la carte, le héros à son départ\n"
-                               "Maj + F5 : la tester, le héros au milieu de l'écran\n\n"
+                               "Maj + F5 : la tester, le héros au milieu de l'écran\n"
+                               "F6 : chercher ce qui ne marcherait pas\n\n"
+                               "Zones : tirer pour en dessiner une, puis lui relier un décor.\n"
+                               "Un décor sélectionné montre les actions qu'il peut avoir.\n\n"
                                "Sur Mac, Cmd remplace Ctrl dans les raccourcis.");
         if (ImGui::Button("Fermer")) {
             dialog_ = Dialog::None;
@@ -1024,6 +1494,55 @@ void EditorWindow::drawUnsaved() {
     }
 }
 
+void EditorWindow::drawChecks() {
+    const std::vector<Problem>& found = problems();
+    ImGui::SeparatorText("Vérification de la carte");
+    if (found.empty()) {
+        ImGui::TextUnformatted("Rien à signaler.");
+    } else {
+        ImGui::TextDisabled("Cliquer sur une ligne montre l'endroit.");
+        const float height = ImGui::GetTextLineHeightWithSpacing() *
+                             static_cast<float>(std::min<std::size_t>(2 * found.size() + 1, 16));
+        std::optional<std::size_t> chosen;
+        if (ImGui::BeginChild("remarques", ImVec2(620, height))) {
+            for (std::size_t i = 0; i < found.size(); ++i) {
+                ImGui::PushID(static_cast<int>(i));
+                const std::string text =
+                    (found[i].serious ? "À corriger. " : "À savoir. ") + found[i].text;
+                const float width = ImGui::GetContentRegionAvail().x;
+                const ImVec2 from = ImGui::GetCursorScreenPos();
+                const ImVec2 size = ImGui::CalcTextSize(text.c_str(), nullptr, false, width);
+                if (ImGui::Selectable("##remarque", false,
+                                      ImGuiSelectableFlags_NoAutoClosePopups |
+                                          (found[i].layer ? 0 : ImGuiSelectableFlags_Disabled),
+                                      ImVec2(width, size.y))) {
+                    chosen = i;
+                }
+                ImGui::GetWindowDrawList()->AddText(ImGui::GetFont(), ImGui::GetFontSize(), from,
+                                                    found[i].serious ? IM_COL32(255, 150, 120, 255)
+                                                                     : IM_COL32(230, 230, 230, 255),
+                                                    text.c_str(), nullptr, width);
+                ImGui::PopID();
+            }
+        }
+        ImGui::EndChild();
+        if (chosen) {
+            go(*found[*chosen].layer, found[*chosen].item);
+            dialog_ = Dialog::None;
+        }
+    }
+    if (testing_) {
+        if (ImGui::Button("Tester quand même")) {
+            dialog_ = Dialog::None;
+            startTest(*testing_);
+        }
+        ImGui::SameLine();
+    }
+    if (ImGui::Button("Fermer")) {
+        dialog_ = Dialog::None;
+    }
+}
+
 void EditorWindow::shortcuts() {
     if (dialog_ != Dialog::None || pressed_ || ImGui::GetIO().WantTextInput) {
         return;
@@ -1049,6 +1568,12 @@ void EditorWindow::shortcuts() {
         tryMap();
     } else if (pressed(ImGuiMod_Shift | ImGuiKey_F5)) {
         tryMap(true);
+    } else if (pressed(ImGuiKey_F6)) {
+        testing_.reset();
+        show(Dialog::Checks);
+    } else if (linking_ && pressed(ImGuiKey_Escape)) {
+        linking_ = false;
+        message_.clear();
     } else if (pressed(ImGuiKey_V) || pressed(ImGuiKey_Escape)) {
         choose(Tool::Select);
     } else if (pressed(ImGuiKey_P)) {
@@ -1093,6 +1618,15 @@ void EditorWindow::choose(Tool tool, const Tile* tile) {
     if (tool != Tool::Select) {
         selected_.reset();
     }
+    linkTo_.reset();
+    linking_ = false;
+}
+
+void EditorWindow::chooseLayer(Layer layer) {
+    layer_ = layer;
+    selected_.reset();
+    linkTo_.reset();
+    linking_ = false;
 }
 
 void EditorWindow::open(const fs::path& path) {
@@ -1111,7 +1645,7 @@ void EditorWindow::afterLoading(const fs::path& path) {
         !path.empty() && fs::equivalent(path.parent_path().empty() ? "." : path.parent_path(),
                                         gameLevelsFolder(), error);
     path_ = ofTheGame ? fs::path() : path;
-    selected_.reset();
+    chooseLayer(layer_);
     pressed_.reset();
     centring_ = true;
     tell(ofTheGame ? "Carte du jeu : elle s'enregistrera sous un autre nom." : "");
@@ -1147,17 +1681,18 @@ void EditorWindow::removeSelection() {
     if (selected_) {
         removeItem(*selected_);
         selected_.reset();
+        linking_ = false;
     }
 }
 
 void EditorWindow::undo() {
     document_.undo();
-    selected_.reset();
+    chooseLayer(layer_);
 }
 
 void EditorWindow::redo() {
     document_.redo();
-    selected_.reset();
+    chooseLayer(layer_);
 }
 
 // The square nearest to the middle of the view where the hero can stand.
@@ -1207,6 +1742,15 @@ void EditorWindow::tryMap(bool here) {
         tell("Le jeu est déjà ouvert : fermez-le pour tester de nouveau.");
         return;
     }
+    if (!problems().empty() && problems().front().serious) {
+        testing_ = here;
+        show(Dialog::Checks);
+        return;
+    }
+    startTest(here);
+}
+
+void EditorWindow::startTest(bool here) {
     std::vector<std::string> arguments;
     if (!prepareTest(arguments, here)) {
         return;

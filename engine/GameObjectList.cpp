@@ -94,7 +94,9 @@ GameObject* GameObjectList::GetGameObject(int id)
 	#ifdef DEBUG	// On vérifie si l'objet existe bien
 	if (!IsGameObject(id)) ZG_BREAK();
 	#endif
-	return mGameObjects[id];
+	// NULL s'il n'existe pas, sans l'ajouter à la liste
+	std::map<int, GameObject*>::iterator found = mGameObjects.find(id);
+	return (found == mGameObjects.end()) ? NULL : (*found).second;
 }
 //----------------------------------------------------------------------------//
 

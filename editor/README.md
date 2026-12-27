@@ -42,6 +42,7 @@ Sur Mac, Cmd remplace Ctrl.
 | Nouvelle carte, ouvrir, enregistrer | Ctrl+N, Ctrl+O, Ctrl+S |
 | Tester depuis le départ du héros | F5 |
 | Tester depuis le milieu de l'écran | Maj+F5 |
+| Vérifier la carte | F6 |
 
 ## Les personnages
 
@@ -49,11 +50,36 @@ Sur Mac, Cmd remplace Ctrl.
 - **Ogre** : se promène, et riposte si on le frappe.
 - **Moine, nain, bûcheron, renégat** : restent sur place.
 
+## Faire réagir la carte
+
+![Une zone reliée à une table piégée](images/zones.webp)
+
+Un décor sélectionné montre son « Action », et le menu propose celles qu'il peut avoir :
+
+| Décor | Actions |
+|---|---|
+| Vase (`bocal1`) | Vase à l'ogre, vase au renégat, vase piégé, vase qui suit |
+| Robot (`robot`) | Robot de garde (avec une zone), robot qui riposte, robot invincible |
+| Locomotive (`loco`) | Locomotive qui fume |
+| N'importe lequel, avec une zone | Piège aux trois ogres, met les nains au travail, cercle de renégats, bourrasques |
+
+Une zone est une partie du sol. Quand quelqu'un y marche, elle prévient les décors qui lui sont reliés. Pour un piège :
+
+1. Sous « Décors », sélectionner un décor, puis choisir « Piège aux trois ogres ».
+2. Cliquer sur « Dessiner sa zone », puis tirer avec la souris sur la carte. La zone est reliée au décor.
+3. Tester la carte et marcher dans la zone. Le jeu regarde les zones toutes les trois secondes : la réaction peut se faire attendre.
+
+Sous « Zones », on dessine des rectangles et des cercles, on les déplace en les tirant, et on les agrandit par leurs carrés blancs. « Relier un décor » attend un clic sur le décor voulu. « Met les nains au travail » et « cercle de renégats » ne servent qu'avec une seule zone par carte.
+
+## Vérifier la carte
+
+« Vérifier » (F6) cherche ce qui ne marcherait pas : une action sans sa zone, une zone où personne ne peut aller, un départ dans un mur... Cliquer sur une remarque montre l'endroit. « Tester la carte » fait la même recherche, et n'interrompt que s'il y a quelque chose à corriger.
+
 ## Donner une carte à quelqu'un
 
 « Fichier > Montrer le dossier de mes cartes » ouvre le dossier où elles sont rangées. Une carte se compose de trois fichiers, à garder ensemble :
 
-- `MaCarte.niv` : les sols et les décors ;
+- `MaCarte.niv` : les sols, les décors et les zones ;
 - `MaCarte.LiL` : la liste des décors utilisés ;
 - `MaCarte.ini` : le départ du héros et les personnages, modifiable dans un éditeur de texte.
 
@@ -63,5 +89,5 @@ L'autre joueur les copie dans son propre dossier, puis choisit la carte dans le 
 
 - Un nom de carte a 14 caractères au plus : lettres sans accent, chiffres, `-` et `_`.
 - Une carte mesure 500 cases de côté au plus.
-- Les zones et les scripts ne se modifient pas encore. Ceux d'une carte copiée du jeu sont conservés.
+- Les actions sont celles du jeu d'origine : l'éditeur ne permet pas d'en écrire de nouvelles.
 - L'éditeur n'existe pas dans le navigateur ni sur Android.

@@ -11,7 +11,7 @@ Portage de [ZeGame v1.75](https://github.com/arey/zegame) (1998-2001, Windows, D
 | `compat/` | Types Win32, `CString`, lecture binaire, accès aux fichiers. |
 | `game/`, `web/`, `cmake/` | Programme principal, page du navigateur, compilation. |
 | `cmake/Package.cmake`, `game/package/` | Paquets pour les joueurs (`.dmg`, `.zip`, AppImage), publiés avec l'APK par `.github/workflows/release.yml` quand un tag `v*` est poussé. |
-| `editor/` | Éditeur de cartes (`zegame-editor`). `MapDocument`, `MapFile`, `LevelLibrary` et `TileCatalog` ne dépendent ni de la fenêtre ni des variables globales du moteur ; `MapScene` donne l'ordre d'affichage, comparé à celui du jeu par les tests ; `EditorWindow` est la fenêtre (Dear ImGui). Règles de placement de `sources/MapEditor`, dans le dépôt d'origine. |
+| `editor/` | Éditeur de cartes (`zegame-editor`). `MapDocument`, `MapFile`, `MapChecks`, `LevelLibrary` et `TileCatalog` ne dépendent ni de la fenêtre ni des variables globales du moteur ; `MapScene` donne l'ordre d'affichage, comparé à celui du jeu par les tests ; `EditorWindow` est la fenêtre (Dear ImGui). Règles de placement de `sources/MapEditor`, dans le dépôt d'origine. |
 | `tests/`, `tools/zgpak/` | Tests Catch2, outil pour les archives `.zgp`. |
 | `legacy/` | Archive de référence du code remplacé. Lecture seule, jamais compilée. |
 | `android/` | Application Android : projet Gradle autour du même code. |
@@ -42,7 +42,9 @@ Portage de [ZeGame v1.75](https://github.com/arey/zegame) (1998-2001, Windows, D
 | Barrières et longs murs | Cachent le héros placé devant leur partie haute ; un pan de mur de `maison2` n'est pas dessiné | Dessinés case par case, dans le bon ordre et en entier |
 | Cadence | Boucle liée à l'affichage | Logique à pas fixe de 33 Hz, affichage au rythme de l'écran |
 | Réglages | `ZeGame.ini` du jeu | Copie dans le dossier des préférences du joueur |
-| Fenêtre de démarrage, multijoueur, éditeurs | Présents | Absents (`ZG_MULTIPLAYER=OFF`), sauf l'éditeur de cartes, sans les zones ni les scripts pour l'instant |
+| Fenêtre de démarrage, multijoueur, éditeurs | Présents | Absents (`ZG_MULTIPLAYER=OFF`), sauf l'éditeur de cartes |
+| Zones et scripts d'une carte | Identifiants et numéros à choisir | L'éditeur choisit les identifiants (`MapDocument`) et propose les scripts par leur effet (`editor/Scripts.cpp`, à compléter avec `World/GameScripts.id`). `MapChecks` signale ce qui ne marcherait pas |
+| Zone ou script qui cite un objet absent | Plante | Sans effet |
 | Cartes du joueur | Dans `Levels` | Aussi dans `Levels` du dossier des préférences, où l'éditeur les enregistre. Il ne modifie jamais les cartes du jeu. |
 | Départ du héros et personnages | Écrits dans le code et dans `NewLevelScenario.zfs`, les mêmes sur toutes les cartes | Inchangés sur les cartes du jeu. Une carte du joueur a les siens, dans un `.ini` à côté du `.niv` (`compat/map_characters.h`), et aucun autre. |
 | Petites cartes | Plantent : les ogres créés hors de la carte y cherchent leur chemin | Jouables |

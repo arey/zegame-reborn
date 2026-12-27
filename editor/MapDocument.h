@@ -71,6 +71,22 @@ class MapDocument {
     std::optional<std::size_t> characterAt(int u, int v) const;
     std::optional<std::size_t> hero() const;
 
+    // The zones, and what they trigger. The IDs, by which the game knows them, are chosen here.
+    // Returns the index of the new zone, the last one.
+    std::size_t addZone(GroundZone zone);
+    // Its shape, its place and its name: the ID and the objects stay the same.
+    void changeZone(std::size_t zone, const GroundZone& to);
+    void removeZone(std::size_t zone);
+    // The smallest one over this point, in squares.
+    std::optional<std::size_t> zoneAt(double u, double v) const;
+    // The object is told when someone walks in the zone. False: it already is.
+    bool link(std::size_t zone, std::size_t object);
+    void unlink(std::size_t zone, int objectId);
+    // What the object does: see Scripts.h. 0: nothing.
+    void setScript(std::size_t object, int script);
+    std::optional<std::size_t> objectWithId(int id) const; // chosen, not given by the game
+    std::vector<std::size_t> zonesOf(std::size_t object) const;
+
     // What is done between the two is undone at once: a stroke of the brush.
     void beginStroke();
     void endStroke();
@@ -98,6 +114,8 @@ class MapDocument {
     void remember();
     void restore(std::deque<MapFile>& from, std::deque<MapFile>& to);
     void cover(std::size_t object);
+    void erase(std::size_t object);
+    void adoptZoneIds();
     void updateSquares();
 
     const TileCatalog& catalog_;

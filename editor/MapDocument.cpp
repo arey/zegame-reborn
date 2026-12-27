@@ -2,10 +2,13 @@
 #include "MapDocument.h"
 
 #include "LevelLibrary.h"
+#include "Scripts.h"
 #include "game_files.h"
 
 #include <algorithm>
+#include <cmath>
 #include <functional>
+#include <numbers>
 #include <set>
 #include <system_error>
 #include <utility>
@@ -17,6 +20,9 @@ namespace {
 
 constexpr std::size_t kMaxUndo = 100;
 constexpr std::size_t kMaxUndoObjects = 1'000'000; // of all the maps kept: some 150 MB
+// Of the objects and of the zones that need one. The scripts and the maps of the game use others.
+constexpr int kFirstObjectId = 1'100'000; // up to 1 199 999: START_ID_KNOW_DECORS (GameObject.h)
+constexpr int kFirstZoneId = 1000;
 constexpr const char* kBadName =
     "Le nom de la carte doit avoir 1 à 14 caractères : lettres sans accent, chiffres, - et _.";
 
@@ -186,7 +192,7 @@ bool MapDocument::place(const Tile& tile, int u, int v, PlaceMode mode) {
         }
         touched.erase(-1);
         for (const int object : touched) {
-            map_.objects.erase(map_.objects.begin() + object);
+            erase(static_cast<std::size_t>(object));
         }
         updateSquares();
     }
@@ -247,8 +253,19 @@ void MapDocument::remove(std::size_t object) {
         return;
     }
     remember();
-    map_.objects.erase(map_.objects.begin() + static_cast<std::ptrdiff_t>(object));
+    erase(object);
     updateSquares();
+}
+
+// The zones forget an object that is no longer there.
+void MapDocument::erase(std::size_t object) {
+    const MapObject removed = map_.objects[object];
+    map_.objects.erase(map_.objects.begin() + static_cast<std::ptrdiff_t>(object));
+    if (removed.fixedId() && !objectWithId(removed.id)) {
+        for (GroundZone& zone : map_.zones) {
+            std::erase(zone.objects, removed.id);
+        }
+    }
 }
 
 std::optional<std::size_t> MapDocument::objectAt(Layer layer, int u, int v) const {
@@ -314,6 +331,156 @@ std::optional<std::size_t> MapDocument::hero() const {
     return found == map_.characters.end()
                ? std::nullopt
                : std::optional(static_cast<std::size_t>(found - map_.characters.begin()));
+}
+
+std::size_t MapDocument::addZone(GroundZone zone) {
+    remember();
+    const auto taken = [&](int id) {
+        return std::ranges::count(map_.zones, id, &GroundZone::id) > 0;
+    };
+    zone.id = kFirstZoneId;
+    while (taken(zone.id)) {
+        ++zone.id;
+    }
+    zone.objects.clear();
+    std::size_t number = map_.zones.size();
+    do {
+        zone.name.set("Zone " + std::to_string(++number));
+    } while (std::ranges::count(map_.zones, zone.name, &GroundZone::name) > 0);
+    map_.zones.push_back(std::move(zone));
+    ++revision_;
+    return map_.zones.size() - 1;
+}
+
+void MapDocument::changeZone(std::size_t zone, const GroundZone& to) {
+    if (zone >= map_.zones.size()) {
+        return;
+    }
+    GroundZone changed = map_.zones[zone];
+    changed.shape = to.shape;
+    changed.geometry = to.geometry;
+    changed.name = to.name;
+    if (changed == map_.zones[zone]) {
+        return;
+    }
+    remember();
+    map_.zones[zone] = std::move(changed);
+    ++revision_;
+}
+
+void MapDocument::removeZone(std::size_t zone) {
+    if (zone >= map_.zones.size()) {
+        return;
+    }
+    remember();
+    map_.zones.erase(map_.zones.begin() + static_cast<std::ptrdiff_t>(zone));
+    adoptZoneIds();
+    ++revision_;
+}
+
+std::optional<std::size_t> MapDocument::zoneAt(double u, double v) const {
+    std::optional<std::size_t> best;
+    double smallest = 0;
+    for (std::size_t i = 0; i < map_.zones.size(); ++i) {
+        const GroundZone& zone = map_.zones[i];
+        const auto& [x, y, width, height] = zone.geometry;
+        const double size = zone.shape == GroundZone::Shape::Circle
+                                ? std::numbers::pi * width * width
+                                : std::abs(width * height);
+        if (zone.contains(u, v) && (!best || size <= smallest)) {
+            best = i;
+            smallest = size;
+        }
+    }
+    return best;
+}
+
+bool MapDocument::link(std::size_t zone, std::size_t object) {
+    if (zone >= map_.zones.size() || object >= map_.objects.size()) {
+        return false;
+    }
+    const auto unique = [&](int id) {
+        return std::ranges::count_if(map_.objects, [&](const MapObject& other) {
+                   return other.fixedId() && other.id == id;
+               }) == 1;
+    };
+    const bool known = map_.objects[object].fixedId() && unique(map_.objects[object].id);
+    if (known && std::ranges::count(map_.zones[zone].objects, map_.objects[object].id) > 0) {
+        return false;
+    }
+    remember();
+    if (!known) {
+        int id = kFirstObjectId;
+        const auto listed = [&](const GroundZone& other) {
+            return std::ranges::count(other.objects, id) > 0;
+        };
+        while (objectWithId(id) || std::ranges::any_of(map_.zones, listed)) {
+            ++id;
+        }
+        map_.objects[object].id = id;
+        map_.objects[object].style = 1;
+    }
+    map_.zones[zone].objects.push_back(map_.objects[object].id);
+    adoptZoneIds();
+    ++revision_;
+    return true;
+}
+
+void MapDocument::unlink(std::size_t zone, int objectId) {
+    if (zone >= map_.zones.size() || std::ranges::count(map_.zones[zone].objects, objectId) == 0) {
+        return;
+    }
+    remember();
+    std::erase(map_.zones[zone].objects, objectId);
+    adoptZoneIds();
+    ++revision_;
+}
+
+void MapDocument::setScript(std::size_t object, int script) {
+    if (object >= map_.objects.size() || map_.objects[object].script == script) {
+        return;
+    }
+    remember();
+    map_.objects[object].script = script;
+    adoptZoneIds();
+    ++revision_;
+}
+
+std::optional<std::size_t> MapDocument::objectWithId(int id) const {
+    const auto found = std::ranges::find_if(
+        map_.objects, [&](const MapObject& object) { return object.fixedId() && object.id == id; });
+    return found == map_.objects.end()
+               ? std::nullopt
+               : std::optional(static_cast<std::size_t>(found - map_.objects.begin()));
+}
+
+std::vector<std::size_t> MapDocument::zonesOf(std::size_t object) const {
+    std::vector<std::size_t> zones;
+    if (object < map_.objects.size() && map_.objects[object].fixedId()) {
+        for (std::size_t i = 0; i < map_.zones.size(); ++i) {
+            if (std::ranges::count(map_.zones[i].objects, map_.objects[object].id) > 0) {
+                zones.push_back(i);
+            }
+        }
+    }
+    return zones;
+}
+
+// A few scripts only look at the zone that has a given ID: the one linked to their object gets it.
+void MapDocument::adoptZoneIds() {
+    for (std::size_t i = 0; i < map_.objects.size(); ++i) {
+        const Script* script = findScript(map_.objects[i].script);
+        if (script == nullptr || script->zoneId == 0) {
+            continue;
+        }
+        const std::vector<std::size_t> zones = zonesOf(i);
+        const bool taken = std::ranges::count(map_.zones, script->zoneId, &GroundZone::id) > 0;
+        const auto free = std::ranges::find_if(
+            zones, [&](std::size_t zone) { return !isZoneOfScript(map_.zones[zone].id); });
+        if (!taken && free != zones.end()) {
+            map_.zones[*free].id = script->zoneId;
+        }
+    }
 }
 
 void MapDocument::beginStroke() {
