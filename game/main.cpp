@@ -19,8 +19,8 @@
 #include "Overlay.h"
 #include "ScreenResize.h"
 #include "Settings.h"
-#include "TouchControls.h"
 #include "SoftwareSurface.h"
+#include "TouchControls.h"
 #include "Video.h"
 #include "ZeGameMain.h"
 #include "game_files.h"
@@ -29,9 +29,12 @@
 #include <emscripten.h>
 #endif
 
+#include <algorithm>
 #include <charconv>
+#include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 
 namespace {
 
@@ -45,7 +48,8 @@ struct Options {
     int frameHeight = 0;    // 0: as ZeGame.ini says
     bool classic = false;
     bool demo = false;
-    bool touch = false; // the touch controls: always on Android
+    bool touch = false;                       // the touch controls: always on Android
+    std::optional<std::pair<int, int>> start; // square of the hero: the map editor chooses it
     int frames = 0; // quit after that many frames; 0: run until the player leaves
 };
 
@@ -72,6 +76,7 @@ void printUsage() {
             "  --4-3                     original 4:3 picture instead of a wide one\n"
             "  --height 480|540          height of the game picture\n"
             "  --level NAME              level to load, such as New.niv or big.niv\n"
+            "  --start U,V               square where the hero starts\n"
             "  --demo                    the hero walks around on their own\n"
             "  --touch                   show the touch controls, always there on Android\n"
             "  --data DIR                folder of the .zgp files\n"
@@ -82,6 +87,10 @@ void printUsage() {
 bool parseNumber(std::string_view text, int& value) {
     const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), value);
     return error == std::errc() && end == text.data() + text.size() && value > 0;
+}
+
+bool parseSquare(std::string_view text, int& value) {
+    return text == "0" ? (value = 0, true) : parseNumber(text, value);
 }
 
 // False when an argument is not understood.
@@ -109,6 +118,16 @@ bool parseArguments(int argc, char** argv, Options& options) {
             options.data = argv[++i];
         } else if (name == "--screenshot") {
             options.screenshot = argv[++i];
+        } else if (name == "--start") {
+            const std::string_view square = argv[++i];
+            const std::size_t comma = std::min(square.find(','), square.size() - 1);
+            int u = 0;
+            int v = 0;
+            if (square.empty() || !parseSquare(square.substr(0, comma), u) ||
+                !parseSquare(square.substr(comma + 1), v)) {
+                return false;
+            }
+            options.start = {u, v};
         } else if (name == "--frames") {
             if (!parseNumber(argv[++i], options.frames)) {
                 return false;
@@ -265,6 +284,10 @@ SDL_AppResult SDL_AppInit(void**, int argc, char** argv) {
 
     MainZeGame();
     app.started = true;
+    if (app.options.start && app.options.start->first < MapNiveau->NivWidth &&
+        app.options.start->second < MapNiveau->NivHeight) {
+        zg::startAt(app.options.start->first, app.options.start->second);
+    }
     if (!zg::overlay::init(app.settings)) {
         return fail("The menu could not be started.");
     }
@@ -278,7 +301,10 @@ SDL_AppResult SDL_AppInit(void**, int argc, char** argv) {
     SDL_SetRenderVSync(zg::video::renderer(), 1); // not available everywhere: see SDL_AppIterate
 #ifdef __EMSCRIPTEN__
     // The page may now ask for the full screen, which SDL leaves when it creates its window.
-    EM_ASM({ if (Module["onGameStart"]) Module["onGameStart"](); });
+    EM_ASM({
+        if (Module["onGameStart"])
+            Module["onGameStart"]();
+    });
 #endif
     return SDL_APP_CONTINUE;
 }

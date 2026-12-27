@@ -103,6 +103,7 @@ struct TileDecors
 };
 
 void LoadTileDecors(TileDecors *TileLoading, char Name[30]);
+void DecoupeEnLamelles(TileDecors *tile);	// Appelée par la précédente, et par l'éditeur de cartes
 //----------------------------------------------------------------------------//
 
 

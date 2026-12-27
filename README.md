@@ -20,7 +20,7 @@ La [dernière release](https://github.com/arey/zegame-reborn/releases/latest) co
 | `android/` | Application Android (Gradle) | Jouable |
 | `compat/` | Compatibilité Win32 et `CString` | En place |
 | `platform/sdl3/` | Vidéo, audio, contrôles, menus et fichiers avec SDL3 | En place |
-| `editor/` | Éditeur de cartes | En cours : lecture, modification et enregistrement, pas encore de fenêtre |
+| `editor/` | Éditeur de cartes, `zegame-editor` | En place, sans les zones ni les scripts |
 | `tools/zgpak/` | Outil en ligne de commande pour les archives `.zgp` | En place |
 | `tests/` | Tests Catch2, dont le chargement de toutes les données | En place |
 
@@ -162,6 +162,7 @@ Le jeu démarre en plein écran, comme le demande `ZeGame.ini`. Les options util
 |---|---|
 | `--windowed`, `--fullscreen` | dans une fenêtre ou en plein écran |
 | `--level NOM` | niveau à charger (voir ci-dessous) |
+| `--start U,V` | case où placer le héros |
 | `--demo` | le héros se promène seul |
 | `--touch` | joystick et boutons tactiles à l'écran |
 | `--4-3` | image 4:3 d'origine |
@@ -191,6 +192,21 @@ DefaultLevel = big.niv
 Le fichier à modifier est celui du dossier des préférences s'il existe (voir [Réglages](#réglages)), sinon `assets/ZeGame.ini`.
 
 Écrire `New.niv` avec sa majuscule : le jeu s'en sert pour placer le héros à son point de départ sur cette carte.
+
+## Créer une carte
+
+L'éditeur de cartes se compile avec le jeu :
+
+```bash
+./build/macos/game/zegame-editor
+```
+
+1. Choisir « Nouvelle carte », ou ouvrir une carte du jeu pour partir d'une copie.
+2. Choisir un décor ou un sol dans la palette, puis cliquer sur la carte. Tirer avec la souris pour peindre.
+3. « Tester la carte » (F5) lance le jeu, avec le héros au milieu de ce qui est affiché. Il n'est pas nécessaire d'enregistrer avant.
+4. « Enregistrer » range la carte dans le sous-dossier `Levels` du dossier des préférences (voir [Réglages](#réglages)). `zegame --level MaCarte.niv` la retrouve.
+
+Le menu « Aide » donne la souris et les raccourcis. Le départ du héros, les personnages, les zones et les scripts ne se choisissent pas encore. Les ogres et les personnages que le jeu ajoute à toutes les cartes y sont donc aussi.
 
 ## Jouer
 

@@ -15,4 +15,7 @@ inline constexpr std::array<const char*, 3> kLevels{"New.niv", "Milia.niv", "big
 // the engine has started a level.
 void changeLevel(const char* level);
 
+// Puts the hero in the middle of a square, which must be in the map, and the camera on them.
+void startAt(int u, int v);
+
 } // namespace zg

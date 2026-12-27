@@ -16,6 +16,12 @@
 
 namespace zg::editor {
 
+enum class PlaceMode {
+    Free,    // only where nothing is
+    Overlap, // may cover a part of another object
+    Replace, // first removes the objects of the same layer it would touch
+};
+
 // The rules of the original editor (TMapView::FormClick).
 enum class Placement {
     Free,
@@ -35,15 +41,26 @@ class MapDocument {
 
     // Writes the .niv, and the .LiL when the current one does not list every tile of the map.
     bool save(const std::filesystem::path& path, std::string& error);
+    // Same, but the document stays as it is: neither renamed nor marked as saved.
+    bool saveCopy(const std::filesystem::path& path, std::string& error) const;
 
     const MapFile& map() const { return map_; }
 
     Placement placement(const Tile& tile, int u, int v) const;
     // True when the tile was placed. The new object is the last one of the map.
-    bool place(const Tile& tile, int u, int v, bool overlap = false);
+    bool place(const Tile& tile, int u, int v, PlaceMode mode = PlaceMode::Free);
+    // Keeps the ID and the script of the object, and its rank in the map.
+    bool move(std::size_t object, int u, int v, bool overlap = false);
     void remove(std::size_t object);
+    // Places the tile wherever nothing is. Returns how many times.
+    int fill(const Tile& tile);
     // The object that covers the square, as the game sees it.
     std::optional<std::size_t> objectAt(Layer layer, int u, int v) const;
+    // True when the square is the main one of the object that covers it.
+    bool isMain(Layer layer, int u, int v) const;
+    bool inside(int u, int v) const;
+    // True when the hero can walk there.
+    bool accessible(int u, int v) const;
 
     // What is done between the two is undone at once: a stroke of the brush.
     void beginStroke();
@@ -55,14 +72,18 @@ class MapDocument {
 
     // True when the map differs from its file.
     bool modified() const { return !(map_ == saved_); }
+    // Another value after each change: what is drawn from the map must be computed again.
+    unsigned revision() const { return revision_; }
 
   private:
     struct Square {
         int object = -1;
         bool main = false;
+        bool accessible = true;
     };
 
-    bool inside(int u, int v) const;
+    bool write(MapFile& map, const std::filesystem::path& path, std::string& error) const;
+    Placement placement(const Tile& tile, Layer layer, int u, int v) const;
     const Square& square(Layer layer, int u, int v) const;
     void replace(MapFile map);
     void remember();
@@ -77,6 +98,7 @@ class MapDocument {
     std::vector<Square> scenery_;
     std::deque<MapFile> undo_;
     std::deque<MapFile> redo_;
+    unsigned revision_ = 0;
     bool inStroke_ = false;
     bool strokeRemembered_ = false;
 };

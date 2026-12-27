@@ -5,6 +5,8 @@
 
 #include "Consts.h"
 #include "MapLib.h"
+#include "PersoLib.h"
+#include "WorldSimulation.h"
 #include "ZeGameMain.h"
 
 namespace zg {
@@ -16,6 +18,13 @@ void changeLevel(const char* level) {
     if (bGamePause) {
         ViewMap->AfficheViewCamera(); // the paused game does not draw
     }
+}
+
+void startAt(int u, int v) {
+    Hero->SetPosition((u + 0.5) * WorldModel.SQR_LENGTH, (v + 0.5) * WorldModel.SQR_LENGTH);
+    ViewMap->OldScreenX = ViewMap->ScreenX = Hero->peX - ViewMap->ScreenViewX / 2;
+    ViewMap->OldScreenY = ViewMap->ScreenY = Hero->peY - ViewMap->ScreenViewY / 2;
+    ViewMap->NewCamera = TRUE;
 }
 
 } // namespace zg

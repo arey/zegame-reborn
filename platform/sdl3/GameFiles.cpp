@@ -134,8 +134,16 @@ void setConfigFolder(const fs::path& folder) {
     configFolderPath = folder;
 }
 
+fs::path playerLevelsFolder() {
+    return configFolder() / "Levels";
+}
+
 fs::path findDataFile(std::string_view name) {
-    return findFileIn(dataFolder(), name);
+    const fs::path found = findFileIn(dataFolder(), name);
+    if (found.empty() && pakKey(name).starts_with("levels/")) {
+        return findFileIn(configFolder(), name);
+    }
+    return found;
 }
 
 fs::path findConfigFile(std::string_view name) {

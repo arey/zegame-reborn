@@ -5,6 +5,8 @@
 #include "game_files.h"
 
 #include <algorithm>
+#include <functional>
+#include <set>
 #include <system_error>
 #include <utility>
 
@@ -14,6 +16,7 @@ namespace zg::editor {
 namespace {
 
 constexpr std::size_t kMaxUndo = 100;
+constexpr std::size_t kMaxUndoObjects = 1'000'000; // of all the maps kept: some 150 MB
 constexpr const char* kBadName =
     "Le nom de la carte doit avoir 1 à 14 caractères : lettres sans accent, chiffres, - et _.";
 
@@ -70,12 +73,27 @@ bool MapDocument::open(const fs::path& path, std::string& error) {
 }
 
 bool MapDocument::save(const fs::path& path, std::string& error) {
+    MapFile map = map_;
+    if (!write(map, path, error)) {
+        return false;
+    }
+    map_ = map;
+    saved_ = std::move(map);
+    return true;
+}
+
+bool MapDocument::saveCopy(const fs::path& path, std::string& error) const {
+    MapFile map = map_;
+    return write(map, path, error);
+}
+
+// Puts in the map the names that depend on its file.
+bool MapDocument::write(MapFile& map, const fs::path& path, std::string& error) const {
     const std::string name = utf8(path.stem());
     if (!validMapName(name)) {
         error = kBadName;
         return false;
     }
-    MapFile map = map_;
     if (pakKey(map.name.str()) != pakKey(name)) {
         map.name.set(name);
     }
@@ -117,8 +135,6 @@ bool MapDocument::save(const fs::path& path, std::string& error) {
         error = "La carte n'a pas pu être enregistrée.";
         return false;
     }
-    map_ = map;
-    saved_ = std::move(map);
     return true;
 }
 
@@ -133,25 +149,41 @@ const MapDocument::Square& MapDocument::square(Layer layer, int u, int v) const 
 }
 
 Placement MapDocument::placement(const Tile& tile, int u, int v) const {
+    return placement(tile, tile.layer(), u, v);
+}
+
+Placement MapDocument::placement(const Tile& tile, Layer layer, int u, int v) const {
     bool overlaps = false;
     for (const Tile::Square& part : tile.squares) {
         if (!inside(u + part.u, v + part.v)) {
             return Placement::Outside;
         }
-        overlaps = overlaps || square(tile.layer(), u + part.u, v + part.v).object >= 0;
+        overlaps = overlaps || square(layer, u + part.u, v + part.v).object >= 0;
     }
-    if (square(tile.layer(), u, v).main) {
+    if (square(layer, u, v).main) {
         return Placement::Occupied;
     }
     return overlaps ? Placement::Overlaps : Placement::Free;
 }
 
-bool MapDocument::place(const Tile& tile, int u, int v, bool overlap) {
+bool MapDocument::place(const Tile& tile, int u, int v, PlaceMode mode) {
     const Placement result = placement(tile, u, v);
-    if (result != Placement::Free && !(overlap && result == Placement::Overlaps)) {
+    if (result == Placement::Outside || (result != Placement::Free && mode == PlaceMode::Free) ||
+        (result == Placement::Occupied && mode == PlaceMode::Overlap)) {
         return false;
     }
     remember();
+    if (result != Placement::Free && mode == PlaceMode::Replace) {
+        std::set<int, std::greater<>> touched; // the last ones first: the others keep their rank
+        for (const Tile::Square& part : tile.squares) {
+            touched.insert(square(tile.layer(), u + part.u, v + part.v).object);
+        }
+        touched.erase(-1);
+        for (const int object : touched) {
+            map_.objects.erase(map_.objects.begin() + object);
+        }
+        updateSquares();
+    }
     MapObject& object = map_.objects.emplace_back();
     object.tile = tile.number;
     object.u = u;
@@ -159,6 +191,49 @@ bool MapDocument::place(const Tile& tile, int u, int v, bool overlap) {
     object.layer = tile.layer();
     cover(map_.objects.size() - 1);
     return true;
+}
+
+bool MapDocument::move(std::size_t object, int u, int v, bool overlap) {
+    if (object >= map_.objects.size()) {
+        return false;
+    }
+    const MapObject before = map_.objects[object];
+    const Tile* tile = catalog_.find(before.tile);
+    if (tile == nullptr || (before.u == u && before.v == v)) {
+        return false;
+    }
+    // Judged without the object itself, which may overlap its old place.
+    MapFile original = map_;
+    map_.objects[object].tile = -1;
+    updateSquares();
+    // Not tile->layer(): a few objects of the original maps are ground tiles among the scenery.
+    const Placement result = placement(*tile, before.layer, u, v);
+    map_ = std::move(original);
+    const bool allowed = result == Placement::Free || (overlap && result == Placement::Overlaps);
+    if (allowed) {
+        remember();
+        map_.objects[object].u = u;
+        map_.objects[object].v = v;
+    }
+    updateSquares();
+    return allowed;
+}
+
+int MapDocument::fill(const Tile& tile) {
+    const bool alone = !inStroke_;
+    if (alone) {
+        beginStroke();
+    }
+    int placed = 0;
+    for (int v = 0; v < map_.height; ++v) {
+        for (int u = 0; u < map_.width; ++u) {
+            placed += place(tile, u, v) ? 1 : 0;
+        }
+    }
+    if (alone) {
+        endStroke();
+    }
+    return placed;
 }
 
 void MapDocument::remove(std::size_t object) {
@@ -175,6 +250,15 @@ std::optional<std::size_t> MapDocument::objectAt(Layer layer, int u, int v) cons
         return std::nullopt;
     }
     return static_cast<std::size_t>(square(layer, u, v).object);
+}
+
+bool MapDocument::isMain(Layer layer, int u, int v) const {
+    return inside(u, v) && square(layer, u, v).main;
+}
+
+bool MapDocument::accessible(int u, int v) const {
+    return inside(u, v) && square(Layer::Ground, u, v).accessible &&
+           square(Layer::Scenery, u, v).accessible;
 }
 
 void MapDocument::beginStroke() {
@@ -211,7 +295,12 @@ void MapDocument::remember() {
     strokeRemembered_ = inStroke_;
     redo_.clear();
     undo_.push_back(map_);
-    if (undo_.size() > kMaxUndo) {
+    std::size_t objects = 0;
+    for (const MapFile& map : undo_) {
+        objects += map.objects.size();
+    }
+    while (undo_.size() > 1 && (undo_.size() > kMaxUndo || objects > kMaxUndoObjects)) {
+        objects -= undo_.front().objects.size();
         undo_.pop_front();
     }
 }
@@ -230,6 +319,7 @@ void MapDocument::restore(std::deque<MapFile>& from, std::deque<MapFile>& to) {
 // Same order and same rules as LoadMapNiveau (engine/MapLib.cpp): the main square of an object
 // always wins over the other squares.
 void MapDocument::cover(std::size_t index) {
+    ++revision_;
     const MapObject& object = map_.objects[index];
     const Tile* tile = catalog_.find(object.tile);
     if (tile == nullptr) {
@@ -246,12 +336,13 @@ void MapDocument::cover(std::size_t index) {
             squares[static_cast<std::size_t>(v) * static_cast<std::size_t>(map_.width) +
                     static_cast<std::size_t>(u)];
         if (i == 0 || !square.main) {
-            square = {static_cast<int>(index), i == 0};
+            square = {static_cast<int>(index), i == 0, tile->squares[i].accessible};
         }
     }
 }
 
 void MapDocument::updateSquares() {
+    ++revision_;
     const std::size_t count =
         static_cast<std::size_t>(map_.width) * static_cast<std::size_t>(map_.height);
     ground_.assign(count, {});

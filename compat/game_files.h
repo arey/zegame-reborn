@@ -25,7 +25,11 @@ void setDataFolder(const std::filesystem::path& folder);
 const std::filesystem::path& configFolder();
 void setConfigFolder(const std::filesystem::path& folder);
 
-// Finds a file whatever the case of its name. Relative names start from dataFolder().
+// The maps made by the player with the editor: a Levels folder next to the settings.
+std::filesystem::path playerLevelsFolder();
+
+// Finds a file whatever the case of its name. Relative names start from dataFolder(), and the
+// maps ("Levels/...") are then looked for among those of the player.
 // Empty when there is no such file.
 std::filesystem::path findDataFile(std::string_view name);
 
