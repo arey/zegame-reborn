@@ -36,6 +36,9 @@ std::filesystem::path findDataFile(std::string_view name);
 // The player's copy of a settings file when there is one, the original one otherwise.
 std::filesystem::path findConfigFile(std::string_view name);
 
+// Same in a given folder: the file, or an empty path.
+std::filesystem::path findFileIn(const std::filesystem::path& folder, std::string_view name);
+
 // fopen(name, "rb") for a file of the game.
 std::FILE* openDataFile(const char* name);
 

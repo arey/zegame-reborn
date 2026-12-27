@@ -11,6 +11,8 @@
 #include "TouchControls.h"
 #include "TimeClock.h"
 #include "Video.h"
+#include "game_files.h"
+#include "map_characters.h"
 
 #include <imgui.h>
 #include <imgui_impl_sdl3.h>
@@ -24,6 +26,7 @@
 #include <cmath>
 #include <string>
 #include <utility>
+#include <vector>
 
 namespace zg::overlay {
 namespace {
@@ -37,6 +40,7 @@ struct Menu {
     int capturing = -1; // action whose key or button is awaited
     bool capturingButton = false;
     bool justOpened = false;
+    std::vector<LevelFile> levels; // the maps of the player, when the menu was opened
     std::string level; // the map chosen, until the program takes it
     bool touch = false; // used with a finger
     float scroll = 0;   // asked by a finger since the last frame, in points
@@ -327,6 +331,14 @@ void drawKeys() {
     ImGui::EndTable();
 }
 
+void drawLevel(const std::string& label, const std::string& level) {
+    const bool current = pakKey(static_cast<const char*>(LevelName)) == pakKey(level);
+    if (ImGui::RadioButton(label.c_str(), current) && !current) {
+        menu.level = level;
+        setMenuOpen(false);
+    }
+}
+
 void drawMenu(const ImVec2& display) {
     Settings& settings = *menu.settings;
     ImGui::SetNextWindowPos(ImVec2(display.x / 2, display.y / 2), ImGuiCond_Always,
@@ -356,14 +368,24 @@ void drawMenu(const ImVec2& display) {
         for (const char* level : kLevels) {
             std::string label = level;
             label.resize(label.rfind('.'));
-            const bool current = SDL_strcasecmp(static_cast<const char*>(LevelName), level) == 0;
-            if (ImGui::RadioButton(label.c_str(), current) && !current) {
-                menu.level = level;
-                setMenuOpen(false);
-            }
+            drawLevel(label, level);
             ImGui::SameLine();
         }
         ImGui::TextDisabled("(la partie recommence)");
+        if (!menu.levels.empty()) {
+            ImGui::AlignTextToFramePadding();
+            ImGui::TextUnformatted("Vos cartes :");
+            for (const LevelFile& level : menu.levels) {
+                const ImGuiStyle& style = ImGui::GetStyle();
+                const float width = ImGui::GetFrameHeight() + style.ItemInnerSpacing.x +
+                                    ImGui::CalcTextSize(level.name.c_str()).x;
+                ImGui::SameLine();
+                if (ImGui::GetContentRegionAvail().x < width) {
+                    ImGui::NewLine();
+                }
+                drawLevel(level.name, level.name + ".niv");
+            }
+        }
 
         const Settings before = settings;
         ImGui::SeparatorText("Affichage");
@@ -447,6 +469,12 @@ void setMenuOpen(bool open) {
     menu.open = open;
     menu.touch = menu.touch || touch::enabled();
     menu.justOpened = open;
+    if (open) {
+        menu.levels = levelsIn(playerLevelsFolder());
+        // The game would open its own map of that name.
+        std::erase_if(menu.levels,
+                      [](const LevelFile& file) { return isGameMap(file.name + ".niv"); });
+    }
     menu.capturing = -1;
     menu.scroll = 0;
     finger = {};

@@ -25,17 +25,6 @@ std::string utf8(const fs::path& path) {
     return {text.begin(), text.end()};
 }
 
-// The file of a library in a folder, whatever the case of its name. Empty when there is none.
-fs::path findLibrary(const fs::path& folder, const std::string& name) {
-    std::error_code error;
-    for (const auto& entry : fs::directory_iterator(folder, error)) {
-        if (pakKey(utf8(entry.path().filename())) == pakKey(name + ".LiL")) {
-            return entry.path();
-        }
-    }
-    return {};
-}
-
 } // namespace
 
 bool validMapName(std::string_view name) {
@@ -68,6 +57,15 @@ bool MapDocument::open(const fs::path& path, std::string& error) {
     if (!readMap(path, map, error)) {
         return false;
     }
+    map.characters = readCharacters(path);
+    const std::string file = utf8(path.filename());
+    if (map.characters.empty() && isGameMap(file)) {
+        map.characters = gameCharacters(file);
+    }
+    std::erase_if(map.characters, [&](const MapCharacter& character) {
+        return character.u < 0 || character.v < 0 || character.u >= map.width ||
+               character.v >= map.height;
+    });
     replace(std::move(map));
     return true;
 }
@@ -108,11 +106,11 @@ bool MapDocument::write(MapFile& map, const fs::path& path, std::string& error) 
     const fs::path folder = path.parent_path().empty() ? fs::path(".") : path.parent_path();
     LevelLibrary library;
     const bool complete =
-        readLibrary(findLibrary(folder, map.library.str()), library) &&
+        readLibrary(findFileIn(folder, map.library.str() + ".LiL"), library) &&
         std::ranges::all_of(tiles, [&](const Tile* tile) { return library.contains(*tile); });
     if (!complete) {
         // Another map may use the library that has this name: it only grows.
-        fs::path file = findLibrary(folder, name);
+        fs::path file = findFileIn(folder, name + ".LiL");
         library = {};
         if (file.empty()) {
             file = folder / (name + ".LiL");
@@ -130,6 +128,14 @@ bool MapDocument::write(MapFile& map, const fs::path& path, std::string& error) 
             return false;
         }
         map.library.set(library.name.str());
+    }
+    fs::path characters = findFileIn(folder, name + ".ini");
+    if (characters.empty()) {
+        characters = folder / (name + ".ini");
+    }
+    if (!writeFile(characters, encodeCharacters(map.characters))) {
+        error = "Les personnages de la carte n'ont pas pu être enregistrés.";
+        return false;
     }
     if (!writeFile(path, encodeMap(map))) {
         error = "La carte n'a pas pu être enregistrée.";
@@ -259,6 +265,55 @@ bool MapDocument::isMain(Layer layer, int u, int v) const {
 bool MapDocument::accessible(int u, int v) const {
     return inside(u, v) && square(Layer::Ground, u, v).accessible &&
            square(Layer::Scenery, u, v).accessible;
+}
+
+bool MapDocument::placeCharacter(CharacterKind kind, int u, int v) {
+    if (kind == CharacterKind::Hero && hero()) {
+        return moveCharacter(*hero(), u, v);
+    }
+    if (!accessible(u, v) || characterAt(u, v)) {
+        return false;
+    }
+    remember();
+    map_.characters.push_back({kind, u, v});
+    ++revision_;
+    return true;
+}
+
+bool MapDocument::moveCharacter(std::size_t character, int u, int v) {
+    if (character >= map_.characters.size() || !accessible(u, v) || characterAt(u, v)) {
+        return false;
+    }
+    remember();
+    map_.characters[character].u = u;
+    map_.characters[character].v = v;
+    ++revision_;
+    return true;
+}
+
+void MapDocument::removeCharacter(std::size_t character) {
+    if (character >= map_.characters.size()) {
+        return;
+    }
+    remember();
+    map_.characters.erase(map_.characters.begin() + static_cast<std::ptrdiff_t>(character));
+    ++revision_;
+}
+
+std::optional<std::size_t> MapDocument::characterAt(int u, int v) const {
+    const auto found = std::ranges::find_if(map_.characters, [&](const MapCharacter& character) {
+        return character.u == u && character.v == v;
+    });
+    return found == map_.characters.end()
+               ? std::nullopt
+               : std::optional(static_cast<std::size_t>(found - map_.characters.begin()));
+}
+
+std::optional<std::size_t> MapDocument::hero() const {
+    const auto found = std::ranges::find(map_.characters, CharacterKind::Hero, &MapCharacter::kind);
+    return found == map_.characters.end()
+               ? std::nullopt
+               : std::optional(static_cast<std::size_t>(found - map_.characters.begin()));
 }
 
 void MapDocument::beginStroke() {

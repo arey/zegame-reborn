@@ -5,11 +5,21 @@
 #pragma once
 
 #include <array>
+#include <filesystem>
+#include <string>
+#include <vector>
 
 namespace zg {
 
 // The maps of the game data. The engine compares "New.niv" with its case, to place the hero.
 inline constexpr std::array<const char*, 3> kLevels{"New.niv", "Milia.niv", "big.niv"};
+
+struct LevelFile {
+    std::string name; // without its extension
+    std::filesystem::path path;
+};
+// The maps of a folder, by name. Those in "_" are left out: the editor uses them for its trials.
+std::vector<LevelFile> levelsIn(const std::filesystem::path& folder);
 
 // Starts 'level' afresh: hero, characters and objects. To be called between two frames, once
 // the engine has started a level.

@@ -39,7 +39,8 @@ class MapDocument {
     bool create(std::string_view name, int width, int height, std::string& error);
     bool open(const std::filesystem::path& path, std::string& error);
 
-    // Writes the .niv, and the .LiL when the current one does not list every tile of the map.
+    // Writes the .niv, the .ini with the characters, and the .LiL when the current one does not
+    // list every tile of the map.
     bool save(const std::filesystem::path& path, std::string& error);
     // Same, but the document stays as it is: neither renamed nor marked as saved.
     bool saveCopy(const std::filesystem::path& path, std::string& error) const;
@@ -61,6 +62,14 @@ class MapDocument {
     bool inside(int u, int v) const;
     // True when the hero can walk there.
     bool accessible(int u, int v) const;
+
+    // The hero, at most once, and the others: one for each square, where one can walk. False:
+    // nothing changed. Placing the hero moves them.
+    bool placeCharacter(CharacterKind kind, int u, int v);
+    bool moveCharacter(std::size_t character, int u, int v);
+    void removeCharacter(std::size_t character);
+    std::optional<std::size_t> characterAt(int u, int v) const;
+    std::optional<std::size_t> hero() const;
 
     // What is done between the two is undone at once: a stroke of the brush.
     void beginStroke();

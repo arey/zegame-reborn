@@ -8,8 +8,8 @@ add_library(zegame_editor STATIC EXCLUDE_FROM_ALL
     MapScene.cpp
     TileCatalog.cpp
 )
-target_include_directories(zegame_editor PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_include_directories(zegame_editor PRIVATE ${PROJECT_SOURCE_DIR}/platform/sdl3)
+target_include_directories(zegame_editor PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}
+                           ${PROJECT_SOURCE_DIR}/platform/sdl3)
 target_link_libraries(zegame_editor PUBLIC zegame_engine PRIVATE imgui)
 zg_strict_warnings(EditorWindow.cpp LevelLibrary.cpp MapCanvas.cpp MapDocument.cpp MapFile.cpp
                    MapScene.cpp TileCatalog.cpp)

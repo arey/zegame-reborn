@@ -16,6 +16,7 @@
 #include <imgui_internal.h>
 
 #include <algorithm>
+#include <array>
 #include <cstdint>
 #include <filesystem>
 #include <fstream>
@@ -439,6 +440,8 @@ TEST_CASE("The editor draws the maps as the game does", "[editor]") {
         MapCanvas canvas(renderer);
         zg::test::Session session("New.niv", 1, false);
         zg::startAt(99, 99); // out of the pictures
+        MapCanvas::Options withoutCharacters;
+        withoutCharacters.characters = false;
         // Fields, machines and rocks, houses, and the edge of the map.
         for (const auto& [u, v] : {std::pair(20, 30), std::pair(60, 25), std::pair(45, 75),
                                    std::pair(80, 20), std::pair(0, 50)}) {
@@ -449,7 +452,7 @@ TEST_CASE("The editor draws the maps as the game does", "[editor]") {
             ViewMap->BlitMode = RECALCULE;
             ViewMap->AfficheViewCamera();
             canvas.draw(scene, SDL_FRect{0, 0, 640, 480}, Point{middle.x - 320, middle.y - 240}, 1,
-                        {});
+                        withoutCharacters);
             SDL_FlushRenderer(renderer);
 
             const zg::SoftwareSurface& expected = *zg::surfaceOf(DS->pDDSBack);
@@ -687,6 +690,209 @@ TEST_CASE("The game tries the map of the editor", "[editor]") {
         CHECK(Hero->PersoNivU < 8);
         CHECK(Hero->PersoNivV >= 0);
         CHECK(Hero->PersoNivV < 8);
+    }
+    zg::setConfigFolder(settings);
+}
+
+TEST_CASE("The file of the characters is read and written", "[editor]") {
+    using zg::CharacterKind;
+    const std::vector<zg::MapCharacter> characters{
+        {CharacterKind::Hero, 12, 30},  {CharacterKind::Ogre, 5, 6},
+        {CharacterKind::Ogre, 7, 6},    {CharacterKind::Monk, 0, 1},
+        {CharacterKind::Dwarf, 1, 0},   {CharacterKind::Woodcutter, 2, 2},
+        {CharacterKind::Renegade, 3, 3}};
+    CHECK(zg::decodeCharacters(zg::encodeCharacters(characters)) == characters);
+    CHECK(zg::decodeCharacters("[Personnages]\r\n heros = 1 , 2 \r\nHeros=3,4\r\n"
+                               "Dragon=1,1\r\nOgre=x,2\r\nOgre=2\r\n;Ogre=1,1\r\n,=\r\nOgre=9,8") ==
+          std::vector<zg::MapCharacter>{{CharacterKind::Hero, 1, 2}, {CharacterKind::Ogre, 9, 8}});
+    CHECK(zg::decodeCharacters("").empty());
+}
+
+TEST_CASE("The characters are placed one for each free square", "[editor]") {
+    ZG_NEED_GAME_DATA();
+    using zg::CharacterKind;
+    Folder folder("characters");
+    MapDocument document(gameTiles());
+    std::string error;
+    REQUIRE(document.create("gens", 20, 20, error));
+    const Tile& wall = wideTile();
+    REQUIRE_FALSE(wall.squares.front().accessible);
+    REQUIRE(document.place(wall, 10, 10));
+
+    CHECK_FALSE(document.placeCharacter(CharacterKind::Hero, 10, 10));
+    CHECK_FALSE(document.placeCharacter(CharacterKind::Hero, 20, 0));
+    CHECK(document.placeCharacter(CharacterKind::Hero, 1, 1));
+    CHECK(document.placeCharacter(CharacterKind::Ogre, 2, 1));
+    CHECK_FALSE(document.placeCharacter(CharacterKind::Monk, 2, 1));
+    CHECK(document.placeCharacter(CharacterKind::Hero, 3, 1)); // moves
+    REQUIRE(document.map().characters.size() == 2);
+    CHECK(document.map().characters[*document.hero()].u == 3);
+    CHECK(document.moveCharacter(1, 4, 4));
+    CHECK_FALSE(document.moveCharacter(1, 3, 1));
+    REQUIRE(document.save(folder.path / "gens.niv", error));
+    CHECK_FALSE(document.modified());
+
+    MapDocument again(gameTiles());
+    REQUIRE(again.open(folder.path / "gens.niv", error));
+    CHECK(again.map().characters == document.map().characters);
+
+    document.removeCharacter(0);
+    CHECK_FALSE(document.hero().has_value());
+    CHECK(document.modified());
+    document.undo();
+    CHECK(document.hero().has_value());
+    CHECK_FALSE(document.modified());
+
+    // The copy of a map of the game starts with those that the game puts there.
+    REQUIRE(again.open(kLevels / "new.niv", error));
+    CHECK(again.map().characters.size() == 6);
+    CHECK_FALSE(again.modified());
+}
+
+TEST_CASE("The editor shows the characters as the game does", "[editor]") {
+    ZG_NEED_GAME_DATA();
+    zg::test::Session session("big.niv", 1, false);
+    const std::array models{0, 1, 3, 4, 4, 2}; // in the order of CharacterKind
+    for (std::size_t i = 0; i < models.size(); ++i) {
+        const Tile& tile = gameTiles().characters()[i];
+        CAPTURE(tile.name);
+        Personnage character(models[i]);
+        if (tile.number == static_cast<int>(zg::CharacterKind::Ogre)) {
+            character.peSprNumLib = 96; // standing, once it has moved
+        } else if (tile.number == static_cast<int>(zg::CharacterKind::Hero)) {
+            character.peSprNumLib = 448;
+        } else if (tile.number == static_cast<int>(zg::CharacterKind::Dwarf)) {
+            character.peSprNumLib = 20;
+        }
+        const SpriteTile& sprite =
+            *character.ModelePerso->STLPersonnage->SprIndex[character.peSprNumLib];
+        REQUIRE(tile.width == sprite.Width);
+        REQUIRE(tile.height == sprite.Height);
+        CHECK(tile.originX == character.GravSolX());
+        CHECK(tile.originY + ISO_HEIGHT_HALF == character.GravSolY());
+        const zg::SoftwareSurface& frame = *zg::surfaceOf(sprite.pFrame);
+        int wrong = 0;
+        int drawn = 0;
+        for (int y = 0; y < tile.height; ++y) {
+            for (int x = 0; x < tile.width; ++x) {
+                const std::uint32_t pixel =
+                    tile.pixels[static_cast<std::size_t>(y * tile.width + x)];
+                if (pixel >> 24 == 0xFF) {
+                    ++drawn;
+                    wrong += (frame.row(static_cast<int>(sprite.SrcRect.top) +
+                                        y)[static_cast<int>(sprite.SrcRect.left) + x] &
+                              0xFFFFFF) != (pixel & 0xFFFFFF);
+                }
+            }
+        }
+        CHECK(drawn > 300);
+        CHECK(wrong == 0);
+    }
+}
+
+TEST_CASE("A map of the player has its own characters", "[editor]") {
+    ZG_NEED_GAME_DATA();
+    using zg::CharacterKind;
+    Folder folder("own");
+    const fs::path settings = zg::configFolder();
+    zg::setConfigFolder(folder.path);
+    fs::create_directories(folder.path / "Levels");
+    const Tile& wall = wideTile();
+    {
+        MapDocument document(gameTiles());
+        std::string error;
+        REQUIRE(document.create("Mienne", 30, 30, error));
+        REQUIRE(document.placeCharacter(CharacterKind::Hero, 12, 5));
+        REQUIRE(document.placeCharacter(CharacterKind::Ogre, 20, 20));
+        REQUIRE(document.placeCharacter(CharacterKind::Woodcutter, 25, 6));
+        REQUIRE(document.save(folder.path / "Levels" / "Mienne.niv", error));
+        document.removeCharacter(0);
+        document.removeCharacter(0);
+        document.removeCharacter(0);
+        REQUIRE(document.save(folder.path / "Levels" / "vide.niv", error));
+        fs::remove(folder.path / "Levels" / "vide.ini"); // as before the characters were saved
+        // Someone built a wall where the hero starts.
+        REQUIRE(document.placeCharacter(CharacterKind::Hero, 15, 15));
+        REQUIRE(document.place(wall, 15, 15));
+        REQUIRE(document.save(folder.path / "Levels" / "mur.niv", error));
+    }
+    const auto levels = zg::levelsIn(zg::playerLevelsFolder());
+    REQUIRE(levels.size() == 3);
+    CHECK(levels[0].name == "Mienne");
+    {
+        zg::test::Session session("Mienne.niv", 1);
+        CHECK(Hero->peU == 12);
+        CHECK(Hero->peV == 5);
+        session.run(60);
+        REQUIRE(LGP.getCharacterCount() == 3); // no script added others
+        CHECK(LGP.getPersoAtIndex(1)->ModelePersoType == 1);
+        CHECK(LGP.getPersoAtIndex(2)->peU == 25);
+
+        zg::changeLevel("vide.niv");
+        FlipRefresh->RefreshFixed = FALSE;
+        session.run(5);
+        CHECK(LGP.getCharacterCount() == 1);
+        CHECK(Hero->peU == 8);
+        CHECK(Hero->peV == 7);
+
+        zg::changeLevel("mur.niv");
+        FlipRefresh->RefreshFixed = FALSE;
+        CHECK(MapNiveau->PrincEtage->LayerDecors->Carte[Hero->peU][Hero->peV].isAccessible());
+        CHECK(std::abs(Hero->peU - 15) + std::abs(Hero->peV - 15) < 10);
+
+        zg::changeLevel("New.niv"); // as ever
+        FlipRefresh->RefreshFixed = FALSE;
+        session.run(5);
+        CHECK(LGP.getCharacterCount() == 6);
+        CHECK(Hero->peU == 53);
+    }
+    zg::setConfigFolder(settings);
+}
+
+TEST_CASE("The mouse places, moves and removes the characters", "[editor]") {
+    ZG_NEED_GAME_DATA();
+    using zg::CharacterKind;
+    Folder folder("mouse_characters");
+    const fs::path settings = zg::configFolder();
+    zg::setConfigFolder(folder.path);
+    {
+        MapDocument empty(gameTiles());
+        std::string error;
+        REQUIRE(empty.create("essai", 30, 30, error));
+        REQUIRE(empty.save(folder.path / "essai.niv", error));
+        Editor ui;
+        ui.editor->open(folder.path / "essai.niv");
+        ui.frames();
+        ui.editor->look(15, 15, 1);
+        const MapDocument& document = ui.editor->document();
+        std::vector<std::string> arguments;
+        REQUIRE(ui.editor->prepareTest(arguments));
+        CHECK(std::ranges::count(arguments, "--start") == 1); // no hero yet
+
+        ui.editor->choose(Tool::Place, &gameTiles().character(CharacterKind::Hero));
+        ui.drag(13, 13, 13, 13);
+        ui.editor->choose(Tool::Place, &gameTiles().character(CharacterKind::Ogre));
+        ui.drag(17, 15, 19, 15); // only one
+        REQUIRE(document.map().characters.size() == 2);
+        CHECK(document.map().characters[1] == zg::MapCharacter{CharacterKind::Ogre, 17, 15});
+        ui.drag(13, 13, 13, 13);
+        CHECK(document.map().characters.size() == 2);
+        CHECK_FALSE(ui.editor->message().empty());
+
+        ui.editor->choose(Tool::Select);
+        ui.drag(17, 15, 18, 18);
+        CHECK(document.map().characters[1] == zg::MapCharacter{CharacterKind::Ogre, 18, 18});
+        REQUIRE(ui.editor->prepareTest(arguments));
+        CHECK(std::ranges::count(arguments, "--start") == 0);
+        CHECK(zg::readCharacters(folder.path / "Levels" / "_essai.niv") ==
+              document.map().characters);
+        REQUIRE(ui.editor->prepareTest(arguments, true));
+        CHECK(std::ranges::count(arguments, "--start") == 1);
+
+        ui.editor->choose(Tool::Erase);
+        ui.drag(18, 18, 18, 18);
+        CHECK(document.map().characters.size() == 1);
+        CHECK(document.map().objects.empty());
     }
     zg::setConfigFolder(settings);
 }

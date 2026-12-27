@@ -43,6 +43,7 @@ Portage de [ZeGame v1.75](https://github.com/arey/zegame) (1998-2001, Windows, D
 | Réglages | `ZeGame.ini` du jeu | Copie dans le dossier des préférences du joueur |
 | Fenêtre de démarrage, multijoueur, éditeurs | Présents | Absents (`ZG_MULTIPLAYER=OFF`), sauf l'éditeur de cartes, sans les zones ni les scripts pour l'instant |
 | Cartes du joueur | Dans `Levels` | Aussi dans `Levels` du dossier des préférences, où l'éditeur les enregistre. Il ne modifie jamais les cartes du jeu. |
+| Départ du héros et personnages | Écrits dans le code et dans `NewLevelScenario.zfs`, les mêmes sur toutes les cartes | Inchangés sur les cartes du jeu. Une carte du joueur a les siens, dans un `.ini` à côté du `.niv` (`compat/map_characters.h`), et aucun autre. |
 | Petites cartes | Plantent : les ogres créés hors de la carte y cherchent leur chemin | Jouables |
 | Liste des décors d'une carte (`.LiL`) | Remplie à la main dans l'éditeur | Tenue par l'éditeur à l'enregistrement, d'après les objets de la carte |
 

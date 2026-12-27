@@ -20,7 +20,7 @@ La [dernière release](https://github.com/arey/zegame-reborn/releases/latest) co
 | `android/` | Application Android (Gradle) | Jouable |
 | `compat/` | Compatibilité Win32 et `CString` | En place |
 | `platform/sdl3/` | Vidéo, audio, contrôles, menus et fichiers avec SDL3 | En place |
-| `editor/` | Éditeur de cartes, `zegame-editor` | En place, sans les zones ni les scripts |
+| `editor/` | Éditeur de cartes, `zegame-editor` | En place, sans les zones ni les scripts des décors |
 | `tools/zgpak/` | Outil en ligne de commande pour les archives `.zgp` | En place |
 | `tests/` | Tests Catch2, dont le chargement de toutes les données | En place |
 
@@ -173,7 +173,7 @@ Le jeu démarre en plein écran, comme le demande `ZeGame.ini`. Les options util
 
 ## Changer de carte
 
-Trois cartes sont livrées dans `assets/Levels/` : `New.niv` (celle par défaut), `Milia.niv` et `big.niv`. Pour en changer en cours de partie, ouvrir le menu (Échap, ou Start à la manette) et choisir sous « Carte ». La partie recommence sur la nouvelle carte. Ce choix n'est pas retenu au lancement suivant.
+Trois cartes sont livrées dans `assets/Levels/` : `New.niv` (celle par défaut), `Milia.niv` et `big.niv`. Pour en changer en cours de partie, ouvrir le menu (Échap, ou Start à la manette) et choisir sous « Carte ». La partie recommence sur la nouvelle carte. Les cartes que vous avez créées sont à la ligne « Vos cartes ». Ce choix n'est pas retenu au lancement suivant.
 
 Pour démarrer directement sur une carte :
 
@@ -203,10 +203,13 @@ L'éditeur de cartes se compile avec le jeu :
 
 1. Choisir « Nouvelle carte », ou ouvrir une carte du jeu pour partir d'une copie.
 2. Choisir un décor ou un sol dans la palette, puis cliquer sur la carte. Tirer avec la souris pour peindre.
-3. « Tester la carte » (F5) lance le jeu, avec le héros au milieu de ce qui est affiché. Il n'est pas nécessaire d'enregistrer avant.
-4. « Enregistrer » range la carte dans le sous-dossier `Levels` du dossier des préférences (voir [Réglages](#réglages)). `zegame --level MaCarte.niv` la retrouve.
+3. Sous « Personnages », placer le départ du héros, les ogres, les nains et le moine.
+4. « Tester la carte » (F5) lance le jeu, avec le héros à son départ. « Tester ici » (Maj + F5) le pose au milieu de ce qui est affiché. Il n'est pas nécessaire d'enregistrer avant.
+5. « Enregistrer » range la carte dans le sous-dossier `Levels` du dossier des préférences (voir [Réglages](#réglages)). Elle apparaît alors dans le menu du jeu, et `zegame --level MaCarte.niv` la retrouve.
 
-Le menu « Aide » donne la souris et les raccourcis. Le départ du héros, les personnages, les zones et les scripts ne se choisissent pas encore. Les ogres et les personnages que le jeu ajoute à toutes les cartes y sont donc aussi.
+Une carte se compose de trois fichiers, à garder ensemble pour la donner à quelqu'un : `MaCarte.niv` (les sols et les décors), `MaCarte.LiL` (la liste des décors utilisés) et `MaCarte.ini` (le départ du héros et les personnages, modifiable à la main).
+
+Le menu « Aide » donne la souris et les raccourcis. Les zones et les scripts ne se modifient pas encore, mais ceux d'une carte copiée du jeu sont conservés.
 
 ## Jouer
 

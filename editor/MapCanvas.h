@@ -21,6 +21,7 @@ class MapCanvas {
     struct Options {
         bool ground = true;
         bool scenery = true;
+        bool characters = true;
         const Sprite* ghost = nullptr; // drawn over the rest, half-transparent
     };
 

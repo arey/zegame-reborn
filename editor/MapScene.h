@@ -24,8 +24,9 @@ Point toSquares(double x, double y);
 // A picture or a part of it.
 struct Sprite {
     const Tile* tile = nullptr;
-    int object = -1;
-    int x = 0; // where its top left corner goes
+    int object = -1;    // index in the objects of the map, if it is one
+    int character = -1; // index in its characters, if it is one
+    int x = 0;          // where its top left corner goes
     int y = 0;
     int left = 0; // the part of the picture
     int top = 0;
