@@ -6,3 +6,9 @@ Comment[fr]=Jeu de rôle en 3D isométrique de 2001
 Exec=zegame
 Icon=com.javaetmoi.zegame
 Categories=Game;RolePlaying;
+Actions=Editor;
+
+[Desktop Action Editor]
+Name=Map editor
+Name[fr]=Éditeur de cartes
+Exec=zegame --editor

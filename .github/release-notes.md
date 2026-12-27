@@ -11,4 +11,6 @@ Le jeu n'est pas signé par un certificat payant : macOS et Windows demandent un
 
 Échap ouvre le menu : options, choix de la carte, touches. `Alt+Entrée` quitte le plein écran. Sur Android, un joystick et des boutons s'affichent à l'écran, avec un bouton Menu.
 
+L'éditeur de cartes est fourni pour macOS, Windows et Linux : menu Échap, puis « Éditeur de cartes ». Vos cartes se choisissent ensuite dans le même menu. Voir le [mode d'emploi](https://github.com/arey/zegame-reborn/blob/main/editor/README.md).
+
 Le code est sous licence GPL-3.0-or-later. Les graphismes de Joël « Jojotonic » Mouclier et les musiques de Guy-Roger Duvert restent leur propriété : voir [NOTICE.md](https://github.com/arey/zegame-reborn/blob/main/NOTICE.md).

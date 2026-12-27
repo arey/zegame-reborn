@@ -17,6 +17,7 @@
 #include "LevelChange.h"
 #include "MapLib.h"
 #include "Overlay.h"
+#include "Programs.h"
 #include "ScreenResize.h"
 #include "Settings.h"
 #include "SoftwareSurface.h"
@@ -35,6 +36,7 @@
 #include <string>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 namespace {
 
@@ -81,7 +83,8 @@ void printUsage() {
             "  --touch                   show the touch controls, always there on Android\n"
             "  --data DIR                folder of the .zgp files\n"
             "  --frames N                quit after N frames\n"
-            "  --screenshot FILE.bmp     save what the window shows at the end");
+            "  --screenshot FILE.bmp     save what the window shows at the end\n"
+            "  --editor [MAP.niv]        open the map editor instead of the game");
 }
 
 bool parseNumber(std::string_view text, int& value) {
@@ -211,6 +214,19 @@ bool saveScreenshot(const std::string& path) {
     return saved;
 }
 
+// The AppImage has a single command for both programs: this one waits for the other.
+SDL_AppResult runEditor(int argc, char** argv) {
+    SDL_Process* editor = zg::startProgram(zg::Program::Editor, {argv + 2, argv + argc});
+    if (editor == nullptr) {
+        SDL_Log("ZeGame: no map editor: %s", SDL_GetError());
+        return SDL_APP_FAILURE;
+    }
+    int status = 0;
+    SDL_WaitProcess(editor, true, &status);
+    SDL_DestroyProcess(editor);
+    return status == 0 ? SDL_APP_SUCCESS : SDL_APP_FAILURE;
+}
+
 } // namespace
 
 #ifdef __EMSCRIPTEN__
@@ -233,6 +249,9 @@ SDL_AppResult SDL_AppInit(void**, int argc, char** argv) {
     if (argc == 2 && std::string_view(argv[1]) == "--help") {
         printUsage();
         return SDL_APP_SUCCESS;
+    }
+    if (argc >= 2 && std::string_view(argv[1]) == "--editor") {
+        return runEditor(argc, argv);
     }
     if (!parseArguments(argc, argv, app.options)) {
         printUsage();

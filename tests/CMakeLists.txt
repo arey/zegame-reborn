@@ -36,7 +36,7 @@ if(EXISTS ${PROJECT_SOURCE_DIR}/assets/ZeGame.ini)
     add_test(NAME zegame_starts_4_3
              COMMAND zegame --data ${PROJECT_SOURCE_DIR}/assets --fullscreen --4-3 --demo --frames 10)
     add_test(NAME zegame_editor_starts
-             COMMAND zegame-editor --data ${PROJECT_SOURCE_DIR}/assets
+             COMMAND zegame --editor --data ${PROJECT_SOURCE_DIR}/assets
                      ${PROJECT_SOURCE_DIR}/assets/Levels/new.niv --frames 3
                      --screenshot ${CMAKE_CURRENT_BINARY_DIR}/render/editor.png)
     add_test(NAME zegame_starts_on_a_square

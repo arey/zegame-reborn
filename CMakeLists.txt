@@ -52,9 +52,12 @@ zg_strict_warnings(game/main.cpp)
 set_target_properties(zegame PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/game)
 
 if(WIN32)
+    set(ZG_PROGRAM ZeGame)
     configure_file(game/package/zegame.rc.in zegame.rc @ONLY)
     target_sources(zegame PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/zegame.rc game/package/zegame.manifest)
 endif()
+
+add_subdirectory(editor)
 
 if(EMSCRIPTEN)
     include(cmake/Web.cmake)
@@ -63,8 +66,6 @@ elseif(ZG_PACKAGE)
 endif()
 
 add_subdirectory(tools/zgpak)
-
-add_subdirectory(editor)
 
 if(BUILD_TESTING)
     add_subdirectory(tests)

@@ -98,7 +98,7 @@ Pour publier une version :
 1. Mettre à jour `VERSION` dans `CMakeLists.txt`, et au besoin `.github/release-notes.md`.
 2. Pousser le tag correspondant : `git tag v2.0.0 && git push origin v2.0.0`.
 
-`.github/workflows/release.yml` fabrique alors les trois paquets, démarre le jeu depuis chacun, ajoute l'APK Android, puis publie la release. Un tag comme `v2.0.0-rc1` publie une préversion, que la page web ne propose pas. Lancé à la main (« Run workflow ») ou par une pull request, il fabrique les paquets sans rien publier.
+`.github/workflows/release.yml` fabrique alors les trois paquets, démarre le jeu et l'éditeur de cartes depuis chacun, ajoute l'APK Android, puis publie la release. Un tag comme `v2.0.0-rc1` publie une préversion, que la page web ne propose pas. Lancé à la main (« Run workflow ») ou par une pull request, il fabrique les paquets sans rien publier.
 
 Les paquets n'ont pas de signature payante (Apple, Microsoft) : `.github/release-notes.md` explique au joueur comment les ouvrir.
 
@@ -168,6 +168,7 @@ Le jeu démarre en plein écran, comme le demande `ZeGame.ini`. Les options util
 | `--4-3` | image 4:3 d'origine |
 | `--height 480\|540` | hauteur de l'image du jeu |
 | `--data DOSSIER` | dossier des données |
+| `--editor [CARTE]` | ouvre l'éditeur de cartes au lieu du jeu |
 
 `zegame --help` affiche la liste complète.
 
@@ -195,21 +196,13 @@ Le fichier à modifier est celui du dossier des préférences s'il existe (voir 
 
 ## Créer une carte
 
-L'éditeur de cartes se compile avec le jeu :
+L'éditeur de cartes s'ouvre depuis le menu du jeu (Échap), dans les paquets comme après une compilation, ou directement :
 
 ```bash
 ./build/macos/game/zegame-editor
 ```
 
-1. Choisir « Nouvelle carte », ou ouvrir une carte du jeu pour partir d'une copie.
-2. Choisir un décor ou un sol dans la palette, puis cliquer sur la carte. Tirer avec la souris pour peindre.
-3. Sous « Personnages », placer le départ du héros, les ogres, les nains et le moine.
-4. « Tester la carte » (F5) lance le jeu, avec le héros à son départ. « Tester ici » (Maj + F5) le pose au milieu de ce qui est affiché. Il n'est pas nécessaire d'enregistrer avant.
-5. « Enregistrer » range la carte dans le sous-dossier `Levels` du dossier des préférences (voir [Réglages](#réglages)). Elle apparaît alors dans le menu du jeu, et `zegame --level MaCarte.niv` la retrouve.
-
-Une carte se compose de trois fichiers, à garder ensemble pour la donner à quelqu'un : `MaCarte.niv` (les sols et les décors), `MaCarte.LiL` (la liste des décors utilisés) et `MaCarte.ini` (le départ du héros et les personnages, modifiable à la main).
-
-Le menu « Aide » donne la souris et les raccourcis. Les zones et les scripts ne se modifient pas encore, mais ceux d'une carte copiée du jeu sont conservés.
+Le [mode d'emploi](editor/README.md) explique comment créer une carte, la tester et la donner à quelqu'un.
 
 ## Jouer
 
