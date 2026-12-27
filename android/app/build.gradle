@@ -41,7 +41,7 @@ android {
     }
     buildTypes {
         release {
-            // Without that key, the one of the computer: enough to try the game.
+            // Without that key, the test one of the computer: enough to try the game.
             signingConfig signingConfigs.findByName('published') ?: signingConfigs.debug
         }
     }

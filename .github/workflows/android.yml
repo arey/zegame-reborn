@@ -1,11 +1,19 @@
 # Builds the Android application. The APK of a pull request is signed with a throwaway key: it can be
 # tried on a phone, but not updated by a published one.
+# The release calls this workflow with the key of the published APKs, from two secrets of the
+# repository: ZG_KEYSTORE_BASE64 (the file, in base64) and ZG_KEYSTORE_PASSWORD.
 name: android
 
 on:
   pull_request:
     paths-ignore: ["**.md", "legacy/**", "web/**"]
   workflow_dispatch:
+  workflow_call:
+    secrets:
+      ZG_KEYSTORE_BASE64:
+        required: false
+      ZG_KEYSTORE_PASSWORD:
+        required: false
 
 permissions:
   contents: read
@@ -31,11 +39,31 @@ jobs:
           cache: gradle
       - name: Install the Android SDK
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0" "ndk;28.2.13676358" > /dev/null
-      - run: ./gradlew assembleRelease
+      - name: Get the key of the published APKs
+        if: github.event_name != 'pull_request'
+        env:
+          KEYSTORE: ${{ secrets.ZG_KEYSTORE_BASE64 }}
+          PASSWORD: ${{ secrets.ZG_KEYSTORE_PASSWORD }}
+        run: |
+          if [[ -n "$KEYSTORE" && -n "$PASSWORD" ]]; then
+            base64 -d <<< "$KEYSTORE" > "$RUNNER_TEMP/zegame.keystore"
+            echo "ZG_KEYSTORE=$RUNNER_TEMP/zegame.keystore" >> "$GITHUB_ENV"
+          elif [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            echo "::error::A release needs the secrets ZG_KEYSTORE_BASE64 and ZG_KEYSTORE_PASSWORD: see README.md"
+            exit 1
+          fi
+      - name: Build the APK
         working-directory: android
+        env:
+          ZG_KEYSTORE_PASSWORD: ${{ secrets.ZG_KEYSTORE_PASSWORD }}
+        run: |
+          ./gradlew assembleRelease
+          version="$(sed -nE 's/^project\(ZeGameReborn VERSION ([0-9.]+).*/\1/p' ../CMakeLists.txt)"
+          mkdir -p packages
+          cp app/build/outputs/apk/release/app-release.apk "packages/ZeGame-$version-android.apk"
       - name: Check the APK
         run: |
-          apk=android/app/build/outputs/apk/release/app-release.apk
+          apk="$(echo android/packages/*.apk)"
           tools="$ANDROID_HOME/build-tools/35.0.0"
           "$tools/apksigner" verify --min-sdk-version 21 "$apk"
           "$tools/zipalign" -c -P 16 4 "$apk" # Android 15 has pages of 16 KB
@@ -47,5 +75,5 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: android
-          path: android/app/build/outputs/apk/release/app-release.apk
+          path: android/packages/*.apk
           if-no-files-found: error

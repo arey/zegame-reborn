@@ -9,9 +9,10 @@ Portage de [ZeGame v1.75](https://github.com/arey/zegame) (1998-2001, Windows, D
 | `engine/` | Code d'origine du jeu. Changements limités, pas de reformatage, commentaires et noms d'origine gardés. |
 | `platform/sdl3/` | Nouvelle implémentation des interfaces d'origine (`DDlib.h`, `DIlib.h`, `DSLib.h`...). |
 | `compat/` | Types Win32, `CString`, lecture binaire, accès aux fichiers. |
-| `game/`, `web/`, `android/`, `cmake/` | Programme principal, page du navigateur, application Android, compilation. |
+| `game/`, `web/`, `cmake/` | Programme principal, page du navigateur, compilation. |
 | `tests/`, `tools/zgpak/` | Tests Catch2, outil pour les archives `.zgp`. |
 | `legacy/` | Archive de référence du code remplacé. Lecture seule, jamais compilée. |
+| `android/` | Application Android : projet Gradle autour du même code. |
 
 ## Différences avec le jeu d'origine
 

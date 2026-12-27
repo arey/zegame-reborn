@@ -24,3 +24,4 @@ Thumbs.db
 /android/app/build/
 /android/app/.cxx/
 /android/app/libs/
+/android/packages/

@@ -91,9 +91,17 @@ adb install app/build/outputs/apk/release/app-release.apk
 
 L'APK contient les données du jeu, copiées dans le stockage privé de l'application au premier lancement de chaque version. Il fonctionne à partir d'Android 5, sur processeur ARM 64 bits ou x86-64. Le jeu dessine lui-même son joystick et ses boutons (`platform/sdl3/TouchControls.cpp`) ; `zegame --touch` les montre aussi sur un ordinateur.
 
-Un APK à publier se signe avec une clé à garder précieusement, car Android refuse de mettre à jour une application signée par une autre : `ZG_KEYSTORE` donne le chemin du fichier, dont la clé s'appelle `zegame`, et `ZG_KEYSTORE_PASSWORD` son mot de passe. Sans elles, l'APK est signé avec la clé de test de l'ordinateur.
+`.github/workflows/android.yml` fabrique l'APK à chaque pull request qui touche le code, et le garde parmi les fichiers de l'exécution. Il est signé avec une clé de test.
 
-`.github/workflows/android.yml` fabrique l'APK à chaque pull request qui touche le code, et le garde parmi les fichiers de l'exécution.
+Les APK publiés se signent avec une clé à garder précieusement : Android refuse de mettre à jour une application signée par une autre. La créer une seule fois, puis la confier aux secrets du dépôt :
+
+```bash
+keytool -genkeypair -v -keystore ~/zegame.keystore -alias zegame -keyalg RSA -keysize 4096 -validity 10000
+base64 < ~/zegame.keystore | gh secret set ZG_KEYSTORE_BASE64 -R arey/zegame-reborn
+gh secret set ZG_KEYSTORE_PASSWORD -R arey/zegame-reborn   # demande le mot de passe
+```
+
+En local, les variables `ZG_KEYSTORE` (chemin du fichier) et `ZG_KEYSTORE_PASSWORD` font de même.
 
 ### Version navigateur
 
@@ -110,7 +118,7 @@ Avec `cmake --preset web -DZG_WEB_SINGLE_FILE=ON`, `build/web/game/index.html` c
 
 À chaque changement de `main`, `.github/workflows/web.yml` publie cette version sur <https://arey.github.io/zegame-reborn/>, une fois le dépôt public et GitHub Pages réglé sur « GitHub Actions ».
 
-La page d'accueil est dans `web/`. Sur un téléphone ou une tablette, elle s'allège, ne télécharge le jeu qu'à la demande et ajoute un joystick et des boutons tactiles (`web/touch.js`), à utiliser à l'horizontale et en plein écran. Safari sur iPhone n'a pas de plein écran : la page conseille de l'ajouter à l'écran d'accueil. Elle propose les téléchargements de la dernière release GitHub quand il y en a une : le nom de chaque fichier doit contenir `mac`, `win` ou `linux`.
+La page d'accueil est dans `web/`. Sur un téléphone ou une tablette, elle s'allège, ne télécharge le jeu qu'à la demande et ajoute un joystick et des boutons tactiles (`web/touch.js`), à utiliser à l'horizontale et en plein écran. Safari sur iPhone n'a pas de plein écran : la page conseille de l'ajouter à l'écran d'accueil. Elle propose les téléchargements de la dernière release GitHub quand il y en a une : le nom de chaque fichier doit contenir `mac`, `win`, `linux` ou `android`.
 
 Dans le navigateur, frapper est sur X seulement : `Ctrl` avec W (sauter) fermerait l'onglet.
 
