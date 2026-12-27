@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // A map as it is in its .niv file, apart from the engine: nothing is lost between reading and
-// writing, not even the objects placed outside of the map.
+// writing, not even the objects placed outside of the map. Its characters are in another file.
 #pragma once
 
 #include "BinaryWriter.h"
+#include "map_characters.h"
 
 #include <array>
 #include <filesystem>
@@ -16,7 +17,8 @@ namespace zg::editor {
 inline constexpr float kMapVersion = 2.5F; // the version the game reads and the editor writes
 inline constexpr int kMaxMapSide = 500;
 
-enum class Layer { Ground = 1, Scenery = 2 };
+// The characters are never in the .niv.
+enum class Layer { Ground = 1, Scenery = 2, Characters = 3 };
 
 struct MapObject {
     int tile = 0; // number of the tile
@@ -58,6 +60,7 @@ struct MapFile {
     int floors = 1;
     std::vector<MapObject> objects; // the oldest first
     std::vector<GroundZone> zones;
+    std::vector<MapCharacter> characters; // not in the .niv: see map_characters.h
 
     bool operator==(const MapFile&) const = default;
 };

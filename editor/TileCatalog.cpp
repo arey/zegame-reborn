@@ -12,6 +12,7 @@
 #include <SDL3/SDL.h>
 
 #include <algorithm>
+#include <array>
 #include <cstdint>
 #include <sstream>
 #include <tuple>
@@ -106,7 +107,9 @@ bool readTile(const std::vector<char>& data, Tile& tile, bool& shadow) {
     return ok;
 }
 
-bool readPicture(const std::vector<char>& data, Tile& tile, bool shadow) {
+// The part of the picture that starts at (left, top).
+bool readPicture(const std::vector<char>& data, Tile& tile, bool shadow, int left = 0,
+                 int top = 0) {
     SDL_Surface* bitmap = SDL_LoadBMP_IO(SDL_IOFromConstMem(data.data(), data.size()), true);
     SDL_Surface* picture =
         bitmap != nullptr ? SDL_ConvertSurface(bitmap, SDL_PIXELFORMAT_ARGB8888) : nullptr;
@@ -117,11 +120,11 @@ bool readPicture(const std::vector<char>& data, Tile& tile, bool shadow) {
     // A few bitmaps do not have the size told by their .dec: the game draws the common part.
     tile.pixels.assign(static_cast<std::size_t>(tile.width) * static_cast<std::size_t>(tile.height),
                        0);
-    for (int y = 0; y < std::min(tile.height, picture->h); ++y) {
+    for (int y = 0; y < std::min(tile.height, picture->h - top); ++y) {
         const auto* line = reinterpret_cast<const std::uint32_t*>(
-            static_cast<const std::uint8_t*>(picture->pixels) + y * picture->pitch);
-        for (int x = 0; x < std::min(tile.width, picture->w); ++x) {
-            const std::uint32_t colour = line[x];
+            static_cast<const std::uint8_t*>(picture->pixels) + (y + top) * picture->pitch);
+        for (int x = 0; x < std::min(tile.width, picture->w - left); ++x) {
+            const std::uint32_t colour = line[left + x];
             std::uint32_t pixel = colour | 0xFF000000;
             if (sameColor(colour, DDLIB_COLOR_TRANSPARENT)) {
                 pixel = 0;
@@ -136,9 +139,44 @@ bool readPicture(const std::vector<char>& data, Tile& tile, bool shadow) {
     return true;
 }
 
+// The first picture of each kind in the game, and its point on the ground (from the .mdl). The
+// woodcutter with their axe, to tell them from the other dwarf.
+struct Pose {
+    const char* name;
+    const char* file;
+    int sprite; // rank in the file
+    int footX;
+    int footY;
+};
+constexpr std::array<Pose, kCharacterKinds.size()> kPoses{{
+    {"Héros", "Persos/Hero/HeroStd1", 32, 16, 65},
+    {"Ogre", "Persos/Ogre/OgrePlg1", 16, 30, 66},
+    {"Moine", "Persos/Moine/MoineStd1", 0, 42, 63},
+    {"Nain", "Persos/Nain/NainWrk1", 0, 23, 41},
+    {"Bûcheron", "Persos/Nain/NainFit1", 0, 41, 42},
+    {"Renégat", "Persos/NainReneg/NnRgDed1", 0, 30, 47},
+}};
+
+// The place of a sprite in its picture: see ReadFrInfo and ReadSprInfo in engine/DDSprites.cpp.
+bool readSprite(const std::vector<char>& data, int rank, Tile& tile, int& left, int& top) {
+    std::istringstream file(std::string(data.begin(), data.end()));
+    FrInfo info;
+    bool ok =
+        readText(file, info.Description) && readLE(file, info.NbSprites) && rank < info.NbSprites;
+    skipBytes(file, 4 * 4 + rank * 7 * 4); // colours, then the sprites before
+    int number = 0;
+    ok = ok && readLE(file, number) && readLE(file, tile.width) && readLE(file, tile.height) &&
+         readLE(file, left) && readLE(file, top);
+    return ok && left >= 0 && top >= 0 && tile.width > 0 && tile.height > 0 && tile.width <= 4096 &&
+           tile.height <= 4096;
+}
+
 } // namespace
 
 Layer Tile::layer() const {
+    if (group < 0) {
+        return Layer::Characters;
+    }
     return group < cIndexDecors ? Layer::Ground : Layer::Scenery;
 }
 
@@ -188,6 +226,44 @@ bool TileCatalog::load(std::string& error) {
         if (find(tile.number) == nullptr) {
             tiles_.push_back(std::move(tile));
         }
+    }
+    return loadCharacters(error);
+}
+
+bool TileCatalog::loadCharacters(std::string& error) {
+    char archive[] = "PakAnims.zgp";
+    TPakFile pak;
+    if (findDataFile(archive).empty() || !pak.OpenPakFile(archive)) {
+        error = "L'archive des personnages (PakAnims.zgp) est introuvable ou illisible.";
+        return false;
+    }
+    std::vector<char> data;
+    const auto read = [&](const std::string& name) {
+        const auto file = std::ranges::find_if(pak.GetZgfFiles(), [&](const sZgfFile& other) {
+            return pakKey(other.sZgfName) == pakKey(name);
+        });
+        return file != pak.GetZgfFiles().end() && pak.ReadZgfFile(*file, data);
+    };
+    characters_.clear();
+    for (std::size_t i = 0; i < kPoses.size(); ++i) {
+        const Pose& pose = kPoses[i];
+        Tile tile;
+        tile.number = static_cast<int>(i);
+        tile.name = pose.name;
+        tile.group = -1;
+        tile.squares.emplace_back();
+        // The feet are in the middle of the square.
+        tile.originX = pose.footX;
+        tile.originY = pose.footY - ISO_HEIGHT_HALF;
+        int left = 0;
+        int top = 0;
+        const std::string file = pose.file;
+        if (!read(file + ".spi") || !readSprite(data, pose.sprite, tile, left, top) ||
+            !read(file + ".bmp") || !readPicture(data, tile, true, left, top)) {
+            error = "Le personnage " + tile.name + " est illisible.";
+            return false;
+        }
+        characters_.push_back(std::move(tile));
     }
     return true;
 }

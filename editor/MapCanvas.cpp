@@ -65,8 +65,8 @@ void MapCanvas::draw(const Scene& scene, const SDL_FRect& area, Point corner, do
             draw(sprite, left, top, width, height);
         }
     }
-    if (options.scenery) {
-        for (const Sprite& sprite : scene.scenery) {
+    for (const Sprite& sprite : scene.scenery) {
+        if (sprite.character < 0 ? options.scenery : options.characters) {
             draw(sprite, left, top, width, height);
         }
     }

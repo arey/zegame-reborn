@@ -21,6 +21,8 @@ constexpr double kMinZoom = 0.2;
 constexpr double kMaxZoom = 4;
 constexpr float kPanelWidth = 330;
 constexpr float kPropertiesHeight = 170;
+constexpr float kTileSide = 88; // in the palette
+constexpr const char* kNoRoom = "Un personnage doit être sur une case libre, où l'on peut marcher.";
 constexpr const char* kTestMap = "_essai"; // the names in "_" are not listed
 
 // In the order of cTypeTileName.
@@ -41,7 +43,14 @@ fs::path gameLevelsFolder() {
 }
 
 const char* label(Layer layer) {
-    return layer == Layer::Ground ? "Sols" : "Décors";
+    switch (layer) {
+    case Layer::Ground:
+        return "Sols";
+    case Layer::Scenery:
+        return "Décors";
+    default:
+        return "Personnages";
+    }
 }
 
 } // namespace
@@ -64,6 +73,7 @@ EditorWindow::EditorWindow(SDL_Window* window, SDL_Renderer* renderer, const Til
         const auto first = std::ranges::find(tiles, layer, &Tile::layer);
         tiles_[layer == Layer::Ground ? 0 : 1] = first == tiles.end() ? nullptr : &*first;
     }
+    tiles_[2] = &catalog_.character(CharacterKind::Hero);
     std::string error;
     document_.create("carte", newWidth_, newHeight_, error);
     show(Dialog::Open);
@@ -121,11 +131,11 @@ void EditorWindow::frame() {
         const Tile* tile = nullptr;
         Square square = mouse_;
         if (tool_ == Tool::Place && !pressed_) {
-            tile = tiles_[layer_ == Layer::Ground ? 0 : 1];
+            tile = brush();
         } else if (tool_ == Tool::Select && pressed_ && selected_ && !(*pressed_ == mouse_)) {
-            const MapObject& object = document_.map().objects[*selected_];
-            tile = catalog_.find(object.tile);
-            square = {object.u + mouse_.u - pressed_->u, object.v + mouse_.v - pressed_->v};
+            const Square from = squareOf(*selected_);
+            tile = tileOf(*selected_);
+            square = {from.u + mouse_.u - pressed_->u, from.v + mouse_.v - pressed_->v};
         }
         if (tile != nullptr) {
             ghost = spriteOf(*tile, square.u, square.v);
@@ -134,6 +144,7 @@ void EditorWindow::frame() {
     MapCanvas::Options options;
     options.ground = showGround_;
     options.scenery = showScenery_;
+    options.characters = showCharacters_;
     options.ghost = ghost ? &*ghost : nullptr;
     const ImVec2 density = ImGui::GetIO().DisplayFramebufferScale;
     const SDL_FRect area{area_.x * density.x, area_.y * density.y, area_.w * density.x,
@@ -184,7 +195,7 @@ void EditorWindow::drawMenus() {
             redo();
         }
         ImGui::Separator();
-        if (ImGui::MenuItem("Supprimer l'objet", "Suppr", false, selected_.has_value())) {
+        if (ImGui::MenuItem("Supprimer", "Suppr", false, selected_.has_value())) {
             removeSelection();
         }
         if (ImGui::MenuItem("Remplir les cases vides avec le sol choisi", nullptr, false,
@@ -196,6 +207,7 @@ void EditorWindow::drawMenus() {
     if (ImGui::BeginMenu("Affichage")) {
         ImGui::MenuItem("Sols", nullptr, &showGround_);
         ImGui::MenuItem("Décors", nullptr, &showScenery_);
+        ImGui::MenuItem("Personnages", nullptr, &showCharacters_);
         ImGui::MenuItem("Grille", "G", &showGrid_);
         ImGui::MenuItem("Cases où l'on ne passe pas", "B", &showBlocked_);
         ImGui::Separator();
@@ -264,6 +276,11 @@ void EditorWindow::drawTools() {
     if (ImGui::Button("Tester la carte (F5)")) {
         tryMap();
     }
+    ImGui::SetItemTooltip("Lance le jeu, le héros à son départ");
+    ImGui::SameLine();
+    if (ImGui::Button("Tester ici (Maj+F5)")) {
+        tryMap(true);
+    }
     ImGui::SetItemTooltip("Lance le jeu, le héros au milieu de ce qui est affiché");
     area_.x = 0;
     area_.y += ImGui::GetWindowSize().y;
@@ -276,13 +293,21 @@ void EditorWindow::drawPalette() {
     ImGui::SetNextWindowPos(ImVec2(area_.x + area_.w, area_.y));
     ImGui::SetNextWindowSize(ImVec2(kPanelWidth, std::max(1.0f, area_.h - kPropertiesHeight)));
     ImGui::Begin("Palette", nullptr, kPanel);
-    for (const Layer layer : {Layer::Scenery, Layer::Ground}) {
+    for (const Layer layer : {Layer::Scenery, Layer::Ground, Layer::Characters}) {
         if (ImGui::RadioButton(label(layer), layer_ == layer)) {
             layer_ = layer;
             selected_.reset();
         }
         ImGui::SetItemTooltip("Les outils ne touchent qu'à ce calque");
-        ImGui::SameLine();
+        if (layer != Layer::Characters) {
+            ImGui::SameLine();
+        }
+    }
+    if (layer_ == Layer::Characters) {
+        ImGui::Separator();
+        drawCharacters();
+        ImGui::End();
+        return;
     }
     ImGui::SetNextItemWidth(-1);
     ImGui::InputTextWithHint("##filtre", "Chercher", filter_.data(), filter_.size());
@@ -298,13 +323,13 @@ void EditorWindow::drawPalette() {
 }
 
 void EditorWindow::drawTiles(Layer layer) {
-    constexpr float kSide = 88;
     const Tile*& chosen = tiles_[layer == Layer::Ground ? 0 : 1];
     const std::string filter = pakKey(filter_.data());
     int group = -1;
     int column = 0;
-    const int columns = std::max(1, static_cast<int>(ImGui::GetContentRegionAvail().x /
-                                                     (kSide + ImGui::GetStyle().ItemSpacing.x)));
+    const int columns =
+        std::max(1, static_cast<int>(ImGui::GetContentRegionAvail().x /
+                                     (kTileSide + ImGui::GetStyle().ItemSpacing.x)));
     for (const Tile& tile : catalog_.tiles()) {
         if (tile.layer() != layer || pakKey(tile.name).find(filter) == std::string::npos) {
             continue;
@@ -317,45 +342,77 @@ void EditorWindow::drawTiles(Layer layer) {
         if (column++ % columns != 0) {
             ImGui::SameLine();
         }
-        ImGui::PushID(tile.number);
-        ImGui::BeginGroup();
-        const ImVec2 from = ImGui::GetCursorScreenPos();
-        if (ImGui::Selectable("##tuile", chosen == &tile && tool_ == Tool::Place, 0,
-                              ImVec2(kSide, kSide + ImGui::GetTextLineHeight()))) {
+        if (drawTile(tile, chosen == &tile)) {
             chosen = &tile;
             choose(Tool::Place);
         }
         ImGui::SetItemTooltip("%s, %zu case%s", tile.name.c_str(), tile.squares.size(),
                               tile.squares.size() > 1 ? "s" : "");
-        if (ImGui::IsItemVisible()) {
-            const auto width = static_cast<float>(tile.width);
-            const auto height = static_cast<float>(tile.height);
-            const float scale = std::min({1.0f, (kSide - 6) / width, (kSide - 6) / height});
-            const ImVec2 at(from.x + (kSide - width * scale) / 2,
-                            from.y + (kSide - height * scale) / 2);
-            ImDrawList* list = ImGui::GetWindowDrawList();
-            list->AddImage(
-                static_cast<ImTextureID>(reinterpret_cast<std::uintptr_t>(canvas_.picture(tile))),
-                at, ImVec2(at.x + width * scale, at.y + height * scale));
-            list->PushClipRect(
-                from, ImVec2(from.x + kSide, from.y + kSide + ImGui::GetTextLineHeight()), true);
-            list->AddText(ImVec2(from.x, from.y + kSide), ImGui::GetColorU32(ImGuiCol_Text),
-                          tile.name.c_str());
-            list->PopClipRect();
-        }
-        ImGui::EndGroup();
-        ImGui::PopID();
     }
     if (group < 0) {
         ImGui::TextDisabled("Rien de ce nom.");
     }
 }
 
+void EditorWindow::drawCharacters() {
+    ImGui::TextWrapped("Le héros commence la partie sur sa case. Les ogres se promènent, les "
+                       "autres restent sur place.");
+    ImGui::Spacing();
+    const int columns =
+        std::max(1, static_cast<int>(ImGui::GetContentRegionAvail().x /
+                                     (kTileSide + ImGui::GetStyle().ItemSpacing.x)));
+    int column = 0;
+    for (const Tile& character : catalog_.characters()) {
+        if (column++ % columns != 0) {
+            ImGui::SameLine();
+        }
+        if (drawTile(character, brush() == &character)) {
+            choose(Tool::Place, &character);
+        }
+        ImGui::SetItemTooltip("%s", character.name.c_str());
+    }
+}
+
+bool EditorWindow::drawTile(const Tile& tile, bool chosen) {
+    ImGui::PushID(tile.number);
+    ImGui::BeginGroup();
+    const ImVec2 from = ImGui::GetCursorScreenPos();
+    const bool clicked =
+        ImGui::Selectable("##tuile", chosen && tool_ == Tool::Place, 0,
+                          ImVec2(kTileSide, kTileSide + ImGui::GetTextLineHeight()));
+    if (ImGui::IsItemVisible()) {
+        const auto width = static_cast<float>(tile.width);
+        const auto height = static_cast<float>(tile.height);
+        const float scale = std::min({1.0f, (kTileSide - 6) / width, (kTileSide - 6) / height});
+        const ImVec2 at(from.x + (kTileSide - width * scale) / 2,
+                        from.y + (kTileSide - height * scale) / 2);
+        ImDrawList* list = ImGui::GetWindowDrawList();
+        list->AddImage(
+            static_cast<ImTextureID>(reinterpret_cast<std::uintptr_t>(canvas_.picture(tile))), at,
+            ImVec2(at.x + width * scale, at.y + height * scale));
+        list->PushClipRect(
+            from, ImVec2(from.x + kTileSide, from.y + kTileSide + ImGui::GetTextLineHeight()),
+            true);
+        list->AddText(ImVec2(from.x, from.y + kTileSide), ImGui::GetColorU32(ImGuiCol_Text),
+                      tile.name.c_str());
+        list->PopClipRect();
+    }
+    ImGui::EndGroup();
+    ImGui::PopID();
+    return clicked;
+}
+
 void EditorWindow::drawProperties() {
     ImGui::SetNextWindowPos(ImVec2(area_.x + area_.w, area_.y + area_.h - kPropertiesHeight));
     ImGui::SetNextWindowSize(ImVec2(kPanelWidth, kPropertiesHeight));
     ImGui::Begin("Propriétés", nullptr, kPanel);
-    if (selected_) {
+    if (selected_ && layer_ == Layer::Characters) {
+        const Square square = squareOf(*selected_);
+        ImGui::Text("%s, case %d, %d", tileOf(*selected_)->name.c_str(), square.u, square.v);
+        if (ImGui::Button("Supprimer")) {
+            removeSelection();
+        }
+    } else if (selected_) {
         const MapObject& object = document_.map().objects[*selected_];
         const Tile* tile = catalog_.find(object.tile);
         ImGui::Text("%s, case %d, %d", tile != nullptr ? tile->name.c_str() : "?", object.u,
@@ -374,8 +431,11 @@ void EditorWindow::drawProperties() {
         ImGui::Text("Carte %s", map.name.str().c_str());
         ImGui::Text("%d x %d cases", map.width, map.height);
         ImGui::Text("%zu objets, %zu zones", map.objects.size(), map.zones.size());
-        ImGui::Spacing();
-        ImGui::TextDisabled("Aucun objet sélectionné");
+        ImGui::Text("%zu personnage%s", map.characters.size(),
+                    map.characters.size() > 1 ? "s" : "");
+        if (!document_.hero()) {
+            ImGui::TextWrapped("Le départ du héros n'est pas choisi.");
+        }
     }
     ImGui::End();
 }
@@ -489,7 +549,7 @@ void EditorWindow::useMouse(bool hovered) {
         pressed_ = last_ = mouse_;
         document_.beginStroke();
         if (tool_ == Tool::Select) {
-            selected_ = objectUnderMouse();
+            selected_ = itemUnderMouse();
         } else {
             apply(mouse_, false);
         }
@@ -512,9 +572,13 @@ void EditorWindow::useMouse(bool hovered) {
         return;
     }
     if (tool_ == Tool::Select && selected_ && !(*pressed_ == mouse_)) {
-        const MapObject& object = document_.map().objects[*selected_];
-        if (!document_.move(*selected_, object.u + mouse_.u - pressed_->u,
-                            object.v + mouse_.v - pressed_->v, io.KeyShift)) {
+        const Square from = squareOf(*selected_);
+        const Square to{from.u + mouse_.u - pressed_->u, from.v + mouse_.v - pressed_->v};
+        if (layer_ == Layer::Characters) {
+            if (!document_.moveCharacter(*selected_, to.u, to.v)) {
+                tell(kNoRoom);
+            }
+        } else if (!document_.move(*selected_, to.u, to.v, io.KeyShift)) {
             tell("L'objet ne tient pas ici. Maj permet de le superposer en partie à un autre.");
         }
     }
@@ -527,17 +591,52 @@ void EditorWindow::apply(Square square, bool dragging) {
         placeAt(square, dragging);
         return;
     }
-    const auto object =
-        dragging ? document_.objectAt(layer_, square.u, square.v) : objectUnderMouse();
-    if (object) {
-        document_.remove(*object);
+    std::optional<std::size_t> item;
+    if (!dragging) {
+        item = itemUnderMouse();
+    } else if (layer_ == Layer::Characters) {
+        item = document_.characterAt(square.u, square.v);
+    } else {
+        item = document_.objectAt(layer_, square.u, square.v);
+    }
+    if (item) {
+        removeItem(*item);
         selected_.reset();
     }
 }
 
+const Tile* EditorWindow::tileOf(std::size_t item) const {
+    return layer_ == Layer::Characters ? &catalog_.character(document_.map().characters[item].kind)
+                                       : catalog_.find(document_.map().objects[item].tile);
+}
+
+EditorWindow::Square EditorWindow::squareOf(std::size_t item) const {
+    if (layer_ == Layer::Characters) {
+        const MapCharacter& character = document_.map().characters[item];
+        return {character.u, character.v};
+    }
+    const MapObject& object = document_.map().objects[item];
+    return {object.u, object.v};
+}
+
+void EditorWindow::removeItem(std::size_t item) {
+    if (layer_ == Layer::Characters) {
+        document_.removeCharacter(item);
+    } else {
+        document_.remove(item);
+    }
+}
+
 void EditorWindow::placeAt(Square square, bool dragging) {
-    const Tile* tile = tiles_[layer_ == Layer::Ground ? 0 : 1];
+    const Tile* tile = brush();
     if (tile == nullptr) {
+        return;
+    }
+    if (layer_ == Layer::Characters) { // one for each click
+        if (!dragging && !document_.placeCharacter(static_cast<CharacterKind>(tile->number),
+                                                   square.u, square.v)) {
+            tell(kNoRoom);
+        }
         return;
     }
     PlaceMode mode = PlaceMode::Free;
@@ -573,7 +672,7 @@ void EditorWindow::placeAt(Square square, bool dragging) {
     }
 }
 
-std::optional<std::size_t> EditorWindow::objectUnderMouse() const {
+std::optional<std::size_t> EditorWindow::itemUnderMouse() const {
     if (layer_ == Layer::Ground) {
         return document_.objectAt(layer_, mouse_.u, mouse_.v);
     }
@@ -583,6 +682,10 @@ std::optional<std::size_t> EditorWindow::objectUnderMouse() const {
     const int x = static_cast<int>(std::floor(point.x));
     const int y = static_cast<int>(std::floor(point.y));
     for (auto sprite = scene_.scenery.rbegin(); sprite != scene_.scenery.rend(); ++sprite) {
+        const int item = layer_ == Layer::Characters ? sprite->character : sprite->object;
+        if (item < 0) {
+            continue;
+        }
         const int dx = x - sprite->x;
         const int dy = y - sprite->y;
         if (dx < 0 || dy < 0 || dx >= sprite->width || dy >= sprite->height) {
@@ -592,10 +695,11 @@ std::optional<std::size_t> EditorWindow::objectUnderMouse() const {
                                       static_cast<std::size_t>(sprite->tile->width) +
                                   static_cast<std::size_t>(sprite->left + dx);
         if (sprite->tile->pixels[pixel] >> 24 == 0xFF) {
-            return static_cast<std::size_t>(sprite->object);
+            return static_cast<std::size_t>(item);
         }
     }
-    return std::nullopt;
+    // Between the feet, the square of the character is as good.
+    return layer_ == Layer::Characters ? document_.characterAt(mouse_.u, mouse_.v) : std::nullopt;
 }
 
 void EditorWindow::drawOverlays() {
@@ -640,17 +744,30 @@ void EditorWindow::drawOverlays() {
     list->AddQuad(screenPoint(0, 0), screenPoint(map.width, 0), screenPoint(map.width, map.height),
                   screenPoint(0, map.height), IM_COL32(255, 200, 80, 180), 1.5f);
 
+    if (layer_ == Layer::Characters) { // even behind a house
+        for (const MapCharacter& character : map.characters) {
+            diamond(character.u, character.v,
+                    character.kind == CharacterKind::Hero ? IM_COL32(80, 220, 80, 255)
+                                                          : IM_COL32(120, 180, 255, 255),
+                    false);
+        }
+    }
     if (selected_) {
-        const MapObject& object = map.objects[*selected_];
-        if (const Tile* tile = catalog_.find(object.tile)) {
-            footprint(*tile, object.u, object.v, IM_COL32(255, 230, 0, 255), false);
+        const Square square = squareOf(*selected_);
+        if (const Tile* tile = tileOf(*selected_)) {
+            footprint(*tile, square.u, square.v, IM_COL32(255, 230, 0, 255), false);
         }
     }
     if (!mouseOnMap_) {
         return;
     }
-    const Tile* tile = tiles_[layer_ == Layer::Ground ? 0 : 1];
-    if (tool_ == Tool::Place && tile != nullptr) {
+    const Tile* tile = brush();
+    if (tool_ == Tool::Place && layer_ == Layer::Characters) {
+        const bool free =
+            document_.accessible(mouse_.u, mouse_.v) && !document_.characterAt(mouse_.u, mouse_.v);
+        diamond(mouse_.u, mouse_.v, free ? IM_COL32(80, 220, 80, 90) : IM_COL32(240, 50, 40, 110),
+                true);
+    } else if (tool_ == Tool::Place && tile != nullptr) {
         const Placement placement = document_.placement(*tile, mouse_.u, mouse_.v);
         const bool replaced = layer_ == Layer::Ground && replaceGround_;
         ImU32 colour = IM_COL32(80, 220, 80, 90);
@@ -734,7 +851,8 @@ void EditorWindow::drawDialogs() {
                                "Suppr : supprimer l'objet sélectionné\n"
                                "G : grille, B : cases où l'on ne passe pas\n"
                                "1 : taille réelle, 0 : toute la carte\n"
-                               "F5 : tester la carte, le héros au milieu de l'écran\n\n"
+                               "F5 : tester la carte, le héros à son départ\n"
+                               "Maj + F5 : la tester, le héros au milieu de l'écran\n\n"
                                "Sur Mac, Cmd remplace Ctrl dans les raccourcis.");
         if (ImGui::Button("Fermer")) {
             dialog_ = Dialog::None;
@@ -771,6 +889,7 @@ void EditorWindow::drawNew() {
                 }
                 document_.endStroke();
             }
+            document_.placeCharacter(CharacterKind::Hero, newWidth_ / 2, newHeight_ / 2);
             afterLoading({});
             dialog_ = Dialog::None;
         } else {
@@ -785,8 +904,8 @@ void EditorWindow::drawNew() {
 
 void EditorWindow::drawOpen() {
     fs::path chosen;
-    const auto list = [&](const std::vector<MapEntry>& maps) {
-        for (const MapEntry& map : maps) {
+    const auto list = [&](const std::vector<LevelFile>& maps) {
+        for (const LevelFile& map : maps) {
             ImGui::PushID(&map);
             if (ImGui::Selectable(map.name.c_str(), false, ImGuiSelectableFlags_NoAutoClosePopups,
                                   ImVec2(360, 0))) {
@@ -852,9 +971,9 @@ void EditorWindow::drawSaveAs() {
         return;
     }
     const std::string name = name_.data();
-    const auto taken = [&](const std::vector<MapEntry>& maps) {
+    const auto taken = [&](const std::vector<LevelFile>& maps) {
         const auto found = std::ranges::find_if(
-            maps, [&](const MapEntry& map) { return pakKey(map.name) == pakKey(name); });
+            maps, [&](const LevelFile& map) { return pakKey(map.name) == pakKey(name); });
         return found == maps.end() ? fs::path() : found->path;
     };
     if (validMapName(name) && (name.front() == '_' || !taken(gameMaps_).empty())) {
@@ -923,6 +1042,8 @@ void EditorWindow::shortcuts() {
         removeSelection();
     } else if (pressed(ImGuiKey_F5)) {
         tryMap();
+    } else if (pressed(ImGuiMod_Shift | ImGuiKey_F5)) {
+        tryMap(true);
     } else if (pressed(ImGuiKey_V) || pressed(ImGuiKey_Escape)) {
         choose(Tool::Select);
     } else if (pressed(ImGuiKey_P)) {
@@ -962,7 +1083,7 @@ void EditorWindow::choose(Tool tool, const Tile* tile) {
     tool_ = tool;
     if (tile != nullptr) {
         layer_ = tile->layer();
-        tiles_[layer_ == Layer::Ground ? 0 : 1] = tile;
+        tiles_[static_cast<std::size_t>(layer_) - 1] = tile;
     }
     if (tool != Tool::Select) {
         selected_.reset();
@@ -992,20 +1113,8 @@ void EditorWindow::afterLoading(const fs::path& path) {
 }
 
 void EditorWindow::listMaps() {
-    const auto list = [](const fs::path& folder) {
-        std::vector<MapEntry> maps;
-        std::error_code error;
-        for (const auto& entry : fs::directory_iterator(folder, error)) {
-            const std::string name = utf8(entry.path().stem());
-            if (pakKey(utf8(entry.path().extension())) == ".niv" && !name.starts_with('_')) {
-                maps.push_back({name, entry.path()});
-            }
-        }
-        std::ranges::sort(maps, {}, [](const MapEntry& map) { return pakKey(map.name); });
-        return maps;
-    };
-    ownMaps_ = list(playerLevelsFolder());
-    gameMaps_ = list(gameLevelsFolder());
+    ownMaps_ = levelsIn(playerLevelsFolder());
+    gameMaps_ = levelsIn(gameLevelsFolder());
 }
 
 bool EditorWindow::save() {
@@ -1031,7 +1140,7 @@ bool EditorWindow::saveTo(const fs::path& path) {
 
 void EditorWindow::removeSelection() {
     if (selected_) {
-        document_.remove(*selected_);
+        removeItem(*selected_);
         selected_.reset();
     }
 }
@@ -1064,9 +1173,10 @@ std::optional<EditorWindow::Square> EditorWindow::startSquare() const {
     return best;
 }
 
-bool EditorWindow::prepareTest(std::vector<std::string>& arguments) {
+bool EditorWindow::prepareTest(std::vector<std::string>& arguments, bool here) {
+    const bool chosen = !here && document_.hero();
     const auto start = startSquare();
-    if (!start) {
+    if (!chosen && !start) {
         tell("Aucune case où poser le héros.");
         return false;
     }
@@ -1078,23 +1188,22 @@ bool EditorWindow::prepareTest(std::vector<std::string>& arguments) {
         tell(error);
         return false;
     }
-    arguments = {"--windowed",
-                 "--level",
-                 file,
-                 "--start",
-                 std::to_string(start->u) + "," + std::to_string(start->v),
-                 "--data",
+    arguments = {"--windowed", "--level", file, "--data",
                  utf8(fs::absolute(dataFolder(), ignored))};
+    if (!chosen) {
+        arguments.insert(arguments.end(),
+                         {"--start", std::to_string(start->u) + "," + std::to_string(start->v)});
+    }
     return true;
 }
 
-void EditorWindow::tryMap() {
+void EditorWindow::tryMap(bool here) {
     if (game_ != nullptr) {
         tell("Le jeu est déjà ouvert : fermez-le pour tester de nouveau.");
         return;
     }
     std::vector<std::string> arguments;
-    if (!prepareTest(arguments)) {
+    if (!prepareTest(arguments, here)) {
         return;
     }
     const char* folder = SDL_GetBasePath();

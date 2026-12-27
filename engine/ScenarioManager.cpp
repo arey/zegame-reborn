@@ -20,6 +20,7 @@
 #pragma hdrstop
 #include "ScenarioObject.h"		// GameObjets lies au scenario
 #include "ScenarioManager.h"	// Header de la classe
+#include "map_characters.h"		// Personnages propres aux cartes du joueur
 
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -59,6 +60,8 @@ void ScenarioManager::init()
 	GOList->AddGameObject(pSO);
 
 	// --- Assigne des scripts particuliers a ces objets ---
+	// Ce script place les nains et le moine de New.niv : pas sur les cartes du joueur
+	if (!zg::levelHasOwnCharacters())
 	mScenarioObject[SCENARIO_OBJECT_LEVEL_INIT]->SetScriptID(10001);		// NewLevelScenario.zfs
 	mScenarioObject[SCENARIO_OBJECT_LEVEL_SFX_AMBIENT]->SetScriptID(10002);	// NewLevelAmbienSFX.zfs
 

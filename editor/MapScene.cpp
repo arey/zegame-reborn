@@ -76,6 +76,12 @@ Scene buildScene(const MapDocument& document, const TileCatalog& catalog) {
             }
         }
     }
+    for (std::size_t i = 0; i < map.characters.size(); ++i) {
+        const MapCharacter& character = map.characters[i];
+        Sprite sprite = spriteOf(catalog.character(character.kind), character.u, character.v);
+        sprite.character = static_cast<int>(i);
+        byHeight.emplace((character.u + character.v + 1) * ISO_HEIGHT_HALF, sprite);
+    }
     scene.scenery.reserve(byHeight.size());
     for (const auto& [height, sprite] : byHeight) {
         scene.scenery.push_back(sprite);

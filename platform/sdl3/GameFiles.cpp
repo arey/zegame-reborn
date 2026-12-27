@@ -75,6 +75,8 @@ fs::path findIgnoringCase(const fs::path& path) {
     return found;
 }
 
+} // namespace
+
 fs::path findFileIn(const fs::path& folder, std::string_view name) {
     if (name.empty()) {
         return {};
@@ -83,8 +85,6 @@ fs::path findFileIn(const fs::path& folder, std::string_view name) {
     fs::path found = findIgnoringCase(folder / fromUtf8(normalizePath(name)));
     return fs::is_regular_file(found, error) ? found : fs::path();
 }
-
-} // namespace
 
 std::string normalizePath(std::string_view name) {
     std::string path;

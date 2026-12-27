@@ -40,6 +40,7 @@
 #include "ForceFeedbackEffectManager.h"	// Rassemble tous les effets pour joystick a retour de force
 #include "MPMonitor.h"			// Affichage des informations liees au jeu multi-joueurs
 #include "ZeGameMain.h"			// Header du fichier
+#include "map_characters.h"		// Personnages propres aux cartes du joueur
 
 // ----------------------------------------------------------------------- define
 #ifdef _DEBUG
@@ -232,7 +233,8 @@ void InitPack_StartLevel()
 	LGP.AddPerso(Hero);
 
 	//--- Ajoute ensuite 2 PNJ ---
-	if (AJOUT_PNJ)
+	// Les cartes du joueur ont leurs propres personnages : voir map_characters.h
+	if (AJOUT_PNJ && !zg::levelHasOwnCharacters())
     { Personnage *pnj = new PersoPNJ(OGRE1);
       pnj->SetPosition(6,7);
 	  pnj->SetScriptID(14);		// Assigne le script "OgreKiSeBallade" à cet ogre
@@ -253,6 +255,7 @@ void InitPack_StartLevel()
 
 	//--- Charge les données de la carte du niveau ---
     LoadMapNiveau(MapNiveau, CheminApplication + cPathLevels + LevelName);
+    if (zg::levelHasOwnCharacters()) zg::placeCharacters(AJOUT_PNJ);
     ViewMap->OldScreenX = ViewMap->ScreenX = Hero->peX - ViewMap->ScreenViewX/2;
     ViewMap->OldScreenY = ViewMap->ScreenY = Hero->peY - ViewMap->ScreenViewY/2;
 

@@ -3,6 +3,7 @@
 // The window of the map editor: menus, palette, map and mouse.
 #pragma once
 
+#include "LevelChange.h"
 #include "MapCanvas.h"
 #include "MapDocument.h"
 #include "MapScene.h"
@@ -43,8 +44,9 @@ class EditorWindow {
     void choose(Tool tool, const Tile* tile = nullptr);
     void look(double u, double v, double zoom);    // the square in the middle of the map
     SDL_FPoint onScreen(double u, double v) const; // in points
-    // Writes a copy of the map for the game, and what the game must be started with.
-    bool prepareTest(std::vector<std::string>& arguments);
+    // Writes a copy of the map for the game, and what the game must be started with. The hero
+    // starts on their square, or in the middle of the view when asked for or when they have none.
+    bool prepareTest(std::vector<std::string>& arguments, bool here = false);
 
   private:
     enum class Dialog { None, New, Open, SaveAs, Unsaved, Help };
@@ -53,15 +55,13 @@ class EditorWindow {
         int v = 0;
         bool operator==(const Square&) const = default;
     };
-    struct MapEntry {
-        std::string name;
-        std::filesystem::path path;
-    };
 
     void drawMenus();
     void drawTools();
     void drawPalette();
     void drawTiles(Layer layer);
+    bool drawTile(const Tile& tile, bool chosen); // true when clicked
+    void drawCharacters();
     void drawProperties();
     void drawStatus();
     void drawMap();
@@ -76,7 +76,12 @@ class EditorWindow {
     void useMouse(bool hovered);
     void apply(Square square, bool dragging);
     void placeAt(Square square, bool dragging);
-    std::optional<std::size_t> objectUnderMouse() const;
+    // Objects or characters: what is chosen with layer_, and what the tools touch.
+    const Tile* brush() const { return tiles_[static_cast<std::size_t>(layer_) - 1]; }
+    const Tile* tileOf(std::size_t item) const;
+    Square squareOf(std::size_t item) const;
+    void removeItem(std::size_t item);
+    std::optional<std::size_t> itemUnderMouse() const;
     void zoomAt(SDL_FPoint point, double zoom);
     void centre();
     Point mapPoint(SDL_FPoint screen) const; // pixel of the map
@@ -91,7 +96,7 @@ class EditorWindow {
     void removeSelection();
     void undo();
     void redo();
-    void tryMap();
+    void tryMap(bool here = false);
     std::optional<Square> startSquare() const;
     void tell(std::string message) { message_ = std::move(message); }
 
@@ -113,17 +118,18 @@ class EditorWindow {
 
     Tool tool_ = Tool::Select;
     Layer layer_ = Layer::Scenery;
-    std::array<const Tile*, 2> tiles_{}; // chosen for the ground, then for the scenery
+    std::array<const Tile*, 3> tiles_{}; // chosen in each layer
     bool showGround_ = true;
     bool showScenery_ = true;
+    bool showCharacters_ = true;
     bool showGrid_ = false;
     bool showBlocked_ = false;
     bool replaceGround_ = true;
     std::array<char, 32> filter_{};
 
-    std::optional<std::size_t> selected_;
-    std::optional<Square> pressed_; // where the button of the mouse went down
-    Square last_;                   // last square of the stroke
+    std::optional<std::size_t> selected_; // index in the objects or in the characters
+    std::optional<Square> pressed_;       // where the button of the mouse went down
+    Square last_;                         // last square of the stroke
     Square mouse_;
     bool mouseOnMap_ = false;
 
@@ -135,8 +141,8 @@ class EditorWindow {
     int newHeight_ = 60;
     bool newGrass_ = true;
     bool overwrite_ = false; // the name is taken: the button now says "Remplacer"
-    std::vector<MapEntry> ownMaps_;
-    std::vector<MapEntry> gameMaps_;
+    std::vector<LevelFile> ownMaps_;
+    std::vector<LevelFile> gameMaps_;
     std::function<void()> afterSaving_;
 
     std::string message_;
