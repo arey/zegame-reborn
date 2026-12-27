@@ -12,6 +12,8 @@
 #include "TileCatalog.h"
 
 #include <catch2/catch_test_macros.hpp>
+#include <imgui.h>
+#include <imgui_internal.h>
 
 #include <algorithm>
 #include <cstdint>
@@ -19,6 +21,7 @@
 #include <fstream>
 #include <iterator>
 #include <memory>
+#include <set>
 #include <string>
 #include <utility>
 #include <vector>
@@ -591,6 +594,55 @@ TEST_CASE("The mouse places, moves and removes objects", "[editor]") {
     CHECK(document.map().objects.empty()); // the whole stroke
     CHECK_FALSE(document.modified());
 #endif
+}
+
+TEST_CASE("The window is whole on a screen with two pixels per point", "[editor]") {
+    ZG_NEED_GAME_DATA();
+    SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "dummy");
+    REQUIRE(SDL_InitSubSystem(SDL_INIT_VIDEO));
+    SDL_Window* window = nullptr;
+    SDL_Renderer* renderer = nullptr;
+    REQUIRE(SDL_CreateWindowAndRenderer("test", 2560, 1600, 0, &window, &renderer));
+    {
+        EditorWindow editor(window, renderer, gameTiles());
+        // The dummy screen has one pixel per point: ImGui is told otherwise at each frame.
+        ImGuiContextHook retina;
+        retina.Type = ImGuiContextHookType_NewFramePre;
+        retina.Callback = [](ImGuiContext*, ImGuiContextHook*) {
+            ImGui::GetIO().DisplaySize = ImVec2(1280, 800);
+            ImGui::GetIO().DisplayFramebufferScale = ImVec2(2, 2);
+        };
+        ImGui::AddContextHook(ImGui::GetCurrentContext(), &retina);
+        editor.open(kLevels / "new.niv");
+        for (int i = 0; i < 4; ++i) {
+            editor.frame();
+        }
+        SDL_Surface* picture = SDL_RenderReadPixels(renderer, nullptr);
+        REQUIRE(picture != nullptr);
+        SDL_SavePNG(picture, (fs::path(ZG_RENDER_DIR) / "editor_retina.png").string().c_str());
+        const auto colours = [&](int left, int top, int width, int height) {
+            std::set<std::uint32_t> found;
+            for (int y = top; y < top + height; ++y) {
+                for (int x = left; x < left + width; ++x) {
+                    Uint8 r = 0;
+                    Uint8 g = 0;
+                    Uint8 b = 0;
+                    SDL_ReadSurfacePixel(picture, x, y, &r, &g, &b, nullptr);
+                    found.insert(static_cast<std::uint32_t>(r << 16 | g << 8 | b));
+                }
+            }
+            return found.size();
+        };
+        CHECK(colours(0, 60, 1000, 50) > 20);      // tools
+        CHECK(colours(800, 700, 200, 200) > 100);  // map
+        CHECK(colours(1920, 250, 550, 200) > 100); // pictures of the palette
+        CHECK(colours(1910, 1210, 400, 100) > 10); // properties
+        CHECK(colours(0, 1545, 900, 50) > 10);     // status
+        SDL_DestroySurface(picture);
+    }
+    SDL_DestroyRenderer(renderer);
+    SDL_DestroyWindow(window);
+    SDL_QuitSubSystem(SDL_INIT_VIDEO);
 }
 
 TEST_CASE("The game tries the map of the editor", "[editor]") {

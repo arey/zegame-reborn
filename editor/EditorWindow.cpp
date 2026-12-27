@@ -139,7 +139,10 @@ void EditorWindow::frame() {
     const SDL_FRect area{area_.x * density.x, area_.y * density.y, area_.w * density.x,
                          area_.h * density.y};
     canvas_.draw(scene_, area, corner_, zoom_ * density.x, options);
+    // ImGui works in points: on a Retina screen, it leaves their conversion to the renderer.
+    SDL_SetRenderScale(renderer_, density.x, density.y);
     ImGui_ImplSDLRenderer3_RenderDrawData(ImGui::GetDrawData(), renderer_);
+    SDL_SetRenderScale(renderer_, 1, 1);
 }
 
 // Panels //////////////////////////////////////////////////////////////////////////////////////////
