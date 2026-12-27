@@ -24,7 +24,7 @@ Portage de [ZeGame v1.75](https://github.com/arey/zegame) (1998-2001, Windows, D
 | Image | 4:3 | 16:9 par défaut, 4:3 en option, hauteur 480 ou 540 |
 | Son | DirectSound et mpglib | miniaudio ; `Muzic` et `MusicVolume` de `ZeGame.ini` sont pris en compte |
 | Contrôles | DirectInput | SDL3, touches et manette modifiables. X frappe aussi ; dans le navigateur, X seul (Ctrl+W ferme l'onglet), et commandes tactiles sur téléphone et tablette (`web/touch.js` dans le navigateur, `platform/sdl3/TouchControls.cpp` sur Android, à garder semblables). |
-| Échap | Quitte le jeu | Ouvre un menu (options, carte, touches, quitter) |
+| Échap | Quitte le jeu | Ouvre un menu (options, carte, éditeur, touches, quitter) |
 | Alt gauche | Marche lente | Marche lente et change d'arme, comme l'annonçait l'aide |
 | Carte | Choisie au lancement | Peut aussi être changée depuis le menu |
 | Ogres | Immobiles : depuis la v1.70, rien ne déclenche leur script `OgreKiSeBallade` | Se promènent au hasard, comme dans les sources de la v1.62, sans sortir de la carte |

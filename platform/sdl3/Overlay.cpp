@@ -7,6 +7,7 @@
 #include "Consts.h"
 #include "LevelChange.h"
 #include "PersoLib.h"
+#include "Programs.h"
 #include "TextOverlay.h"
 #include "TouchControls.h"
 #include "TimeClock.h"
@@ -40,6 +41,7 @@ struct Menu {
     int capturing = -1; // action whose key or button is awaited
     bool capturingButton = false;
     bool justOpened = false;
+    bool hasEditor = false;        // the map editor is next to the game
     std::vector<LevelFile> levels; // the maps of the player, when the menu was opened
     std::string level; // the map chosen, until the program takes it
     bool touch = false; // used with a finger
@@ -363,6 +365,16 @@ void drawMenu(const ImVec2& display) {
         if (ImGui::Button("Quitter le jeu")) {
             menu.quit = true;
         }
+        if (menu.hasEditor) {
+            ImGui::SameLine();
+            if (ImGui::Button("Éditeur de cartes")) {
+                SDL_Process* editor = startProgram(Program::Editor, {});
+                if (editor == nullptr) {
+                    SDL_Log("ZeGame: no map editor: %s", SDL_GetError());
+                }
+                SDL_DestroyProcess(editor); // it lives on its own
+            }
+        }
 
         ImGui::SeparatorText("Carte");
         for (const char* level : kLevels) {
@@ -470,6 +482,7 @@ void setMenuOpen(bool open) {
     menu.touch = menu.touch || touch::enabled();
     menu.justOpened = open;
     if (open) {
+        menu.hasEditor = !findProgram(Program::Editor).empty();
         menu.levels = levelsIn(playerLevelsFolder());
         // The game would open its own map of that name.
         std::erase_if(menu.levels,

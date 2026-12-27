@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "EditorWindow.h"
 
+#include "Programs.h"
 #include "game_files.h"
 
 #include <imgui.h>
@@ -220,6 +221,9 @@ void EditorWindow::drawMenus() {
         ImGui::EndMenu();
     }
     if (ImGui::BeginMenu("Aide")) {
+        if (ImGui::MenuItem("Mode d'emploi (page web)")) {
+            SDL_OpenURL("https://github.com/arey/zegame-reborn/blob/main/editor/README.md");
+        }
         if (ImGui::MenuItem("Souris et raccourcis")) {
             show(Dialog::Help);
         }
@@ -1207,18 +1211,7 @@ void EditorWindow::tryMap(bool here) {
     if (!prepareTest(arguments, here)) {
         return;
     }
-    const char* folder = SDL_GetBasePath();
-#ifdef _WIN32
-    const std::string program = std::string(folder != nullptr ? folder : "") + "zegame.exe";
-#else
-    const std::string program = std::string(folder != nullptr ? folder : "./") + "zegame";
-#endif
-    std::vector<const char*> command{program.c_str()};
-    for (const std::string& argument : arguments) {
-        command.push_back(argument.c_str());
-    }
-    command.push_back(nullptr);
-    game_ = SDL_CreateProcess(command.data(), false);
+    game_ = startProgram(Program::Game, arguments);
     tell(game_ != nullptr ? "Le jeu démarre dans une autre fenêtre."
                           : std::string("Le jeu ne démarre pas : ") + SDL_GetError());
 }

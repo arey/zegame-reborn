@@ -89,9 +89,12 @@ jobs:
           cd "$RUNNER_TEMP"
           codesign --verify --deep --strict --verbose=2 ZeGame.app
           lipo ZeGame.app/Contents/MacOS/ZeGame -verify_arch arm64 x86_64
+          lipo ZeGame.app/Contents/MacOS/ZeGame-Editeur -verify_arch arm64 x86_64
           otool -L ZeGame.app/Contents/MacOS/ZeGame
           ./ZeGame.app/Contents/MacOS/ZeGame --windowed --frames 30 --screenshot game.bmp
           test -s game.bmp
+          ./ZeGame.app/Contents/MacOS/ZeGame --editor --frames 5 --screenshot editor.png
+          test -s editor.png
       - name: Try the .zip
         if: matrix.system == 'windows'
         run: |
@@ -100,12 +103,14 @@ jobs:
           cmake -E tar xf "$package"
           cd ZeGame-*
           ls
-          if grep -qai 'vcruntime140.*\.dll' ZeGame.exe; then
-            echo "::error::ZeGame.exe needs the Visual C++ libraries, which players may not have"
+          if grep -qai 'vcruntime140.*\.dll' ZeGame.exe ZeGame-Editeur.exe; then
+            echo "::error::The programs need the Visual C++ libraries, which players may not have"
             exit 1
           fi
           ./ZeGame.exe --windowed --frames 30 --screenshot game.bmp
           test -s game.bmp
+          ./ZeGame-Editeur.exe --frames 5 --screenshot editor.png
+          test -s editor.png
       - name: Try the AppImage
         if: matrix.system == 'linux'
         run: |
@@ -113,6 +118,8 @@ jobs:
           cd "$RUNNER_TEMP"
           "$package" --appimage-extract-and-run --windowed --frames 30 --screenshot game.bmp
           test -s game.bmp
+          "$package" --appimage-extract-and-run --editor --frames 5 --screenshot editor.png
+          test -s editor.png
 
       - uses: actions/upload-artifact@v7
         with:

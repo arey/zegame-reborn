@@ -14,12 +14,18 @@ target_link_libraries(zegame_editor PUBLIC zegame_engine PRIVATE imgui)
 zg_strict_warnings(EditorWindow.cpp LevelLibrary.cpp MapCanvas.cpp MapDocument.cpp MapFile.cpp
                    MapScene.cpp TileCatalog.cpp)
 
-# Not in the browser, on phones nor in the packages of the players for now.
-if(NOT EMSCRIPTEN AND NOT ANDROID AND NOT ZG_PACKAGE)
+# Not in the browser nor on phones.
+if(NOT EMSCRIPTEN AND NOT ANDROID)
     add_executable(zegame-editor main.cpp)
     target_link_libraries(zegame-editor PRIVATE zegame_editor)
     zg_strict_warnings(main.cpp)
     # Next to the game, which it starts to try a map.
     set_target_properties(zegame-editor PROPERTIES
                           RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/game)
+    if(WIN32)
+        set(ZG_PROGRAM ZeGame-Editeur)
+        configure_file(${PROJECT_SOURCE_DIR}/game/package/zegame.rc.in editor.rc @ONLY)
+        target_sources(zegame-editor PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/editor.rc
+                       ${PROJECT_SOURCE_DIR}/game/package/zegame.manifest)
+    endif()
 endif()
