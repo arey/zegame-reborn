@@ -637,6 +637,16 @@ void Personnage::Fut2PresEtat(void)
         sort = TRUE;
     }
 
+    // Ni de quoi tourner, faire demi-tour, utiliser ou tirer a la fin d'un saut (SAUTE1). La demande
+    // reste en attente meme touche relachee : le heros sautait alors sur place sans fin.
+    if (!sort && ModelePersoType==HERO1 && peEtat==SAUTE1 && peNumSprite==peNbSprite-1)
+    {   peOldEtat = peEtat;
+        peEtat = ARRET1;
+        peNumSprite = 0;
+        peNumSpriteInterm = 0;
+        peChangeAnim = true;
+    }
+
     // De meme, Hero.ina n'a aucune attaque apres un arret net (STOPNET1) : le heros colle contre
     // un ogre n'attaquait plus tant que la touche restait enfoncee. Il repasse a l'arret.
     if (!sort && ModelePersoType==HERO1 && peEtat==STOPNET1

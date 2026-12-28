@@ -166,6 +166,36 @@ TEST_CASE("Jumping again and again does not speed the hero up without end", "[ch
     CHECK(fastest <= WorldModel.PAS_HOMME_COURSE * 1.5);
 }
 
+// Hero.ina has no way out of a jump for these keys: the hero jumped on the spot without end.
+TEST_CASE("A key pressed during a jump does not make it last", "[checklist][assets]") {
+    ZG_NEED_GAME_DATA();
+    Session session("New.niv", 1, false);
+    struct Press {
+        SDL_Scancode weapon, key;
+    };
+    for (const auto& press : {Press{SDL_SCANCODE_1, SDL_SCANCODE_DOWN},
+                              {SDL_SCANCODE_1, SDL_SCANCODE_RIGHT},
+                              {SDL_SCANCODE_1, SDL_SCANCODE_UP},
+                              {SDL_SCANCODE_1, SDL_SCANCODE_LEFT},
+                              {SDL_SCANCODE_1, SDL_SCANCODE_SPACE},
+                              {SDL_SCANCODE_1, SDL_SCANCODE_LCTRL},
+                              {SDL_SCANCODE_2, SDL_SCANCODE_LCTRL},
+                              {SDL_SCANCODE_3, SDL_SCANCODE_LCTRL}}) {
+        // Two lengths: a quarter turn only failed every other frame.
+        for (const int held : {2, 3}) {
+            CAPTURE(press.weapon, press.key, held);
+            session.press(press.weapon, 3, 5);
+            session.press(SDL_SCANCODE_DOWN, 20); // face the bottom of the screen
+            backToStart(session);
+            REQUIRE(Hero->peDirection == or_S);
+            session.press(SDL_SCANCODE_Z, 3);
+            REQUIRE(Hero->peEtat == SAUTE1);
+            session.press(press.key, held, 15); // a jump lasts 14 frames
+            CHECK(Hero->peEtat != SAUTE1);
+        }
+    }
+}
+
 TEST_CASE("The scripts of the level create characters and set them to work", "[checklist][assets]") {
     ZG_NEED_GAME_DATA();
     Session session("New.niv", 1); // as the game starts, with its two ogres
