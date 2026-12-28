@@ -135,7 +135,7 @@ Il faut aussi [Ninja](https://ninja-build.org/) et [Emscripten](https://emscript
 source /chemin/vers/emsdk/emsdk_env.sh
 cmake --preset web
 cmake --build --preset web
-python3 -m http.server -d build/web/game   # puis ouvrir http://localhost:8000
+python3 -m http.server -d build/web/game   # puis ouvrir http://localhost:8000, ou /editeur.html pour l'éditeur de cartes
 ```
 
 Avec `cmake --preset web -DZG_WEB_SINGLE_FILE=ON`, `build/web/game/index.html` contient tout le jeu et s'ouvre par un double-clic (garder à côté `style.css`, `touch.js`, `images/` et `fonts/`). Seul Chromium a été essayé de façon automatique.
@@ -202,7 +202,7 @@ L'éditeur de cartes s'ouvre depuis le menu du jeu (Échap), dans les paquets co
 ./build/macos/game/zegame-editor
 ```
 
-Le [mode d'emploi](editor/README.md) explique comment créer une carte, la tester et la donner à quelqu'un.
+Il existe aussi dans le navigateur, à la page `editeur.html`. Le [mode d'emploi](editor/README.md) explique comment créer une carte, la tester et la donner à quelqu'un.
 
 ## Jouer
 

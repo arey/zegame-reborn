@@ -4,6 +4,10 @@
 #include "EditorWindow.h"
 #include "game_files.h"
 
+#ifdef __EMSCRIPTEN__
+#include "WebPage.h"
+#endif
+
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
 
@@ -11,6 +15,7 @@
 #include <cstdlib>
 #include <string>
 #include <string_view>
+#include <utility>
 
 namespace {
 
@@ -89,6 +94,10 @@ int main(int argc, char** argv) {
     }
     SDL_SetWindowMinimumSize(window, 900, 560);
     SDL_SetRenderVSync(renderer, 1);
+#ifdef __EMSCRIPTEN__
+    zg::editor::runInPage(window, renderer, std::move(catalog)); // goes on after main()
+    return 0;
+#else
     {
         zg::editor::EditorWindow editor(window, renderer, catalog);
         if (!options.map.empty()) {
@@ -118,4 +127,5 @@ int main(int argc, char** argv) {
     SDL_DestroyWindow(window);
     SDL_Quit();
     return 0;
+#endif
 }

@@ -1,0 +1,141 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Éditeur de cartes ZeGame</title>
+<meta name="description" content="Dessinez vos propres cartes pour ZeGame et jouez-y, dans le navigateur.">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<style>
+#wait { position: fixed; inset: 0; display: grid; place-content: center; gap: 12px; padding: 20px; text-align: center; color: var(--cream); font: 20px/1.4 var(--sans); }
+#wait a, #notice a { color: var(--gold); }
+#wait p { margin: 0; max-width: 32em; }
+#notice { position: fixed; z-index: 1; bottom: 44px; left: 12px; max-width: 40em; padding: 10px 14px; background: var(--paper); color: var(--ink); font: 18px/1.4 var(--sans); }
+#notice a { color: var(--blood); }
+#notice button { margin-left: 12px; font: inherit; }
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0"></canvas>
+<div id="wait">
+<p id="status" role="status">Chargement de l’éditeur…</p>
+<p id="small" hidden>L’éditeur est fait pour un ordinateur, avec une souris et une fenêtre plus grande.</p>
+<p><a href="./">Retour au jeu</a></p>
+</div>
+<div id="notice" role="alert" hidden><span></span><button type="button">Fermer</button></div>
+<script>
+const wait = document.getElementById("wait");
+const progressText = document.getElementById("status");
+const notice = document.getElementById("notice");
+
+function tell(...content) {
+    notice.firstElementChild.replaceChildren(...content);
+    notice.hidden = false;
+}
+notice.querySelector("button").addEventListener("click", () => {
+    notice.hidden = true;
+    Module.canvas.focus();
+});
+
+let stored = Promise.resolve(); // the last map given to the browser
+
+var Module = {
+    canvas: document.getElementById("canvas"),
+    isMac: /^Mac/.test(navigator.platform),
+    mapModified: false,
+    setStatus(text) {
+        const progress = /\((\d+)\/(\d+)\)/.exec(text);
+        if (progress) {
+            progressText.textContent = `Chargement de l’éditeur… ${Math.floor(100 * progress[1] / progress[2])} %`;
+        }
+    },
+    onRuntimeInitialized() {
+        document.body.classList.add("playing");
+        wait.hidden = true;
+        Module.canvas.focus();
+    },
+    onAbort() {
+        document.body.classList.remove("playing");
+        wait.hidden = false;
+        progressText.textContent = "L’éditeur s’est arrêté. Rechargez la page : vos cartes enregistrées sont gardées.";
+    },
+    // Called by editor/WebPage.cpp.
+    onMapSaved() {
+        stored = Module.storeMaps().catch((error) => {
+            console.error(error);
+            tell("Le navigateur a refusé de garder la carte : elle sera perdue à la fermeture de l’onglet. Vérifiez l’espace libre et la navigation privée.");
+        });
+        // Asks the browser not to erase the maps when it lacks room.
+        navigator.storage?.persist?.().catch(() => {});
+    },
+    onTest(options) {
+        const query = new URLSearchParams([["test", ""], ...options.map((option) => ["a", option])]);
+        const address = `index.html?${query}`;
+        Module.onMapSaved(); // the copy to try
+        stored.then(() => {
+            if (window.open(address, "zegame-test")) {
+                return;
+            }
+            const link = document.createElement("a");
+            link.href = address;
+            link.target = "zegame-test";
+            link.textContent = "Ouvrir le jeu";
+            link.addEventListener("click", () => { notice.hidden = true; });
+            tell("Le navigateur a bloqué l’onglet du jeu. ", link);
+        });
+    },
+};
+
+window.addEventListener("beforeunload", (event) => {
+    if (Module.mapModified) {
+        event.preventDefault();
+        event.returnValue = true; // older browsers
+    }
+});
+
+// SDL reads the shortcuts by the place of the keys on a QWERTY keyboard, and a Mac never tells that
+// a letter is released while Cmd is held: send the letter itself instead, pressed then released.
+window.addEventListener("keydown", (event) => {
+    if (!event.isTrusted || event.altKey || !(event.ctrlKey || event.metaKey) || !/^[a-z]$/i.test(event.key)) {
+        return;
+    }
+    event.stopImmediatePropagation();
+    if (!"acnosvxyz".includes(event.key.toLowerCase())) {
+        return; // for the browser: reload, find...
+    }
+    event.preventDefault();
+    const { key, ctrlKey, metaKey, shiftKey } = event;
+    const letter = key.toUpperCase();
+    for (const type of ["keydown", "keyup"]) {
+        event.target.dispatchEvent(new KeyboardEvent(type, {
+            key, code: `Key${letter}`, keyCode: letter.charCodeAt(0),
+            ctrlKey, metaKey, shiftKey, bubbles: true, cancelable: true,
+        }));
+    }
+}, true);
+</script>
+<template id="editor">{{{ SCRIPT }}}</template>
+<script>
+function loadEditor() {
+    document.body.append(document.importNode(document.getElementById("editor").content, true));
+}
+document.getElementById("small").hidden = innerWidth >= 900 && innerHeight >= 560;
+// Two editors would erase the maps of each other: the second one waits for its turn.
+if (navigator.locks) {
+    const other = setTimeout(() => {
+        progressText.textContent = "L’éditeur est déjà ouvert dans un autre onglet. Fermez-le pour continuer ici.";
+    }, 500);
+    navigator.locks.request("zegame-editor", () => {
+        clearTimeout(other);
+        loadEditor();
+        return new Promise(() => {}); // until the tab closes
+    });
+} else {
+    loadEditor();
+}
+</script>
+</body>
+</html>

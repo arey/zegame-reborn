@@ -1,6 +1,6 @@
 # Éditeur de cartes : mode d'emploi
 
-L'éditeur crée des cartes pour ZeGame, sous macOS, Windows et Linux. Il ne modifie jamais les cartes du jeu.
+L'éditeur crée des cartes pour ZeGame, sous macOS, Windows, Linux et dans le navigateur. Il ne modifie jamais les cartes du jeu.
 
 ![L'éditeur, avec l'onglet Personnages](images/editeur.webp)
 
@@ -11,6 +11,7 @@ Dans le jeu, ouvrir le menu (Échap) et cliquer sur « Éditeur de cartes ». Au
 - **Windows** : `ZeGame-Editeur.exe`, à côté de `ZeGame.exe`.
 - **Linux** : `./ZeGame-*.AppImage --editor`.
 - **macOS**, dans le Terminal : `/Applications/ZeGame.app/Contents/MacOS/ZeGame --editor`.
+- **Dans le navigateur** : la page `editeur.html`, à côté de celle du jeu. Voir [Dans le navigateur](#dans-le-navigateur).
 - **Depuis les sources** : `zegame-editor`, compilé à côté de `zegame`.
 
 ## Votre première carte
@@ -85,9 +86,18 @@ Sous « Zones », on dessine des rectangles et des cercles, on les déplace en l
 
 L'autre joueur les copie dans son propre dossier, puis choisit la carte dans le menu du jeu.
 
+## Dans le navigateur
+
+L'éditeur s'utilise de la même façon, à quelques différences près :
+
+- Les cartes restent dans ce navigateur, sur cet ordinateur. Elles apparaissent dans le menu du jeu ouvert à la même adresse. Effacer les données du site les efface aussi, et elles ne peuvent pas encore en sortir : pour garder une carte ou la donner, utiliser l'éditeur installé.
+- « Tester la carte » ouvre le jeu dans un autre onglet, qui resservira au test suivant. Si le navigateur bloque cet onglet, un lien apparaît en bas de la page. Le son commence au premier clic ou à la première touche.
+- Un seul éditeur s'ouvre à la fois : un deuxième onglet attend la fermeture du premier.
+- Ctrl+N ouvre une fenêtre du navigateur : passer par « Fichier > Nouvelle carte ».
+
 ## Limites
 
 - Un nom de carte a 14 caractères au plus : lettres sans accent, chiffres, `-` et `_`.
 - Une carte mesure 500 cases de côté au plus.
 - Les actions sont celles du jeu d'origine : l'éditeur ne permet pas d'en écrire de nouvelles.
-- L'éditeur n'existe pas dans le navigateur ni sur Android.
+- L'éditeur n'existe pas sur Android. Dans le navigateur, il demande un ordinateur, avec une souris.

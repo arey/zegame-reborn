@@ -16,8 +16,13 @@ target_link_libraries(zegame_editor PUBLIC zegame_engine PRIVATE imgui)
 zg_strict_warnings(EditorWindow.cpp LevelLibrary.cpp MapCanvas.cpp MapChecks.cpp
                    MapDocument.cpp MapFile.cpp MapScene.cpp Scripts.cpp TileCatalog.cpp)
 
-# Not in the browser nor on phones.
-if(NOT EMSCRIPTEN AND NOT ANDROID)
+if(EMSCRIPTEN)
+    target_sources(zegame_editor PRIVATE WebPage.cpp)
+    zg_strict_warnings(WebPage.cpp)
+endif()
+
+# Not on phones.
+if(NOT ANDROID)
     add_executable(zegame-editor main.cpp)
     target_link_libraries(zegame-editor PRIVATE zegame_editor)
     zg_strict_warnings(main.cpp)
