@@ -44,6 +44,7 @@ class SoundEffectManager
   private:
 	double	getSqrDistanceFromHero(double X, double Y);					// Renvoie le carre de la distance avec le Hero
 	double	getSqrHorizontalDistanceFromHero(double X);					//	  "			"			"	   horizontale avec le Hero		
+	double	getScreenDistanceFromHero(double X, double Y);				// Renvoie la distance sur l'horizontale de l'ecran (negative a gauche)
 	int		getVolumeFromDistance(double sqrDst, double minDistance);	// Renvoie le volume sonore selon la distance passee en parametre	  
 	int		getPanFromDistance(double horDst);							// Renvoie la diffence de volume entre les 2 enceintes
   // ------------------------------------------------------------------ Accessor

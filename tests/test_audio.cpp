@@ -246,8 +246,16 @@ TEST_CASE("Sound effects are placed around the hero", "[audio]") {
     const Peaks here = peaksFrom(x, y);
     CHECK(here.left > 0.05f);
     CHECK(here.right > 0.05f);
-    const Peaks onTheLeft = peaksFrom(x - 4, y);
-    CHECK(onTheLeft.left > onTheLeft.right);
+    // The recording is itself a little louder on the left: compare with the sound of the hero.
+    const auto balance = [](const Peaks& peaks) { return peaks.right / peaks.left; };
+    const double centre = balance(here);
+    // The view is isometric: the right of the screen is towards +x and -y.
+    CHECK(balance(peaksFrom(x + 4, y)) > 1.2 * centre);
+    CHECK(balance(peaksFrom(x, y - 4)) > 1.2 * centre);
+    CHECK(balance(peaksFrom(x - 4, y)) < centre / 1.2);
+    CHECK(balance(peaksFrom(x, y + 4)) < centre / 1.2);
+    CHECK(balance(peaksFrom(x - 4, y - 4)) == Catch::Approx(centre).margin(0.01)); // straight above
+    CHECK(balance(peaksFrom(x + 0.1, y)) == Catch::Approx(centre).margin(0.01));   // almost on the hero
     CHECK(peaksFrom(x, y + 6).left < here.left);
     CHECK(peaksFrom(x, y + 1000).left == 0.0f); // beyond MaxDistance
 

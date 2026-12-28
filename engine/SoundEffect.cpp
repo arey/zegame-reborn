@@ -136,8 +136,7 @@ void SoundEffectManager::playSoundFrom(int soundID, double posX, double posY)
 
 	// Regle la stereo selon que le Hero se trouve a gauche ou a droite de
 	// la source sonore
-	double sqrHorDst = getSqrHorizontalDistanceFromHero(posX);
-	int pan = getPanFromDistance(sqrHorDst);
+	int pan = getPanFromDistance(getScreenDistanceFromHero(posX, posY));
 
 	if (volume > -15000)
 	{	lpSoundManager->playSound(soundID, volume, pan);
@@ -157,6 +156,14 @@ double	SoundEffectManager::getSqrDistanceFromHero(double X, double Y)
 //=== Renvoie le carre de sa distance horizontale avec le Hero  ==============//
 double	SoundEffectManager::getSqrHorizontalDistanceFromHero(double X)
 {	return   (Hero->PersoNivX - X);
+}
+//----------------------------------------------------------------------------//
+
+//=== Renvoie sa distance avec le Hero sur l'horizontale de l'ecran ==========//
+// Negative a gauche du Hero, positive a droite. La vue est isometrique : la droite
+// de l'ecran correspond aux X croissants et aux Y decroissants.
+double	SoundEffectManager::getScreenDistanceFromHero(double X, double Y)
+{	return ((X - Hero->PersoNivX) - (Y - Hero->PersoNivY)) / sqrt(2.0);
 }
 //----------------------------------------------------------------------------//
 
@@ -181,9 +188,11 @@ int	SoundEffectManager::getVolumeFromDistance(double sqrDst, double minDistance)
 //=== Renvoie la diffence de volume entre les 2 enceintes ====================//
 int	SoundEffectManager::getPanFromDistance(double horDst)
 {	static const double Log2 = 0.693147180559945309417232121458177;
-	double volume = ((log(horDst) / (Log2)) + 1) * WorldModel.SOUND_DEFAULTDBDECREASE;
-	return toInt(volume);
-//	return (int) (-10000*horDst/30);
+	// A moins de 50 cm du Hero, le son reste au centre
+	if (fabs(horDst) <= 0.5) return 0;
+	double volume = ((log(fabs(horDst)) / (Log2)) + 1) * WorldModel.SOUND_DEFAULTDBDECREASE;
+	// Une valeur negative attenue l'enceinte droite, une valeur positive la gauche
+	return toInt(horDst < 0 ? volume : -volume);
 }
 //----------------------------------------------------------------------------//
 
