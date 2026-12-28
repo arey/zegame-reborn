@@ -1697,7 +1697,7 @@ int nbPixel(int cercleX, int cercleY, int rayon, int X1, int Y1, int X2, int Y2,
                   else return compteur;
                }
             } else
-            {  for (int y=Y2 ; y >= Y2 ; y--, dY--)
+            {  for (int y=Y1 ; y >= Y2 ; y--, dY--)
                {  if (isInCircle(cercleX, cercleY, rayon, X1, y)) compteur++;
                   else return compteur;
                }
@@ -1883,9 +1883,11 @@ bool Personnage::DetectColis_DecorsCircle(double &newPersoNivX, double &newPerso
            else     { beginX = x2; beginY = y2; endX = x1; endY = y1; }
 
            int DX, DY;
-           int result = nbPixel(cercleX, cercleY, rayon, beginX, beginY, endX, endY, peDirection, DX, DY);
+           nbPixel(cercleX, cercleY, rayon, beginX, beginY, endX, endY, peDirection, DX, DY);
 
-           int DXY = DX+DY;
+           // Longueur du décalage, quel que soit son sens : la somme signée ne laissait glisser
+           // le héros que vers la droite ou le bas
+           int DXY = abs(DX)+abs(DY);
            if ((DX!=0) && (DY!=0)) DXY = (int) ((double) DXY / RACINEde2);
            // On décale le perso et on change ses coordonnées
            if ((DXY > 0) && (DXY <= MAX_DECAL_PIXELS))
@@ -1896,10 +1898,10 @@ bool Personnage::DetectColis_DecorsCircle(double &newPersoNivX, double &newPerso
               ConvNivUV2XY(newPersoNivU, newPersoNivV, newPersoNivX, newPersoNivY);
               newPeU = (int) newPersoNivU;  newPeV = (int) newPersoNivV;
 
-                 //TRACEDBG("result : %d   dX : %d  dY : %d  dXY : %d\n",result, DX, DY, DXY);
+                 //TRACEDBG("dX : %d  dY : %d  dXY : %d\n", DX, DY, DXY);
            } else
            // Le nb de pixels afin de décaler le perso est trop important et l'on doit le stopper net
-           if (result > MAX_DECAL_PIXELS)
+           if (DXY > MAX_DECAL_PIXELS)
            {  return true;
            }
         } else
