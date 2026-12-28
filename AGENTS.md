@@ -38,6 +38,7 @@ Portage de [ZeGame v1.75](https://github.com/arey/zegame) (1998-2001, Windows, D
 | Robot invincible de `New.niv` | Tue à chaque coup reçu, alors que son script annonce une fois sur 3 | Une fois sur 3 |
 | Quitter le contact d'un ogre | Impossible tant qu'il marche | Toujours possible |
 | Vent et second bruit d'épée | Muets : `SoundFiles.ini` les nomme mal | Joués |
+| Balance des bruitages | Penche seulement à gauche : à droite du héros, le calcul échoue | Suit la position du bruit à l'écran, à gauche comme à droite |
 | Barrières et longs murs | Cachent le héros placé devant leur partie haute ; un pan de mur de `maison2` n'est pas dessiné | Dessinés case par case, dans le bon ordre et en entier |
 | Cadence | Boucle liée à l'affichage | Logique à pas fixe de 33 Hz, affichage au rythme de l'écran |
 | Réglages | `ZeGame.ini` du jeu | Copie dans le dossier des préférences du joueur |
