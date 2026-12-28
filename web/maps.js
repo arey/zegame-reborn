@@ -15,6 +15,18 @@ Module["preRun"] = [].concat(Module["preRun"] || [], () => {
         }
         removeRunDependency("maps");
     });
+    // The files that the page and the editor exchange: [{ name, data }].
+    Module["readFolder"] = (folder) => FS.readdir(folder).filter((name) => !name.startsWith("."))
+        .map((name) => ({ name, data: FS.readFile(`${folder}/${name}`) }));
+    Module["writeFolder"] = (folder, files) => {
+        FS.mkdirTree(folder);
+        for (const { name } of Module["readFolder"](folder)) {
+            FS.unlink(`${folder}/${name}`);
+        }
+        for (const { name, data } of files) {
+            FS.writeFile(`${folder}/${name}`, data);
+        }
+    };
     // Resolves once the browser has the maps.
     Module["storeMaps"] = () => new Promise((resolve, reject) => {
         IDBFS.syncfs(mount, false, (error) => (error ? reject(error) : resolve()));

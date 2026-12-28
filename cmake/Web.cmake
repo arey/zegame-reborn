@@ -39,6 +39,7 @@ zg_web_page(zegame-editor editeur Levels PakAnims.zgp PakTiles.zgp PakWorld.zgp 
 add_custom_target(web_page ALL
     COMMAND ${CMAKE_COMMAND} -E copy_if_different ${PROJECT_SOURCE_DIR}/web/style.css $<TARGET_FILE_DIR:zegame>/style.css
     COMMAND ${CMAKE_COMMAND} -E copy_if_different ${PROJECT_SOURCE_DIR}/web/touch.js $<TARGET_FILE_DIR:zegame>/touch.js
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different ${PROJECT_SOURCE_DIR}/web/zip.js $<TARGET_FILE_DIR:zegame>/zip.js
     COMMAND ${CMAKE_COMMAND} -E copy_if_different ${PROJECT_SOURCE_DIR}/web/manifest.webmanifest $<TARGET_FILE_DIR:zegame>/manifest.webmanifest
     COMMAND ${CMAKE_COMMAND} -E copy_if_different ${PROJECT_SOURCE_DIR}/web/favicon.ico $<TARGET_FILE_DIR:zegame>/favicon.ico
     COMMAND ${CMAKE_COMMAND} -E copy_directory ${PROJECT_SOURCE_DIR}/web/images $<TARGET_FILE_DIR:zegame>/images

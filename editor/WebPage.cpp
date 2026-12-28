@@ -27,7 +27,10 @@ struct Page {
     Uint64 lastEvent = 0;
     Uint64 lastFrame = 0;
     bool modified = false;
+    bool imported = false; // files wait in kImported
 };
+
+constexpr const char* kImported = "/import";
 
 std::unique_ptr<Page> page; // until the tab closes
 
@@ -38,6 +41,10 @@ void refresh() {
         if (event.type != SDL_EVENT_QUIT) { // the page asks before it closes
             page->editor.handleEvent(event);
         }
+        page->lastEvent = now;
+    }
+    if (std::exchange(page->imported, false)) {
+        page->editor.importFrom(kImported);
         page->lastEvent = now;
     }
     if (now - page->lastEvent > kBusy && now - page->lastFrame < kRest) {
@@ -54,6 +61,13 @@ void refresh() {
 
 } // namespace
 
+// Called by the page once it has written the files chosen by the player.
+extern "C" EMSCRIPTEN_KEEPALIVE void zg_import_maps() {
+    if (page) {
+        page->imported = true;
+    }
+}
+
 void runInPage(SDL_Window* window, SDL_Renderer* renderer, TileCatalog catalog) {
     page = std::make_unique<Page>(window, renderer, std::move(catalog));
     // ImGui only knows at compile time that Cmd replaces Ctrl.
@@ -63,6 +77,16 @@ void runInPage(SDL_Window* window, SDL_Renderer* renderer, TileCatalog catalog) 
 
 void storeMaps() {
     EM_ASM({ Module["onMapSaved"](); });
+}
+
+void chooseFiles() {
+    EM_ASM({ Module["onImport"](); });
+}
+
+void downloadFolder(const std::string& folder, const std::string& name) {
+    EM_ASM(
+        { Module["onDownload"](UTF8ToString($0), UTF8ToString($1)); }, folder.c_str(),
+        name.c_str());
 }
 
 void openGame(const std::vector<std::string>& arguments) {

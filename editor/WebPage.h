@@ -18,6 +18,12 @@ void runInPage(SDL_Window* window, SDL_Renderer* renderer, TileCatalog catalog);
 // Keeps the maps when the tab closes. The page tells the player when the browser refuses.
 void storeMaps();
 
+// Lets the player choose the files of a map: EditorWindow::importFrom comes next.
+void chooseFiles();
+
+// Gives the files of a folder to the player, in name.zip.
+void downloadFolder(const std::string& folder, const std::string& name);
+
 // Opens the page of the game, in the same tab as the last time.
 void openGame(const std::vector<std::string>& arguments);
 

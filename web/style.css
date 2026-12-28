@@ -97,6 +97,9 @@ tbody tr { border-top: 1px solid #b99a72; }
 dt { font-weight: 700; }
 dd + dt { margin-top: 14px; }
 .maps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr)); gap: 32px; }
+#editeur p { margin-top: 14px; }
+#editeur .button.main { margin-top: 6px; }
+.editor { box-sizing: border-box; width: 100%; height: auto; border: 6px solid var(--ink); }
 .maps img { box-sizing: border-box; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border: 6px solid var(--ink); }
 figcaption { margin-top: 12px; }
 figcaption strong, .characters strong { display: block; font: 700 26px var(--title); }

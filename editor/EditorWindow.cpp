@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "EditorWindow.h"
 
+#include "MapExchange.h"
 #include "Programs.h"
 #include "Scripts.h"
 #include "game_files.h"
@@ -261,7 +262,15 @@ void EditorWindow::drawMenus() {
         if (ImGui::MenuItem("Enregistrer sous...")) {
             show(Dialog::SaveAs);
         }
-#ifndef __EMSCRIPTEN__ // a page has no folder to show, and its tab closes by itself
+#ifdef __EMSCRIPTEN__ // a page has no folder to show, and its tab closes by itself
+        ImGui::Separator();
+        if (ImGui::MenuItem("Importer une carte...")) {
+            chooseFiles();
+        }
+        if (ImGui::MenuItem("Télécharger la carte")) {
+            download();
+        }
+#else
         if (ImGui::MenuItem("Montrer le dossier de mes cartes")) {
             std::error_code error;
             fs::create_directories(playerLevelsFolder(), error);
@@ -1446,6 +1455,12 @@ void EditorWindow::drawOpen() {
         dialogOpening_ = false; // the same window
     }
     ImGui::SameLine();
+#ifdef __EMSCRIPTEN__
+    if (ImGui::Button("Importer...")) {
+        chooseFiles();
+    }
+    ImGui::SameLine();
+#endif
     if (ImGui::Button("Annuler")) {
         dialog_ = Dialog::None;
     }
@@ -1716,6 +1731,47 @@ bool EditorWindow::saveTo(const fs::path& path) {
 #endif
     return true;
 }
+
+void EditorWindow::importFrom(const fs::path& folder) {
+    const ImportedMaps maps = importMaps(catalog_, folder, playerLevelsFolder());
+    listMaps();
+    if (maps.names.size() == 1 && !document_.modified() &&
+        (dialog_ == Dialog::None || dialog_ == Dialog::Open)) {
+        open(playerLevelsFolder() / (maps.names.front() + ".niv"));
+    }
+    std::string message;
+    for (const std::string& name : maps.names) {
+        message += (message.empty() ? "Importé : " : ", ") + name;
+    }
+    for (const std::string& file : maps.refused) {
+        message += (message.empty() ? "" : ". ") + file;
+    }
+    tell(message.empty() ? "Aucune carte dans ces fichiers." : message);
+#ifdef __EMSCRIPTEN__
+    if (!maps.names.empty()) {
+        storeMaps();
+    }
+#endif
+}
+
+#ifdef __EMSCRIPTEN__
+void EditorWindow::download() {
+    if (path_.empty()) { // the map needs a name
+        afterSaving_ = [this] { download(); };
+        show(Dialog::SaveAs);
+        return;
+    }
+    const fs::path folder = "/download";
+    const std::string name = utf8(path_.stem());
+    std::string error;
+    if (exportMap(document_, name, folder, error)) {
+        downloadFolder(folder.string(), name);
+        tell("Carte téléchargée : " + name + ".zip");
+    } else {
+        tell(error);
+    }
+}
+#endif
 
 void EditorWindow::removeSelection() {
     if (selected_) {

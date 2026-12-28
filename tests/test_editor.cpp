@@ -9,6 +9,7 @@
 #include "MapCanvas.h"
 #include "MapChecks.h"
 #include "MapDocument.h"
+#include "MapExchange.h"
 #include "ScnEvents.h"
 #include "ScnScript.h"
 #include "Scripts.h"
@@ -914,6 +915,41 @@ TEST_CASE("The mouse places, moves and removes the characters", "[editor]") {
         CHECK(document.map().objects.empty());
     }
     zg::setConfigFolder(settings);
+}
+
+TEST_CASE("Maps are exchanged with other players", "[editor]") {
+    ZG_NEED_GAME_DATA();
+    Folder mine("mine");
+    Folder theirs("theirs");
+    MapDocument document(gameTiles());
+    std::string error;
+    REQUIRE(document.create("essai", 20, 20, error));
+    REQUIRE(document.place(tile("Chene"), 5, 5));
+    REQUIRE(document.placeCharacter(zg::CharacterKind::Hero, 10, 10));
+
+    REQUIRE(exportMap(document, "essai", theirs.path / "essai", error));
+    CHECK(fs::exists(theirs.path / "essai" / "essai.LiL"));
+    CHECK(document.modified()); // still to be saved
+
+    const auto import = [&] { return importMaps(gameTiles(), theirs.path / "essai", mine.path); };
+    CHECK(import().names == std::vector<std::string>{"essai"});
+    CHECK(import().names == std::vector<std::string>{"essai-2"}); // nothing is replaced
+    MapDocument copy(gameTiles());
+    REQUIRE(copy.open(mine.path / "essai-2.niv", error));
+    CHECK(copy.map().objects.size() == 1);
+    CHECK(copy.map().characters == document.map().characters);
+    CHECK(copy.map().name.str() == "essai-2");
+
+    // Names that the game would not accept, or would take for its own maps.
+    const fs::path folder = theirs.path / "essai";
+    fs::rename(folder / "essai.niv", folder / "_Ma jolie carte (1).NIV");
+    fs::copy_file(folder / "_Ma jolie carte (1).NIV", folder / "big.niv");
+    std::ofstream(folder / "faux.niv") << "rien";
+    const ImportedMaps maps = import();
+    CHECK(maps.names == std::vector<std::string>{"Ma-jolie-carte", "big-2"});
+    REQUIRE(maps.refused.size() == 1);
+    CHECK(maps.refused.front().starts_with("faux.niv"));
+    CHECK_FALSE(fs::exists(mine.path / "faux.niv"));
 }
 
 namespace {
