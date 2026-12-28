@@ -139,7 +139,8 @@ jobs:
 
   publish:
     needs: [package, android]
-    if: ${{ github.event_name == 'push' && !failure() && !cancelled() }}
+    # Never with a package missing: a job without any free runner is "cancelled", not "failed".
+    if: ${{ !cancelled() && github.event_name == 'push' && needs.package.result == 'success' && needs.android.result == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -160,4 +161,13 @@ jobs:
           if [[ "$GITHUB_REF_NAME" == *-* ]]; then
             options+=(--prerelease)
           fi
-          gh release create "$GITHUB_REF_NAME" packages/* "${options[@]}"
+          # The artifacts keep the folders of the packages.
+          mapfile -t files < <(find packages -type f)
+          printf '%s\n' "${files[@]}"
+          for extension in dmg zip AppImage apk; do
+            if [[ "$(printf '%s\n' "${files[@]}" | grep -c "\.$extension$")" != 1 ]]; then
+              echo "::error::There must be exactly one .$extension"
+              exit 1
+            fi
+          done
+          gh release create "$GITHUB_REF_NAME" "${files[@]}" "${options[@]}"
