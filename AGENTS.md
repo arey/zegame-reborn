@@ -51,7 +51,7 @@ Portage de [ZeGame v1.75](https://github.com/arey/zegame) (1998-2001, Windows, D
 | Petites cartes | Plantent : les ogres créés hors de la carte y cherchent leur chemin | Jouables |
 | Liste des décors d'une carte (`.LiL`) | Remplie à la main dans l'éditeur | Tenue par l'éditeur à l'enregistrement, d'après les objets de la carte |
 
-Corrections du code d'origine : débordements mémoire (sortie de carte, recherche de chemin, défilement, noms de sons), fuites, héros figé par Espace après une pause, sauts enchaînés qui accéléraient sans fin jusqu'au plantage, scripts de début envoyés au seul premier niveau.
+Corrections du code d'origine : débordements mémoire (sortie de carte, recherche de chemin, défilement, noms de sons), fuites, héros figé par Espace après une pause, sauts sans fin après une touche pressée en l'air, sauts enchaînés qui accéléraient sans fin jusqu'au plantage, scripts de début envoyés au seul premier niveau.
 
 Défauts d'origine gardés : le pavé numérique fait tourner sans avancer, F5 et F6 sont bloquées.
 
