@@ -5,6 +5,7 @@ add_library(zegame_editor STATIC EXCLUDE_FROM_ALL
     MapCanvas.cpp
     MapChecks.cpp
     MapDocument.cpp
+    MapExchange.cpp
     MapFile.cpp
     MapScene.cpp
     Scripts.cpp
@@ -14,7 +15,7 @@ target_include_directories(zegame_editor PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}
                            ${PROJECT_SOURCE_DIR}/platform/sdl3)
 target_link_libraries(zegame_editor PUBLIC zegame_engine PRIVATE imgui)
 zg_strict_warnings(EditorWindow.cpp LevelLibrary.cpp MapCanvas.cpp MapChecks.cpp
-                   MapDocument.cpp MapFile.cpp MapScene.cpp Scripts.cpp TileCatalog.cpp)
+                   MapDocument.cpp MapExchange.cpp MapFile.cpp MapScene.cpp Scripts.cpp TileCatalog.cpp)
 
 if(EMSCRIPTEN)
     target_sources(zegame_editor PRIVATE WebPage.cpp)

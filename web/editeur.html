@@ -26,6 +26,8 @@
 <p><a href="./">Retour au jeu</a></p>
 </div>
 <div id="notice" role="alert" hidden><span></span><button type="button">Fermer</button></div>
+<input id="files" type="file" accept=".zip,.niv,.lil,.ini" multiple hidden>
+<script src="zip.js"></script>
 <script>
 const wait = document.getElementById("wait");
 const progressText = document.getElementById("status");
@@ -71,6 +73,16 @@ var Module = {
         // Asks the browser not to erase the maps when it lacks room.
         navigator.storage?.persist?.().catch(() => {});
     },
+    onImport() {
+        chooser.click();
+    },
+    onDownload(folder, name) {
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(writeZip(Module.readFolder(folder)));
+        link.download = `${name}.zip`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+    },
     onTest(options) {
         const query = new URLSearchParams([["test", ""], ...options.map((option) => ["a", option])]);
         const address = `index.html?${query}`;
@@ -88,6 +100,50 @@ var Module = {
         });
     },
 };
+
+// The maps of another player: a .zip, or the files it contains. Also dropped on the page.
+const chooser = document.getElementById("files");
+const LARGEST_FILE = 32 * 1024 * 1024;
+const isMapFile = (name, size) => /^[^.].*\.(niv|lil|ini)$/i.test(name) && size <= LARGEST_FILE;
+
+async function importFiles(chosen) {
+    const files = [];
+    try {
+        for (const file of chosen) {
+            if (/\.zip$/i.test(file.name) && file.size <= LARGEST_FILE) {
+                files.push(...await readZip(new Uint8Array(await file.arrayBuffer()), isMapFile));
+            } else if (isMapFile(file.name, file.size)) {
+                files.push({ name: file.name, data: new Uint8Array(await file.arrayBuffer()) });
+            }
+        }
+    } catch (error) {
+        console.error(error);
+        tell("Ce fichier .zip est illisible. Vous pouvez aussi choisir directement les fichiers .niv et .ini de la carte.");
+        return;
+    }
+    if (!files.some(({ name }) => /\.niv$/i.test(name))) {
+        tell("Aucune carte dans ces fichiers : il faut un .zip, ou au moins un fichier .niv.");
+        return;
+    }
+    notice.hidden = true;
+    Module.writeFolder("/import", files);
+    Module.ccall("zg_import_maps");
+    Module.canvas.focus();
+}
+chooser.addEventListener("change", () => {
+    importFiles([...chooser.files]);
+    chooser.value = ""; // the same file can be chosen again
+});
+// Before SDL, which would keep the files for itself.
+for (const type of ["dragenter", "dragover", "drop"]) {
+    window.addEventListener(type, (event) => {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        if (type === "drop" && wait.hidden) {
+            importFiles([...event.dataTransfer.files]);
+        }
+    }, true);
+}
 
 window.addEventListener("beforeunload", (event) => {
     if (Module.mapModified) {

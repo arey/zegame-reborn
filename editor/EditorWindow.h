@@ -39,6 +39,8 @@ class EditorWindow {
     bool modified() const { return document_.modified(); }
 
     void open(const std::filesystem::path& path); // without asking what to do with the changes
+    // Adds the maps of the folder to those of the player, and opens the only one.
+    void importFrom(const std::filesystem::path& folder);
 
     // For the tests.
     const MapDocument& document() const { return document_; }
@@ -115,6 +117,9 @@ class EditorWindow {
     void listMaps();
     bool save();
     bool saveTo(const std::filesystem::path& path);
+#ifdef __EMSCRIPTEN__
+    void download();
+#endif
     void removeSelection();
     void undo();
     void redo();

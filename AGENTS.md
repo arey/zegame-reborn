@@ -11,7 +11,7 @@ Portage de [ZeGame v1.75](https://github.com/arey/zegame) (1998-2001, Windows, D
 | `compat/` | Types Win32, `CString`, lecture binaire, accès aux fichiers. |
 | `game/`, `web/`, `cmake/` | Programme principal, page du navigateur, compilation. |
 | `cmake/Package.cmake`, `game/package/` | Paquets pour les joueurs (`.dmg`, `.zip`, AppImage), publiés avec l'APK par `.github/workflows/release.yml` quand un tag `v*` est poussé. |
-| `editor/` | Éditeur de cartes (`zegame-editor`). `MapDocument`, `MapFile`, `MapChecks`, `LevelLibrary` et `TileCatalog` ne dépendent ni de la fenêtre ni des variables globales du moteur ; `MapScene` donne l'ordre d'affichage, comparé à celui du jeu par les tests ; `EditorWindow` est la fenêtre (Dear ImGui), et `WebPage` son lien avec la page `web/editeur.html` dans le navigateur. Règles de placement de `sources/MapEditor`, dans le dépôt d'origine. |
+| `editor/` | Éditeur de cartes (`zegame-editor`). `MapDocument`, `MapFile`, `MapChecks`, `MapExchange`, `LevelLibrary` et `TileCatalog` ne dépendent ni de la fenêtre ni des variables globales du moteur ; `MapScene` donne l'ordre d'affichage, comparé à celui du jeu par les tests ; `EditorWindow` est la fenêtre (Dear ImGui), et `WebPage` son lien avec la page `web/editeur.html` dans le navigateur. Règles de placement de `sources/MapEditor`, dans le dépôt d'origine. |
 | `tests/`, `tools/zgpak/` | Tests Catch2, outil pour les archives `.zgp`. |
 | `legacy/` | Archive de référence du code remplacé. Lecture seule, jamais compilée. |
 | `android/` | Application Android : projet Gradle autour du même code. |
