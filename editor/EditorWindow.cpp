@@ -5,6 +5,10 @@
 #include "Scripts.h"
 #include "game_files.h"
 
+#ifdef __EMSCRIPTEN__
+#include "WebPage.h"
+#endif
+
 #include <imgui.h>
 #include <imgui_impl_sdl3.h>
 #include <imgui_impl_sdlrenderer3.h>
@@ -102,6 +106,33 @@ GroundZone zoneBetween(GroundZone::Shape shape, Point from, Point to) {
     return zone;
 }
 
+// By the character: these keys move from one keyboard to another, and need Shift on some.
+char zoomKeyOf(const SDL_KeyboardEvent& event) {
+    if ((event.mod & (SDL_KMOD_CTRL | SDL_KMOD_ALT | SDL_KMOD_GUI)) != 0) {
+        return '\0';
+    }
+    for (const SDL_Keycode key :
+         {SDL_GetKeyFromScancode(event.scancode, event.mod, false), event.key}) {
+        switch (key) {
+        case SDLK_PLUS:
+        case SDLK_KP_PLUS:
+            return '+';
+        case SDLK_MINUS:
+        case SDLK_KP_MINUS:
+            return '-';
+        case SDLK_1:
+        case SDLK_KP_1:
+            return '1';
+        case SDLK_0:
+        case SDLK_KP_0:
+            return '0';
+        default:
+            break;
+        }
+    }
+    return '\0';
+}
+
 } // namespace
 
 EditorWindow::EditorWindow(SDL_Window* window, SDL_Renderer* renderer, const TileCatalog& catalog)
@@ -141,6 +172,10 @@ void EditorWindow::handleEvent(const SDL_Event& event) {
         ifSaved([this] { finished_ = true; });
     } else if (event.type == SDL_EVENT_PINCH_UPDATE) {
         pinch_ *= event.pinch.scale;
+    } else if (event.type == SDL_EVENT_KEY_DOWN) {
+        if (const char key = zoomKeyOf(event.key)) {
+            zoomKey_ = key;
+        }
     }
 }
 
@@ -226,6 +261,7 @@ void EditorWindow::drawMenus() {
         if (ImGui::MenuItem("Enregistrer sous...")) {
             show(Dialog::SaveAs);
         }
+#ifndef __EMSCRIPTEN__ // a page has no folder to show, and its tab closes by itself
         if (ImGui::MenuItem("Montrer le dossier de mes cartes")) {
             std::error_code error;
             fs::create_directories(playerLevelsFolder(), error);
@@ -235,6 +271,7 @@ void EditorWindow::drawMenus() {
         if (ImGui::MenuItem("Quitter")) {
             ifSaved([this] { finished_ = true; });
         }
+#endif
         ImGui::EndMenu();
     }
     if (ImGui::BeginMenu("Édition")) {
@@ -1544,6 +1581,7 @@ void EditorWindow::drawChecks() {
 }
 
 void EditorWindow::shortcuts() {
+    const char zoomKey = std::exchange(zoomKey_, '\0');
     if (dialog_ != Dialog::None || pressed_ || ImGui::GetIO().WantTextInput) {
         return;
     }
@@ -1585,25 +1623,22 @@ void EditorWindow::shortcuts() {
     } else if (pressed(ImGuiKey_B)) {
         showBlocked_ = !showBlocked_;
     }
-    // By the character: these keys move from one keyboard to another.
     const SDL_FPoint middle{area_.x + area_.w / 2, area_.y + area_.h / 2};
-    for (const ImWchar character : ImGui::GetIO().InputQueueCharacters) {
-        switch (character) {
-        case '+':
-            zoomAt(middle, zoom_ * 1.25);
-            break;
-        case '-':
-            zoomAt(middle, zoom_ / 1.25);
-            break;
-        case '1':
-            zoomAt(middle, 1);
-            break;
-        case '0':
-            centre();
-            break;
-        default:
-            break;
-        }
+    switch (zoomKey) {
+    case '+':
+        zoomAt(middle, zoom_ * 1.25);
+        break;
+    case '-':
+        zoomAt(middle, zoom_ / 1.25);
+        break;
+    case '1':
+        zoomAt(middle, 1);
+        break;
+    case '0':
+        centre();
+        break;
+    default:
+        break;
     }
 }
 
@@ -1673,7 +1708,12 @@ bool EditorWindow::saveTo(const fs::path& path) {
         return false;
     }
     path_ = path;
+#ifdef __EMSCRIPTEN__
+    storeMaps();
+    tell("Carte enregistrée dans ce navigateur.");
+#else
     tell("Carte enregistrée.");
+#endif
     return true;
 }
 
@@ -1755,9 +1795,14 @@ void EditorWindow::startTest(bool here) {
     if (!prepareTest(arguments, here)) {
         return;
     }
+#ifdef __EMSCRIPTEN__
+    openGame(arguments);
+    tell("Le jeu s'ouvre dans un autre onglet.");
+#else
     game_ = startProgram(Program::Game, arguments);
     tell(game_ != nullptr ? "Le jeu démarre dans une autre fenêtre."
                           : std::string("Le jeu ne démarre pas : ") + SDL_GetError());
+#endif
 }
 
 } // namespace zg::editor

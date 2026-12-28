@@ -25,7 +25,8 @@ void setDataFolder(const std::filesystem::path& folder);
 const std::filesystem::path& configFolder();
 void setConfigFolder(const std::filesystem::path& folder);
 
-// The maps made by the player with the editor: a Levels folder next to the settings.
+// The maps made by the player with the editor: a Levels folder next to the settings, or their own
+// storage in the browser.
 std::filesystem::path playerLevelsFolder();
 
 // Finds a file whatever the case of its name. Relative names start from dataFolder(), and the

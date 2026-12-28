@@ -135,13 +135,18 @@ void setConfigFolder(const fs::path& folder) {
 }
 
 fs::path playerLevelsFolder() {
+#ifdef __EMSCRIPTEN__
+    return "/zegame-maps"; // apart from the settings: see web/maps.js
+#else
     return configFolder() / "Levels";
+#endif
 }
 
 fs::path findDataFile(std::string_view name) {
+    constexpr std::string_view kLevels = "levels/";
     const fs::path found = findFileIn(dataFolder(), name);
-    if (found.empty() && pakKey(name).starts_with("levels/")) {
-        return findFileIn(configFolder(), name);
+    if (found.empty() && pakKey(name).starts_with(kLevels)) {
+        return findFileIn(playerLevelsFolder(), normalizePath(name).substr(kLevels.size()));
     }
     return found;
 }

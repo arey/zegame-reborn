@@ -158,6 +158,10 @@ function setPlay(text, disabled) {
     }
 }
 
+// The map editor opens the game on its map: no start page then, and no return to it.
+const parameters = new URLSearchParams(location.search);
+const isTest = parameters.has("test");
+
 let gameReady = false;
 var Module = {
     canvas: document.getElementById("canvas"),
@@ -171,15 +175,33 @@ var Module = {
     onRuntimeInitialized() {
         gameReady = true;
         setPlay("Jouer", false);
+        if (isTest) {
+            play();
+        }
     },
     onExit() {
         // Back to the start page, once the browser has stored the settings.
-        setTimeout(() => location.reload(), 500);
+        setTimeout(() => {
+            if (isTest) {
+                window.close(); // back to the editor
+                setTimeout(() => location.replace("./"), 500); // when the browser keeps the tab
+            } else {
+                location.reload();
+            }
+        }, 500);
     },
     onAbort() {
         setPlay("Le jeu n'a pas pu démarrer", true);
     },
 };
+
+function play() {
+    document.body.classList.add("playing");
+    home.hidden = true;
+    Module.canvas.focus();
+    // Options of the game in the address, such as ?a=--level&a=big.niv
+    Module.callMain(["--windowed", ...parameters.getAll("a")]);
+}
 
 // The browser only allows sound after a click: the game starts from the button, which a phone
 // first uses to download it.
@@ -189,11 +211,7 @@ for (const button of playButtons) {
             loadGame();
             return;
         }
-        document.body.classList.add("playing");
-        home.hidden = true;
-        Module.canvas.focus();
-        // Options of the game in the address, such as ?a=--level&a=big.niv
-        Module.callMain(["--windowed", ...new URLSearchParams(location.search).getAll("a")]);
+        play();
     });
 }
 

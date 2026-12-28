@@ -601,6 +601,21 @@ TEST_CASE("The mouse places, moves and removes objects", "[editor]") {
     CHECK(document.map().objects.empty()); // the whole stroke
     CHECK_FALSE(document.modified());
 #endif
+
+    const auto squareWidth = [&] {
+        return ui.editor->onScreen(16, 15).x - ui.editor->onScreen(15, 15).x;
+    };
+    const float real = squareWidth();
+    ui.key(SDLK_PLUS);
+    CHECK(squareWidth() > real * 1.2f);
+    ui.key(SDLK_MINUS);
+    ui.key(SDLK_KP_MINUS);
+    CHECK(squareWidth() < real * 0.9f);
+    ui.key(SDLK_1);
+    CHECK(std::abs(squareWidth() - real) < 0.01f);
+    ui.key(SDLK_1, SDL_KMOD_LCTRL); // not a zoom
+    ui.key(SDLK_0);
+    CHECK(std::abs(squareWidth() - real) > 0.01f);
 }
 
 TEST_CASE("The window is whole on a screen with two pixels per point", "[editor]") {

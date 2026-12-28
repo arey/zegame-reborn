@@ -36,6 +36,7 @@ class EditorWindow {
     void handleEvent(const SDL_Event& event);
     void frame(); // draws everything, ready for SDL_RenderPresent
     bool finished() const { return finished_; }
+    bool modified() const { return document_.modified(); }
 
     void open(const std::filesystem::path& path); // without asking what to do with the changes
 
@@ -135,6 +136,7 @@ class EditorWindow {
     SDL_FRect area_{0, 0, 1, 1};
     Point corner_; // pixel of the map at the top left
     double zoom_ = 1;
+    char zoomKey_ = 0; // +, -, 1 or 0, pressed since the last frame
     double pinch_ = 1; // gesture on a trackpad since the last frame
     bool centring_ = true;
 
