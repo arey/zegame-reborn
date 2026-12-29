@@ -647,6 +647,17 @@ void Personnage::Fut2PresEtat(void)
         peChangeAnim = true;
     }
 
+    // Ni de quoi s'arreter net en revivant (RESSUSCITE1) : releve contre un decor, le heros
+    // tremblait sans fin entre les 2 images de cette animation. Il passe a l'arret.
+    if (!sort && ModelePersoType==HERO1 && peEtat==RESSUSCITE1 && peFutEtat!=RESSUSCITE1)
+    {   peOldEtat = peEtat;
+        peEtat = ARRET1;
+        if (peFutEtat==STOPNET1) peFutEtat = ARRET1;
+        peNumSprite = 0;
+        peNumSpriteInterm = 0;
+        peChangeAnim = true;
+    }
+
     // De meme, Hero.ina n'a aucune attaque apres un arret net (STOPNET1) : le heros colle contre
     // un ogre n'attaquait plus tant que la touche restait enfoncee. Il repasse a l'arret.
     if (!sort && ModelePersoType==HERO1 && peEtat==STOPNET1

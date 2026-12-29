@@ -147,6 +147,23 @@ TEST_CASE("The hero jumps, hits, uses, dies and comes back", "[checklist][assets
     CHECK(Hero->peEtat != MORT1);
 }
 
+// Hero.ina has no way from coming back to life to a collision: the hero raised against a wall
+// trembled without end, and could not turn away.
+TEST_CASE("The hero comes back to life against the scenery without trembling", "[checklist][assets]") {
+    ZG_NEED_GAME_DATA();
+    Session session("New.niv", 1);
+    Hero->SetPosition(25.5 * WorldModel.SQR_LENGTH, 82.5 * WorldModel.SQR_LENGTH);
+    session.run(10);
+    session.press(SDL_SCANCODE_UP, 40, 10); // against the robot
+    session.press(SDL_SCANCODE_K, 3, 100);
+    REQUIRE(Hero->peEtat == MORT1);
+    session.press(SDL_SCANCODE_K, 3, 5);
+    CHECK(Hero->isAlive());
+    CHECK(Hero->peEtat == ARRET1);
+    session.press(SDL_SCANCODE_DOWN, 10);
+    CHECK(Hero->peDirection == or_S);
+}
+
 // Each jump added half of the speed: the hero ended out of the map, and the game crashed.
 TEST_CASE("Jumping again and again does not speed the hero up without end", "[checklist][assets]") {
     ZG_NEED_GAME_DATA();
@@ -393,6 +410,28 @@ TEST_CASE("A fence hides the hero behind it, not the one in front", "[checklist]
     CAPTURE(behind, inFront, inTheOpen);
     CHECK(inFront > inTheOpen * 0.95);
     CHECK(behind < inTheOpen * 0.95);
+}
+
+// As the fence: the hero who went round the stone seemed to go through it.
+TEST_CASE("A standing stone does not hide the hero in front of its high end", "[checklist][assets]") {
+    ZG_NEED_GAME_DATA();
+    Session session("New.niv", 1, false);
+    const auto visibleAt = [&session](double u, double v) {
+        double x = 0;
+        double y = 0;
+        ConvNivUV2XY(u, v, x, y);
+        Hero->SetPosition(x, y);
+        session.run(2);
+        return visiblePixels(session);
+    };
+    // This stone lies on the tiles 63 to 65 of the row 62.
+    REQUIRE_FALSE(MapNiveau->PrincEtage->LayerDecors->Carte[63][62].isAccessible());
+    const int inFront = visibleAt(63.0, 63.3);
+    const int behind = visibleAt(63.5, 61.2);
+    const int inTheOpen = visibleAt(61.5, 63.3);
+    CAPTURE(behind, inFront, inTheOpen);
+    CHECK(inFront > inTheOpen * 0.95);
+    CHECK(behind < inTheOpen * 0.5);
 }
 
 TEST_CASE("The demo hero walks on their own", "[checklist][assets]") {

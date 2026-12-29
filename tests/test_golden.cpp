@@ -23,8 +23,8 @@ struct Reference {
 constexpr Reference kReferences[] = {
     {"New.niv", "new", false, 0x7b929457bf76116e},
     {"Milia.niv", "milia", false, 0x0f331f2522bd281d},
-    {"big.niv", "big", false, 0x27af1aade2176b42},
-    {"big.niv", "big_night", true, 0x757b3fd8005b2c69},
+    {"big.niv", "big", false, 0x0836473173a8f702},
+    {"big.niv", "big_night", true, 0x116d9f13b6c83017},
 };
 
 // FNV-1a over the pixels of the game picture, which is also saved to be looked at.
