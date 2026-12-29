@@ -2,6 +2,19 @@
 
 Renaissance multiplateforme (macOS, Windows, Linux, Android) de **ZeGame v1.75**, un jeu de rôle en 3D isométrique développé entre 1998 et 2001 en C++ et assembleur x86. Le portage vise un jeu iso-fonctionnel en **C++20 + SDL3 + CMake**, sans DirectX, sans MFC et sans assembleur.
 
+![Le héros au départ de l'aventure, entre la locomotive, les nains et le moine](docs/images/depart.webp)
+
+<table>
+  <tr>
+    <td width="52.6%"><img src="docs/images/combat.webp" alt="Le héros frappe un ogre dans la mine"></td>
+    <td width="47.4%"><img src="editor/images/editeur.webp" alt="Une carte ouverte dans l'éditeur, avec le choix des personnages"></td>
+  </tr>
+  <tr>
+    <td align="center">Un combat contre les ogres</td>
+    <td align="center"><a href="editor/README.md">L'éditeur de cartes</a></td>
+  </tr>
+</table>
+
 - Jeu d'origine : <https://github.com/arey/zegame>
 - Référence visuelle : [vidéo du jeu d'origine](https://www.youtube.com/watch?v=GshG8zWdSPc)
 
@@ -23,6 +36,7 @@ La [dernière release](https://github.com/arey/zegame-reborn/releases/latest) co
 | `editor/` | Éditeur de cartes, `zegame-editor` | En place |
 | `tools/zgpak/` | Outil en ligne de commande pour les archives `.zgp` | En place |
 | `tests/` | Tests Catch2, dont le chargement de toutes les données | En place |
+| `docs/images/` | Captures du jeu affichées dans ce README | À jour |
 
 ## Données du jeu
 
