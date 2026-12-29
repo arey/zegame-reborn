@@ -40,7 +40,7 @@ Portage de [ZeGame v1.75](https://github.com/arey/zegame) (1998-2001, Windows, D
 | Vent et second bruit d'épée | Muets : `SoundFiles.ini` les nomme mal | Joués |
 | Balance des bruitages | Penche seulement à gauche : à droite du héros, le calcul échoue | Suit la position du bruit à l'écran, à gauche comme à droite |
 | Cailloux et petits champignons | Le héros ne les contourne que vers la droite ou le bas de l'écran ; dans l'autre sens, il les traverse ou reste bloqué | Il glisse des deux côtés, dans les huit directions |
-| Barrières et longs murs | Cachent le héros placé devant leur partie haute ; un pan de mur de `maison2` n'est pas dessiné | Dessinés case par case, dans le bon ordre et en entier |
+| Barrières, murs et menhirs | Cachent le héros placé devant leur partie haute ; un pan de mur de `maison2` n'est pas dessiné | Dessinés case par case, dans le bon ordre et en entier |
 | Cadence | Boucle liée à l'affichage | Logique à pas fixe de 33 Hz, affichage au rythme de l'écran |
 | Réglages | `ZeGame.ini` du jeu | Copie dans le dossier des préférences du joueur |
 | Fenêtre de démarrage, multijoueur, éditeurs | Présents | Absents (`ZG_MULTIPLAYER=OFF`), sauf l'éditeur de cartes |
@@ -51,7 +51,7 @@ Portage de [ZeGame v1.75](https://github.com/arey/zegame) (1998-2001, Windows, D
 | Petites cartes | Plantent : les ogres créés hors de la carte y cherchent leur chemin | Jouables |
 | Liste des décors d'une carte (`.LiL`) | Remplie à la main dans l'éditeur | Tenue par l'éditeur à l'enregistrement, d'après les objets de la carte |
 
-Corrections du code d'origine : débordements mémoire (sortie de carte, recherche de chemin, défilement, noms de sons), fuites, héros figé par Espace après une pause, sauts sans fin après une touche pressée en l'air, sauts enchaînés qui accéléraient sans fin jusqu'au plantage, scripts de début envoyés au seul premier niveau.
+Corrections du code d'origine : débordements mémoire (sortie de carte, recherche de chemin, défilement, noms de sons), fuites, héros figé par Espace après une pause, sauts sans fin après une touche pressée en l'air, tremblement sans fin du héros qui revit contre un décor, sauts enchaînés qui accéléraient sans fin jusqu'au plantage, scripts de début envoyés au seul premier niveau.
 
 Défauts d'origine gardés : le pavé numérique fait tourner sans avancer, F5 et F6 sont bloquées.
 

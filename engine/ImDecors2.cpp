@@ -54,9 +54,10 @@ int NbMaxTileDecors;
 // Fonctions Annexes														  //
 ////////////////////////////////////////////////////////////////////////////////
 
-//== Découpe une barrière ou un mur en une lamelle par case ==================//
-// Ces décors ont des lamelles dans leur .dec, mais la conversion 0.97 -> 0.98 a remis TotalDraw à
+//== Découpe une barrière, un mur ou un menhir en une lamelle par case =======//
+// Les barrières et les longs murs ont des lamelles dans leur .dec, mais la conversion 0.97 -> 0.98 a remis TotalDraw à
 // vrai : trié en entier sur sa case la plus basse, le décors cachait le perso placé devant lui.
+// Les petits murs et le menhir (rock1) n'en ont pas, mais ont le même défaut : 3 cases en ligne ou plus.
 void DecoupeEnLamelles(TileDecors *tile)
 {	bool ligneU = true, ligneV = true, lamelles = false;
 	for (int i=0; i < tile->NbTrapeze; i++)
@@ -65,6 +66,7 @@ void DecoupeEnLamelles(TileDecors *tile)
 		if (trap.TrapV != 0) ligneU = false;
 		if (trap.DrawTrapezekey && (trap.lamX2 > trap.lamX1)) lamelles = true;
 	}
+	if (tile->NbTrapeze >= 3) lamelles = true;
 	if (!tile->TotalDraw || !lamelles || (tile->NbTrapeze < 2) || (!ligneU && !ligneV)) return;
 
 	int gauche = 0, droite = 0;		// n° des cases aux 2 bouts de la ligne, de gauche à droite de l'écran
