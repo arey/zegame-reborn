@@ -25,3 +25,6 @@ Thumbs.db
 /android/app/.cxx/
 /android/app/libs/
 /android/packages/
+
+# Python (tools/video)
+__pycache__/
