@@ -15,6 +15,7 @@ Renaissance multiplateforme (macOS, Windows, Linux, Android) de **ZeGame v1.75**
   </tr>
 </table>
 
+- Vidéo de présentation : [en français](https://www.youtube.com/watch?v=w2GoGBSNrMU), [en anglais](https://www.youtube.com/watch?v=sCzX8ktiyTU)
 - Jeu d'origine : <https://github.com/arey/zegame>
 - Référence visuelle : [vidéo du jeu d'origine](https://www.youtube.com/watch?v=GshG8zWdSPc)
 
